@@ -213,13 +213,13 @@ export async function fetchCurriculumRoundFromDb(
       supabase
         .from('curriculum_rounds')
         .select('*')
-        .eq('track_id', 'python-basic')
+        .in('track_id', ['python', 'python-basic'])
         .eq('round_number', levelNumber)
         .maybeSingle(),
       supabase
         .from('curriculum_questions')
         .select('*')
-        .eq('track_id', 'python-basic')
+        .in('track_id', ['python', 'python-basic'])
         .eq('round_number', levelNumber)
         .order('step', { ascending: true }),
     ]);

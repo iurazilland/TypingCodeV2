@@ -100,7 +100,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
       const { data, error } = await supabase
         .from('curriculum_rounds')
         .select('*')
-        .eq('track_id', 'python-basic')
+        .in('track_id', ['python', 'python-basic'])
         .order('round_number', { ascending: true });
       if (error) throw error;
       const list = (data || []) as CurriculumRoundRow[];
@@ -126,7 +126,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
       const { data, error } = await supabase
         .from('curriculum_questions')
         .select('*')
-        .eq('track_id', 'python-basic')
+        .in('track_id', ['python', 'python-basic'])
         .eq('round_number', lvl)
         .order('step', { ascending: true });
       if (error) throw error;
