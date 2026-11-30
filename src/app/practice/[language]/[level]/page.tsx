@@ -31,7 +31,11 @@ import { useAuth } from '@/lib/AuthContext';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import SpotlightTour from '@/components/practice/SpotlightTour';
 import { getPracticeRound } from '@/lib/practiceData';
-import { fetchCurriculumRoundFromDb } from '@/lib/contentDb';
+import {
+  fetchCurriculumRoundFromDb,
+  getCachedCurriculumRoundSync,
+  prefetchCurriculumRound,
+} from '@/lib/contentDb';
 import { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
 import { executeCode } from '@/lib/runner';
 import { CanvasBlockItem } from '@/components/practice/CanvasBlockItem';
@@ -1889,16 +1893,24 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     };
   }, [problemStudio]);
 
-  const [dbRound, setDbRound] = useState<PracticeRound | null>(null);
+  const [dbRound, setDbRound] = useState<PracticeRound | null>(() =>
+    problemStudio ? null : getCachedCurriculumRoundSync(rawLang, levelNum)
+  );
 
   useEffect(() => {
     if (problemStudio) return;
     let mounted = true;
+    const syncCached = getCachedCurriculumRoundSync(rawLang, levelNum);
+    if (syncCached) {
+      setDbRound(syncCached);
+    }
     fetchCurriculumRoundFromDb(rawLang, levelNum).then((loaded) => {
-      if (mounted && loaded && loaded.questions.length > 0) {
+      if (mounted && loaded && loaded.questions.length > 0 && !loaded.id.startsWith('loading-placeholder-')) {
         setDbRound(loaded);
       }
     });
+    // Prefetch next level in background for 0ms transition on level clear
+    prefetchCurriculumRound(rawLang, levelNum + 1);
     return () => {
       mounted = false;
     };

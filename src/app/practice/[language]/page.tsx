@@ -14,6 +14,7 @@ import LanguageIcon from '@/components/LanguageIcon';
 import { getCategoryName } from '@/lib/curriculumTranslations';
 import { getCourseSections, LevelSection } from '@/lib/curriculumSections';
 import { getClearedLevelsLocal, PROGRESS_SYNCED_EVENT } from '@/lib/progressSync';
+import { prefetchCurriculumRound } from '@/lib/contentDb';
 import { useIsLocalServer } from '@/lib/localServer';
 
 interface StageSelectPageProps {
@@ -105,16 +106,18 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     return 1;
   }, [sections, userProgress]);
 
-  // Auto-scroll once to the next active level after localStorage progress loads
+  // Auto-scroll once to the next active level after localStorage progress loads & prefetch active level
   useEffect(() => {
-    if (!isProgressLoaded || hasAutoScrolledRef.current) return;
-    if (!activeLevelRowRef.current) return;
+    if (!isProgressLoaded) return;
+    prefetchCurriculumRound(rawLang, currentActiveLevel);
+    prefetchCurriculumRound(rawLang, currentActiveLevel + 1);
+    if (hasAutoScrolledRef.current || !activeLevelRowRef.current) return;
     hasAutoScrolledRef.current = true;
     const rafId = requestAnimationFrame(() => {
       activeLevelRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     return () => cancelAnimationFrame(rafId);
-  }, [isProgressLoaded, currentActiveLevel]);
+  }, [isProgressLoaded, currentActiveLevel, rawLang]);
 
   const clearedCount = userProgress.clearedLevels.size;
   const progressPercent = totalLevelsCount > 0 ? Math.min(100, Math.round((clearedCount / totalLevelsCount) * 100)) : 0;
@@ -414,7 +417,12 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   const rowContent = (
                     <div
                       ref={isCurrent ? activeLevelRowRef : undefined}
-                      onMouseEnter={() => setHoveredLevelNum(level.levelNumber)}
+                      onMouseEnter={() => {
+                        setHoveredLevelNum(level.levelNumber);
+                        if (!isLocked) {
+                          prefetchCurriculumRound(rawLang, level.levelNumber);
+                        }
+                      }}
                       onMouseLeave={() => setHoveredLevelNum(null)}
                       style={{
                         padding: '16px 24px',

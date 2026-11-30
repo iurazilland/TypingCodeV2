@@ -19,7 +19,10 @@ import {
   getProblemDifficultyLabel,
   type JudgeProblem,
 } from '@/data/problemsBank';
-import { fetchCodingProblemsFromDb } from '@/lib/contentDb';
+import {
+  fetchCodingProblemsFromDb,
+  getCachedCodingProblemsSync,
+} from '@/lib/contentDb';
 import PracticePage from '@/app/practice/[language]/[level]/page';
 
 type DifficultyFilter = 'all' | '입문' | '중급' | '심화';
@@ -46,8 +49,10 @@ export default function ProblemsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // Problem dataset (initialized with local PROBLEMS_BANK, hydrated from Supabase coding_problems table)
-  const [problemsList, setProblemsList] = useState<JudgeProblem[]>(PROBLEMS_BANK);
+  // Problem dataset (initialized synchronously from cache, hydrated from Supabase coding_problems table)
+  const [problemsList, setProblemsList] = useState<JudgeProblem[]>(() =>
+    getCachedCodingProblemsSync()
+  );
 
   // Active workspace problem (null = Directory List View, non-null = Fullscreen Coding Studio View)
   const [activeProblem, setActiveProblem] = useState<JudgeProblem | null>(null);

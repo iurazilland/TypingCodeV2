@@ -6,10 +6,84 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 let cachedCodingProblems: JudgeProblem[] | null = null;
 const cachedCurriculumRounds = new Map<string, PracticeRound>();
+const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
+
+const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v1';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v1_';
 
 export function clearContentDbCache(): void {
   cachedCodingProblems = null;
   cachedCurriculumRounds.clear();
+  inflightCurriculumRequests.clear();
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(STORAGE_PROBLEMS_KEY);
+      for (let lv = 1; lv <= 113; lv++) {
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
+export function getCachedCodingProblemsSync(): JudgeProblem[] {
+  if (cachedCodingProblems && cachedCodingProblems.length > 0) {
+    return cachedCodingProblems;
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(STORAGE_PROBLEMS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as JudgeProblem[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          cachedCodingProblems = parsed;
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  }
+  return PROBLEMS_BANK;
+}
+
+export function getCachedCurriculumRoundSync(
+  rawLang: string,
+  levelNumber: number
+): PracticeRound | null {
+  const isPythonBasic =
+    rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
+  if (!isPythonBasic) return null;
+
+  const cacheKey = `python-basic:${levelNumber}`;
+  if (cachedCurriculumRounds.has(cacheKey)) {
+    return cachedCurriculumRounds.get(cacheKey)!;
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(`${STORAGE_ROUND_PREFIX}${cacheKey}`);
+      if (raw) {
+        const parsed = JSON.parse(raw) as PracticeRound;
+        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+          cachedCurriculumRounds.set(cacheKey, parsed);
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  }
+  return null;
+}
+
+export function prefetchCurriculumRound(rawLang: string, levelNumber: number): void {
+  if (levelNumber < 1 || levelNumber > 113) return;
+  const cacheKey = `python-basic:${levelNumber}`;
+  if (cachedCurriculumRounds.has(cacheKey) || inflightCurriculumRequests.has(cacheKey)) {
+    return;
+  }
+  void fetchCurriculumRoundFromDb(rawLang, levelNumber);
 }
 
 export interface CodingProblemRow {
@@ -184,6 +258,13 @@ export async function fetchCodingProblemsFromDb(forceRefresh = false): Promise<J
 
     const mapped = (data as CodingProblemRow[]).map(mapRowToJudgeProblem);
     cachedCodingProblems = mapped;
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_PROBLEMS_KEY, JSON.stringify(mapped));
+      } catch {
+        // Ignore quota errors
+      }
+    }
     return mapped;
   } catch {
     return PROBLEMS_BANK;
@@ -206,78 +287,98 @@ export async function fetchCurriculumRoundFromDb(
   if (!forceRefresh && cachedCurriculumRounds.has(cacheKey)) {
     return cachedCurriculumRounds.get(cacheKey)!;
   }
-
-  try {
-    const supabase = createClient();
-    const [roundRes, questionsRes] = await Promise.all([
-      supabase
-        .from('curriculum_rounds')
-        .select('*')
-        .eq('track_id', 'python-basic')
-        .eq('round_number', levelNumber)
-        .maybeSingle(),
-      supabase
-        .from('curriculum_questions')
-        .select('*')
-        .eq('track_id', 'python-basic')
-        .eq('round_number', levelNumber)
-        .order('step', { ascending: true }),
-    ]);
-
-    if (
-      roundRes.error ||
-      questionsRes.error ||
-      !roundRes.data ||
-      !Array.isArray(questionsRes.data) ||
-      questionsRes.data.length === 0
-    ) {
-      return localRound;
-    }
-
-    const rRow = roundRes.data as CurriculumRoundRow;
-    const qRows = questionsRes.data as CurriculumQuestionRow[];
-
-    const questions: PracticeQuestion[] = qRows.map((qr) => ({
-      id: qr.question_id,
-      step: qr.step,
-      type: qr.type,
-      kind: qr.kind,
-      prompt_ko: qr.prompt_ko,
-      prompt_en: qr.prompt_en ?? undefined,
-      hint_ko: qr.hint_ko,
-      hint_en: qr.hint_en ?? undefined,
-      templateCode: qr.template_code ?? undefined,
-      targetCode: qr.target_code,
-      starterCode: qr.starter_code ?? undefined,
-      choices: Array.isArray(qr.choices) ? qr.choices : undefined,
-      correctChoiceIndex:
-        typeof qr.correct_choice_index === 'number' ? qr.correct_choice_index : undefined,
-      expectedOutput: qr.expected_output ?? undefined,
-      testCases: Array.isArray(qr.test_cases) ? qr.test_cases : [],
-    }));
-
-    const mergedRound: PracticeRound = {
-      id: rRow.id,
-      language: 'python',
-      trackId: rRow.track_id,
-      moduleId: rRow.module_id,
-      roundNumber: rRow.round_number,
-      title_ko: rRow.title_ko,
-      title_en: rRow.title_en,
-      description_ko: rRow.description_ko ?? localRound.description_ko,
-      description_en: rRow.description_en ?? localRound.description_en,
-      totalQuestions: questions.length,
-      unlockedBlocks: Array.isArray(rRow.unlocked_blocks)
-        ? rRow.unlocked_blocks
-        : localRound.unlockedBlocks,
-      questions,
-    };
-
-    cachedCurriculumRounds.set(cacheKey, mergedRound);
-    return mergedRound;
-  } catch {
-    return localRound;
+  if (!forceRefresh && inflightCurriculumRequests.has(cacheKey)) {
+    return inflightCurriculumRequests.get(cacheKey)!;
   }
+
+  const requestPromise = (async (): Promise<PracticeRound> => {
+    try {
+      const supabase = createClient();
+      const [roundRes, questionsRes] = await Promise.all([
+        supabase
+          .from('curriculum_rounds')
+          .select('*')
+          .eq('track_id', 'python-basic')
+          .eq('round_number', levelNumber)
+          .maybeSingle(),
+        supabase
+          .from('curriculum_questions')
+          .select('*')
+          .eq('track_id', 'python-basic')
+          .eq('round_number', levelNumber)
+          .order('step', { ascending: true }),
+      ]);
+
+      if (
+        roundRes.error ||
+        questionsRes.error ||
+        !roundRes.data ||
+        !Array.isArray(questionsRes.data) ||
+        questionsRes.data.length === 0
+      ) {
+        return getCachedCurriculumRoundSync(rawLang, levelNumber) || localRound;
+      }
+
+      const rRow = roundRes.data as CurriculumRoundRow;
+      const qRows = questionsRes.data as CurriculumQuestionRow[];
+
+      const questions: PracticeQuestion[] = qRows.map((qr) => ({
+        id: qr.question_id,
+        step: qr.step,
+        type: qr.type,
+        kind: qr.kind,
+        prompt_ko: qr.prompt_ko,
+        prompt_en: qr.prompt_en ?? undefined,
+        hint_ko: qr.hint_ko,
+        hint_en: qr.hint_en ?? undefined,
+        templateCode: qr.template_code ?? undefined,
+        targetCode: qr.target_code,
+        starterCode: qr.starter_code ?? undefined,
+        choices: Array.isArray(qr.choices) ? qr.choices : undefined,
+        correctChoiceIndex:
+          typeof qr.correct_choice_index === 'number' ? qr.correct_choice_index : undefined,
+        expectedOutput: qr.expected_output ?? undefined,
+        testCases: Array.isArray(qr.test_cases) ? qr.test_cases : [],
+      }));
+
+      const mergedRound: PracticeRound = {
+        id: rRow.id,
+        language: 'python',
+        trackId: rRow.track_id,
+        moduleId: rRow.module_id,
+        roundNumber: rRow.round_number,
+        title_ko: rRow.title_ko,
+        title_en: rRow.title_en,
+        description_ko: rRow.description_ko ?? localRound.description_ko,
+        description_en: rRow.description_en ?? localRound.description_en,
+        totalQuestions: questions.length,
+        unlockedBlocks: Array.isArray(rRow.unlocked_blocks)
+          ? rRow.unlocked_blocks
+          : localRound.unlockedBlocks,
+        questions,
+      };
+
+      cachedCurriculumRounds.set(cacheKey, mergedRound);
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(
+            `${STORAGE_ROUND_PREFIX}${cacheKey}`,
+            JSON.stringify(mergedRound)
+          );
+        } catch {
+          // Ignore quota errors
+        }
+      }
+      return mergedRound;
+    } catch {
+      return getCachedCurriculumRoundSync(rawLang, levelNumber) || localRound;
+    } finally {
+      inflightCurriculumRequests.delete(cacheKey);
+    }
+  })();
+
+  inflightCurriculumRequests.set(cacheKey, requestPromise);
+  return requestPromise;
 }
 
 export async function syncAllContentToSupabase(
