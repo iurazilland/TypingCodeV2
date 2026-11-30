@@ -1909,8 +1909,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         setDbRound(loaded);
       }
     });
-    // Prefetch next level in background for 0ms transition on level clear
-    prefetchCurriculumRound(rawLang, levelNum + 1);
     return () => {
       mounted = false;
     };

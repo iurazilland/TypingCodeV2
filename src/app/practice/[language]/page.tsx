@@ -106,11 +106,10 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     return 1;
   }, [sections, userProgress]);
 
-  // Auto-scroll once to the next active level after localStorage progress loads & prefetch active level
+  // Auto-scroll once to the next active level after localStorage progress loads & prefetch only the 1 current active level
   useEffect(() => {
     if (!isProgressLoaded) return;
     prefetchCurriculumRound(rawLang, currentActiveLevel);
-    prefetchCurriculumRound(rawLang, currentActiveLevel + 1);
     if (hasAutoScrolledRef.current || !activeLevelRowRef.current) return;
     hasAutoScrolledRef.current = true;
     const rafId = requestAnimationFrame(() => {
@@ -417,13 +416,13 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   const rowContent = (
                     <div
                       ref={isCurrent ? activeLevelRowRef : undefined}
-                      onMouseEnter={() => {
-                        setHoveredLevelNum(level.levelNumber);
+                      onMouseEnter={() => setHoveredLevelNum(level.levelNumber)}
+                      onMouseLeave={() => setHoveredLevelNum(null)}
+                      onPointerDown={() => {
                         if (!isLocked) {
                           prefetchCurriculumRound(rawLang, level.levelNumber);
                         }
                       }}
-                      onMouseLeave={() => setHoveredLevelNum(null)}
                       style={{
                         padding: '16px 24px',
                         display: 'flex',
