@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useContext } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -31,7 +31,8 @@ import { useAuth } from '@/lib/AuthContext';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import SpotlightTour from '@/components/practice/SpotlightTour';
 import { getPracticeRound } from '@/lib/practiceData';
-import { PracticeQuestion } from '@/lib/practiceTypes';
+import { fetchCurriculumRoundFromDb } from '@/lib/contentDb';
+import { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
 import { executeCode } from '@/lib/runner';
 import { CanvasBlockItem } from '@/components/practice/CanvasBlockItem';
 import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, getBlockInputWidth } from '@/lib/blockGeometry';
@@ -59,6 +60,11 @@ import {
   GhostMethodBlock,
   GhostCShapeBlock,
 } from '@/components/practice/BlockPuzzleShapes';
+import {
+  ProblemStudioContext,
+  getProblemCategoryLabel,
+  getProblemDifficultyLabel,
+} from '@/data/problemsBank';
 
 interface PracticePageProps {
   params: {
@@ -1624,12 +1630,13 @@ function QuizCodeCanvas({ code }: { code: string }) {
     if (!ctx) return;
 
     const lines = (code || '').split('\n');
-    const lineHeight = 34;
-    const padY = 16;
-    const gutterWidth = 50;
-    const codeStartX = 70;
-    const fontStr = '600 19px "JetBrains Mono", Consolas, "Courier New", monospace';
-    const lineNumFontStr = '700 13.5px "JetBrains Mono", Consolas, "Courier New", monospace';
+    const lineHeight = 38;
+    const padTop = 18;
+    const padBottom = 12;
+    const gutterWidth = 57;
+    const codeStartX = 77;
+    const fontStr = '500 20px "JetBrains Mono", Consolas, "Courier New", monospace';
+    const lineNumFontStr = '600 14px "JetBrains Mono", Consolas, "Courier New", monospace';
 
     ctx.font = fontStr;
     let maxLineWidth = 0;
@@ -1639,7 +1646,7 @@ function QuizCodeCanvas({ code }: { code: string }) {
     }
 
     const logicalWidth = Math.max(680, Math.ceil(codeStartX + maxLineWidth + 28));
-    const logicalHeight = Math.max(68, lines.length * lineHeight + padY * 2);
+    const logicalHeight = Math.max(68, lines.length * lineHeight + padTop + padBottom);
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
 
     canvas.width = logicalWidth * dpr;
@@ -1651,11 +1658,11 @@ function QuizCodeCanvas({ code }: { code: string }) {
     ctx.clearRect(0, 0, logicalWidth, logicalHeight);
 
     lines.forEach((codeLine, lIdx) => {
-      const rowTop = padY + lIdx * lineHeight;
+      const rowTop = padTop + lIdx * lineHeight;
       const rowCenterY = rowTop + lineHeight / 2;
 
-      // Gutter vertical divider line
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      // Gutter vertical divider line (aligned with TypingStage gutter)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(gutterWidth, rowTop);
@@ -1664,7 +1671,7 @@ function QuizCodeCanvas({ code }: { code: string }) {
 
       // Line number (01, 02, ...)
       ctx.font = lineNumFontStr;
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#475569';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(lIdx + 1).padStart(2, '0'), gutterWidth - 14, rowCenterY);
@@ -1810,9 +1817,20 @@ export default function PracticePage(props: PracticePageProps) {
 }
 
 function PracticePageInner({ params, searchParams }: PracticePageProps) {
+  const problemStudio = useContext(ProblemStudioContext);
   const { language } = useLanguage();
   const isEn = language === 'en';
   const isLocalServer = useIsLocalServer();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    document.body.dataset.studioActive = '1';
+    window.dispatchEvent(new CustomEvent('typingcode-studio-mode'));
+    return () => {
+      delete document.body.dataset.studioActive;
+      window.dispatchEvent(new CustomEvent('typingcode-studio-mode'));
+    };
+  }, []);
   const { user, isLoading: isAuthLoading } = useAuth();
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
   const [isTourHovering, setIsTourHovering] = useState<boolean>(false);
@@ -1825,7 +1843,68 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const langKey = (rawLang.startsWith('python') || rawLang.startsWith('py-') || rawLang.startsWith('py_')) ? 'python' : rawLang;
   const levelNum = parseInt(params.level || '1', 10);
 
-  const round = getPracticeRound(rawLang, levelNum);
+  const problemRound = useMemo(() => {
+    if (!problemStudio) return null;
+    const p = problemStudio.problem;
+    const sample = p.testCases[0];
+    const descEn = p.description_en || p.description;
+    const inEn = p.inputDesc_en || p.inputDesc;
+    const outEn = p.outputDesc_en || p.outputDesc;
+    const q: PracticeQuestion = {
+      id: p.id,
+      step: 1,
+      type: 'block',
+      kind: 'standard',
+      prompt_ko: p.description,
+      prompt_en: descEn,
+      hint_ko: `[문제 설명]\n${p.description}\n\n[입력 조건]\n${p.inputDesc}\n\n[출력 조건]\n${p.outputDesc}${sample
+        ? `\n\n[예제 입력 1]\n${sample.input}\n\n[예제 출력 1]\n${sample.output}`
+        : ''
+        }`,
+      hint_en: `[Problem Description]\n${descEn}\n\n[Input Format]\n${inEn}\n\n[Output Format]\n${outEn}${sample
+        ? `\n\n[Sample Input 1]\n${sample.input}\n\n[Sample Output 1]\n${sample.output}`
+        : ''
+        }`,
+      targetCode: '',
+      templateCode: '',
+      expectedOutput: p.testCases[0]?.output || '',
+      testCases: p.testCases.map((tc) => ({
+        input: tc.input,
+        expectedOutput: tc.output,
+      })),
+    };
+    return {
+      id: `problem-studio-${p.id}`,
+      level: 113,
+      language: 'python' as const,
+      title_ko: p.title,
+      title_en: p.title_en || p.title,
+      description_ko: p.description,
+      description_en: descEn,
+      questions: [q],
+      unlockedBlocks: [
+        'print', 'input', 'range', 'map', 'sorted', 'type', 'math', 'iter', 'method', 'open', 'def', 'class',
+        'if', 'for_range', 'for_in', 'while', 'break', 'continue', 'try', 'raise', 'variable', 'comment'
+      ],
+    };
+  }, [problemStudio]);
+
+  const [dbRound, setDbRound] = useState<PracticeRound | null>(null);
+
+  useEffect(() => {
+    if (problemStudio) return;
+    let mounted = true;
+    fetchCurriculumRoundFromDb(rawLang, levelNum).then((loaded) => {
+      if (mounted && loaded && loaded.questions.length > 0) {
+        setDbRound(loaded);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [problemStudio, rawLang, levelNum]);
+
+  const round = problemRound || dbRound || getPracticeRound(rawLang, levelNum);
 
   // Unlocked blocks for this round/level
   const unlockedBlocks = useMemo<string[]>(() => {
@@ -1889,7 +1968,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [activeInputHelp, setActiveInputHelp] = useState<{ blockId: string; funcType: string } | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || problemStudio) return;
     const docEl = document.documentElement;
 
     const applyDomBlurSync = (blurred: boolean) => {
@@ -2096,7 +2175,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const handleUserCodeChange = useCallback((c: string) => {
     setUserCode(c);
     setIsErrorShown(false);
-  }, []);
+    if (problemStudio?.onDraftChange) {
+      problemStudio.onDraftChange(problemStudio.problem.id, c);
+    }
+  }, [problemStudio]);
 
   // Execution Mode & Step Debugging States
   const [execMode, setExecMode] = useState<'normal' | 'debug'>('debug');
@@ -2275,7 +2357,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   const totalQuestions = round.questions.length;
   const currentQuestion: PracticeQuestion = round.questions[currentStepIndex] || round.questions[0];
-  const hasInputExample = Boolean(currentQuestion.testCases?.[0]?.input);
+  const hasInputExample = !problemStudio && Boolean(currentQuestion.testCases?.[0]?.input);
   const [showVerdictBadge, setShowVerdictBadge] = useState<boolean>(false);
 
   useEffect(() => {
@@ -2290,8 +2372,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }, 1800);
     return () => clearTimeout(timer);
   }, [isSuccess, isErrorShown, hasInputExample]);
+  const [problemSolveMode, setProblemSolveMode] = useState<'block' | 'typing'>('typing');
   const isQuiz = currentQuestion.type === 'quiz' || currentQuestion.kind === 'predict_output';
-  const mode: 'block' | 'typing' = currentQuestion.type === 'typing' || isQuiz ? 'typing' : 'block';
+  const mode: 'block' | 'typing' = problemStudio
+    ? problemSolveMode
+    : currentQuestion.type === 'typing' || isQuiz
+      ? 'typing'
+      : 'block';
   const progressPercent = Math.round(((currentStepIndex + 1) / totalQuestions) * 100);
 
   // Scratch-style downstream shifted blocks to open up preview space for ghost block
@@ -2312,8 +2399,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   // Record the user's current studying track and level when entering this level
   useEffect(() => {
+    if (problemStudio) return;
     void saveCurrentLearningPosition(langKey, levelNum);
-  }, [langKey, levelNum]);
+  }, [langKey, levelNum, problemStudio]);
 
   // Reset/sync on step change: Always start with the Start Block on canvas
   useEffect(() => {
@@ -2355,7 +2443,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }, 40);
       return () => clearTimeout(focusTimer);
     }
-  }, [currentStepIndex, round.id, mode]);
+  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, mode]);
 
   // Keep connected stacks seamlessly aligned without gaps or overlaps
   useEffect(() => {
@@ -3239,6 +3327,25 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       return false;
     }
 
+    // Problem Studio Mode: validate all hidden judge testCases against blocks or typed code
+    if (problemStudio) {
+      const extraCases = problemStudio.problem.testCases.slice(1);
+      if (extraCases.length > 0) {
+        const activeBlocks = !isTyping ? getOrderedCanvasBlocks(canvasBlocks) : [];
+        for (const tc of extraCases) {
+          const res = !isTyping
+            ? evaluateBlocksLocally(activeBlocks, tc.input)
+            : evaluatePythonLocally(userCodeStr, tc.input);
+          const out = (res.stdout || '').trim();
+          const exp = tc.output.trim();
+          if (!res.success || res.stderr || out !== exp) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
     // 2. Expected variable verification (if question specifies expectedVariables)
     if (question.expectedVariables && runtimeScope) {
       for (const [varName, expectedVal] of Object.entries(question.expectedVariables)) {
@@ -3646,6 +3753,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setIsErrorShown(false);
     setSessionMaxStep((prev) => Math.max(prev, solvedIdx + 1));
 
+    if (problemStudio) {
+      problemStudio.onSolved(problemStudio.problem.id, getAssembledCode().trim());
+      return;
+    }
+
     if (solvedIdx >= totalQuestions - 1) {
       setIsLevelAlreadyCleared(true);
       setIsForcedReviewRun(false);
@@ -3675,6 +3787,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     const stepIdxAtRun = currentStepIndex;
     const penalizeHeartOnError = () => {
+      if (problemStudio) return;
       // Block mode is a guided learning stage: do not deduct hearts on errors or wrong outputs
       if (mode !== 'typing') return;
       // Cap heart deduction to at most 1 heart per question (step) in a round run
@@ -3870,9 +3983,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           setIsErrorShown(true);
           return;
         } else if (!passed && !isErr && expectedOut && actualOut.trim() === expectedOut) {
-          const structMsg = isEn
-            ? '\n\n⚠️ Output matches, but required variables, operators, or syntax from the prompt were not used.'
-            : '\n\n⚠️ 출력 결과는 같지만 문제에서 요구한 변수·연산자·문법을 사용하지 않았습니다. 지시문을 확인해주세요.';
+          const structMsg = problemStudio
+            ? isEn
+              ? '\n\n⚠️ Sample output matched, but a hidden judge test case failed. Check edge cases and input constraints!'
+              : '\n\n⚠️ 예제 출력은 일치하지만 다른 채점 테스트케이스(경계값/히든 케이스)에서 오답이 발생했습니다. 모든 입력 조건에서 동작하도록 로직을 확인해주세요.'
+            : isEn
+              ? '\n\n⚠️ Output matches, but required variables, operators, or syntax from the prompt were not used.'
+              : '\n\n⚠️ 출력 결과는 같지만 문제에서 요구한 변수·연산자·문법을 사용하지 않았습니다. 지시문을 확인해주세요.';
           setTerminalOutput((displayOut || '') + structMsg);
         }
 
@@ -4102,6 +4219,90 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         setExecutingLineIndex(null);
         setHighlightedMemoryKeys(new Set());
       }
+    }
+  };
+
+  // Automatic Multi-TestCase Judge Submission (triggered by Submit button next to main.py tab)
+  const handleJudgeSubmit = () => {
+    if (!problemStudio || isExecuting || isDebugging) return;
+    cancelPendingTerminalInput();
+
+    const codeToRun = getAssembledCode().trim();
+    if (!codeToRun) {
+      setTerminalOutput(
+        isEn
+          ? '⚠️ Please write your solution code before submitting.'
+          : '⚠️ 제출할 풀이 코드를 먼저 작성해주세요.'
+      );
+      setIsSuccess(false);
+      setIsErrorShown(true);
+      return;
+    }
+
+    const cases = problemStudio.problem.testCases;
+    const activeBlocks = mode !== 'typing' ? getOrderedCanvasBlocks(canvasBlocks) : [];
+    const verdictLines: string[] = [];
+    let allPassed = true;
+    let firstActualOut = '';
+    let firstStderr = '';
+
+    cases.forEach((tc, idx) => {
+      const res =
+        mode !== 'typing'
+          ? evaluateBlocksLocally(activeBlocks, tc.input)
+          : evaluatePythonLocally(codeToRun, tc.input);
+      if (idx === 0 && res.scope) {
+        setRuntimeMemory(res.scope);
+      }
+      const actual = (res.stdout || '').trim();
+      const expected = tc.output.trim();
+      const passed = res.success && !res.stderr && actual === expected;
+
+      if (idx === 0) {
+        firstActualOut = actual;
+      }
+      if (!passed && !firstStderr && res.stderr) {
+        firstStderr = res.stderr.trim();
+      }
+      if (!passed) {
+        allPassed = false;
+      }
+
+      const label =
+        idx === 0
+          ? isEn
+            ? 'Case #1 (Sample)'
+            : '테스트케이스 #1 (예제)'
+          : isEn
+            ? `Case #${idx + 1} (Hidden ${idx})`
+            : `테스트케이스 #${idx + 1} (히든 ${idx})`;
+      const status = passed
+        ? isEn
+          ? '✅ PASS'
+          : '✅ 통과'
+        : isEn
+          ? '❌ FAIL'
+          : '❌ 실패';
+      verdictLines.push(`${label}: ${status}`);
+    });
+
+    const summaryOut = [
+      firstActualOut ? `${firstActualOut}\n` : '',
+      firstStderr ? `${firstStderr}\n` : '',
+      isEn ? '─── Judge Result ───' : '─── 채점 결과 ───',
+      ...verdictLines,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    setTerminalOutput(summaryOut);
+
+    if (allPassed) {
+      markStepSolved(currentStepIndex);
+      setIsErrorShown(false);
+    } else {
+      setIsSuccess(false);
+      setIsErrorShown(true);
     }
   };
 
@@ -6885,59 +7086,157 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }}>
         {/* Left: Exit & Title */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link
-            href={`/practice/${rawLang}`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              textDecoration: 'none',
-            }}
-          >
-            <ArrowLeft size={15} />
-            <span>{isEn ? 'Exit' : '나가기'}</span>
-          </Link>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{
-              padding: '3px 8px',
-              borderRadius: '6px',
-              background: '#0284c7',
-              color: '#ffffff',
-              fontSize: '0.72rem',
-              fontWeight: 800,
-              textTransform: 'uppercase',
-              letterSpacing: '0.02em',
-            }}>
-              {rawLang.startsWith('python') || round.language === 'python' ? 'PYTHON BASIC' : round.language.toUpperCase()}
-            </span>
-            <span
+          {problemStudio ? (
+            <button
+              type="button"
+              onClick={problemStudio.onBackToList}
               style={{
-                padding: '3px 8px',
-                borderRadius: '6px',
-                background: 'rgba(56, 189, 248, 0.16)',
-                border: '1px solid rgba(56, 189, 248, 0.45)',
-                color: '#38bdf8',
-                fontSize: '0.76rem',
-                fontWeight: 900,
-                fontFamily: 'var(--font-mono)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                color: '#cbd5e1',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
               }}
             >
-              Lv.{levelNum}
-            </span>
-            <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#f8fafc' }}>
-              {(isEn ? (round.title_en || round.title_ko) : round.title_ko).replace(
-                /^(?:레벨|Level|Lv\.?)\s*\d+\s*[:·\-]\s*/i,
-                ''
-              )}
-            </span>
+              <ArrowLeft size={15} />
+              <span>{isEn ? 'Problem List' : '문제 목록'}</span>
+            </button>
+          ) : (
+            <Link
+              href={`/practice/${rawLang}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                color: '#cbd5e1',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <ArrowLeft size={15} />
+              <span>{isEn ? 'Exit' : '나가기'}</span>
+            </Link>
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {problemStudio ? (
+              <>
+                <span
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(56, 189, 248, 0.16)',
+                    border: '1px solid rgba(56, 189, 248, 0.45)',
+                    color: '#38bdf8',
+                    fontSize: '0.76rem',
+                    fontWeight: 900,
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  #{problemStudio.problem.id >= 1000 ? problemStudio.problem.id : 1000 + problemStudio.problem.id}
+                </span>
+                <span
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    background: `${problemStudio.problem.diffColor}28`,
+                    border: `1px solid ${problemStudio.problem.diffColor}66`,
+                    color: '#f8fafc',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  {getProblemDifficultyLabel(problemStudio.problem.difficulty, isEn)}
+                </span>
+                <span
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    color: '#cbd5e1',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {getProblemCategoryLabel(problemStudio.problem.category, isEn)}
+                </span>
+                <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#f8fafc' }}>
+                  {isEn
+                    ? problemStudio.problem.title_en || problemStudio.problem.title
+                    : problemStudio.problem.title}
+                </span>
+                {(problemStudio.isSolved || isSuccess) && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '2px 9px',
+                      borderRadius: '6px',
+                      background: 'rgba(16, 185, 129, 0.2)',
+                      border: '1px solid rgba(16, 185, 129, 0.45)',
+                      color: '#34d399',
+                      fontSize: '0.73rem',
+                      fontWeight: 800,
+                    }}
+                  >
+                    <CheckCircle2 size={13} color="#10b981" />
+                    <span>{isEn ? 'Solved (+100 PT)' : '해결 완료 (+100 PT)'}</span>
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                <span style={{
+                  padding: '3px 8px',
+                  borderRadius: '6px',
+                  background: '#0284c7',
+                  color: '#ffffff',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.02em',
+                }}>
+                  {rawLang.startsWith('python') || round.language === 'python'
+                    ? isEn
+                      ? 'PYTHON BASIC'
+                      : '파이썬 베이직'
+                    : round.language.toUpperCase()}
+                </span>
+                <span
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(56, 189, 248, 0.16)',
+                    border: '1px solid rgba(56, 189, 248, 0.45)',
+                    color: '#38bdf8',
+                    fontSize: '0.76rem',
+                    fontWeight: 900,
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  {isEn ? `Lv.${levelNum}` : `${levelNum}단계`}
+                </span>
+                <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#f8fafc' }}>
+                  {(isEn ? (round.title_en || round.title_ko) : round.title_ko).replace(
+                    /^(?:레벨|Level|Lv\.?)\s*\d+\s*[:·\-]\s*/i,
+                    ''
+                  )}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
@@ -6981,107 +7280,181 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             <span>{isEn ? 'UI Guide' : '화면 가이드'}</span>
           </button>
 
-          <div
-            id="tour-step-nav"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              padding: '3px 6px',
-              borderRadius: '8px',
-              background: 'rgba(15, 23, 42, 0.75)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
-              gap: '6px',
-            }}
-          >
-            {/* Prev Step Button */}
-            <button
-              onClick={handlePrevStep}
-              disabled={currentStepIndex <= 0 || (!isLocalServer && (hearts <= 0 || isGameOver))}
-              title={
-                currentStepIndex > 0
-                  ? (isEn ? 'Previous Problem' : '이전 문제')
-                  : (isEn ? 'This is the first problem' : '첫 번째 문제입니다')
-              }
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '6px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: currentStepIndex > 0 ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
-                border: 'none',
-                color: currentStepIndex > 0 ? '#cbd5e1' : 'rgba(255, 255, 255, 0.2)',
-                cursor: currentStepIndex > 0 ? 'pointer' : 'not-allowed',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <ChevronLeft size={16} />
-            </button>
-
-            {/* Current Step / Total Count */}
+          {problemStudio ? (
+            /* Problem Studio: [Block Mode | Typing Mode] Toggle Switch right next to UI Guide */
             <div
               style={{
-                padding: '0 8px',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
-                fontFamily: 'var(--font-mono), monospace',
-                fontSize: '0.84rem',
-                userSelect: 'none',
+                background: 'rgba(15, 23, 42, 0.75)',
+                padding: '3px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
+                flexShrink: 0,
               }}
             >
-              <span style={{ fontWeight: 800, color: '#38bdf8' }}>
-                {String(currentStepIndex + 1).padStart(2, '0')}
-              </span>
-              <span style={{ color: '#475569', fontWeight: 600 }}>/</span>
-              <span style={{ color: '#94a3b8', fontWeight: 600 }}>
-                {String(totalQuestions).padStart(2, '0')}
-              </span>
-            </div>
+              <button
+                type="button"
+                onClick={() => setProblemSolveMode('block')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 11px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  background:
+                    problemSolveMode === 'block'
+                      ? 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)'
+                      : 'transparent',
+                  color: problemSolveMode === 'block' ? '#ffffff' : '#94a3b8',
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  boxShadow:
+                    problemSolveMode === 'block'
+                      ? '0 2px 8px rgba(37, 99, 235, 0.45)'
+                      : 'none',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <Box size={13} />
+                <span>{isEn ? 'Block' : '블록'}</span>
+              </button>
 
-            {/* Next Step Button */}
-            <button
-              onClick={handleNextStep}
-              disabled={currentStepIndex >= totalQuestions - 1 || !isStepUnlocked(currentStepIndex + 1)}
-              title={
-                currentStepIndex >= totalQuestions - 1
-                  ? (isEn ? 'This is the last problem' : '마지막 문제입니다')
-                  : !isStepUnlocked(currentStepIndex + 1)
-                    ? (isEn ? 'Complete current problem to advance' : '현재 문제를 완료해야 다음 문제로 이동할 수 있습니다')
-                    : (isEn ? 'Next Problem' : '다음 문제')
-              }
+              <button
+                type="button"
+                onClick={() => setProblemSolveMode('typing')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 11px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  background:
+                    problemSolveMode === 'typing'
+                      ? 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)'
+                      : 'transparent',
+                  color: problemSolveMode === 'typing' ? '#ffffff' : '#94a3b8',
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  boxShadow:
+                    problemSolveMode === 'typing'
+                      ? '0 2px 8px rgba(37, 99, 235, 0.45)'
+                      : 'none',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <Code size={13} />
+                <span>{isEn ? 'Typing' : '타이핑'}</span>
+              </button>
+            </div>
+          ) : (
+            <div
+              id="tour-step-nav"
               style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '6px',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                background:
-                  currentStepIndex < totalQuestions - 1 && isStepUnlocked(currentStepIndex + 1)
-                    ? 'rgba(255, 255, 255, 0.06)'
-                    : 'transparent',
-                border: 'none',
-                color:
-                  currentStepIndex < totalQuestions - 1 && isStepUnlocked(currentStepIndex + 1)
-                    ? '#cbd5e1'
-                    : 'rgba(255, 255, 255, 0.2)',
-                cursor:
-                  currentStepIndex < totalQuestions - 1 && isStepUnlocked(currentStepIndex + 1)
-                    ? 'pointer'
-                    : 'not-allowed',
-                transition: 'all 0.15s ease',
+                padding: '3px 6px',
+                borderRadius: '8px',
+                background: 'rgba(15, 23, 42, 0.75)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
+                gap: '6px',
               }}
             >
-              {currentStepIndex < totalQuestions - 1 && !isStepUnlocked(currentStepIndex + 1) ? (
-                <Lock size={13} color="#f43f5e" />
-              ) : (
-                <ChevronRight size={16} />
-              )}
-            </button>
-          </div>
+              {/* Prev Step Button */}
+              <button
+                onClick={handlePrevStep}
+                disabled={currentStepIndex <= 0 || (!isLocalServer && (hearts <= 0 || isGameOver))}
+                title={
+                  currentStepIndex > 0
+                    ? (isEn ? 'Previous Problem' : '이전 문제')
+                    : (isEn ? 'This is the first problem' : '첫 번째 문제입니다')
+                }
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: currentStepIndex > 0 ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
+                  border: 'none',
+                  color: currentStepIndex > 0 ? '#cbd5e1' : 'rgba(255, 255, 255, 0.2)',
+                  cursor: currentStepIndex > 0 ? 'pointer' : 'not-allowed',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              {/* Current Step / Total Count */}
+              <div
+                style={{
+                  padding: '0 8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontFamily: 'var(--font-mono), monospace',
+                  fontSize: '0.84rem',
+                  userSelect: 'none',
+                }}
+              >
+                <span style={{ fontWeight: 800, color: '#38bdf8' }}>
+                  {String(currentStepIndex + 1).padStart(2, '0')}
+                </span>
+                <span style={{ color: '#475569', fontWeight: 600 }}>/</span>
+                <span style={{ color: '#94a3b8', fontWeight: 600 }}>
+                  {String(totalQuestions).padStart(2, '0')}
+                </span>
+              </div>
+
+              {/* Next Step Button */}
+              <button
+                onClick={handleNextStep}
+                disabled={currentStepIndex >= totalQuestions - 1 || !isStepUnlocked(currentStepIndex + 1)}
+                title={
+                  currentStepIndex >= totalQuestions - 1
+                    ? (isEn ? 'This is the last problem' : '마지막 문제입니다')
+                    : !isStepUnlocked(currentStepIndex + 1)
+                      ? (isEn ? 'Complete current problem to advance' : '현재 문제를 완료해야 다음 문제로 이동할 수 있습니다')
+                      : (isEn ? 'Next Problem' : '다음 문제')
+                }
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background:
+                    currentStepIndex < totalQuestions - 1 && isStepUnlocked(currentStepIndex + 1)
+                      ? 'rgba(255, 255, 255, 0.06)'
+                      : 'transparent',
+                  border: 'none',
+                  color:
+                    currentStepIndex < totalQuestions - 1 && isStepUnlocked(currentStepIndex + 1)
+                      ? '#cbd5e1'
+                      : 'rgba(255, 255, 255, 0.2)',
+                  cursor:
+                    currentStepIndex < totalQuestions - 1 && isStepUnlocked(currentStepIndex + 1)
+                      ? 'pointer'
+                      : 'not-allowed',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {currentStepIndex < totalQuestions - 1 && !isStepUnlocked(currentStepIndex + 1) ? (
+                  <Lock size={13} color="#f43f5e" />
+                ) : (
+                  <ChevronRight size={16} />
+                )}
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -7325,7 +7698,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     }}
                   >
                     <CheckCircle2 size={13} color="#10b981" />
-                    <span>정답 (Passed)</span>
+                    <span>{isEn ? 'Passed' : '정답'}</span>
                   </span>
                 )}
                 {isErrorShown && (!hasInputExample || showVerdictBadge) && (
@@ -7347,7 +7720,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     }}
                   >
                     <AlertCircle size={13} color="#ef4444" />
-                    <span>오답 (Failed)</span>
+                    <span>{isEn ? 'Failed' : '오답'}</span>
                   </span>
                 )}
                 {hasInputExample && !showVerdictBadge && (
@@ -7389,9 +7762,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 const isPredictQuiz =
                   currentQuestion.type === 'quiz' ||
                   currentQuestion.kind === 'predict_output';
-                const expectedPreview = !isPredictQuiz
-                  ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
-                  : '';
+                const expectedPreview =
+                  !isPredictQuiz && !problemStudio
+                    ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
+                    : '';
 
                 if (!isWaitingForInput) {
                   if (!terminalOutput) {
@@ -8261,7 +8635,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           <div
             id="tour-col-mission"
             style={{
-              padding: '12px 20px',
+              padding: problemStudio ? '18px 24px' : '12px 20px',
               background: '#22304a',
               borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
               display: 'flex',
@@ -8270,128 +8644,130 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               flexShrink: 0,
               zIndex: 30,
             }}>
-            {/* Row 1: Gauge Bar (left to right) + 5 Large Hearts (far right) */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-              width: '100%',
-            }}>
-              {/* Continuous Progress Gauge Bar extending to just before hearts */}
-              <div
-                id="tour-progress-bar"
-                title={isEn ? `Progress: ${progressPercent}%` : `진행도: ${progressPercent}%`}
-                style={{
-                  flex: 1,
-                  height: '8px',
-                  borderRadius: '999px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.18)',
-                  overflow: 'hidden',
-                  boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.5)',
-                }}
-              >
+            {/* Row 1: Gauge Bar + Hearts (Practice Mode ONLY — hidden in Problem Studio to keep prompt bar thin) */}
+            {!problemStudio && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                width: '100%',
+              }}>
+                {/* Continuous Progress Gauge Bar extending to just before hearts */}
                 <div
+                  id="tour-progress-bar"
+                  title={isEn ? `Progress: ${progressPercent}%` : `진행도: ${progressPercent}%`}
                   style={{
-                    width: `${progressPercent}%`,
-                    height: '100%',
+                    flex: 1,
+                    height: '8px',
                     borderRadius: '999px',
-                    background: 'linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)',
-                    boxShadow: '0 0 10px rgba(56, 189, 248, 0.8)',
-                    transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                  }}
-                />
-              </div>
-
-              {/* Far Right: Prominent Duolingo-style Hearts Pill Badge */}
-              <div
-                id="tour-hearts-system"
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '4px 12px',
-                  borderRadius: '999px',
-                  background: isHeartShaking ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.08)',
-                  border: isHeartShaking ? '1.5px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.3)',
-                  boxShadow: isHeartShaking
-                    ? '0 0 20px rgba(239, 68, 68, 0.6), inset 0 0 10px rgba(239, 68, 68, 0.3)'
-                    : '0 0 10px rgba(239, 68, 68, 0.15)',
-                  animation: isHeartShaking ? 'heartLossShake 0.6s ease' : 'none',
-                  transition: 'background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
-                  flexShrink: 0,
-                }}
-                title={isEn ? `Remaining Hearts: ${hearts} / 5` : `남은 하트: ${hearts} / 5`}
-                suppressHydrationWarning
-              >
-                {/* Floating -1 Heart Popup when heart is lost */}
-                {isHeartShaking && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: '-20px',
-                      right: '12px',
-                      color: '#f87171',
-                      fontWeight: 900,
-                      fontSize: '0.85rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '2px',
-                      animation: 'floatUpFadeOut 0.8s ease forwards',
-                      pointerEvents: 'none',
-                      textShadow: '0 0 8px rgba(239, 68, 68, 0.8)',
-                    }}
-                  >
-                    -1 ❤️
-                  </span>
-                )}
-
-                {/* 5 Heart Icons */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  {[1, 2, 3, 4, 5].map((hIndex) => {
-                    const isFull = hIndex <= hearts;
-                    return (
-                      <Heart
-                        key={hIndex}
-                        size={18}
-                        fill={isFull ? '#ef4444' : 'transparent'}
-                        color={isFull ? '#ef4444' : 'rgba(255, 255, 255, 0.25)'}
-                        style={{
-                          filter: isFull ? 'drop-shadow(0 0 5px rgba(239, 68, 68, 0.7))' : 'none',
-                          transition: 'all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                          transform: isFull ? 'scale(1)' : 'scale(0.85)',
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Numeric Heart Counter */}
-                <span
-                  suppressHydrationWarning
-                  style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 900,
-                    fontFamily: 'var(--font-mono)',
-                    color: hearts <= 1 ? '#f87171' : '#fca5a5',
-                    marginLeft: '2px',
-                    letterSpacing: '0.02em',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    overflow: 'hidden',
+                    boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.5)',
                   }}
                 >
-                  {hearts}/5
-                </span>
+                  <div
+                    style={{
+                      width: `${progressPercent}%`,
+                      height: '100%',
+                      borderRadius: '999px',
+                      background: 'linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)',
+                      boxShadow: '0 0 10px rgba(56, 189, 248, 0.8)',
+                      transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                    }}
+                  />
+                </div>
+
+                {/* Far Right: Prominent Duolingo-style Hearts Pill Badge */}
+                <div
+                  id="tour-hearts-system"
+                  style={{
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '4px 12px',
+                    borderRadius: '999px',
+                    background: isHeartShaking ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.08)',
+                    border: isHeartShaking ? '1.5px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.3)',
+                    boxShadow: isHeartShaking
+                      ? '0 0 20px rgba(239, 68, 68, 0.6), inset 0 0 10px rgba(239, 68, 68, 0.3)'
+                      : '0 0 10px rgba(239, 68, 68, 0.15)',
+                    animation: isHeartShaking ? 'heartLossShake 0.6s ease' : 'none',
+                    transition: 'background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+                    flexShrink: 0,
+                  }}
+                  title={isEn ? `Remaining Hearts: ${hearts} / 5` : `남은 하트: ${hearts} / 5`}
+                  suppressHydrationWarning
+                >
+                  {/* Floating -1 Heart Popup when heart is lost */}
+                  {isHeartShaking && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '-20px',
+                        right: '12px',
+                        color: '#f87171',
+                        fontWeight: 900,
+                        fontSize: '0.85rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '2px',
+                        animation: 'floatUpFadeOut 0.8s ease forwards',
+                        pointerEvents: 'none',
+                        textShadow: '0 0 8px rgba(239, 68, 68, 0.8)',
+                      }}
+                    >
+                      -1 ❤️
+                    </span>
+                  )}
+
+                  {/* 5 Heart Icons */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    {[1, 2, 3, 4, 5].map((hIndex) => {
+                      const isFull = hIndex <= hearts;
+                      return (
+                        <Heart
+                          key={hIndex}
+                          size={18}
+                          fill={isFull ? '#ef4444' : 'transparent'}
+                          color={isFull ? '#ef4444' : 'rgba(255, 255, 255, 0.25)'}
+                          style={{
+                            filter: isFull ? 'drop-shadow(0 0 5px rgba(239, 68, 68, 0.7))' : 'none',
+                            transition: 'all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                            transform: isFull ? 'scale(1)' : 'scale(0.85)',
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  {/* Numeric Heart Counter */}
+                  <span
+                    suppressHydrationWarning
+                    style={{
+                      fontSize: '0.82rem',
+                      fontWeight: 900,
+                      fontFamily: 'var(--font-mono)',
+                      color: hearts <= 1 ? '#f87171' : '#fca5a5',
+                      marginLeft: '2px',
+                      letterSpacing: '0.02em',
+                    }}
+                  >
+                    {hearts}/5
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Row 2: Problem or Instructions + Help Button + Next Step Button */}
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '12px',
-              minHeight: '36px',
+              gap: '16px',
+              minHeight: problemStudio ? '62px' : '36px',
             }}>
               <span
                 id="tour-mission-prompt"
@@ -8404,7 +8780,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   color: '#ffffff',
                   letterSpacing: '0em',
                   wordSpacing: '0.05em',
-                  lineHeight: 1.35,
+                  lineHeight: problemStudio ? 1.52 : 1.35,
                   flex: '1 1 auto',
                   userSelect: 'none',
                 }}
@@ -8459,7 +8835,15 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     }}
                   >
                     <Lightbulb size={15} color={showHint ? '#fbbf24' : '#94a3b8'} />
-                    <span>{isEn ? 'Hint' : '도움말'}</span>
+                    <span>
+                      {problemStudio
+                        ? isEn
+                          ? 'Details & Sample'
+                          : '상세 · 입출력 예제'
+                        : isEn
+                          ? 'Hint'
+                          : '도움말'}
+                    </span>
                   </button>
 
                   {/* Floating Hint Popover: 8px top padding bridges hover area without pushing canvas */}
@@ -8475,7 +8859,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     >
                       <div
                         style={{
-                          width: '380px',
+                          width: problemStudio ? '440px' : '380px',
                           maxWidth: 'calc(100vw - 48px)',
                           padding: '14px 16px',
                           background: 'rgba(15, 23, 42, 0.97)',
@@ -8485,7 +8869,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           boxShadow: '0 16px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(245, 158, 11, 0.15)',
                           display: 'flex',
                           flexDirection: 'column',
-                          gap: '8px',
+                          gap: '10px',
                         }}
                       >
                         <div
@@ -8501,23 +8885,87 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           }}
                         >
                           <Lightbulb size={16} color="#fbbf24" />
-                          <span>{isEn ? 'Hint' : '도움말'}</span>
+                          <span>
+                            {problemStudio
+                              ? isEn
+                                ? 'Problem Details & Sample I/O'
+                                : '문제 상세 조건 및 입출력 예제'
+                              : isEn
+                                ? 'Hint'
+                                : '도움말'}
+                          </span>
                         </div>
 
-                        <div
-                          style={{
-                            color: '#fef3c7',
-                            fontFamily: 'var(--font-prompt)',
-                            fontSize: '0.85rem',
-                            letterSpacing: '0em',
-                            wordSpacing: '0.04em',
-                            lineHeight: 1.55,
-                            whiteSpace: 'pre-wrap',
-                            wordBreak: 'break-word',
-                          }}
-                        >
-                          {isEn ? (currentQuestion?.hint_en || currentQuestion?.hint_ko || 'No hint provided.') : (currentQuestion?.hint_ko || '제공된 힌트가 없습니다.')}
-                        </div>
+                        {problemStudio ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.55 }}>
+                            <div>
+                              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8', marginBottom: '3px' }}>
+                                {isEn ? 'Problem Description' : '문제 설명'}
+                              </div>
+                              <div style={{ color: '#f8fafc' }}>
+                                {isEn
+                                  ? problemStudio.problem.description_en || problemStudio.problem.description
+                                  : problemStudio.problem.description}
+                              </div>
+                            </div>
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '9px 11px', borderRadius: '8px', background: 'rgba(30, 41, 59, 0.75)', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                              <div>
+                                <strong style={{ color: '#38bdf8' }}>{isEn ? 'Input:' : '입력 조건:'}</strong>{' '}
+                                <span style={{ color: '#cbd5e1' }}>
+                                  {isEn
+                                    ? problemStudio.problem.inputDesc_en || problemStudio.problem.inputDesc
+                                    : problemStudio.problem.inputDesc}
+                                </span>
+                              </div>
+                              <div>
+                                <strong style={{ color: '#34d399' }}>{isEn ? 'Output:' : '출력 조건:'}</strong>{' '}
+                                <span style={{ color: '#cbd5e1' }}>
+                                  {isEn
+                                    ? problemStudio.problem.outputDesc_en || problemStudio.problem.outputDesc
+                                    : problemStudio.problem.outputDesc}
+                                </span>
+                              </div>
+                            </div>
+
+                            {problemStudio.problem.testCases[0] && (
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+                                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', marginBottom: '4px' }}>
+                                    {isEn ? 'Sample Input 1' : '예제 입력 1'}
+                                  </div>
+                                  <pre style={{ margin: 0, fontFamily: 'var(--font-mono), monospace', fontSize: '0.82rem', color: '#f8fafc', whiteSpace: 'pre-wrap' }}>
+                                    {problemStudio.problem.testCases[0].input}
+                                  </pre>
+                                </div>
+
+                                <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#34d399', marginBottom: '4px' }}>
+                                    {isEn ? 'Sample Output 1' : '예제 출력 1'}
+                                  </div>
+                                  <pre style={{ margin: 0, fontFamily: 'var(--font-mono), monospace', fontSize: '0.82rem', color: '#f8fafc', whiteSpace: 'pre-wrap' }}>
+                                    {problemStudio.problem.testCases[0].output}
+                                  </pre>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              color: '#fef3c7',
+                              fontFamily: 'var(--font-prompt)',
+                              fontSize: '0.85rem',
+                              letterSpacing: '0em',
+                              wordSpacing: '0.04em',
+                              lineHeight: 1.55,
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                            }}
+                          >
+                            {isEn ? (currentQuestion?.hint_en || currentQuestion?.hint_ko || 'No hint provided.') : (currentQuestion?.hint_ko || '제공된 힌트가 없습니다.')}
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
@@ -8630,6 +9078,37 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                  BLOCK MODE: Free Draggable Blocks with Auto-Expanding Input
                  ============================================================ */
               <>
+                {problemStudio && (
+                  <button
+                    type="button"
+                    disabled={isExecuting || isDebugging}
+                    onClick={handleJudgeSubmit}
+                    style={{
+                      position: 'absolute',
+                      top: '14px',
+                      right: '18px',
+                      zIndex: 40,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 16px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(56, 189, 248, 0.55)',
+                      background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                      color: '#ffffff',
+                      fontSize: '0.8rem',
+                      fontWeight: 800,
+                      cursor: isExecuting || isDebugging ? 'not-allowed' : 'pointer',
+                      opacity: isExecuting || isDebugging ? 0.65 : 1,
+                      boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)',
+                    }}
+                  >
+                    <CheckCircle2 size={14} />
+                    <span>{isEn ? 'Submit' : '제출'}</span>
+                  </button>
+                )}
+
                 <div className="capture-blur-target">
                   {canvasBlocks
                     .filter((block) => {
@@ -8785,7 +9264,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   flexDirection: 'column',
                   height: '100%',
                   background: '#1b263b',
-                  overflowY: 'auto',
+                  overflow: 'hidden',
                 }}
               >
                 {/* Header Tab */}
@@ -8850,171 +9329,170 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   </span>
                 </div>
 
-                {/* Main Content Container */}
+                {/* Scrollable Workspace: Code followed immediately by inline 4-choice selector */}
                 <div
                   style={{
-                    padding: '24px 28px',
+                    flex: '1 1 auto',
+                    overflowY: 'auto',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '22px',
-                    maxWidth: '760px',
+                    background: '#1b263b',
                   }}
                 >
-                  {/* Read-only Syntax Highlighted Code Card */}
+                  {/* 1. Authentic IDE Code Surface (height fits exact line count) */}
                   <div
                     style={{
-                      background: '#162033',
-                      border: '1px solid rgba(56, 189, 248, 0.28)',
-                      borderRadius: '12px',
-                      overflow: 'hidden',
-                      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
+                      flex: '0 0 auto',
+                      background: '#1b263b',
+                    }}
+                  >
+                    <QuizCodeCanvas code={currentQuestion.targetCode || ''} />
+                  </div>
+
+                  {/* 2. Inline Multiple-Choice Output Section right below the last line of code */}
+                  <div
+                    style={{
+                      flex: '0 0 auto',
+                      padding: '16px 28px 24px 77px',
+                      borderTop: '1px dashed rgba(255, 255, 255, 0.1)',
                     }}
                   >
                     <div
                       style={{
-                        padding: '8px 16px',
-                        background: '#22304a',
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        color: '#cbd5e1',
-                      }}
-                    >
-                      {isEn ? 'Python Code to Trace' : '실행할 파이썬 코드'}
-                    </div>
-                    <QuizCodeCanvas code={currentQuestion.targetCode || ''} />
-                  </div>
-
-                  {/* Multiple-Choice Output Cards */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#cbd5e1' }}>
-                      {isEn ? 'Select the exact terminal output:' : '위 코드를 실행했을 때 화면에 출력될 결과를 선택하세요:'}
-                    </div>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                        display: 'flex',
+                        flexDirection: 'column',
                         gap: '12px',
+                        maxWidth: '640px',
                       }}
                     >
-                      {(currentQuestion.choices || []).map((choiceText, cIdx) => {
-                        const isSelected = selectedChoiceIndex === cIdx;
-                        const isCorrectDone = isSuccess && cIdx === (currentQuestion.correctChoiceIndex ?? 0);
-                        return (
-                          <button
-                            key={cIdx}
-                            type="button"
-                            onClick={() => {
-                              if (!isSuccess) {
-                                setSelectedChoiceIndex(cIdx);
-                                setIsErrorShown(false);
-                              }
-                            }}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '12px',
-                              padding: '14px 16px',
-                              borderRadius: '10px',
-                              textAlign: 'left',
-                              cursor: isSuccess ? 'default' : 'pointer',
-                              background: isCorrectDone
-                                ? 'rgba(16, 185, 129, 0.18)'
-                                : isSelected
-                                  ? 'rgba(56, 189, 248, 0.2)'
-                                  : '#22304a',
-                              border: isCorrectDone
-                                ? '2px solid #10b981'
-                                : isSelected
-                                  ? '2px solid #38bdf8'
-                                  : '1.5px solid rgba(255, 255, 255, 0.16)',
-                              boxShadow: isSelected ? '0 0 16px rgba(56, 189, 248, 0.22)' : '0 4px 12px rgba(15, 23, 42, 0.25)',
-                              transition: 'all 0.15s ease',
-                            }}
-                          >
-                            <span
+                      {/* Multiple-Choice Output Cards */}
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                          gap: '10px',
+                        }}
+                      >
+                        {(currentQuestion.choices || []).map((choiceText, cIdx) => {
+                          const isSelected = selectedChoiceIndex === cIdx;
+                          const isCorrectDone = isSuccess && cIdx === (currentQuestion.correctChoiceIndex ?? 0);
+                          return (
+                            <button
+                              key={cIdx}
+                              type="button"
+                              onClick={() => {
+                                if (!isSuccess) {
+                                  setSelectedChoiceIndex(cIdx);
+                                  setIsErrorShown(false);
+                                }
+                              }}
                               style={{
-                                width: '24px',
-                                height: '24px',
-                                minWidth: '24px',
-                                borderRadius: '6px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '0.8rem',
-                                fontWeight: 900,
-                                fontFamily: 'var(--font-mono)',
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '10px',
+                                padding: '11px 14px',
+                                borderRadius: '10px',
+                                textAlign: 'left',
+                                cursor: isSuccess ? 'default' : 'pointer',
+                                boxSizing: 'border-box',
                                 background: isCorrectDone
-                                  ? '#10b981'
+                                  ? 'rgba(16, 185, 129, 0.18)'
                                   : isSelected
-                                    ? '#38bdf8'
-                                    : 'rgba(255, 255, 255, 0.12)',
-                                color: isCorrectDone || isSelected ? '#0f172a' : '#cbd5e1',
+                                    ? 'rgba(56, 189, 248, 0.2)'
+                                    : '#22304a',
+                                border: isCorrectDone
+                                  ? '2px solid #10b981'
+                                  : isSelected
+                                    ? '2px solid #38bdf8'
+                                    : '2px solid rgba(255, 255, 255, 0.14)',
+                                boxShadow: isSelected ? '0 0 14px rgba(56, 189, 248, 0.2)' : '0 3px 10px rgba(15, 23, 42, 0.22)',
+                                transition: 'background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease',
                               }}
                             >
-                              {cIdx + 1}
-                            </span>
-                            <pre
-                              style={{
-                                margin: 0,
-                                fontFamily: 'var(--font-mono), monospace',
-                                fontSize: '1.02rem',
-                                lineHeight: 1.55,
-                                color: '#f8fafc',
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word',
-                              }}
-                            >
-                              {choiceText}
-                            </pre>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                              <span
+                                style={{
+                                  width: '22px',
+                                  height: '22px',
+                                  minWidth: '22px',
+                                  borderRadius: '6px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 900,
+                                  fontFamily: 'var(--font-mono)',
+                                  background: isCorrectDone
+                                    ? '#10b981'
+                                    : isSelected
+                                      ? '#38bdf8'
+                                      : 'rgba(255, 255, 255, 0.12)',
+                                  color: isCorrectDone || isSelected ? '#0f172a' : '#cbd5e1',
+                                }}
+                              >
+                                {cIdx + 1}
+                              </span>
+                              <pre
+                                style={{
+                                  margin: 0,
+                                  fontFamily: 'var(--font-mono), monospace',
+                                  fontSize: '0.96rem',
+                                  lineHeight: 1.5,
+                                  color: '#f8fafc',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                }}
+                              >
+                                {choiceText}
+                              </pre>
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                  {/* Check Answer Button */}
-                  <div>
-                    <button
-                      type="button"
-                      disabled={selectedChoiceIndex === null || isSuccess}
-                      onClick={handleExecuteManual}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        padding: '11px 24px',
-                        borderRadius: '9px',
-                        border: 'none',
-                        fontWeight: 800,
-                        fontSize: '0.92rem',
-                        cursor: selectedChoiceIndex === null || isSuccess ? 'not-allowed' : 'pointer',
-                        background:
-                          selectedChoiceIndex === null
-                            ? 'rgba(255, 255, 255, 0.08)'
-                            : isSuccess
-                              ? '#10b981'
-                              : 'linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%)',
-                        color: selectedChoiceIndex === null ? '#64748b' : '#ffffff',
-                        boxShadow:
-                          selectedChoiceIndex !== null && !isSuccess
-                            ? '0 4px 16px rgba(56, 189, 248, 0.35)'
-                            : 'none',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      <CheckCircle2 size={17} />
-                      <span>
-                        {isSuccess
-                          ? isEn
-                            ? 'Correct!'
-                            : '정답입니다!'
-                          : isEn
-                            ? 'Check Answer'
-                            : '정답 확인'}
-                      </span>
-                    </button>
+                      {/* Check Answer Button */}
+                      <div>
+                        <button
+                          type="button"
+                          disabled={selectedChoiceIndex === null || isSuccess}
+                          onClick={handleExecuteManual}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px',
+                            padding: '9px 20px',
+                            borderRadius: '9px',
+                            border: 'none',
+                            fontWeight: 800,
+                            fontSize: '0.88rem',
+                            cursor: selectedChoiceIndex === null || isSuccess ? 'not-allowed' : 'pointer',
+                            background:
+                              selectedChoiceIndex === null
+                                ? 'rgba(255, 255, 255, 0.08)'
+                                : isSuccess
+                                  ? '#10b981'
+                                  : 'linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%)',
+                            color: selectedChoiceIndex === null ? '#64748b' : '#ffffff',
+                            boxShadow:
+                              selectedChoiceIndex !== null && !isSuccess
+                                ? '0 4px 16px rgba(56, 189, 248, 0.35)'
+                                : 'none',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          <CheckCircle2 size={16} />
+                          <span>
+                            {isSuccess
+                              ? isEn
+                                ? 'Correct!'
+                                : '정답입니다!'
+                              : isEn
+                                ? 'Check Answer'
+                                : '정답 확인'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -9023,9 +9501,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                  TYPING MODE: Interactive Fill-in-the-Blank Code & Virtual Keyboard
                  ============================================================ */
               <TypingStage
-                question={currentQuestion}
+                question={
+                  problemStudio
+                    ? { ...currentQuestion, targetCode: '', templateCode: '' }
+                    : currentQuestion
+                }
+                initialCode={problemStudio?.initialCode}
+                hideVirtualKeyboard={Boolean(problemStudio)}
                 onCodeChange={handleUserCodeChange}
                 onSubmit={handleExecuteManual}
+                onJudgeSubmit={problemStudio ? handleJudgeSubmit : undefined}
                 isSuccess={isSuccess}
                 isExecuting={isExecuting || isDebugging}
                 isDebugging={isDebugging}
@@ -9360,12 +9845,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           {target.content !== undefined ? (
                             <>
                               <Trash2 size={14} color="#22d3ee" />
-                              <span>상속 부모 클래스 제거</span>
+                              <span>{isEn ? 'Remove Parent Class' : '상속 부모 클래스 제거'}</span>
                             </>
                           ) : (
                             <>
                               <Plus size={14} color="#22d3ee" />
-                              <span>상속 부모 클래스 (Parent) 추가</span>
+                              <span>{isEn ? 'Add Parent Class' : '상속 부모 클래스 추가'}</span>
                             </>
                           )}
                         </button>
@@ -9398,7 +9883,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                     >
                       <Copy size={14} color="#38bdf8" />
-                      <span>블록 복사 (Duplicate)</span>
+                      <span>{isEn ? 'Duplicate Block' : '블록 복제'}</span>
                     </button>
 
                     {/* Clear Input */}
@@ -9426,7 +9911,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                     >
                       <Edit3 size={14} color="#94a3b8" />
-                      <span>내용 비우기 (Clear)</span>
+                      <span>{isEn ? 'Clear Input' : '입력값 비우기'}</span>
                     </button>
 
                     <div style={{ height: '1px', background: 'rgba(255, 255, 255, 0.08)', margin: '4px 0' }} />
@@ -9456,7 +9941,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                     >
                       <Trash2 size={14} color="#ef4444" />
-                      <span>블록 삭제 (제거)</span>
+                      <span>{isEn ? 'Delete Block' : '블록 삭제'}</span>
                     </button>
                   </>
                 );
@@ -9467,10 +9952,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }
 
       {/* ====================================================================
-          1. SUCCESS BOTTOM DOCK (진행 중 단계: 화면/터미널을 가리지 않는 하단 슬림 바)
+          1. SUCCESS BOTTOM DOCK (진행 중 단계 또는 문제풀이 통과 시 하단 슬림 바)
           ==================================================================== */}
       {
-        isSuccess && currentStepIndex < totalQuestions - 1 && (
+        isSuccess && (problemStudio || currentStepIndex < totalQuestions - 1) && (
           <div
             style={{
               position: 'fixed',
@@ -9512,10 +9997,24 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '1.02rem', fontWeight: 900, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span>{isEn ? '🎉 Correct!' : '🎉 정답입니다!'}</span>
+                  <span>
+                    {problemStudio
+                      ? isEn
+                        ? '🎉 All Judge Test Cases Passed! (+100 PT)'
+                        : '🎉 정답입니다! 모든 채점 테스트케이스 통과 (+100 PT)'
+                      : isEn
+                        ? '🎉 Correct!'
+                        : '🎉 정답입니다!'}
+                  </span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {isEn ? (
+                  {problemStudio ? (
+                    isEn ? (
+                      <>Passed all {problemStudio.problem.testCases.length} test cases. Proceed to the next problem or return to the list.</>
+                    ) : (
+                      <>총 <strong style={{ color: '#e2e8f0' }}>{problemStudio.problem.testCases.length}개</strong>의 채점 케이스를 모두 통과했습니다. 다음 문제에 도전해보세요!</>
+                    )
+                  ) : isEn ? (
                     <>Passed <strong style={{ color: '#e2e8f0' }}>Step {currentStepIndex + 1}</strong>. Check terminal output and proceed to the next step.</>
                   ) : (
                     <><strong style={{ color: '#e2e8f0' }}>{currentStepIndex + 1}단계</strong> 미션을 통과했습니다. 터미널 출력을 확인하고 다음 단계로 진행하세요.</>
@@ -9524,41 +10023,81 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
             </div>
 
-            {/* Right: Next Step Action Button */}
-            <button
-              onClick={handleNextStep}
-              autoFocus
-              className="tactile-btn tactile-btn-green"
-              style={{
-                padding: '10px 20px',
-                fontSize: '0.94rem',
-                fontWeight: 800,
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                boxShadow: '0 0 20px rgba(16, 185, 129, 0.45)',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              <span>{isEn ? 'Next Step' : '다음 단계'}</span>
-              <span
+            {/* Right: Next Step / Problem Action Buttons */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+              {problemStudio && (
+                <button
+                  type="button"
+                  onClick={problemStudio.onBackToList}
+                  style={{
+                    padding: '10px 16px',
+                    fontSize: '0.86rem',
+                    fontWeight: 800,
+                    borderRadius: '12px',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    color: '#e2e8f0',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isEn ? 'Problem List' : '문제 목록'}
+                </button>
+              )}
+
+              <button
+                onClick={
+                  problemStudio
+                    ? problemStudio.hasNext
+                      ? problemStudio.onNextProblem
+                      : problemStudio.onBackToList
+                    : handleNextStep
+                }
+                autoFocus
+                className="tactile-btn tactile-btn-green"
                 style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '6px',
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  padding: '10px 20px',
+                  fontSize: '0.94rem',
+                  fontWeight: 800,
+                  borderRadius: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: '0 0 20px rgba(16, 185, 129, 0.45)',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
-                Enter ↵
-              </span>
-              <ChevronRight size={16} />
-            </button>
+                <span>
+                  {problemStudio
+                    ? problemStudio.hasNext
+                      ? isEn
+                        ? 'Next Problem'
+                        : '다음 문제'
+                      : isEn
+                        ? 'Done'
+                        : '목록으로'
+                    : isEn
+                      ? 'Next Step'
+                      : '다음 단계'}
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: '6px',
+                    background: 'rgba(0, 0, 0, 0.3)',
+                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                  }}
+                >
+                  Enter ↵
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
         )
       }
@@ -9567,7 +10106,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           2. ROUND COMPLETE CELEBRATION MODAL (마지막 문제까지 모두 완료 시)
           ==================================================================== */}
       {
-        isSuccess && currentStepIndex >= totalQuestions - 1 && (
+        !problemStudio && isSuccess && currentStepIndex >= totalQuestions - 1 && (
           <div
             style={{
               position: 'fixed',

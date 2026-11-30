@@ -6,7 +6,8 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:sync": "npx tsx scripts/syncContentToSupabase.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

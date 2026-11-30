@@ -97,8 +97,10 @@ export function evaluateUserBadges(
   const speedCpm = profile?.best_typing_cpm || 0;
   const speedAcc = Number(profile?.best_typing_accuracy || 0);
   const bestTypingLang = (profile?.best_typing_language || '').toLowerCase();
+  const currentStreak = profile?.current_streak || 0;
   const activityScore =
-    profile?.activity_score ?? cleared * 100 + solved * 150;
+    profile?.activity_score ??
+    cleared * 100 + solved * 100 + totalDays * 20 + currentStreak * 10;
 
   // Per-language cleared counts across all modules of each language track
   const rawPyCount = countClearedForPrefixes(clearedMap, ['py-', 'python']);

@@ -32,7 +32,17 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isStudioActive, setIsStudioActive] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const syncStudio = () => {
+      setIsStudioActive(document.body.dataset.studioActive === '1');
+    };
+    syncStudio();
+    window.addEventListener('typingcode-studio-mode', syncStudio);
+    return () => window.removeEventListener('typingcode-studio-mode', syncStudio);
+  }, [pathname]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -52,9 +62,9 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
-  // Hide global Navbar inside fullscreen practice studio (/practice/[language]/[level])
+  // Hide global Navbar inside fullscreen practice studio (/practice/[language]/[level] or active problem studio)
   const pathSegments = pathname?.split('/').filter(Boolean) || [];
-  if (pathSegments[0] === 'practice' && pathSegments.length >= 3) {
+  if ((pathSegments[0] === 'practice' && pathSegments.length >= 3) || isStudioActive) {
     return null;
   }
 

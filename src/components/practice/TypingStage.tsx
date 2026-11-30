@@ -3,17 +3,20 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { PracticeQuestion } from '@/lib/practiceTypes';
 import VirtualKeyboard from '@/components/VirtualKeyboard';
-import { Code2 } from 'lucide-react';
+import { Code2, Send } from 'lucide-react';
 
 interface TypingStageProps {
   question: PracticeQuestion;
   onCodeChange: (fullCode: string) => void;
   onSubmit: () => void;
+  onJudgeSubmit?: () => void;
   isSuccess: boolean;
   isExecuting: boolean;
   isDebugging?: boolean;
   executingLineIndex?: number | null;
   language?: 'ko' | 'en';
+  initialCode?: string;
+  hideVirtualKeyboard?: boolean;
 }
 
 // ============================================================================
@@ -462,11 +465,14 @@ export default function TypingStage({
   question,
   onCodeChange,
   onSubmit,
+  onJudgeSubmit,
   isSuccess,
   isExecuting,
   isDebugging = false,
   executingLineIndex = null,
   language = 'ko',
+  initialCode,
+  hideVirtualKeyboard = false,
 }: TypingStageProps) {
   const isEn = language === 'en';
   const targetCode = (question.targetCode || '').replace(/\r\n/g, '\n');
@@ -540,8 +546,9 @@ export default function TypingStage({
 
   // Reset when question changes
   useEffect(() => {
-    setTypedCode('');
-    setCursorIndex(0);
+    const startCode = (initialCode || '').replace(/\r\n/g, '\n');
+    setTypedCode(startCode);
+    setCursorIndex(startCode.length);
     setShowPasteNotice(false);
     composingStartIndexRef.current = null;
     lastComposingLenRef.current = 0;
@@ -552,11 +559,11 @@ export default function TypingStage({
     if (hiddenInputRef.current) {
       hiddenInputRef.current.value = '';
     }
-    onCodeChangeRef.current('');
+    onCodeChangeRef.current(startCode);
     setTimeout(() => {
       hiddenInputRef.current?.focus();
     }, 50);
-  }, [question.id]);
+  }, [question.id, initialCode]);
 
   // Sync typed code upward
   useEffect(() => {
@@ -1124,7 +1131,7 @@ export default function TypingStage({
         {/* Editor File Tab Header */}
         <div
           style={{
-            height: '34px',
+            height: '38px',
             background: '#22304a',
             borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
             display: 'flex',
@@ -1140,7 +1147,7 @@ export default function TypingStage({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '5px 14px',
+                padding: '6px 14px',
                 background: '#1b263b',
                 borderRadius: '6px 6px 0 0',
                 borderTop: isSuccess ? '2px solid #10b981' : '2px solid #38bdf8',
@@ -1174,23 +1181,56 @@ export default function TypingStage({
             </span>
           </div>
 
-          {showPasteNotice && (
-            <span
-              style={{
-                padding: '2px 10px',
-                borderRadius: '999px',
-                background: 'rgba(245, 158, 11, 0.14)',
-                border: '1px solid rgba(245, 158, 11, 0.42)',
-                color: '#fbbf24',
-                fontSize: '0.74rem',
-                fontWeight: 700,
-                lineHeight: 1.4,
-                userSelect: 'none',
-              }}
-            >
-              {isEn ? 'Please type the code directly' : '직접 타이핑해서 입력해 주세요'}
-            </span>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {showPasteNotice && (
+              <span
+                style={{
+                  padding: '2px 10px',
+                  borderRadius: '999px',
+                  background: 'rgba(245, 158, 11, 0.14)',
+                  border: '1px solid rgba(245, 158, 11, 0.42)',
+                  color: '#fbbf24',
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  lineHeight: 1.4,
+                  userSelect: 'none',
+                }}
+              >
+                {isEn ? 'Please type the code directly' : '직접 타이핑해서 입력해 주세요'}
+              </span>
+            )}
+
+            {onJudgeSubmit && (
+              <button
+                type="button"
+                disabled={isExecuting}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onJudgeSubmit();
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 14px',
+                  height: '28px',
+                  borderRadius: '6px',
+                  border: '1px solid rgba(56, 189, 248, 0.55)',
+                  background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                  color: '#ffffff',
+                  fontSize: '0.76rem',
+                  fontWeight: 800,
+                  cursor: isExecuting ? 'not-allowed' : 'pointer',
+                  opacity: isExecuting ? 0.65 : 1,
+                  boxShadow: '0 2px 10px rgba(37, 99, 235, 0.35)',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <Send size={12} />
+                <span>{isEn ? 'Submit' : '제출'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* IDE Code Area */}
@@ -1329,7 +1369,11 @@ export default function TypingStage({
                       alignItems: 'center',
                     }}
                   >
-                    {renderGuideLine(targetLineText, userLineText !== null)}
+                    {!guideCode && !typedCode && lineIdx === 0
+                      ? isEn
+                        ? '# Write your Python solution here (Run: Ctrl+Enter)'
+                        : '# 여기에 파이썬 풀이 코드를 작성하세요 (실행: Ctrl+Enter)'
+                      : renderGuideLine(targetLineText, userLineText !== null)}
                   </div>
 
                   {/* ==========================================================
@@ -1637,21 +1681,23 @@ export default function TypingStage({
           LOWER AREA: Compact, Responsively Scaled Virtual Keyboard
           (Tightly fitted to content: flex 0 0 auto, no wasted height)
           ================================================================== */}
-      <div
-        style={{
-          flex: '0 0 auto',
-          padding: '8px 20px 14px',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          background: '#1b263b',
-          borderTop: '1px solid rgba(255, 255, 255, 0.12)',
-        }}
-      >
-        <div style={{ width: '100%', maxWidth: 'clamp(720px, 68vw, 980px)' }}>
-          <VirtualKeyboard nextChar={nextChar} />
+      {!hideVirtualKeyboard && (
+        <div
+          style={{
+            flex: '0 0 auto',
+            padding: '8px 20px 14px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            background: '#1b263b',
+            borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+          }}
+        >
+          <div style={{ width: '100%', maxWidth: 'clamp(720px, 68vw, 980px)' }}>
+            <VirtualKeyboard nextChar={nextChar} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

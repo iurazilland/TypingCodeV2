@@ -261,7 +261,13 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
                 }}
               >
-                {matchedModule.difficulty}
+                {isEn
+                  ? matchedModule.difficulty === '입문'
+                    ? 'Beginner'
+                    : matchedModule.difficulty === '중급'
+                    ? 'Intermediate'
+                    : 'Advanced'
+                  : matchedModule.difficulty}
               </span>
             </div>
             <p style={{
@@ -362,7 +368,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                       letterSpacing: '0.04em',
                     }}
                   >
-                    SECTION {section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}
+                    {isEn
+                      ? `SECTION ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`
+                      : `섹션 ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`}
                   </span>
                   <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                     {isEn ? section.title_en : section.title_ko}
@@ -466,7 +474,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                             flexShrink: 0,
                           }}
                         >
-                          LV {level.levelNumber.toString().padStart(2, '0')}
+                          {isEn
+                            ? `LV ${level.levelNumber.toString().padStart(2, '0')}`
+                            : `${level.levelNumber.toString().padStart(2, '0')}단계`}
                         </span>
 
                         {/* Title */}

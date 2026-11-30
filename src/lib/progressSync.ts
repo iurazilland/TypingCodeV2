@@ -189,7 +189,8 @@ export function normalizeProfileRow(
   const activeCurrentStreak = isAttendanceStreakExpired(lastAttendedDate)
     ? 0
     : rawCurrentStreak;
-  const computedScore = cleared * 100 + solved * 150;
+  const computedScore =
+    cleared * 100 + solved * 100 + totalDays * 20 + activeCurrentStreak * 10;
 
   const rawRole = typeof raw.role === 'string' ? raw.role : 'student';
   const metaRole =
@@ -557,7 +558,7 @@ export async function syncProgressOnLogin(user: User): Promise<void> {
 
     const ackResetAt = localStorage.getItem(`progress_reset_ack_${user.id}`);
 
-    // 1) Non-Accumulating Sync via `sync_cleared_levels` RPC (updates `profiles` in-place + attendance)
+    // 1) Non-Accumulating Sync via `sync_cleared_levels` RPC (syncs cleared levels only; attendance requires clearing a level or solving a problem)
     const { data: syncedProfile, error: syncRpcErr } = await supabase.rpc(
       'sync_cleared_levels',
       {
@@ -569,11 +570,8 @@ export async function syncProgressOnLogin(user: User): Promise<void> {
     if (!syncRpcErr && syncedProfile) {
       const normalized = normalizeProfileRow(syncedProfile as Record<string, unknown>, user);
       syncLocalLearningStateFromProfile(normalized);
-      const todayKst = getTodayKstDateString();
-      localStorage.setItem(`attendance_checked_${user.id}_${todayKst}`, '1');
     } else {
       await ensureUserProfile(user);
-      await recordDailyAttendance(user.id);
     }
 
     // 2) Cache which section surveys this user already submitted so we never re-prompt
@@ -638,6 +636,9 @@ export async function recordLevelCleared(
       syncLocalLearningStateFromProfile(normalized);
       const todayKst = getTodayKstDateString();
       localStorage.setItem(`attendance_checked_${user.id}_${todayKst}`, '1');
+      dispatchProgressSynced();
+    } else {
+      await recordDailyAttendance(user.id);
       dispatchProgressSynced();
     }
   } catch {
@@ -1017,8 +1018,6 @@ export async function saveSpeedCodingRecord(input: {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return false;
-
-    await recordDailyAttendance(user.id);
 
     const safeCpm = Math.min(3000, Math.max(0, Math.round(input.cpm)));
     const safeAcc = Math.min(100, Math.max(0, Number(input.accuracy.toFixed(2))));

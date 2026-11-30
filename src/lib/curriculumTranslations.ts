@@ -18,6 +18,21 @@ export const TRACK_NAME_EN_MAP: Record<string, string> = {
   vb: 'Visual Basic (VB & VBA)',
 };
 
+export const TRACK_BADGE_KO_MAP: Record<string, string> = {
+  python: '파이썬 3.10 표준',
+  c: 'GCC 13.2 표준 컴파일러',
+  web: '실시간 웹 화면 렌더링',
+  javascript: '모던 자바스크립트 표준',
+  java: '자바 OpenJDK 17 표준',
+  sql: '표준 관계형 SQL',
+  go: '구글 Go 1.22 클라우드',
+  rust: '러스트 2021 시스템 표준',
+  cpp: '모던 C++20 표준',
+  csharp: '.NET 8 & 유니티 C#',
+  swift: '스위프트 5.10 & iOS',
+  linux: '리눅스 Bash 터미널',
+};
+
 export const CATEGORY_EN_MAP: Record<string, string> = {
   '기초 문법': 'Basic Syntax',
   '제어문 & 반복': 'Control Flow & Loops',
@@ -32,8 +47,28 @@ export const CATEGORY_EN_MAP: Record<string, string> = {
   '쉘 스크립트': 'Shell Scripting',
   '시스템 관리': 'System Admin',
   'HTML': 'HTML',
+  'HTML 구조': 'HTML Structure',
   'CSS': 'CSS',
+  'CSS 디자인': 'CSS Styling',
   '반응형 UI': 'Responsive UI',
+  '반응형 화면': 'Responsive UI',
+  '타입스크립트': 'TypeScript',
+  'TypeScript': 'TypeScript',
+  '리액트 UI': 'React UI',
+  'React': 'React',
+  '노드 백엔드': 'Node.js Backend',
+  'Node.js': 'Node.js',
+  '백엔드': 'Backend',
+  '동시성': 'Concurrency',
+  '시스템': 'Systems',
+  '표준 라이브러리': 'Standard Library (STL)',
+  'STL': 'STL',
+  '모던 C++': 'Modern C++',
+  '유니티 게임': 'Unity Games',
+  '모바일 UI': 'Mobile UI (SwiftUI)',
+  'SwiftUI': 'SwiftUI',
+  'iOS 앱 설계': 'iOS Architecture',
+  'iOS 실전': 'iOS Architecture',
   'ES6+ 기초': 'ES6+ Basics',
   'DOM 조작': 'DOM Scripting',
   '비동기 & API': 'Async & API',
@@ -46,7 +81,6 @@ export const CATEGORY_EN_MAP: Record<string, string> = {
   '소유권 & 빌림': 'Ownership & Borrowing',
   'STL & 템플릿': 'STL & Templates',
   'Unity C#': 'Unity C#',
-  'SwiftUI': 'SwiftUI',
 };
 
 export const SKILLS_EN_MAP: Record<string, string> = {
@@ -79,6 +113,14 @@ export const SKILLS_EN_MAP: Record<string, string> = {
   '네트워크 통신 curl/ping': 'Network Diagnostics (curl/ping)',
 
   // Python
+  '입출력·조건·반복 & 리스트·문자열·컬렉션': 'I/O, Control Flow, Lists, Strings & Collections',
+  'def 함수·class 객체·try-except 기초': 'def Functions, class OOP & try-except Basics',
+  '컴프리헨션·삼항식·내장 함수·math 모듈': 'Comprehensions, Ternary Ops, Built-ins & math',
+  '2-Part 나선형 누적 복습 (113레벨)': '2-Part Spiral Cumulative Mastery (113 Levels)',
+  'super()·@property·심화 OOP': 'super(), @property & Advanced OOP',
+  '**kwargs·데코레이터(@)·클로저': '**kwargs, Decorators (@) & Closures',
+  '제너레이터(yield) & with 컨텍스트': 'Generators (yield) & with Context Managers',
+  '딕셔너리 컴프리헨션·모듈·정규식': 'Dict Comprehensions, Modules & Regex',
   'print/input 표준 입출력': 'print/input Standard I/O',
   '기본 연산자 & 변수': 'Basic Operators & Variables',
   'if/elif/else 분기': 'if/elif/else Branching',
@@ -117,38 +159,61 @@ export const SKILLS_EN_MAP: Record<string, string> = {
   // Web
   '시맨틱 구조 태그(header, section)': 'Semantic Structural Tags (header, section)',
   '사용자 입력 Form & Input': 'User Input Forms & Controls',
+  '사용자 입력 폼과 입력창': 'User Input Forms & Controls',
   '표(Table) & 리스트 마크업': 'Tables & Lists Markup',
+  '표와 목록 마크업': 'Tables & Lists Markup',
   '웹 표준 & 접근성 원칙': 'Web Standards & Accessibility',
   'Flexbox 주축/교차축 정렬': 'Flexbox Axis Alignment',
+  '플렉스박스 주축/교차축 정렬': 'Flexbox Axis Alignment',
   'CSS Grid 2차원 레이아웃': 'CSS Grid 2D Layouts',
+  '그리드 2차원 레이아웃': 'CSS Grid 2D Layouts',
   '트랜지션 & 키프레임 애니메이션': 'Transitions & Keyframe Animations',
+  '화면 전환 & 키프레임 애니메이션': 'Transitions & Keyframe Animations',
   '모바일 반응형 미디어쿼리': 'Mobile Responsive Media Queries',
   '모바일 우선(Mobile-First) 디자인': 'Mobile-First Responsive Design',
+  '모바일 우선 반응형 설계': 'Mobile-First Responsive Design',
   'CSS 변수(Custom Properties)': 'CSS Variables (Custom Properties)',
+  'CSS 사용자 정의 변수': 'CSS Variables (Custom Properties)',
   '다크모드 지원 테마 시스템': 'Dark Mode Theme System',
   'SVG 그래픽 & 키프레임 이펙트': 'SVG Vector Graphics & Effects',
+  '벡터 그래픽 & 애니메이션 효과': 'SVG Vector Graphics & Effects',
 
   // JavaScript
   'let/const 변수 & 화살표 함수': 'let/const & Arrow Functions',
+  '변수(let/const) & 화살표 함수': 'let/const & Arrow Functions',
   'document DOM 요소 선택/수정': 'document DOM Selection & Updates',
+  '웹 문서(DOM) 요소 선택/수정': 'document DOM Selection & Updates',
   'addEventListener 이벤트 제어': 'addEventListener Event Handling',
+  '클릭·키보드 이벤트 제어': 'Click & Keyboard Event Handling',
   '배열 고차함수(map, filter)': 'Array Higher-Order Functions (map, filter)',
   'Promise 체이닝 & 에러 처리': 'Promise Chaining & Error Handling',
+  '비동기 체이닝 & 에러 처리': 'Promise Chaining & Error Handling',
   'async / await 비동기 제어': 'async / await Asynchronous Flow',
   '클로저(Closure)와 스코프': 'Closures & Lexical Scope',
+  '클로저와 유효 범위(스코프)': 'Closures & Lexical Scope',
   'Fetch API 데이터 로드': 'Fetch API HTTP Requests',
+  '네트워크 API 데이터 불러오기': 'Fetch API HTTP Requests',
   '기본 타입 선언 & 타입 추론': 'Type Annotations & Inference',
   '인터페이스(interface) 모델링': 'Interface Modeling',
+  '인터페이스 데이터 모델링': 'Interface Modeling',
   '제네릭(Generics) 재사용성': 'Generic Reusable Functions',
+  '제네릭 재사용 설계': 'Generic Reusable Functions',
   '유니온 & 제어 흐름 분석': 'Union Types & Narrowing',
+  '유니온 타입 & 흐름 분석': 'Union Types & Narrowing',
   'JSX 컴포넌트 구조화': 'JSX Component Architecture',
   'useState 반응형 상태 관리': 'useState Reactive State',
+  '반응형 상태(useState) 관리': 'useState Reactive State',
   'useEffect 부수효과 처리': 'useEffect Lifecycle Hooks',
+  '생명주기 부수효과(useEffect)': 'useEffect Lifecycle Hooks',
   'Props 컴포넌트 통신': 'Props Component Communication',
+  '컴포넌트 데이터(Props) 전달': 'Props Component Communication',
   'Node.js 런타임 & 모듈(ESM)': 'Node.js Runtime & ESM Modules',
+  'Node.js 런타임 & 모듈 시스템': 'Node.js Runtime & ESM Modules',
   'Express 서버 라우팅': 'Express Server Routing',
+  '웹 서버 라우팅 설계': 'Express Server Routing',
   'JSON 요청/응답 처리': 'JSON Request/Response Handling',
   '미들웨어(Middleware) 파이프라인': 'Middleware Processing Pipeline',
+  '미들웨어 파이프라인 처리': 'Middleware Processing Pipeline',
 
   // Java
   '클래스와 객체 인스턴스': 'Classes & Object Instances',
@@ -208,9 +273,12 @@ export const SKILLS_EN_MAP: Record<string, string> = {
   '클래스 캡슐화 & 네임스페이스': 'Classes Encapsulation & Namespaces',
   '참조자(Reference &) 문법': 'References (&) Semantics',
   'std::vector 동적 배열': 'std::vector Dynamic Arrays',
+  '동적 배열(std::vector)': 'std::vector Dynamic Arrays',
   'std::map 딕셔너리 구조': 'std::map Associative Containers',
+  '딕셔너리(std::map) 구조': 'std::map Associative Containers',
   '반복자(Iterator) 순회': 'Iterators & Range Traversal',
   'std::sort & 알고리즘 함수': 'std::sort & Algorithms',
+  '정렬(std::sort) & 알고리즘 함수': 'std::sort & Algorithms',
   'std::unique_ptr & shared_ptr': 'Smart Pointers (unique_ptr, shared_ptr)',
   'auto 자동 타입 추론': 'auto Type Deduction',
   '인라인 람다 표현식': 'Inline Lambda Expressions',
@@ -236,18 +304,31 @@ export const SKILLS_EN_MAP: Record<string, string> = {
   'guard let 조기 탈출 패턴': 'guard let Early Return Pattern',
   '후행 클로저(Trailing Closure)': 'Trailing Closure Syntax',
   'VStack / HStack / ZStack 뷰 레이아웃': 'VStack / HStack / ZStack Layouts',
+  '스택(VStack / HStack) 화면 배치': 'VStack / HStack / ZStack Layouts',
   '@State & @Binding 상태 관리': '@State & @Binding State Management',
+  '반응형 상태(@State) 관리': '@State & @Binding State Management',
   'ViewModifier 스타일 체이닝': 'ViewModifier Style Chaining',
+  '화면 스타일 체이닝': 'ViewModifier Style Chaining',
   '네비게이션 뷰(NavigationStack)': 'NavigationStack Routing',
+  '화면 전환 네비게이션': 'NavigationStack Routing',
   'MVVM ViewModel 설계': 'MVVM ViewModel Architecture',
+  '뷰모델(MVVM) 아키텍처 설계': 'MVVM ViewModel Architecture',
   'URLSession 비동기 JSON 로드': 'URLSession Asynchronous Data Fetching',
+  '비동기 네트워크 데이터 통신': 'URLSession Asynchronous Data Fetching',
   'Codable 데이터 디코딩': 'Codable JSON Decoding',
+  'JSON 데이터 자동 변환': 'Codable JSON Decoding',
   'MainActor UI 스레드 동기화': 'MainActor UI Thread Synchronization',
+  '메인 화면 스레드 동기화': 'MainActor UI Thread Synchronization',
 };
 
 export function getTrackName(track: { id: string; name: string }, isEn: boolean): string {
   if (!isEn) return track.name;
   return TRACK_NAME_EN_MAP[track.id] || track.name.replace(/\s*\([^)]*\)/, '').trim();
+}
+
+export function getTrackBadge(track: { id: string; badge: string }, isEn: boolean): string {
+  if (isEn) return track.badge;
+  return TRACK_BADGE_KO_MAP[track.id] || track.badge;
 }
 
 export function getCategoryName(category: string, isEn: boolean): string {

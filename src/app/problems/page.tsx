@@ -1,799 +1,890 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, CheckCircle2, Play, RotateCcw, Send, XCircle } from 'lucide-react';
-import { executeCode } from '@/lib/runner';
+import {
+  CheckCircle2,
+  ChevronRight,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import {
   fetchSolvedProblemsData,
   recordProblemSolve,
 } from '@/lib/progressSync';
-import CodeEditorArea from '@/components/CodeEditorArea';
 import {
-  getStarterSkeleton,
-  JUDGE_LANGUAGES,
   PROBLEMS_BANK,
-  type JudgeLanguage,
+  ProblemStudioContext,
+  getProblemCategoryLabel,
+  getProblemDifficultyLabel,
   type JudgeProblem,
 } from '@/data/problemsBank';
+import { fetchCodingProblemsFromDb } from '@/lib/contentDb';
+import PracticePage from '@/app/practice/[language]/[level]/page';
 
-type FilterMode = 'all' | '입문' | '중급' | '심화' | 'unsolved';
+type DifficultyFilter = 'all' | '입문' | '중급' | '심화';
+type StatusFilter = 'all' | 'solved' | 'unsolved';
 
-interface CaseVerdict {
-  index: number;
-  isSample: boolean;
-  passed: boolean;
-  actual: string;
-  expected: string;
-  stderr: string;
-  timeMs: number;
+const PAGE_SIZE = 20;
+
+function getDraftKey(problemId: number): string {
+  return `problem_draft_v2_${problemId}_python`;
 }
 
-function normalizeJudgeOutput(text: string): string {
-  return text
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map((line) => line.trimEnd())
-    .join('\n')
-    .trim();
-}
-
-function getDraftKey(problemId: number, lang: JudgeLanguage): string {
-  return `problem_draft_v2_${problemId}_${lang}`;
+function formatProblemCode(id: number): string {
+  return `#${String(id >= 1000 ? id : 1000 + id)}`;
 }
 
 export default function ProblemsPage() {
   const { language } = useLanguage();
   const isKo = language === 'ko';
 
-  const [filterMode, setFilterMode] = useState<FilterMode>('all');
-  const [selectedProblem, setSelectedProblem] = useState<JudgeProblem>(PROBLEMS_BANK[0]);
-  const [judgeLang, setJudgeLang] = useState<JudgeLanguage>('python');
-  const [userCode, setUserCode] = useState<string>(() =>
-    getStarterSkeleton('python')
-  );
+  // Directory filters & pagination state
+  const [diffFilter, setDiffFilter] = useState<DifficultyFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  // Problem dataset (initialized with local PROBLEMS_BANK, hydrated from Supabase coding_problems table)
+  const [problemsList, setProblemsList] = useState<JudgeProblem[]>(PROBLEMS_BANK);
+
+  // Active workspace problem (null = Directory List View, non-null = Fullscreen Coding Studio View)
+  const [activeProblem, setActiveProblem] = useState<JudgeProblem | null>(null);
 
   const [solvedIds, setSolvedIds] = useState<Set<number>>(new Set());
   const [solutionsByProblem, setSolutionsByProblem] = useState<
     Record<number, Record<string, string>>
   >({});
 
-  const [busyMode, setBusyMode] = useState<'idle' | 'sample' | 'submit'>('idle');
-  const [verdictMode, setVerdictMode] = useState<'idle' | 'sample' | 'submit'>('idle');
-  const [caseVerdicts, setCaseVerdicts] = useState<CaseVerdict[]>([]);
-
   const resolveInitialCode = useCallback(
     (
       problemId: number,
-      lang: JudgeLanguage,
       dbSolutions: Record<number, Record<string, string>>
     ): string => {
       if (typeof window !== 'undefined') {
-        const draft = localStorage.getItem(getDraftKey(problemId, lang));
-        if (draft && draft.trim()) {
+        const draft = localStorage.getItem(getDraftKey(problemId));
+        if (draft && draft.trim() && !draft.includes('import sys')) {
           return draft;
         }
       }
-      const savedAccepted = dbSolutions[problemId]?.[lang];
+      const savedAccepted = dbSolutions[problemId]?.python;
       if (savedAccepted && savedAccepted.trim()) {
         return savedAccepted;
       }
-      return getStarterSkeleton(lang);
+      return '';
     },
     []
   );
 
   useEffect(() => {
     let mounted = true;
-    fetchSolvedProblemsData().then(({ solvedIds: ids, solutionsByProblem: map }) => {
+    Promise.all([
+      fetchCodingProblemsFromDb(),
+      fetchSolvedProblemsData(),
+    ]).then(([dbProblems, { solvedIds: ids, solutionsByProblem: map }]) => {
       if (!mounted) return;
+      const list = dbProblems.length > 0 ? dbProblems : PROBLEMS_BANK;
+      setProblemsList(list);
       if (ids.length > 0) {
         setSolvedIds(new Set(ids));
       }
       setSolutionsByProblem(map);
-      setUserCode(resolveInitialCode(PROBLEMS_BANK[0].id, 'python', map));
+
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const pid = Number(params.get('id'));
+        const found = list.find((p) => p.id === pid);
+        if (found) {
+          setActiveProblem(found);
+        }
+      }
     });
     return () => {
       mounted = false;
     };
-  }, [resolveInitialCode]);
+  }, []);
 
-  const handleCodeChange = (next: string) => {
-    setUserCode(next);
+  // Support browser back/forward navigation between directory and problem studio
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const pid = Number(params.get('id'));
+      const found = problemsList.find((p) => p.id === pid) || null;
+      setActiveProblem(found);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [problemsList]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of problemsList) {
+      if (p.category) set.add(p.category);
+    }
+    return Array.from(set);
+  }, [problemsList]);
+
+  const filteredProblems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return problemsList.filter((p) => {
+      if (diffFilter !== 'all' && p.difficulty !== diffFilter) return false;
+      if (statusFilter === 'solved' && !solvedIds.has(p.id)) return false;
+      if (statusFilter === 'unsolved' && solvedIds.has(p.id)) return false;
+      if (categoryFilter !== 'all' && p.category !== categoryFilter) return false;
+      if (q) {
+        const codeStr = formatProblemCode(p.id).toLowerCase();
+        const idStr = String(p.id);
+        const matchTitle =
+          p.title.toLowerCase().includes(q) ||
+          (p.title_en || '').toLowerCase().includes(q);
+        const matchCat =
+          p.category.toLowerCase().includes(q) ||
+          getProblemCategoryLabel(p.category, true).toLowerCase().includes(q);
+        const matchId = idStr === q || codeStr.includes(q);
+        if (!matchTitle && !matchCat && !matchId) return false;
+      }
+      return true;
+    });
+  }, [problemsList, diffFilter, statusFilter, categoryFilter, searchQuery, solvedIds]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProblems.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedProblems = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredProblems.slice(start, start + PAGE_SIZE);
+  }, [filteredProblems, safePage]);
+
+  const difficultyStats = useMemo(() => {
+    const tiers: Array<{ id: '입문' | '중급' | '심화'; labelKo: string; labelEn: string; color: string }> = [
+      { id: '입문', labelKo: 'Lv.1 입문', labelEn: 'Lv.1 Easy', color: '#059669' },
+      { id: '중급', labelKo: 'Lv.2 중급', labelEn: 'Lv.2 Medium', color: '#0284c7' },
+      { id: '심화', labelKo: 'Lv.3 심화', labelEn: 'Lv.3 Hard', color: '#7c3aed' },
+    ];
+    return tiers.map((t) => {
+      const total = problemsList.filter((p) => p.difficulty === t.id).length;
+      const solved = problemsList.filter(
+        (p) => p.difficulty === t.id && solvedIds.has(p.id)
+      ).length;
+      return { ...t, total, solved };
+    });
+  }, [problemsList, solvedIds]);
+
+  const openProblemWorkspace = (p: JudgeProblem) => {
+    setActiveProblem(p);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', String(p.id));
+      window.history.pushState({}, '', url.toString());
+    }
+  };
+
+  const closeProblemWorkspace = () => {
+    setActiveProblem(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('id');
+      window.history.pushState({}, '', url.toString());
+    }
+  };
+
+  const handleDraftChange = useCallback((problemId: number, code: string) => {
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem(getDraftKey(selectedProblem.id, judgeLang), next);
+        localStorage.setItem(getDraftKey(problemId), code);
       } catch {
         // Non-fatal
       }
     }
-  };
+  }, []);
 
-  const handleSelectProblem = (p: JudgeProblem) => {
-    setSelectedProblem(p);
-    setUserCode(resolveInitialCode(p.id, judgeLang, solutionsByProblem));
-    setVerdictMode('idle');
-    setCaseVerdicts([]);
-  };
+  const handleProblemSolved = useCallback((problemId: number, code: string) => {
+    setSolvedIds((prev) => new Set(prev).add(problemId));
+    setSolutionsByProblem((prev) => ({
+      ...prev,
+      [problemId]: {
+        ...(prev[problemId] || {}),
+        python: code,
+      },
+    }));
+    void recordProblemSolve(problemId, 'python', code, 0);
+  }, []);
 
-  const handleSelectLang = (nextLang: JudgeLanguage) => {
-    setJudgeLang(nextLang);
-    setUserCode(resolveInitialCode(selectedProblem.id, nextLang, solutionsByProblem));
-    setVerdictMode('idle');
-    setCaseVerdicts([]);
-  };
+  // ============================================================================
+  // STAGE 2: CODING STUDIO WORKSPACE (Unified with Coding Learning UI)
+  // - Left: Terminal (Normal / Step-by-Step Debug + Speed + Sample IO) & Memory Visualizer
+  // - Middle: Scratch-style Block Toolbox
+  // - Right: Problem Prompt & [Block Mode | Typing Mode] Toggle Switch + Block Canvas / Dark IDE
+  // ============================================================================
+  if (activeProblem) {
+    const navList = filteredProblems.length > 0 ? filteredProblems : problemsList;
+    const currentIdx = Math.max(
+      0,
+      navList.findIndex((p) => p.id === activeProblem.id)
+    );
+    const prevProblem = currentIdx > 0 ? navList[currentIdx - 1] : null;
+    const nextProblem =
+      currentIdx >= 0 && currentIdx < navList.length - 1
+        ? navList[currentIdx + 1]
+        : null;
 
-  const handleResetCode = () => {
-    const skeleton = getStarterSkeleton(judgeLang);
-    setUserCode(skeleton);
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(getDraftKey(selectedProblem.id, judgeLang));
-    }
-    setVerdictMode('idle');
-    setCaseVerdicts([]);
-  };
+    return (
+      <ProblemStudioContext.Provider
+        value={{
+          problem: activeProblem,
+          isSolved: solvedIds.has(activeProblem.id),
+          initialCode: resolveInitialCode(activeProblem.id, solutionsByProblem),
+          currentIndex: currentIdx,
+          totalCount: navList.length,
+          hasPrev: Boolean(prevProblem),
+          hasNext: Boolean(nextProblem),
+          onBackToList: closeProblemWorkspace,
+          onPrevProblem: () => prevProblem && openProblemWorkspace(prevProblem),
+          onNextProblem: () => nextProblem && openProblemWorkspace(nextProblem),
+          onSolved: handleProblemSolved,
+          onDraftChange: handleDraftChange,
+        }}
+      >
+        <PracticePage
+          key={`problem-studio-${activeProblem.id}`}
+          params={{ language: 'python_basic', level: '113' }}
+        />
+      </ProblemStudioContext.Provider>
+    );
+  }
 
-  const handleLoadAcceptedCode = () => {
-    const saved = solutionsByProblem[selectedProblem.id]?.[judgeLang];
-    if (!saved) return;
-    setUserCode(saved);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(getDraftKey(selectedProblem.id, judgeLang), saved);
-    }
-  };
-
-  const handleRunSample = async () => {
-    if (busyMode !== 'idle') return;
-    setBusyMode('sample');
-    setVerdictMode('idle');
-    setCaseVerdicts([]);
-
-    const sample = selectedProblem.testCases[0];
-    try {
-      const res = await executeCode(judgeLang, userCode, sample.input + '\n');
-      const actual = normalizeJudgeOutput(res.stdout || '');
-      const expected = normalizeJudgeOutput(sample.output);
-      const passed = res.exitCode === 0 && actual === expected;
-
-      setCaseVerdicts([
-        {
-          index: 1,
-          isSample: true,
-          passed,
-          actual,
-          expected,
-          stderr: res.stderr || '',
-          timeMs: res.executionTimeMs ?? 0,
-        },
-      ]);
-      setVerdictMode('sample');
-    } finally {
-      setBusyMode('idle');
-    }
-  };
-
-  const handleSubmitJudge = async () => {
-    if (busyMode !== 'idle') return;
-    setBusyMode('submit');
-    setVerdictMode('idle');
-    setCaseVerdicts([]);
-
-    const cases = selectedProblem.testCases;
-    try {
-      // 1) Run Case 1 first to short-circuit compile/syntax errors without wasting sandbox calls
-      const firstRes = await executeCode(
-        judgeLang,
-        userCode,
-        cases[0].input + '\n'
-      );
-      const firstActual = normalizeJudgeOutput(firstRes.stdout || '');
-      const firstExpected = normalizeJudgeOutput(cases[0].output);
-      const firstPassed = firstRes.exitCode === 0 && firstActual === firstExpected;
-
-      const firstVerdict: CaseVerdict = {
-        index: 1,
-        isSample: true,
-        passed: firstPassed,
-        actual: firstActual,
-        expected: firstExpected,
-        stderr: firstRes.stderr || '',
-        timeMs: firstRes.executionTimeMs ?? 0,
-      };
-
-      // Stop early on compile/runtime error
-      if (firstRes.exitCode !== 0 && firstRes.stderr) {
-        setCaseVerdicts([firstVerdict]);
-        setVerdictMode('submit');
-        return;
-      }
-
-      // 2) Run hidden test cases in parallel
-      const restVerdicts = await Promise.all(
-        cases.slice(1).map(async (tc, idx) => {
-          const res = await executeCode(judgeLang, userCode, tc.input + '\n');
-          const actual = normalizeJudgeOutput(res.stdout || '');
-          const expected = normalizeJudgeOutput(tc.output);
-          return {
-            index: idx + 2,
-            isSample: false,
-            passed: res.exitCode === 0 && actual === expected,
-            actual,
-            expected,
-            stderr: res.stderr || '',
-            timeMs: res.executionTimeMs ?? 0,
-          } satisfies CaseVerdict;
-        })
-      );
-
-      const allVerdicts = [firstVerdict, ...restVerdicts];
-      setCaseVerdicts(allVerdicts);
-      setVerdictMode('submit');
-
-      const allPassed = allVerdicts.every((v) => v.passed);
-      if (allPassed) {
-        const maxTimeMs = Math.max(...allVerdicts.map((v) => v.timeMs), 0);
-        setSolvedIds((prev) => new Set(prev).add(selectedProblem.id));
-        setSolutionsByProblem((prev) => ({
-          ...prev,
-          [selectedProblem.id]: {
-            ...(prev[selectedProblem.id] || {}),
-            [judgeLang]: userCode,
-          },
-        }));
-        void recordProblemSolve(
-          selectedProblem.id,
-          judgeLang,
-          userCode,
-          maxTimeMs
-        );
-      }
-    } finally {
-      setBusyMode('idle');
-    }
-  };
-
-  const filteredProblems = useMemo(() => {
-    return PROBLEMS_BANK.filter((p) => {
-      if (filterMode === 'all') return true;
-      if (filterMode === 'unsolved') return !solvedIds.has(p.id);
-      return p.difficulty === filterMode;
-    });
-  }, [filterMode, solvedIds]);
-
-  const sampleCase = selectedProblem.testCases[0];
-  const hasSavedSolutionForLang = Boolean(
-    solutionsByProblem[selectedProblem.id]?.[judgeLang]
-  );
-
-  const allPassed =
-    caseVerdicts.length > 0 && caseVerdicts.every((v) => v.passed);
-  const firstFailed = caseVerdicts.find((v) => !v.passed) || null;
-  const maxExecMs =
-    caseVerdicts.length > 0
-      ? Math.max(...caseVerdicts.map((v) => v.timeMs))
-      : 0;
-
+  // ============================================================================
+  // STAGE 1: PROBLEM DIRECTORY LIST VIEW
+  // ============================================================================
   return (
-    <div style={{ maxWidth: '1560px', margin: '0 auto', padding: '28px 36px 80px', color: '#0f172a' }}>
-      {/* Minimal Single-Row Header: Title + Filters + Solved Counter */}
+    <div
+      style={{
+        maxWidth: '1320px',
+        margin: '0 auto',
+        padding: '28px 36px 80px',
+        color: '#0f172a',
+      }}
+    >
+      {/* Top Header & Progress Dashboard */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '12px',
+          gap: '16px',
           marginBottom: '20px',
         }}
       >
-        <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
-          {isKo ? '문제풀이' : 'Problems'}
-        </h1>
+        <div>
+          <h1
+            style={{
+              fontSize: '1.7rem',
+              fontWeight: 800,
+              color: '#0f172a',
+              margin: '0 0 4px',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            {isKo ? '코딩 문제풀이' : 'Coding Problems'}
+          </h1>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: '#475569', fontWeight: 600 }}>
+            {isKo
+              ? '문제를 선택하면 블록 조립 또는 타이핑 코딩 모드, 한 줄 디버깅, 메모리 시각화가 지원되는 풀이 스튜디오로 전환됩니다.'
+              : 'Select a problem to enter the coding studio with Block/Typing mode toggle, step debugger, and memory visualizer.'}
+          </p>
+        </div>
 
+        {/* Solved Summary Badges */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {difficultyStats.map((tier) => (
+            <button
+              key={tier.id}
+              type="button"
+              onClick={() => {
+                setDiffFilter((prev) => (prev === tier.id ? 'all' : tier.id));
+                setCurrentPage(1);
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 13px',
+                borderRadius: '12px',
+                border:
+                  diffFilter === tier.id
+                    ? `2px solid ${tier.color}`
+                    : '1.5px solid #cbd5e1',
+                background: diffFilter === tier.id ? `${tier.color}12` : '#ffffff',
+                cursor: 'pointer',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  color: tier.color,
+                }}
+              >
+                {isKo ? tier.labelKo : tier.labelEn}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  fontFamily: 'var(--font-mono), monospace',
+                }}
+              >
+                {tier.solved}/{tier.total}
+              </span>
+            </button>
+          ))}
+
           <div
             style={{
               display: 'inline-flex',
-              gap: '4px',
-              padding: '4px',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '8px 15px',
               borderRadius: '12px',
-              background: '#ffffff',
-              border: '1.5px solid #cbd5e1',
-            }}
-          >
-            {(
-              [
-                { id: 'all', label: isKo ? '전체' : 'All' },
-                { id: '입문', label: isKo ? '입문' : 'Easy' },
-                { id: '중급', label: isKo ? '중급' : 'Medium' },
-                { id: '심화', label: isKo ? '심화' : 'Hard' },
-                { id: 'unsolved', label: isKo ? '미해결' : 'Unsolved' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilterMode(tab.id)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background:
-                    filterMode === tab.id ? 'rgba(8, 145, 178, 0.14)' : 'transparent',
-                  color: filterMode === tab.id ? '#0891b2' : '#475569',
-                  fontSize: '0.82rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <span
-            style={{
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              padding: '7px 13px',
-              borderRadius: '11px',
-              background: '#ffffff',
+              background: '#ecfdf5',
+              border: '1.5px solid rgba(5, 150, 105, 0.35)',
               color: '#059669',
-              border: '1.5px solid #cbd5e1',
+              fontSize: '0.84rem',
+              fontWeight: 800,
             }}
           >
-            {isKo
-              ? `${solvedIds.size} / ${PROBLEMS_BANK.length} 해결`
-              : `${solvedIds.size} / ${PROBLEMS_BANK.length} Solved`}
-          </span>
+            <Sparkles size={15} />
+            <span>
+              {isKo
+                ? `총 ${solvedIds.size}문제 해결 · +${solvedIds.size * 100} PT`
+                : `${solvedIds.size} Solved · +${solvedIds.size * 100} PT`}
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Main Grid: Problem List + Problem Detail & Code Judge */}
-      <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '20px', alignItems: 'start' }}>
-        {/* Left: Problem List Sidebar */}
+      {/* Filter & Search Bar Card */}
+      <div
+        style={{
+          background: '#ffffff',
+          border: '1.5px solid #cbd5e1',
+          borderRadius: '18px',
+          padding: '16px 20px',
+          marginBottom: '18px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.05)',
+        }}
+      >
+        {/* Row 1: Difficulty Tabs + Status Tabs + Search Input */}
         <div
           style={{
-            background: '#ffffff',
-            border: '1.5px solid #cbd5e1',
-            borderRadius: '20px',
-            padding: '14px',
             display: 'flex',
-            flexDirection: 'column',
-            gap: '7px',
-            maxHeight: '760px',
-            overflowY: 'auto',
-            boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
           }}
         >
-          {filteredProblems.length === 0 ? (
-            <div style={{ padding: '28px 12px', textAlign: 'center', color: '#64748b', fontSize: '0.86rem', fontWeight: 600 }}>
-              {isKo ? '해당 조건의 문제가 없습니다.' : 'No matching problems.'}
-            </div>
-          ) : (
-            filteredProblems.map((p) => {
-              const isSelected = selectedProblem.id === p.id;
-              const isSolved = solvedIds.has(p.id);
-              return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {/* Difficulty Segment */}
+            <div
+              style={{
+                display: 'inline-flex',
+                gap: '4px',
+                padding: '4px',
+                borderRadius: '11px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+              }}
+            >
+              {(
+                [
+                  { id: 'all', label: isKo ? '전체 난이도' : 'All Tiers' },
+                  { id: '입문', label: isKo ? 'Lv.1 입문' : 'Lv.1 Easy' },
+                  { id: '중급', label: isKo ? 'Lv.2 중급' : 'Lv.2 Medium' },
+                  { id: '심화', label: isKo ? 'Lv.3 심화' : 'Lv.3 Hard' },
+                ] as const
+              ).map((tab) => (
                 <button
-                  key={p.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => handleSelectProblem(p)}
+                  onClick={() => {
+                    setDiffFilter(tab.id);
+                    setCurrentPage(1);
+                  }}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background:
+                      diffFilter === tab.id ? '#0891b2' : 'transparent',
+                    color: diffFilter === tab.id ? '#ffffff' : '#475569',
+                    fontSize: '0.81rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Solve Status Segment */}
+            <div
+              style={{
+                display: 'inline-flex',
+                gap: '4px',
+                padding: '4px',
+                borderRadius: '11px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+              }}
+            >
+              {(
+                [
+                  { id: 'all', label: isKo ? '전체 상태' : 'All Status' },
+                  { id: 'unsolved', label: isKo ? '미해결' : 'Unsolved' },
+                  { id: 'solved', label: isKo ? '해결 완료' : 'Solved' },
+                ] as const
+              ).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(st.id);
+                    setCurrentPage(1);
+                  }}
+                  style={{
+                    padding: '6px 11px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background:
+                      statusFilter === st.id
+                        ? 'rgba(8, 145, 178, 0.14)'
+                        : 'transparent',
+                    color: statusFilter === st.id ? '#0891b2' : '#475569',
+                    fontSize: '0.8rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Search Box */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '7px 13px',
+              borderRadius: '11px',
+              background: '#f8fafc',
+              border: '1.5px solid #cbd5e1',
+              minWidth: '250px',
+            }}
+          >
+            <Search size={15} color="#64748b" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder={
+                isKo
+                  ? '문제 번호(#1001) 또는 제목 검색...'
+                  : 'Search by number or title...'
+              }
+              style={{
+                border: 'none',
+                outline: 'none',
+                background: 'transparent',
+                color: '#0f172a',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+                width: '100%',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Row 2: Category Tag Filter Pills */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            flexWrap: 'wrap',
+            paddingTop: '8px',
+            borderTop: '1px solid #f1f5f9',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '0.76rem',
+              fontWeight: 800,
+              color: '#64748b',
+              marginRight: '4px',
+            }}
+          >
+            {isKo ? '유형 분류:' : 'Category:'}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter('all');
+              setCurrentPage(1);
+            }}
+            style={{
+              padding: '4px 10px',
+              borderRadius: '999px',
+              border:
+                categoryFilter === 'all'
+                  ? '1.5px solid #0891b2'
+                  : '1px solid #cbd5e1',
+              background:
+                categoryFilter === 'all'
+                  ? 'rgba(8, 145, 178, 0.12)'
+                  : '#ffffff',
+              color: categoryFilter === 'all' ? '#0891b2' : '#475569',
+              fontSize: '0.76rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            {isKo ? '전체' : 'All'}
+          </button>
+          {categories.map((cat) => {
+            const active = categoryFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setCategoryFilter(active ? 'all' : cat);
+                  setCurrentPage(1);
+                }}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  border: active
+                    ? '1.5px solid #0891b2'
+                    : '1px solid #cbd5e1',
+                  background: active
+                    ? 'rgba(8, 145, 178, 0.12)'
+                    : '#ffffff',
+                  color: active ? '#0891b2' : '#475569',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {getProblemCategoryLabel(cat, !isKo)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Problem Directory Table */}
+      <div
+        style={{
+          background: '#ffffff',
+          border: '1.5px solid #cbd5e1',
+          borderRadius: '20px',
+          overflow: 'hidden',
+          boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+        }}
+      >
+        {/* Table Header */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '90px 100px 1fr 130px 120px 130px',
+            alignItems: 'center',
+            padding: '13px 22px',
+            background: '#f8fafc',
+            borderBottom: '1.5px solid #e2e8f0',
+            fontSize: '0.78rem',
+            fontWeight: 800,
+            color: '#475569',
+          }}
+        >
+          <div>{isKo ? '상태' : 'Status'}</div>
+          <div>{isKo ? '번호' : 'No.'}</div>
+          <div>{isKo ? '문제 제목' : 'Title'}</div>
+          <div>{isKo ? '유형 분류' : 'Category'}</div>
+          <div>{isKo ? '난이도' : 'Difficulty'}</div>
+          <div style={{ textAlign: 'right' }}>{isKo ? '풀이' : 'Action'}</div>
+        </div>
+
+        {/* Table Body */}
+        {pagedProblems.length === 0 ? (
+          <div
+            style={{
+              padding: '48px 20px',
+              textAlign: 'center',
+              color: '#64748b',
+              fontSize: '0.92rem',
+              fontWeight: 700,
+            }}
+          >
+            {isKo
+              ? '선택한 필터 조건에 해당하는 문제가 없습니다.'
+              : 'No problems match the selected filters.'}
+          </div>
+        ) : (
+          pagedProblems.map((p, idx) => {
+            const isSolved = solvedIds.has(p.id);
+            return (
+              <div
+                key={p.id}
+                onClick={() => openProblemWorkspace(p)}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '90px 100px 1fr 130px 120px 130px',
+                  alignItems: 'center',
+                  padding: '15px 22px',
+                  borderBottom:
+                    idx < pagedProblems.length - 1
+                      ? '1px solid #e2e8f0'
+                      : 'none',
+                  background: isSolved ? 'rgba(236, 253, 245, 0.35)' : '#ffffff',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.12s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f1f5f9';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = isSolved
+                    ? 'rgba(236, 253, 245, 0.35)'
+                    : '#ffffff';
+                }}
+              >
+                {/* Col 1: Status */}
+                <div>
+                  {isSolved ? (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '0.76rem',
+                        fontWeight: 800,
+                        color: '#059669',
+                        background: '#d1fae5',
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      <CheckCircle2 size={13} />
+                      <span>{isKo ? '해결' : 'Solved'}</span>
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        color: '#94a3b8',
+                        paddingLeft: '6px',
+                      }}
+                    >
+                      {isKo ? '미해결' : 'Unsolved'}
+                    </span>
+                  )}
+                </div>
+
+                {/* Col 2: Problem Number */}
+                <div
+                  style={{
+                    fontFamily: 'var(--font-mono), monospace',
+                    fontSize: '0.86rem',
+                    fontWeight: 800,
+                    color: '#0891b2',
+                  }}
+                >
+                  {formatProblemCode(p.id)}
+                </div>
+
+                {/* Col 3: Title */}
+                <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
                     gap: '8px',
-                    padding: '11px 13px',
-                    borderRadius: '11px',
-                    boxSizing: 'border-box',
-                    border: isSelected ? '2px solid #0891b2' : '2px solid #e2e8f0',
-                    background: isSelected ? 'rgba(8, 145, 178, 0.1)' : '#f8fafc',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                    minWidth: 0,
+                    paddingRight: '12px',
                   }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '0.88rem',
-                      fontWeight: 800,
-                      color: isSelected ? '#0e7490' : '#0f172a',
-                      minWidth: 0,
-                    }}
-                  >
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {p.id}. {p.title}
-                    </span>
-                    {isSolved && (
-                      <CheckCircle2 size={14} color="#059669" style={{ flexShrink: 0 }} />
-                    )}
-                  </div>
-
                   <span
                     style={{
-                      flexShrink: 0,
-                      fontSize: '0.71rem',
+                      fontSize: '0.95rem',
                       fontWeight: 800,
-                      padding: '2px 7px',
-                      borderRadius: '7px',
+                      color: '#0f172a',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {isKo ? p.title : p.title_en || p.title}
+                  </span>
+                </div>
+
+                {/* Col 4: Category */}
+                <div>
+                  <span
+                    style={{
+                      fontSize: '0.76rem',
+                      fontWeight: 700,
+                      padding: '4px 10px',
+                      borderRadius: '8px',
+                      background: '#f1f5f9',
+                      color: '#475569',
+                    }}
+                  >
+                    {getProblemCategoryLabel(p.category, !isKo)}
+                  </span>
+                </div>
+
+                {/* Col 5: Difficulty */}
+                <div>
+                  <span
+                    style={{
+                      fontSize: '0.76rem',
+                      fontWeight: 800,
+                      padding: '4px 10px',
+                      borderRadius: '8px',
                       background: `${p.diffColor}16`,
                       color: p.diffColor,
                       border: `1px solid ${p.diffColor}40`,
                     }}
                   >
-                    {p.difficulty}
+                    {getProblemDifficultyLabel(p.difficulty, !isKo)}
                   </span>
-                </button>
-              );
-            })
-          )}
-        </div>
-
-        {/* Right: Problem Statement & Multi-Language Judge */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
-          {/* Problem Statement Card */}
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid #cbd5e1',
-              borderRadius: '20px',
-              padding: '20px 24px',
-              boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                {selectedProblem.id}. {selectedProblem.title}
-              </h2>
-              <span
-                style={{
-                  fontSize: '0.74rem',
-                  fontWeight: 800,
-                  padding: '2px 8px',
-                  borderRadius: '7px',
-                  background: `${selectedProblem.diffColor}16`,
-                  color: selectedProblem.diffColor,
-                  border: `1px solid ${selectedProblem.diffColor}40`,
-                }}
-              >
-                {selectedProblem.difficulty}
-              </span>
-              <span
-                style={{
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  padding: '2px 8px',
-                  borderRadius: '7px',
-                  background: '#f1f5f9',
-                  color: '#475569',
-                }}
-              >
-                {selectedProblem.category}
-              </span>
-            </div>
-
-            <p style={{ color: '#1e293b', fontSize: '0.94rem', lineHeight: 1.6, margin: '0 0 12px', fontWeight: 500 }}>
-              {selectedProblem.description}
-            </p>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '0.82rem', color: '#475569', marginBottom: '14px' }}>
-              <div>
-                <strong style={{ color: '#0f172a' }}>입력:</strong> {selectedProblem.inputDesc}
-              </div>
-              <div>
-                <strong style={{ color: '#0f172a' }}>출력:</strong> {selectedProblem.outputDesc}
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '14px',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                padding: '12px 16px',
-                borderRadius: '12px',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0284c7', marginBottom: '4px' }}>
-                  예제 입력
                 </div>
-                <pre
-                  style={{
-                    margin: 0,
-                    fontSize: '0.88rem',
-                    fontFamily: 'var(--font-mono), monospace',
-                    color: '#0f172a',
-                    fontWeight: 600,
-                    whiteSpace: 'pre-wrap',
-                  }}
-                >
-                  {sampleCase.input}
-                </pre>
-              </div>
-              <div>
-                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#059669', marginBottom: '4px' }}>
-                  예제 출력
-                </div>
-                <pre
-                  style={{
-                    margin: 0,
-                    fontSize: '0.88rem',
-                    fontFamily: 'var(--font-mono), monospace',
-                    color: '#0f172a',
-                    fontWeight: 600,
-                    whiteSpace: 'pre-wrap',
-                  }}
-                >
-                  {sampleCase.output}
-                </pre>
-              </div>
-            </div>
-          </div>
 
-          {/* Interactive Code Editor & Multi-Testcase Judge Card */}
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid #cbd5e1',
-              borderRadius: '20px',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
-            }}
-          >
-            {/* Editor Toolbar */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '10px',
-                padding: '10px 16px',
-                background: '#f8fafc',
-                borderBottom: '1px solid #e2e8f0',
-              }}
-            >
-              {/* Language Switcher */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                {JUDGE_LANGUAGES.map((langOpt) => {
-                  const active = judgeLang === langOpt.id;
-                  const langSolved = Boolean(
-                    solutionsByProblem[selectedProblem.id]?.[langOpt.id]
-                  );
-                  return (
-                    <button
-                      key={langOpt.id}
-                      type="button"
-                      onClick={() => handleSelectLang(langOpt.id)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '5px 11px',
-                        borderRadius: '8px',
-                        border: active
-                          ? '1.5px solid #0891b2'
-                          : '1.5px solid #cbd5e1',
-                        background: active ? 'rgba(8, 145, 178, 0.12)' : '#ffffff',
-                        color: active ? '#0891b2' : '#475569',
-                        fontSize: '0.8rem',
-                        fontWeight: 800,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <span>{langOpt.label}</span>
-                      {langSolved && <Check size={12} color="#059669" />}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Actions */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {hasSavedSolutionForLang && (
-                  <button
-                    type="button"
-                    onClick={handleLoadAcceptedCode}
+                {/* Col 6: Action */}
+                <div style={{ textAlign: 'right' }}>
+                  <span
                     style={{
-                      padding: '6px 10px',
-                      borderRadius: '8px',
-                      border: '1px solid rgba(5, 150, 105, 0.35)',
-                      background: '#ecfdf5',
-                      color: '#059669',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '6px 12px',
+                      borderRadius: '9px',
+                      border: isSolved
+                        ? '1px solid #cbd5e1'
+                        : '1.5px solid #0891b2',
+                      background: isSolved
+                        ? '#ffffff'
+                        : 'rgba(8, 145, 178, 0.08)',
+                      color: isSolved ? '#475569' : '#0891b2',
                       fontSize: '0.78rem',
                       fontWeight: 800,
-                      cursor: 'pointer',
                     }}
                   >
-                    내 통과 코드
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleResetCode}
-                  style={{
-                    padding: '6px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#ffffff',
-                    color: '#475569',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <RotateCcw size={13} />
-                  <span>초기화</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => void handleRunSample()}
-                  disabled={busyMode !== 'idle'}
-                  style={{
-                    padding: '7px 13px',
-                    borderRadius: '10px',
-                    border: '1.5px solid #cbd5e1',
-                    background: '#ffffff',
-                    color: '#0f172a',
-                    fontSize: '0.84rem',
-                    fontWeight: 800,
-                    cursor: busyMode !== 'idle' ? 'not-allowed' : 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    opacity: busyMode !== 'idle' ? 0.65 : 1,
-                  }}
-                >
-                  <Play size={13} />
-                  <span>{busyMode === 'sample' ? '실행 중...' : '예제 실행'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => void handleSubmitJudge()}
-                  disabled={busyMode !== 'idle'}
-                  className="tactile-btn tactile-btn-primary"
-                  style={{
-                    padding: '8px 16px',
-                    fontSize: '0.86rem',
-                    fontWeight: 800,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    cursor: busyMode !== 'idle' ? 'not-allowed' : 'pointer',
-                    opacity: busyMode !== 'idle' ? 0.65 : 1,
-                  }}
-                >
-                  <Send size={13} />
-                  <span>{busyMode === 'submit' ? '채점 중...' : '채점하기'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Lightweight IDE Editor with Line Numbers & Tab Indentation */}
-            <CodeEditorArea
-              value={userCode}
-              onChange={handleCodeChange}
-              onRunShortcut={() => void handleSubmitJudge()}
-              minHeight={310}
-              height={320}
-            />
-
-            {/* Grading Verdict Banner */}
-            {verdictMode !== 'idle' && caseVerdicts.length > 0 && (
-              <div
-                style={{
-                  padding: '14px 18px',
-                  borderTop: '1px solid #e2e8f0',
-                  background: allPassed ? '#ecfdf5' : '#fef2f2',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {allPassed ? (
-                      <>
-                        <CheckCircle2 size={19} color="#059669" />
-                        <span style={{ fontWeight: 800, color: '#059669', fontSize: '0.92rem' }}>
-                          {verdictMode === 'sample'
-                            ? '예제 통과'
-                            : `정답입니다 (${caseVerdicts.length}/${caseVerdicts.length} 통과)`}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle size={19} color="#dc2626" />
-                        <span style={{ fontWeight: 800, color: '#dc2626', fontSize: '0.92rem' }}>
-                          {firstFailed?.stderr
-                            ? '컴파일 / 런타임 오류'
-                            : verdictMode === 'sample'
-                            ? '예제 불일치'
-                            : `오답 (테스트케이스 #${firstFailed?.index} 실패)`}
-                        </span>
-                      </>
-                    )}
-                  </div>
-
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-                    {maxExecMs}ms
+                    <span>
+                      {isSolved
+                        ? isKo
+                          ? '다시 풀기'
+                          : 'Review'
+                        : isKo
+                        ? '문제 풀기'
+                        : 'Solve'}
+                    </span>
+                    <ChevronRight size={14} />
                   </span>
                 </div>
-
-                {/* Testcase Pills on Full Submission */}
-                {verdictMode === 'submit' && caseVerdicts.length > 1 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                    {caseVerdicts.map((v) => (
-                      <span
-                        key={v.index}
-                        style={{
-                          fontSize: '0.75rem',
-                          fontWeight: 800,
-                          padding: '3px 9px',
-                          borderRadius: '7px',
-                          background: v.passed ? '#d1fae5' : '#fee2e2',
-                          color: v.passed ? '#047857' : '#b91c1c',
-                        }}
-                      >
-                        {v.isSample ? '예제' : `히든 ${v.index - 1}`} · {v.passed ? '통과' : '실패'}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Error or Sample Diff Output */}
-                {firstFailed && firstFailed.stderr ? (
-                  <pre
-                    style={{
-                      margin: 0,
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      background: '#ffffff',
-                      border: '1px solid #fecaca',
-                      color: '#b91c1c',
-                      fontSize: '0.82rem',
-                      fontFamily: 'var(--font-mono), monospace',
-                      whiteSpace: 'pre-wrap',
-                      maxHeight: '140px',
-                      overflowY: 'auto',
-                    }}
-                  >
-                    {firstFailed.stderr}
-                  </pre>
-                ) : (
-                  firstFailed &&
-                  firstFailed.isSample && (
-                    <div style={{ fontSize: '0.84rem', color: '#334155', fontWeight: 600 }}>
-                      출력:{' '}
-                      <code style={{ color: '#b91c1c', fontWeight: 700 }}>
-                        {firstFailed.actual || '(출력 없음)'}
-                      </code>{' '}
-                      · 정답:{' '}
-                      <code style={{ color: '#0f172a', fontWeight: 700 }}>
-                        {firstFailed.expected}
-                      </code>
-                    </div>
-                  )
-                )}
               </div>
-            )}
+            );
+          })
+        )}
+
+        {/* Pagination Footer */}
+        {totalPages > 1 && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              padding: '14px 20px',
+              background: '#f8fafc',
+              borderTop: '1px solid #e2e8f0',
+            }}
+          >
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              style={{
+                padding: '6px 11px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: safePage <= 1 ? '#94a3b8' : '#0f172a',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isKo ? '이전' : 'Prev'}
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => setCurrentPage(pageNum)}
+                style={{
+                  minWidth: '32px',
+                  padding: '6px 10px',
+                  borderRadius: '8px',
+                  border:
+                    pageNum === safePage
+                      ? '1.5px solid #0891b2'
+                      : '1px solid #cbd5e1',
+                  background: pageNum === safePage ? '#0891b2' : '#ffffff',
+                  color: pageNum === safePage ? '#ffffff' : '#475569',
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                {pageNum}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              style={{
+                padding: '6px 11px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: safePage >= totalPages ? '#94a3b8' : '#0f172a',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isKo ? '다음' : 'Next'}
+            </button>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

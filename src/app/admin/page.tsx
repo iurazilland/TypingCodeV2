@@ -33,6 +33,7 @@ import {
   setStudentLearningLevel,
 } from '@/lib/progressSync';
 import UserAvatar from '@/components/UserAvatar';
+import AdminContentEditor from '@/components/admin/AdminContentEditor';
 import type {
   ClassroomRow,
   OrganizationRow,
@@ -63,7 +64,7 @@ export default function AdminConsolePage() {
 
   const isAdmin = useMemo(() => isAdminUser(profile, user), [profile, user]);
 
-  const [activeTab, setActiveTab] = useState<'users' | 'orgs'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'orgs' | 'curriculum' | 'problems'>('users');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
   const [classrooms, setClassrooms] = useState<ClassroomRow[]>([]);
@@ -702,6 +703,7 @@ export default function AdminConsolePage() {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            flexWrap: 'wrap',
             marginBottom: '16px',
           }}
         >
@@ -744,9 +746,53 @@ export default function AdminConsolePage() {
           >
             🏢 B2B · B2G 기관 및 학급 현황 ({organizations.length})
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('curriculum')}
+            style={{
+              padding: '10px 18px',
+              borderRadius: '12px',
+              border:
+                activeTab === 'curriculum'
+                  ? '1.5px solid #0891b2'
+                  : '1.5px solid #cbd5e1',
+              background: activeTab === 'curriculum' ? '#0891b2' : '#ffffff',
+              color: activeTab === 'curriculum' ? '#ffffff' : '#334155',
+              fontSize: '0.88rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            📚 기초 커리큘럼 DB 편집기 (113레벨 · 1,625문항)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('problems')}
+            style={{
+              padding: '10px 18px',
+              borderRadius: '12px',
+              border:
+                activeTab === 'problems'
+                  ? '1.5px solid #0891b2'
+                  : '1.5px solid #cbd5e1',
+              background: activeTab === 'problems' ? '#0891b2' : '#ffffff',
+              color: activeTab === 'problems' ? '#ffffff' : '#334155',
+              fontSize: '0.88rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            🧩 코딩 문제풀이 DB 편집기 (212문항)
+          </button>
         </div>
 
-        {activeTab === 'users' ? (
+        {activeTab === 'curriculum' ? (
+          <AdminContentEditor mode="curriculum" />
+        ) : activeTab === 'problems' ? (
+          <AdminContentEditor mode="problems" />
+        ) : activeTab === 'users' ? (
           <div
             style={{
               background: '#ffffff',

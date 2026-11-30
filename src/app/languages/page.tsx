@@ -22,7 +22,7 @@ import {
 } from '@/lib/curriculum';
 import LanguageIcon from '@/components/LanguageIcon';
 import { useLanguage } from '@/lib/LanguageContext';
-import { getTrackName, getCategoryName, getSkillName } from '@/lib/curriculumTranslations';
+import { getTrackName, getTrackBadge, getCategoryName, getSkillName } from '@/lib/curriculumTranslations';
 import { useAuth } from '@/lib/AuthContext';
 import {
   getActiveCurriculumLocal,
@@ -120,18 +120,18 @@ export default function LanguagesPage() {
   }, []);
 
   const getShortTrackLabel = (track: LanguageTrack) => {
-    if (track.id === 'linux') return 'Linux';
-    if (track.id === 'csharp') return 'C#';
-    if (track.id === 'swift') return 'Swift';
-    if (track.id === 'javascript') return 'JavaScript';
+    if (track.id === 'linux') return isEn ? 'Linux' : '리눅스';
+    if (track.id === 'csharp') return isEn ? 'C#' : 'C# (유니티)';
+    if (track.id === 'swift') return isEn ? 'Swift' : '스위프트';
+    if (track.id === 'javascript') return isEn ? 'JavaScript' : '자바스크립트';
     if (track.id === 'c') return isEn ? 'C' : 'C언어';
     if (track.id === 'cpp') return 'C++';
-    if (track.id === 'python') return 'Python';
-    if (track.id === 'java') return 'Java';
-    if (track.id === 'sql') return 'SQL';
-    if (track.id === 'go') return 'Go';
-    if (track.id === 'rust') return 'Rust';
-    if (track.id === 'web') return 'HTML/CSS';
+    if (track.id === 'python') return isEn ? 'Python' : '파이썬';
+    if (track.id === 'java') return isEn ? 'Java' : '자바';
+    if (track.id === 'sql') return isEn ? 'SQL' : 'SQL (DB)';
+    if (track.id === 'go') return isEn ? 'Go' : 'Go언어';
+    if (track.id === 'rust') return isEn ? 'Rust' : '러스트';
+    if (track.id === 'web') return isEn ? 'HTML/CSS' : '웹 (HTML/CSS)';
     return isEn ? getTrackName(track, true) : track.name.split(' ')[0];
   };
 
@@ -496,7 +496,7 @@ export default function LanguagesPage() {
                 color: locked ? '#475569' : '#047857',
               }}
             >
-              STEP {String(orderNumber).padStart(2, '0')}
+              {isEn ? `STEP ${String(orderNumber).padStart(2, '0')}` : `과정 ${String(orderNumber).padStart(2, '0')}`}
             </span>
             <span
               style={{
@@ -857,7 +857,9 @@ export default function LanguagesPage() {
                     ? isEn
                       ? activeRoadmap.target_en
                       : activeRoadmap.target_ko
-                    : activeLanguageTrack?.badge}
+                    : activeLanguageTrack
+                    ? getTrackBadge(activeLanguageTrack, isEn)
+                    : ''}
                 </span>
               </div>
               <p

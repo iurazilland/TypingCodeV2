@@ -126,6 +126,7 @@ function RankingPageContent() {
                 (a, b) =>
                   b.activity_score - a.activity_score ||
                   b.cleared_levels_count - a.cleared_levels_count ||
+                  b.current_streak - a.current_streak ||
                   b.solved_problems_count - a.solved_problems_count
               )
           );
@@ -168,6 +169,7 @@ function RankingPageContent() {
                 (a, b) =>
                   b.activity_score - a.activity_score ||
                   b.cleared_levels_count - a.cleared_levels_count ||
+                  b.current_streak - a.current_streak ||
                   b.solved_problems_count - a.solved_problems_count
               )
           );

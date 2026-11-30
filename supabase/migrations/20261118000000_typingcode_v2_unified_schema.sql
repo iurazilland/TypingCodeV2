@@ -793,7 +793,16 @@ set
     else 0
   end,
   activity_score = (public.count_jsonb_cleared_levels(p.cleared_levels) * 100)
-                 + (coalesce((select count(*) from public.user_problem_solves s where s.user_id = p.id), 0) * 150),
+                 + (coalesce((select count(*) from public.user_problem_solves s where s.user_id = p.id), 0) * 100)
+                 + (coalesce(p.total_attendance_days, 0) * 20)
+                 + (
+                     case
+                       when p.last_attended_date is not null
+                        and p.last_attended_date >= (((now() at time zone 'Asia/Seoul')::date) - 7)
+                         then coalesce(p.current_streak, 0) * 10
+                       else 0
+                     end
+                   ),
   primary_language = public.derive_primary_language_from_cleared(p.cleared_levels, p.primary_language);
 
 -- -----------------------------------------------------------------------------
@@ -885,7 +894,16 @@ begin
   new.cleared_levels_count := public.count_jsonb_cleared_levels(new.cleared_levels);
   new.completed_tracks := public.compute_completed_tracks(new.cleared_levels);
   new.activity_score := (new.cleared_levels_count * 100)
-                      + (coalesce(new.solved_problems_count, 0) * 150);
+                      + (coalesce(new.solved_problems_count, 0) * 100)
+                      + (coalesce(new.total_attendance_days, 0) * 20)
+                      + (
+                          case
+                            when new.last_attended_date is not null
+                             and new.last_attended_date >= (((now() at time zone 'Asia/Seoul')::date) - 7)
+                              then coalesce(new.current_streak, 0) * 10
+                            else 0
+                          end
+                        );
 
   if tg_op = 'UPDATE' then
     if old.username is not null and new.username is distinct from old.username then
@@ -1034,6 +1052,7 @@ declare
   v_best_cpm integer := 0;
   v_best_acc numeric(5,2) := 0.00;
   v_best_typing_lang text := null;
+  v_today date := (now() at time zone 'Asia/Seoul')::date;
 begin
   target_user_id := coalesce(new.user_id, old.user_id);
   if target_user_id is null then
@@ -1063,7 +1082,43 @@ begin
     solved_problems_count = coalesce(v_solved, 0),
     best_typing_cpm = v_best_cpm,
     best_typing_accuracy = v_best_acc,
-    best_typing_language = coalesce(v_best_typing_lang, p.best_typing_language, 'python')
+    best_typing_language = coalesce(v_best_typing_lang, p.best_typing_language, 'python'),
+    current_streak = case
+      when tg_table_name = 'user_problem_solves' and tg_op in ('INSERT', 'UPDATE') then
+        case
+          when p.last_attended_date = v_today then greatest(p.current_streak, 1)
+          when p.last_attended_date is not null
+           and p.last_attended_date >= (v_today - 7)
+           and p.last_attended_date < v_today
+            then p.current_streak + 1
+          else 1
+        end
+      else p.current_streak
+    end,
+    longest_streak = case
+      when tg_table_name = 'user_problem_solves' and tg_op in ('INSERT', 'UPDATE') then
+        case
+          when p.last_attended_date = v_today then greatest(p.longest_streak, p.current_streak, 1)
+          when p.last_attended_date is not null
+           and p.last_attended_date >= (v_today - 7)
+           and p.last_attended_date < v_today
+            then greatest(p.longest_streak, p.current_streak + 1)
+          else greatest(p.longest_streak, 1)
+        end
+      else p.longest_streak
+    end,
+    total_attendance_days = case
+      when tg_table_name = 'user_problem_solves' and tg_op in ('INSERT', 'UPDATE') then
+        case
+          when p.last_attended_date = v_today then greatest(p.total_attendance_days, 1)
+          else p.total_attendance_days + 1
+        end
+      else p.total_attendance_days
+    end,
+    last_attended_date = case
+      when tg_table_name = 'user_problem_solves' and tg_op in ('INSERT', 'UPDATE') then v_today
+      else p.last_attended_date
+    end
   where p.id = target_user_id;
 
   return coalesce(new, old);
@@ -1330,7 +1385,6 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := (select auth.uid());
-  v_today date := (now() at time zone 'Asia/Seoul')::date;
   v_row public.profiles;
 begin
   if v_uid is null then
@@ -1353,28 +1407,7 @@ begin
         else public.merge_jsonb_cleared_levels(p.cleared_levels, coalesce(p_client_levels, '{}'::jsonb))
       end,
       p.primary_language
-    ),
-    current_streak = case
-      when p.last_attended_date = v_today then greatest(p.current_streak, 1)
-      when p.last_attended_date is not null
-       and p.last_attended_date >= (v_today - 7)
-       and p.last_attended_date < v_today
-        then p.current_streak + 1
-      else 1
-    end,
-    longest_streak = case
-      when p.last_attended_date = v_today then greatest(p.longest_streak, p.current_streak, 1)
-      when p.last_attended_date is not null
-       and p.last_attended_date >= (v_today - 7)
-       and p.last_attended_date < v_today
-        then greatest(p.longest_streak, p.current_streak + 1)
-      else greatest(p.longest_streak, 1)
-    end,
-    total_attendance_days = case
-      when p.last_attended_date = v_today then greatest(p.total_attendance_days, 1)
-      else p.total_attendance_days + 1
-    end,
-    last_attended_date = v_today
+    )
   where p.id = v_uid
   returning * into v_row;
 
@@ -1995,6 +2028,188 @@ create policy "avatars_delete_own"
   using (
     bucket_id = 'avatars'
     and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+-- -----------------------------------------------------------------------------
+-- 8. 코딩 테스트 문제(coding_problems) 및 기초 커리큘럼(curriculum_rounds, curriculum_questions)
+-- -----------------------------------------------------------------------------
+create table if not exists public.coding_problems (
+  id integer primary key,
+  mbpp_task_id integer,
+  title text not null,
+  title_en text,
+  difficulty text not null default '입문'
+    check (difficulty in ('입문', '중급', '심화')),
+  diff_color text not null default '#10b981',
+  category text not null,
+  description text not null,
+  description_en text,
+  input_desc text not null default '',
+  input_desc_en text,
+  output_desc text not null default '',
+  output_desc_en text,
+  solution_code text not null,
+  test_cases jsonb not null default '[]'::jsonb,
+  is_active boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists coding_problems_difficulty_id_idx
+  on public.coding_problems (difficulty, id);
+
+create index if not exists coding_problems_category_idx
+  on public.coding_problems (category);
+
+create table if not exists public.curriculum_rounds (
+  id text primary key,
+  language text not null default 'python',
+  track_id text not null default 'python-basic',
+  module_id text not null,
+  round_number integer not null,
+  title_ko text not null,
+  title_en text not null,
+  description_ko text,
+  description_en text,
+  total_questions integer not null default 13,
+  unlocked_blocks jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now(),
+  unique (track_id, round_number)
+);
+
+create index if not exists curriculum_rounds_lang_round_idx
+  on public.curriculum_rounds (language, round_number);
+
+create table if not exists public.curriculum_questions (
+  id text primary key,
+  track_id text not null default 'python-basic',
+  round_number integer not null,
+  step integer not null,
+  question_id integer not null,
+  type text not null default 'typing'
+    check (type in ('block', 'typing', 'quiz')),
+  kind text not null default 'standard'
+    check (kind in ('fill_blank', 'fix_bug', 'one_line', 'predict_output', 'standard')),
+  prompt_ko text not null,
+  prompt_en text,
+  hint_ko text not null default '',
+  hint_en text,
+  template_code text,
+  target_code text not null default '',
+  starter_code text,
+  choices jsonb,
+  correct_choice_index integer,
+  expected_output text,
+  test_cases jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now(),
+  unique (track_id, round_number, step)
+);
+
+create index if not exists curriculum_questions_track_round_step_idx
+  on public.curriculum_questions (track_id, round_number, step);
+
+grant select on public.coding_problems to anon, authenticated;
+grant select on public.curriculum_rounds to anon, authenticated;
+grant select on public.curriculum_questions to anon, authenticated;
+
+grant insert, update, delete on public.coding_problems to authenticated;
+grant insert, update, delete on public.curriculum_rounds to authenticated;
+grant insert, update, delete on public.curriculum_questions to authenticated;
+
+alter table public.coding_problems enable row level security;
+alter table public.curriculum_rounds enable row level security;
+alter table public.curriculum_questions enable row level security;
+
+drop policy if exists "coding_problems_select_public" on public.coding_problems;
+create policy "coding_problems_select_public"
+  on public.coding_problems for select to anon, authenticated
+  using (true);
+
+drop policy if exists "coding_problems_write_admin" on public.coding_problems;
+create policy "coding_problems_write_admin"
+  on public.coding_problems for all to authenticated
+  using (
+    exists (
+      select 1 from public.profiles adm
+      where adm.id = (select auth.uid())
+        and (
+          adm.role = 'super_admin'
+          or lower(coalesce(adm.username, '')) in ('admin', 'easypower')
+          or lower(coalesce(adm.email, '')) = 'iurazilland@gmail.com'
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.profiles adm
+      where adm.id = (select auth.uid())
+        and (
+          adm.role = 'super_admin'
+          or lower(coalesce(adm.username, '')) in ('admin', 'easypower')
+          or lower(coalesce(adm.email, '')) = 'iurazilland@gmail.com'
+        )
+    )
+  );
+
+drop policy if exists "curriculum_rounds_select_public" on public.curriculum_rounds;
+create policy "curriculum_rounds_select_public"
+  on public.curriculum_rounds for select to anon, authenticated
+  using (true);
+
+drop policy if exists "curriculum_rounds_write_admin" on public.curriculum_rounds;
+create policy "curriculum_rounds_write_admin"
+  on public.curriculum_rounds for all to authenticated
+  using (
+    exists (
+      select 1 from public.profiles adm
+      where adm.id = (select auth.uid())
+        and (
+          adm.role = 'super_admin'
+          or lower(coalesce(adm.username, '')) in ('admin', 'easypower')
+          or lower(coalesce(adm.email, '')) = 'iurazilland@gmail.com'
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.profiles adm
+      where adm.id = (select auth.uid())
+        and (
+          adm.role = 'super_admin'
+          or lower(coalesce(adm.username, '')) in ('admin', 'easypower')
+          or lower(coalesce(adm.email, '')) = 'iurazilland@gmail.com'
+        )
+    )
+  );
+
+drop policy if exists "curriculum_questions_select_public" on public.curriculum_questions;
+create policy "curriculum_questions_select_public"
+  on public.curriculum_questions for select to anon, authenticated
+  using (true);
+
+drop policy if exists "curriculum_questions_write_admin" on public.curriculum_questions;
+create policy "curriculum_questions_write_admin"
+  on public.curriculum_questions for all to authenticated
+  using (
+    exists (
+      select 1 from public.profiles adm
+      where adm.id = (select auth.uid())
+        and (
+          adm.role = 'super_admin'
+          or lower(coalesce(adm.username, '')) in ('admin', 'easypower')
+          or lower(coalesce(adm.email, '')) = 'iurazilland@gmail.com'
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.profiles adm
+      where adm.id = (select auth.uid())
+        and (
+          adm.role = 'super_admin'
+          or lower(coalesce(adm.username, '')) in ('admin', 'easypower')
+          or lower(coalesce(adm.email, '')) = 'iurazilland@gmail.com'
+        )
+    )
   );
 
 notify pgrst, 'reload schema';

@@ -1,0 +1,334 @@
+import { createClient } from '@/lib/supabase/client';
+import { PROBLEMS_BANK, type JudgeProblem, type ProblemTestCase } from '@/data/problemsBank';
+import { getPracticeRound } from '@/lib/practiceData';
+import type { PracticeQuestion, PracticeRound, TestCase, ChallengeKind } from '@/lib/practiceTypes';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+let cachedCodingProblems: JudgeProblem[] | null = null;
+const cachedCurriculumRounds = new Map<string, PracticeRound>();
+
+export function clearContentDbCache(): void {
+  cachedCodingProblems = null;
+  cachedCurriculumRounds.clear();
+}
+
+export interface CodingProblemRow {
+  id: number;
+  mbpp_task_id: number | null;
+  title: string;
+  title_en: string | null;
+  difficulty: '입문' | '중급' | '심화';
+  diff_color: string;
+  category: string;
+  description: string;
+  description_en: string | null;
+  input_desc: string;
+  input_desc_en: string | null;
+  output_desc: string;
+  output_desc_en: string | null;
+  solution_code: string;
+  test_cases: ProblemTestCase[];
+  is_active: boolean;
+  updated_at?: string;
+}
+
+export interface CurriculumRoundRow {
+  id: string;
+  language: string;
+  track_id: string;
+  module_id: string;
+  round_number: number;
+  title_ko: string;
+  title_en: string;
+  description_ko: string | null;
+  description_en: string | null;
+  total_questions: number;
+  unlocked_blocks: string[];
+  updated_at?: string;
+}
+
+export interface CurriculumQuestionRow {
+  id: string;
+  track_id: string;
+  round_number: number;
+  step: number;
+  question_id: number;
+  type: 'block' | 'typing' | 'quiz';
+  kind: ChallengeKind;
+  prompt_ko: string;
+  prompt_en: string | null;
+  hint_ko: string;
+  hint_en: string | null;
+  template_code: string | null;
+  target_code: string;
+  starter_code: string | null;
+  choices: string[] | null;
+  correct_choice_index: number | null;
+  expected_output: string | null;
+  test_cases: TestCase[];
+  updated_at?: string;
+}
+
+export function mapRowToJudgeProblem(row: CodingProblemRow): JudgeProblem {
+  return {
+    id: Number(row.id),
+    mbppTaskId: row.mbpp_task_id ?? undefined,
+    title: row.title,
+    title_en: row.title_en ?? row.title,
+    difficulty: row.difficulty,
+    diffColor: row.diff_color || '#10b981',
+    category: row.category,
+    description: row.description,
+    description_en: row.description_en ?? row.description,
+    inputDesc: row.input_desc,
+    inputDesc_en: row.input_desc_en ?? row.input_desc,
+    outputDesc: row.output_desc,
+    outputDesc_en: row.output_desc_en ?? row.output_desc,
+    solutionCode: row.solution_code,
+    testCases: Array.isArray(row.test_cases) ? row.test_cases : [],
+  };
+}
+
+export function mapJudgeProblemToRow(p: JudgeProblem): CodingProblemRow {
+  return {
+    id: p.id,
+    mbpp_task_id: p.mbppTaskId ?? null,
+    title: p.title,
+    title_en: p.title_en ?? null,
+    difficulty: p.difficulty,
+    diff_color: p.diffColor,
+    category: p.category,
+    description: p.description,
+    description_en: p.description_en ?? null,
+    input_desc: p.inputDesc,
+    input_desc_en: p.inputDesc_en ?? null,
+    output_desc: p.outputDesc,
+    output_desc_en: p.outputDesc_en ?? null,
+    solution_code: p.solutionCode,
+    test_cases: p.testCases,
+    is_active: true,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+export function buildAllCurriculumRows(): {
+  roundRows: CurriculumRoundRow[];
+  questionRows: CurriculumQuestionRow[];
+} {
+  const roundRows: CurriculumRoundRow[] = [];
+  const questionRows: CurriculumQuestionRow[] = [];
+
+  for (let lv = 1; lv <= 113; lv++) {
+    const r = getPracticeRound('python', lv);
+    const trackId = r.trackId || 'python-basic';
+    roundRows.push({
+      id: r.id || `python-basic-lv${lv}`,
+      language: r.language || 'python',
+      track_id: trackId,
+      module_id: r.moduleId || `py-b${lv}`,
+      round_number: lv,
+      title_ko: r.title_ko,
+      title_en: r.title_en,
+      description_ko: r.description_ko ?? null,
+      description_en: r.description_en ?? null,
+      total_questions: r.questions.length,
+      unlocked_blocks: r.unlockedBlocks ?? [],
+      updated_at: new Date().toISOString(),
+    });
+
+    for (const q of r.questions) {
+      questionRows.push({
+        id: `${trackId}-lv${lv}-step${q.step}`,
+        track_id: trackId,
+        round_number: lv,
+        step: q.step,
+        question_id: q.id,
+        type: q.type || 'typing',
+        kind: q.kind || 'standard',
+        prompt_ko: q.prompt_ko,
+        prompt_en: q.prompt_en ?? null,
+        hint_ko: q.hint_ko || '',
+        hint_en: q.hint_en ?? null,
+        template_code: q.templateCode ?? null,
+        target_code: q.targetCode || '',
+        starter_code: q.starterCode ?? null,
+        choices: q.choices ?? null,
+        correct_choice_index:
+          typeof q.correctChoiceIndex === 'number' ? q.correctChoiceIndex : null,
+        expected_output: q.expectedOutput ?? null,
+        test_cases: Array.isArray(q.testCases) ? q.testCases : [],
+        updated_at: new Date().toISOString(),
+      });
+    }
+  }
+
+  return { roundRows, questionRows };
+}
+
+export async function fetchCodingProblemsFromDb(forceRefresh = false): Promise<JudgeProblem[]> {
+  if (!forceRefresh && cachedCodingProblems && cachedCodingProblems.length > 0) {
+    return cachedCodingProblems;
+  }
+
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('coding_problems')
+      .select('*')
+      .eq('is_active', true)
+      .order('id', { ascending: true });
+
+    if (error || !Array.isArray(data) || data.length === 0) {
+      return PROBLEMS_BANK;
+    }
+
+    const mapped = (data as CodingProblemRow[]).map(mapRowToJudgeProblem);
+    cachedCodingProblems = mapped;
+    return mapped;
+  } catch {
+    return PROBLEMS_BANK;
+  }
+}
+
+export async function fetchCurriculumRoundFromDb(
+  rawLang: string,
+  levelNumber: number,
+  forceRefresh = false
+): Promise<PracticeRound> {
+  const localRound = getPracticeRound(rawLang, levelNumber);
+  const isPythonBasic =
+    rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
+  if (!isPythonBasic) {
+    return localRound;
+  }
+
+  const cacheKey = `python-basic:${levelNumber}`;
+  if (!forceRefresh && cachedCurriculumRounds.has(cacheKey)) {
+    return cachedCurriculumRounds.get(cacheKey)!;
+  }
+
+  try {
+    const supabase = createClient();
+    const [roundRes, questionsRes] = await Promise.all([
+      supabase
+        .from('curriculum_rounds')
+        .select('*')
+        .eq('track_id', 'python-basic')
+        .eq('round_number', levelNumber)
+        .maybeSingle(),
+      supabase
+        .from('curriculum_questions')
+        .select('*')
+        .eq('track_id', 'python-basic')
+        .eq('round_number', levelNumber)
+        .order('step', { ascending: true }),
+    ]);
+
+    if (
+      roundRes.error ||
+      questionsRes.error ||
+      !roundRes.data ||
+      !Array.isArray(questionsRes.data) ||
+      questionsRes.data.length === 0
+    ) {
+      return localRound;
+    }
+
+    const rRow = roundRes.data as CurriculumRoundRow;
+    const qRows = questionsRes.data as CurriculumQuestionRow[];
+
+    const questions: PracticeQuestion[] = qRows.map((qr) => ({
+      id: qr.question_id,
+      step: qr.step,
+      type: qr.type,
+      kind: qr.kind,
+      prompt_ko: qr.prompt_ko,
+      prompt_en: qr.prompt_en ?? undefined,
+      hint_ko: qr.hint_ko,
+      hint_en: qr.hint_en ?? undefined,
+      templateCode: qr.template_code ?? undefined,
+      targetCode: qr.target_code,
+      starterCode: qr.starter_code ?? undefined,
+      choices: Array.isArray(qr.choices) ? qr.choices : undefined,
+      correctChoiceIndex:
+        typeof qr.correct_choice_index === 'number' ? qr.correct_choice_index : undefined,
+      expectedOutput: qr.expected_output ?? undefined,
+      testCases: Array.isArray(qr.test_cases) ? qr.test_cases : [],
+    }));
+
+    const mergedRound: PracticeRound = {
+      id: rRow.id,
+      language: 'python',
+      trackId: rRow.track_id,
+      moduleId: rRow.module_id,
+      roundNumber: rRow.round_number,
+      title_ko: rRow.title_ko,
+      title_en: rRow.title_en,
+      description_ko: rRow.description_ko ?? localRound.description_ko,
+      description_en: rRow.description_en ?? localRound.description_en,
+      totalQuestions: questions.length,
+      unlockedBlocks: Array.isArray(rRow.unlocked_blocks)
+        ? rRow.unlocked_blocks
+        : localRound.unlockedBlocks,
+      questions,
+    };
+
+    cachedCurriculumRounds.set(cacheKey, mergedRound);
+    return mergedRound;
+  } catch {
+    return localRound;
+  }
+}
+
+export async function syncAllContentToSupabase(
+  supabase: SupabaseClient,
+  onProgress?: (msg: string) => void
+): Promise<{
+  problemsCount: number;
+  roundsCount: number;
+  questionsCount: number;
+}> {
+  const problemRows = PROBLEMS_BANK.map(mapJudgeProblemToRow);
+  const { roundRows, questionRows } = buildAllCurriculumRows();
+
+  onProgress?.(`코딩 문제 ${problemRows.length}문항 업로드 중...`);
+  const BATCH_SIZE = 100;
+  for (let i = 0; i < problemRows.length; i += BATCH_SIZE) {
+    const chunk = problemRows.slice(i, i + BATCH_SIZE);
+    const { error } = await supabase
+      .from('coding_problems')
+      .upsert(chunk, { onConflict: 'id' });
+    if (error) {
+      throw new Error(`coding_problems 업로드 실패: ${error.message}`);
+    }
+  }
+
+  onProgress?.(`파이썬 기초 커리큘럼 ${roundRows.length}개 레벨 메타데이터 업로드 중...`);
+  for (let i = 0; i < roundRows.length; i += BATCH_SIZE) {
+    const chunk = roundRows.slice(i, i + BATCH_SIZE);
+    const { error } = await supabase
+      .from('curriculum_rounds')
+      .upsert(chunk, { onConflict: 'id' });
+    if (error) {
+      throw new Error(`curriculum_rounds 업로드 실패: ${error.message}`);
+    }
+  }
+
+  onProgress?.(`파이썬 기초 커리큘럼 ${questionRows.length}개 개별 문항 업로드 중...`);
+  for (let i = 0; i < questionRows.length; i += BATCH_SIZE) {
+    const chunk = questionRows.slice(i, i + BATCH_SIZE);
+    const { error } = await supabase
+      .from('curriculum_questions')
+      .upsert(chunk, { onConflict: 'id' });
+    if (error) {
+      throw new Error(`curriculum_questions 업로드 실패 (${i + 1}~): ${error.message}`);
+    }
+  }
+
+  clearContentDbCache();
+  return {
+    problemsCount: problemRows.length,
+    roundsCount: roundRows.length,
+    questionsCount: questionRows.length,
+  };
+}
