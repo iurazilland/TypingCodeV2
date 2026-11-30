@@ -195,7 +195,7 @@ export const PYTHON_LEVEL_102: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 1번부터 시작하는 순서 번호와 각 숫자의 곱을 누적해 합산하도록 열거 내장 함수를 채워보세요.",
       "prompt_en": "[Fill Blank] Fill in the built-in numbering function to iterate with 1-based positions and sum each position times its value.",
       "hint_ko": "순서 번호(인덱스)와 값을 쌍으로 꺼내주는 내장 함수(enumerate)를 채우세요.",
-      "hint_en": "Fill in the batch-mapping function, the numbering iterator, and the starting index 1.",
+      "hint_en": "Fill in the built-in function (enumerate) that yields (index, value) pairs starting from 1.",
       "targetCode": "nums = list(map(int, input().split()))\ntotal = 0\nfor idx, n in enumerate(nums, 1):\n    total += idx * n\nprint(total)",
       "templateCode": "nums = list(map(int, input().split()))\ntotal = 0\nfor idx, n in §§§§§§§§§§(nums, 1):\n    total += idx * n\nprint(total)",
       "testCases": [
@@ -231,7 +231,7 @@ export const PYTHON_LEVEL_102: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] 순위 번호가 1번부터 출력되어야 하는데 0번부터 시작하는 인자 버그를 고쳐보세요.",
-      "prompt_en": "[Fix Bug] Fix the second argument of enumerate() so rankings start at 1 instead of 0.",
+      "prompt_en": "[Fix Bug] Fix the starting number argument of enumerate() so rankings begin at 1.",
       "hint_ko": "두 번째 시작 번호 인자를 0에서 1로 바꾸면 #1부터 번호가 매겨집니다.",
       "hint_en": "Change the start argument from 0 to 1 in enumerate(scores, 1).",
       "templateCode": "scores = [95, 80]\nfor rank, sc in enumerate(scores, 0):\n    print(f\"#{rank}:{sc}\")",

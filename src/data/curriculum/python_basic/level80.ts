@@ -192,7 +192,7 @@ export const PYTHON_LEVEL_80: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 리스트 조회와 딕셔너리 조회 과정에서 발생할 수 있는 컬렉션 접근 예외들을 각각 구분해 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the collection lookup exception handlers for out-of-bounds access and missing keys.",
       "hint_ko": "리스트 순번 초과 예외(IndexError)와 딕셔너리 키 부재 예외(KeyError) 이름을 차례로 채우세요.",
-      "hint_en": "Check the exact exception names for index out of range, missing dictionary key, and wrong operand types.",
+      "hint_en": "Fill in the sequence out-of-range exception (IndexError) and the missing dictionary key exception (KeyError) in order.",
       "templateCode": "arr = [\"a\", \"b\"]\nd = {\"a\": 10}\ni = int(input())\ntry:\n    k = arr[i]\n    print(d[k] + \"pt\")\nexcept §§§§§§§§§§§:\n    print(\"Idx\")\nexcept §§§§§§§§§:\n    print(\"Key\")\nexcept TypeError:\n    print(\"Type\")",
       "targetCode": "arr = [\"a\", \"b\"]\nd = {\"a\": 10}\ni = int(input())\ntry:\n    k = arr[i]\n    print(d[k] + \"pt\")\nexcept IndexError:\n    print(\"Idx\")\nexcept KeyError:\n    print(\"Key\")\nexcept TypeError:\n    print(\"Type\")",
       "testCases": [

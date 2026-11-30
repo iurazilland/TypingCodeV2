@@ -188,7 +188,7 @@ export const PYTHON_LEVEL_6: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] 쉼표 뒤의 수식이 글자 그대로 출력되지 않고 곱셈 결과로 계산되어 출력되도록 수정해보세요.",
-      "prompt_en": "[Fix Bug] Fix the code so the expression after the comma is evaluated instead of printing as literal text.",
+      "prompt_en": "[Fix Bug] Fix the code so the expression after the comma is evaluated and printed as a product.",
       "hint_ko": "실제 계산이 필요한 쉼표 뒤 수식에서는 따옴표를 제거하고 6 * 7로 작성해야 합니다.",
       "hint_en": "Remove the quotes around the expression after the comma so Python calculates its value.",
       "templateCode": "print(\"6 * 7 =\", \"6*7\")",

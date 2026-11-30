@@ -192,7 +192,7 @@ export const PYTHON_LEVEL_81: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 입력된 문자열 목록에서 정수로 변환 가능한 값들만 안전하게 합산해 반환하도록 메서드를 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the method so it safely sums only the valid integer tokens from the input list.",
       "hint_ko": "예외 검사를 시작하는 키워드(try)와 잘못된 정수 변환 예외 이름(ValueError)을 차례로 채우세요.",
-      "hint_en": "Check the attempt keyword, the invalid-value exception name, and the keyword that sends back total.",
+      "hint_en": "Fill in the attempt block keyword (try) and the invalid integer conversion exception (ValueError) in order.",
       "templateCode": "class Adder:\n    def sum_valid(self, arr):\n        total = 0\n        for s in arr:\n            §§§§:\n                total += int(s)\n            except §§§§§§§§§§§:\n                continue\n        return total\na = Adder()\nprint(a.sum_valid(input().split()))",
       "targetCode": "class Adder:\n    def sum_valid(self, arr):\n        total = 0\n        for s in arr:\n            try:\n                total += int(s)\n            except ValueError:\n                continue\n        return total\na = Adder()\nprint(a.sum_valid(input().split()))",
       "testCases": [
@@ -310,7 +310,7 @@ export const PYTHON_LEVEL_81: PracticeRound = {
       "type": "quiz",
       "kind": "predict_output",
       "prompt_ko": "[출력 결과 예측] 딕셔너리 속성과 예외 처리를 결합한 장바구니 클래스의 실행 결과를 골라보세요.",
-      "prompt_en": "[Predict Output] Select the output of the Cart class combining dictionary lookup, ValueError, and KeyError.",
+      "prompt_en": "[Predict Output] Select the output of the Shop class combining dictionary lookup, ValueError, and KeyError.",
       "hint_ko": "\"pen\"은 정상 계산(10 * 2 = 20), \"bag\"은 없는 키(KeyError -> 0), \"two\"는 변환 실패(ValueError -> -1)를 반환합니다.",
       "hint_en": "\"pen\" returns 20, missing key \"bag\" returns 0 via KeyError, and \"two\" returns -1 via ValueError.",
       "targetCode": "class Shop:\n    def __init__(self):\n        self.menu = {\"pen\": 10, \"book\": 20}\n    def order(self, item, qty_str):\n        try:\n            return self.menu[item] * int(qty_str)\n        except KeyError:\n            return 0\n        except ValueError:\n            return -1\ns = Shop()\nprint(s.order(\"pen\", \"2\"), s.order(\"bag\", \"2\"), s.order(\"book\", \"two\"))",

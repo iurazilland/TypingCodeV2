@@ -60,7 +60,7 @@ export const PYTHON_LEVEL_83: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 리스트 맨 앞 위치에 새 원소를 끼워 넣도록 메서드 이름을 채워보세요.",
-      "prompt_en": "[Fill Blank] Fill in the list method name to insert a new element at the front of the list.",
+      "prompt_en": "[Fill Blank] Fill in the list method name to place a new element at the front of the list.",
       "hint_ko": "지정한 인덱스 자리에 새 요소를 끼워 넣는 리스트 메서드를 호출하세요.",
       "hint_en": "Call the list method that places an element at a given index.",
       "templateCode": "items = [\"B\", \"C\"]\nitems.§§§§§§§(0, \"A\")\nprint(items)",
@@ -192,7 +192,7 @@ export const PYTHON_LEVEL_83: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 카드 목록의 맨 앞에 새 카드를 끼워 넣고 입력받은 카드는 찾아 제거하도록 메서드를 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the list operations so a new card is placed at the front and the user-specified card is removed.",
       "hint_ko": "원하는 위치에 삽입하는 메서드(insert)와 값으로 삭제하는 메서드(remove)를 차례로 채우세요.",
-      "hint_en": "Check the index-insertion method, the membership operator, and the value-removal method.",
+      "hint_en": "Fill in the position-based insertion method (insert) and the value-based deletion method (remove) in order.",
       "templateCode": "cards = [\"B\", \"C\", \"D\"]\ncards.§§§§§§§(0, \"A\")\ndrop = input()\nif drop in cards:\n    cards.§§§§§§§(drop)\nprint(cards)",
       "targetCode": "cards = [\"B\", \"C\", \"D\"]\ncards.insert(0, \"A\")\ndrop = input()\nif drop in cards:\n    cards.remove(drop)\nprint(cards)",
       "testCases": [

@@ -191,7 +191,7 @@ export const PYTHON_LEVEL_76: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 전달된 숫자들 중 양수만 장부 객체의 기록 리스트에 모아 합계와 기록 개수를 구해보세요.",
       "prompt_en": "[Fill Blank] Complete the ledger class to collect only positive numbers into its log list.",
       "hint_ko": "빈 리스트 기호([])와 리스트 속성에 원소를 추가하는 메서드(append)를 차례로 채우세요.",
-      "hint_en": "Check the empty list literal, the list method for adding an element, and the built-in total function.",
+      "hint_en": "Fill in the empty list literal ([]) and the list element addition method (append) in order.",
       "templateCode": "class Ledger:\n    def __init__(self):\n        self.logs = §§§\n    def add_pos(self, val):\n        if val > 0:\n            self.logs.§§§§§§§(val)\n    def total(self):\n        return sum(self.logs)\nlg = Ledger()\nfor n in [20, -5, 30, 0, 15]:\n    lg.add_pos(n)\nprint(lg.total(), len(lg.logs))",
       "targetCode": "class Ledger:\n    def __init__(self):\n        self.logs = []\n    def add_pos(self, val):\n        if val > 0:\n            self.logs.append(val)\n    def total(self):\n        return sum(self.logs)\nlg = Ledger()\nfor n in [20, -5, 30, 0, 15]:\n    lg.add_pos(n)\nprint(lg.total(), len(lg.logs))",
       "testCases": [

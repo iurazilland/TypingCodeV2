@@ -57,7 +57,7 @@ export const PYTHON_LEVEL_107: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 전달된 인자가 모두 정수일 때만 합계를 10으로 나눈 몫과 나머지 튜플을 반환하도록 빈칸 3곳을 채워보세요.",
-      "prompt_en": "[Fill Blank] Complete the three blanks in check_sum to verify that all arguments are integers and return the quotient and remainder of their sum divided by 10.",
+      "prompt_en": "[Fill Blank] Complete the three blanks in check_sum to verify that every argument is an integer and return the quotient and remainder of their sum divided by 10.",
       "hint_ko": "전체 참 검사 함수, 자료형 확인 함수, 그리고 몫·나머지 동시 반환 함수를 차례로 채워보세요.",
       "hint_en": "Supply the universal quantifier, the type-checking function, and the quotient-remainder built-in.",
       "targetCode": "def check_sum(*xs):\n    if not all([isinstance(x, int) for x in xs]):\n        return (0, 0)\n    return divmod(sum(xs), 10)\n\nprint(check_sum(12, 15, 8))\nprint(check_sum(10, \"a\"))",

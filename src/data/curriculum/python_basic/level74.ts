@@ -191,7 +191,7 @@ export const PYTHON_LEVEL_74: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 계좌에 500원을 입금한 뒤 입력받은 금액을 출금하도록 클래스와 메서드 호출을 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the account class and transactions to deposit 500 and withdraw the input amount.",
       "hint_ko": "인스턴스 자신을 가리키는 첫 매개변수(self)와 출금 메서드 이름(withdraw)을 차례로 채우세요.",
-      "hint_en": "Check the instance reference parameter, the compound addition operator, and how the deduction method is called on acc.",
+      "hint_en": "Fill in the instance self-reference parameter (self) and the deduction method name (withdraw) in order.",
       "templateCode": "class Account:\n    def __init__(self, bal=1000):\n        self.bal = bal\n    def deposit(§§§§§, amt):\n        self.bal += amt\n    def withdraw(self, amt):\n        if self.bal >= amt:\n            self.bal -= amt\nacc = Account()\nacc.deposit(500)\nacc.§§§§§§§§§(int(input()))\nprint(acc.bal)",
       "targetCode": "class Account:\n    def __init__(self, bal=1000):\n        self.bal = bal\n    def deposit(self, amt):\n        self.bal += amt\n    def withdraw(self, amt):\n        if self.bal >= amt:\n            self.bal -= amt\nacc = Account()\nacc.deposit(500)\nacc.withdraw(int(input()))\nprint(acc.bal)",
       "testCases": [

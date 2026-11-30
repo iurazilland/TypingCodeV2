@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_98: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 단어를 한 칸씩 다음 알파벳으로 밀고 역순으로 뒤집어 암호화하는 코드의 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two blanks to encrypt the word by shifting each letter forward and reversing the result.",
       "hint_ko": "문자를 아스키 코드 번호로 바꾸는 함수(ord)와 문자열 역순 슬라이싱(::-1)을 차례로 채우세요.",
-      "hint_en": "Fill in the code-to-char function, the char-to-code function, and the reverse slice.",
+      "hint_en": "Fill in the character-to-ASCII-code function (ord) and the reverse slice (::-1) in order.",
       "targetCode": "word = \"ABC\"\nshifted = \"\".join([chr(ord(c) + 1) for c in word])\nprint(shifted[::-1])",
       "templateCode": "word = \"ABC\"\nshifted = \"\".join([chr(§§§§(c) + 1) for c in word])\nprint(shifted[§§§§§])",
       "testCases": [

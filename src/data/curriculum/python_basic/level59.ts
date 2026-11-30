@@ -187,7 +187,7 @@ export const PYTHON_LEVEL_59: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 딕셔너리를 완성하고 입력받은 품목의 보유 수량을 조회해 출력하도록 코드를 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the dictionary declaration and key lookup to print the quantity of the input item.",
       "hint_ko": "키와 값을 잇는 콜론(:)과 대괄호 안에 넣을 조회 키 변수(k)를 차례로 적으세요.",
-      "hint_en": "Fill in the key-value separator, the key variable inside brackets, and the result variable in braces.",
+      "hint_en": "Fill in the key-value colon separator (:) and the lookup key variable (k) inside the brackets in order.",
       "templateCode": "bag = {\"gold\"§§ 500, \"gem\": 3}\nk = input()\nval = bag[§§]\nprint(f\"{k}={val}\")",
       "targetCode": "bag = {\"gold\": 500, \"gem\": 3}\nk = input()\nval = bag[k]\nprint(f\"{k}={val}\")",
       "testCases": [

@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_89: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 회원 등급에 따라 할인액을 다르게 선택해 결제 금액을 계산하도록 조건 키워드를 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the inline conditional expression in calc_pay to select the discount based on membership grade.",
       "hint_ko": "삼항 조건 표현식에서 참값 바로 뒤에 오는 조건 키워드(if)를 채우세요.",
-      "hint_en": "Check the condition keyword, the fallback keyword, and the keyword that sends back the result.",
+      "hint_en": "Fill in the condition keyword (if) that follows the true-branch value in a ternary expression.",
       "templateCode": "def calc_pay(price, grade):\n    off = 500 §§§ grade == \"VIP\" else 100\n    return price - off\nprint(calc_pay(3000, input()))",
       "targetCode": "def calc_pay(price, grade):\n    off = 500 if grade == \"VIP\" else 100\n    return price - off\nprint(calc_pay(3000, input()))",
       "testCases": [

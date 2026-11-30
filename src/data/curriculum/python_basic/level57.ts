@@ -186,7 +186,7 @@ export const PYTHON_LEVEL_57: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 정수 5 하나가 담긴 단일 요소 튜플을 만들고 각 좌표 합에 그 값을 곱해 누적 합계를 출력해보세요.",
       "prompt_en": "[Fill Blank] Complete the single-element tuple containing 5 and the loop variables to accumulate the scaled coordinate sums.",
       "hint_ko": "단일 요소 튜플 표기((5,))와 반복문에서 언패킹할 두 좌표 변수(x, y)를 순서대로 채우세요.",
-      "hint_en": "Fill in the 1-element tuple with 5, the two loop variables, and the compound addition operator.",
+      "hint_en": "Fill in the single-element tuple literal ((5,)) and the two unpacked coordinate variables (x, y) in order.",
       "templateCode": "scale = §§§§§\npts = [(2, 3), (4, 1)]\ntotal = 0\nfor §§§§§ in pts:\n    total += (x + y) * scale[0]\nprint(f\"Sum:{total}\")",
       "targetCode": "scale = (5,)\npts = [(2, 3), (4, 1)]\ntotal = 0\nfor x, y in pts:\n    total += (x + y) * scale[0]\nprint(f\"Sum:{total}\")",
       "testCases": [

@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_93: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 양쪽 공백을 제거한 길이가 3 이상인 단어들만 골라 대문자로 변환한 리스트를 만들도록 메서드를 채워보세요.",
       "prompt_en": "[Fill Blank] Fill in the string method to convert trimmed words of length 3 or more to uppercase.",
       "hint_ko": "문자열의 알파벳을 모두 대문자로 변환하는 메서드 이름(upper)을 채우세요.",
-      "hint_en": "Supply the whitespace-trimming method, the uppercase method, and the filtering condition keyword.",
+      "hint_en": "Fill in the string method name (upper) that converts all letters to uppercase.",
       "targetCode": "raw = [\" py \", \" web \", \"c\", \" data \"]\nclean = [s.strip().upper() for s in raw if len(s.strip()) >= 3]\nprint(clean)",
       "templateCode": "raw = [\" py \", \" web \", \"c\", \" data \"]\nclean = [s.strip().§§§§§§() for s in raw if len(s.strip()) >= 3]\nprint(clean)",
       "testCases": [

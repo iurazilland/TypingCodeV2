@@ -191,7 +191,7 @@ export const PYTHON_LEVEL_73: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 아이템의 초기 속성을 설정하고 단가와 수량을 곱한 금액을 출력하는 클래스를 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the item class so it initializes its attributes and prints the total value.",
       "hint_ko": "객체 생성 시 자동 실행되는 특수 메서드 이름(__init__)과 인스턴스 단가 속성 참조(self.price)를 차례로 채우세요.",
-      "hint_en": "Check the double-underscore initializer name, the default parameter syntax, and how price is accessed on self.",
+      "hint_en": "Fill in the automatic initializer method name (__init__) and the instance price attribute reference (self.price) in order.",
       "templateCode": "class Item:\n    def §§§§§§§§§(self, name, price, cnt=2):\n        self.name = name\n        self.price = price\n        self.cnt = cnt\n    def show(self):\n        print(f\"{self.name}={§§§§§§§§§§§ * self.cnt}\")\nit = Item(\"Gem\", 150)\nit.show()",
       "targetCode": "class Item:\n    def __init__(self, name, price, cnt=2):\n        self.name = name\n        self.price = price\n        self.cnt = cnt\n    def show(self):\n        print(f\"{self.name}={self.price * self.cnt}\")\nit = Item(\"Gem\", 150)\nit.show()",
       "testCases": [

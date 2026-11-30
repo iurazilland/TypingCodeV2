@@ -76,7 +76,7 @@ export const PYTHON_LEVEL_71: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] 함수 호출 결과에 10을 더할 수 있도록 함수가 계산 결과를 호출부로 돌려주게 수정해보세요.",
-      "prompt_en": "[Fix Bug] Fix the function body so it sends the doubled value back to the caller instead of printing it.",
+      "prompt_en": "[Fix Bug] Fix the function body so it sends the computed result back to the caller for adding 10.",
       "hint_ko": "호출부 수식에서 결과값을 받아 더할 수 있도록 화면 출력문을 값 반환문으로 바꾸세요.",
       "hint_en": "Replace print(n * 2) with return n * 2 on line 2.",
       "templateCode": "def double(n):\n    print(n * 2)\nres = double(15) + 10\nprint(res)",

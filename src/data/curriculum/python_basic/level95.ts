@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_95: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 주석이 포함된 코드 문자열에서 주석 기호(\"#\") 앞쪽의 순수 코드 부분과 주석 기호의 등장 횟수를 출력하도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the string methods to extract the code portion before the first \"#\" and print it alongside the total count of \"#\".",
       "hint_ko": "오른쪽 공백 제거 메서드(rstrip)와 부분 문자열 위치 탐색 메서드(find)를 차례로 채워보세요.",
-      "hint_en": "Fill in the right-strip method, the substring search method, and the occurrence counting method.",
+      "hint_en": "Fill in the right-whitespace trimming method (rstrip) and the substring index search method (find) in order.",
       "targetCode": "line = \"x = 10 # init # ok \"\ns = line.rstrip()\npos = s.find(\"#\")\nprint(s[:pos].strip(), s.count(\"#\"))",
       "templateCode": "line = \"x = 10 # init # ok \"\ns = line.§§§§§§§()\npos = s.§§§§§(\"#\")\nprint(s[:pos].strip(), s.count(\"#\"))",
       "testCases": [

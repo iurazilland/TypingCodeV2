@@ -194,9 +194,9 @@ export const PYTHON_LEVEL_111: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 0 이하의 입금액에 대해 예외를 발생시키고 호출부에서 에러 객체를 받아 처리하도록 빈칸 2곳을 채워보세요.",
-      "prompt_en": "[Fill Blank] Complete the two blanks in the Wallet deposit validation and exception handling code to raise an error on non-positive amounts and catch the error object.",
+      "prompt_en": "[Fill Blank] Complete the two blanks to trigger an exception on non-positive deposit amounts and bind the caught error object.",
       "hint_ko": "직접 예외를 발생시키는 키워드(raise)와 에러 객체를 변수에 연결하는 키워드(as)를 차례로 채우세요.",
-      "hint_en": "Supply the exception-raising keyword, the alias keyword, and the cleanup keyword.",
+      "hint_en": "Fill in the exception-triggering keyword (raise) and the error-binding keyword (as) in order.",
       "targetCode": "class Wallet:\n    def __init__(self, cash):\n        self.cash = cash\n\n    def deposit(self, amt):\n        if amt <= 0:\n            raise ValueError(\"BadAmt\")\n        self.cash += amt\n\n    def __str__(self):\n        return f\"Cash:{self.cash:,}\"\n\nw = Wallet(1000)\ntry:\n    w.deposit(int(input()))\nexcept ValueError as e:\n    print(e)\nfinally:\n    print(w)",
       "templateCode": "class Wallet:\n    def __init__(self, cash):\n        self.cash = cash\n\n    def deposit(self, amt):\n        if amt <= 0:\n            §§§§§§ ValueError(\"BadAmt\")\n        self.cash += amt\n\n    def __str__(self):\n        return f\"Cash:{self.cash:,}\"\n\nw = Wallet(1000)\ntry:\n    w.deposit(int(input()))\nexcept ValueError §§§ e:\n    print(e)\nfinally:\n    print(w)",
       "testCases": [

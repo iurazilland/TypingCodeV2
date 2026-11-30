@@ -192,7 +192,7 @@ export const PYTHON_LEVEL_84: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 원본 리스트는 그대로 보존하면서 추가 원소들까지 모두 합쳐진 작업용 리스트를 만들도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the list methods so work becomes an independent merged list while base remains untouched.",
       "hint_ko": "독립 사본을 만드는 메서드(copy)와 다른 리스트 원소를 이어 붙이는 메서드(extend)를 차례로 채우세요.",
-      "hint_en": "Check the duplicating method, extension method, and emptying method.",
+      "hint_en": "Fill in the shallow duplication method (copy) and the list extension method (extend) in order.",
       "templateCode": "base = [1, 2]\nextra = [3, 4]\nwork = base.§§§§§()\nwork.§§§§§§§(extra)\nextra.clear()\nprint(base, work, extra)",
       "targetCode": "base = [1, 2]\nextra = [3, 4]\nwork = base.copy()\nwork.extend(extra)\nextra.clear()\nprint(base, work, extra)",
       "testCases": [

@@ -195,7 +195,7 @@ export const PYTHON_LEVEL_110: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 딕셔너리 조회 성공 시 점수를 출력하고 마지막에 항상 종료 메시지를 출력하도록 4단계 예외 처리 구문의 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two blanks in the 4-stage exception block to print the score on a successful lookup and always print the closing message.",
       "hint_ko": "예외 미발생 시 정상 실행되는 분기(else)와 무조건 실행되는 마무리 분기(finally)를 차례로 채우세요.",
-      "hint_en": "Fill in the alias keyword, the no-error keyword, and the cleanup keyword.",
+      "hint_en": "Fill in the no-exception branch keyword (else) and the unconditional cleanup branch keyword (finally) in order.",
       "targetCode": "scores = {\"kim\": 90}\ntry:\n    sc = scores[input().strip()]\nexcept KeyError as e:\n    print(f\"NoKey:{e}\")\nelse:\n    print(f\"Score:{sc}\")\nfinally:\n    print(\"Closed\")",
       "templateCode": "scores = {\"kim\": 90}\ntry:\n    sc = scores[input().strip()]\nexcept KeyError as e:\n    print(f\"NoKey:{e}\")\n§§§§§:\n    print(f\"Score:{sc}\")\n§§§§§§§§:\n    print(\"Closed\")",
       "testCases": [

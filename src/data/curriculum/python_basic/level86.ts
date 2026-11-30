@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_86: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 2차원 격자의 가장 왼쪽 위 칸에 보너스 점수를 반영한 뒤 격자 전체 원소의 총합을 반환하도록 함수를 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the function so it adds the bonus to the top-left cell and returns the sum of all cells in the grid.",
       "hint_ko": "0행 0열 요소를 가리키는 2차원 인덱싱(grid[0][0])과 각 행의 합계를 구하는 식(sum(row))을 차례로 채우세요.",
-      "hint_en": "Check the 0-based index for the top-left cell, the outer loop target, and sum(row).",
+      "hint_en": "Fill in the 2D indexing for row 0, column 0 (grid[0][0]) and the row total expression (sum(row)) in order.",
       "templateCode": "def total_grid(grid, bonus):\n    §§§§§§§§§§§ += bonus\n    ans = 0\n    for row in grid:\n        ans += §§§§§§§§§\n    return ans\nm = [[1, 2], [3, 4]]\nprint(total_grid(m, 10))",
       "targetCode": "def total_grid(grid, bonus):\n    grid[0][0] += bonus\n    ans = 0\n    for row in grid:\n        ans += sum(row)\n    return ans\nm = [[1, 2], [3, 4]]\nprint(total_grid(m, 10))",
       "testCases": [

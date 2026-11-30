@@ -195,7 +195,7 @@ export const PYTHON_LEVEL_109: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 부모 클래스를 상속받아 상품명과 가격을 초기화하고 할인가를 출력하도록 SaleItem 클래스의 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two blanks in SaleItem to inherit from the base item class and delegate name and price initialization to the parent.",
       "hint_ko": "상속받을 부모 클래스 이름(Item)과 부모 참조 호출(super())을 차례로 채워보세요.",
-      "hint_en": "Supply the parent class name, the parent proxy call with parentheses, and the string dunder method.",
+      "hint_en": "Fill in the parent class name (Item) and the parent reference call (super()) in order.",
       "targetCode": "class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nclass SaleItem(Item):\n    def __init__(self, name, price, disc):\n        super().__init__(name, price)\n        self.disc = disc\n\n    def __str__(self):\n        return f\"{self.name}:{self.price - self.disc}\"\n\nprint(SaleItem(\"Book\", 10000, 1500))",
       "templateCode": "class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nclass SaleItem(§§§§§):\n    def __init__(self, name, price, disc):\n        §§§§§§§§.__init__(name, price)\n        self.disc = disc\n\n    def __str__(self):\n        return f\"{self.name}:{self.price - self.disc}\"\n\nprint(SaleItem(\"Book\", 10000, 1500))",
       "testCases": [

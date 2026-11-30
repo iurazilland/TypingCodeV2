@@ -135,7 +135,7 @@ export const PYTHON_LEVEL_94: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 쉼표로 구분된 문자열을 쪼갠 뒤 공백 한 칸을 구분자로 다시 묶도록 결합 메서드를 채워보세요.",
-      "prompt_en": "[Fill Blank] Fill in the method name to join the split items back together with a single space.",
+      "prompt_en": "[Fill Blank] Fill in the method name to combine the separated items back together with a single space.",
       "hint_ko": "쉼표 기준 분리 후 공백 구분자 문자열 뒤에서 결합 메서드를 호출하세요.",
       "hint_en": "After splitting by comma, call the joining method on the single-space string.",
       "targetCode": "items = input().split(\",\")\nprint(\" \".join(items))",
@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_94: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 공백이 섞인 입력 단어들을 모두 소문자 사전순으로 정리해 밑줄로 연결한 문자열을 만들도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the string processing pipeline so the input words are normalized to sorted lowercase and connected with underscores.",
       "hint_ko": "공백 분리 메서드(split)와 구분자 문자열 결합 메서드(join)를 순서대로 채워보세요.",
-      "hint_en": "Fill in the splitting method, the copy-sorting built-in function, and the string joining method.",
+      "hint_en": "Fill in the whitespace-splitting method (split) and the delimiter-combining method (join) in order.",
       "targetCode": "raw = input().split()\nclean = sorted([w.lower() for w in raw])\nprint(\"_\".join(clean))",
       "templateCode": "raw = input().§§§§§§()\nclean = sorted([w.lower() for w in raw])\nprint(\"_\".§§§§§(clean))",
       "testCases": [

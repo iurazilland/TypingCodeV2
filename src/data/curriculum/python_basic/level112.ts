@@ -196,7 +196,7 @@ export const PYTHON_LEVEL_112: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 일반 상품과 할인 상품 객체를 실제 결제 금액 기준 오름차순으로 정렬해 이름을 출력하도록 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two blanks to sort regular and discounted items in ascending order by their actual payment amount.",
       "hint_ko": "상속할 부모 클래스 이름(Item)과 정렬 기준 익명 함수 키워드(lambda)를 순서대로 채워보세요.",
-      "hint_en": "Supply the parent class name, the anonymous function keyword, and the string-joining method.",
+      "hint_en": "Fill in the inherited parent class name (Item) and the anonymous sort-key function keyword (lambda) in order.",
       "targetCode": "class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    def pay(self):\n        return self.price\n\nclass SaleItem(Item):\n    def pay(self):\n        return self.price - 500\n\nbag = [SaleItem(\"Mug\", 3000), Item(\"Pen\", 1200)]\ns = sorted(bag, key=lambda x: x.pay())\nprint(\",\".join([x.name for x in s]))",
       "templateCode": "class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    def pay(self):\n        return self.price\n\nclass SaleItem(§§§§§):\n    def pay(self):\n        return self.price - 500\n\nbag = [SaleItem(\"Mug\", 3000), Item(\"Pen\", 1200)]\ns = sorted(bag, key=§§§§§§§ x: x.pay())\nprint(\",\".join([x.name for x in s]))",
       "testCases": [
@@ -291,7 +291,7 @@ export const PYTHON_LEVEL_112: PracticeRound = {
       "prompt_ko": "[출력 결과 예측] 컴프리헨션 필터링, key=lambda 내림차순 정렬, enumerate 순위 서식을 결합한 코드의 결과를 선택해보세요.",
       "prompt_en": "[Predict Output] Select the exact output produced by filtering >= 80, sorting descending, and enumerating from 1.",
       "hint_ko": "80점 이상인 Ara(95)와 Leo(85)만 객체로 생성되어 내림차순 정렬된 뒤 1번부터 순위가 붙습니다.",
-      "hint_en": "Filter >= 80 (Ara:95, Leo:85), sort descending, and format with 1-based ranks joined by \" / \".",
+      "hint_en": "Filter >= 80 (Ara:95, Leo:85), sort descending, and format with 1-based ranks joined by \"/\".",
       "targetCode": "class Score:\n    def __init__(self, user, pt):\n        self.user = user\n        self.pt = pt\n\n    def __str__(self):\n        return f\"{self.user}:{self.pt}\"\n\nraw = [(\"Min\", 70), (\"Ara\", 95), (\"Leo\", 85)]\nobjs = [Score(u, p) for u, p in raw if p >= 80]\ns = sorted(objs, key=lambda x: x.pt, reverse=True)\nout = [f\"{i}.{x}\" for i, x in enumerate(s, 1)]\nprint(\"/\".join(out))",
       "choices": [
         "1.Ara:95/2.Leo:85",

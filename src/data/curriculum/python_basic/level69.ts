@@ -308,7 +308,7 @@ export const PYTHON_LEVEL_69: PracticeRound = {
       "type": "quiz",
       "kind": "predict_output",
       "prompt_ko": "[출력 결과 예측] 두 개의 기본값 매개변수와 키워드 인자 호출이 결합된 다음 코드의 결과를 예측해보세요.",
-      "prompt_en": "[Predict Output] Predict the output when calling calc(3) and calc(3, c=1).",
+      "prompt_en": "[Predict Output] Predict the output when calling calc(5) and calc(5, c=20).",
       "hint_ko": "두 번째 호출 calc(5, c=20)에서는 b는 기본값 10을 유지하고 c만 20으로 변경됩니다.",
       "hint_en": "In calc(5, c=20), parameter b keeps its default value 10 while c is overridden with 20.",
       "targetCode": "def calc(a, b=10, c=100):\n    return a + b + c\nx = calc(5)\ny = calc(5, c=20)\nprint(x, y)",

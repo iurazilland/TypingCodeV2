@@ -192,7 +192,7 @@ export const PYTHON_LEVEL_78: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 100을 입력값으로 나눈 정수 몫을 구하고 에러가 발생하면 결과값을 -1로 대체해보세요.",
       "prompt_en": "[Fill Blank] Safely compute the integer quotient of 100 divided by the input value, falling back to -1 if an error occurs.",
       "hint_ko": "시도 블록을 여는 키워드(try)와 예외를 잡아내는 키워드(except)를 차례로 채우세요.",
-      "hint_en": "Check the attempt keyword, the integer casting function, and the exception keyword.",
+      "hint_en": "Fill in the attempt block keyword (try) and the exception handler keyword (except) in order.",
       "templateCode": "raw = input()\n§§§§:\n    d = int(raw)\n    ans = 100 // d\n§§§§§§§:\n    ans = -1\nprint(f\"Ans:{ans}\")",
       "targetCode": "raw = input()\ntry:\n    d = int(raw)\n    ans = 100 // d\nexcept:\n    ans = -1\nprint(f\"Ans:{ans}\")",
       "testCases": [
@@ -209,9 +209,9 @@ export const PYTHON_LEVEL_78: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] 0으로 나눌 때 발생하는 에러를 잡아 예외 블록을 실행하도록 잘못된 키워드를 수정해보세요.",
-      "prompt_en": "[Fix Bug] Fix the exception-catching keyword so dividing by zero runs the handler instead of crashing.",
+      "prompt_en": "[Fix Bug] Fix the wrong keyword so the division-by-zero error is caught and the handler block runs.",
       "hint_ko": "파이썬에서는 예외를 잡을 때 except: 키워드를 사용합니다.",
-      "hint_en": "Replace catch with Python's exception-handling keyword.",
+      "hint_en": "Replace handle: with Python's exception-catching keyword.",
       "templateCode": "try:\n    print(10 // 0)\nhandle:\n    print(\"Caught\")",
       "targetCode": "try:\n    print(10 // 0)\nexcept:\n    print(\"Caught\")",
       "testCases": [

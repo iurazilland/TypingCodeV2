@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_96: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 지정된 접두사로 시작하고 뒷부분이 숫자인 항목만 골라 정수로 합산하도록 접두사 검사 메서드를 채워보세요.",
       "prompt_en": "[Fill Blank] Fill in the prefix-checking method to filter valid ID codes and sum their numeric suffixes.",
       "hint_ko": "문자열이 특정 접두사로 시작하는지 검사하는 메서드 이름(startswith)을 채우세요.",
-      "hint_en": "Fill in the integer conversion function, the prefix check method, and the digit check method.",
+      "hint_en": "Fill in the string method name (startswith) that checks whether a string begins with a given prefix.",
       "targetCode": "codes = [\"ID-10\", \"ID-ab\", \"NO-20\", \"ID-35\"]\nvals = [int(s[3:]) for s in codes if s.startswith(\"ID-\") and s[3:].isdigit()]\nprint(sum(vals))",
       "templateCode": "codes = [\"ID-10\", \"ID-ab\", \"NO-20\", \"ID-35\"]\nvals = [int(s[3:]) for s in codes if s.§§§§§§§§§§§(\"ID-\") and s[3:].isdigit()]\nprint(sum(vals))",
       "testCases": [

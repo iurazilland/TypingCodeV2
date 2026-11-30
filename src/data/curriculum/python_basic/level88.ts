@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_88: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 두 집합을 합친 뒤 특정 원소를 안전하게 제거하고 공통 원소만 추려내도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the set operations to merge the sets, safely remove an element, and keep common items.",
       "hint_ko": "두 집합을 합치는 합집합 연산자(|)와 원소가 없어도 에러가 나지 않는 삭제 메서드(discard)를 차례로 채우세요.",
-      "hint_en": "Check the union pipe operator, the discard method, and the intersection ampersand operator.",
+      "hint_en": "Fill in the set union operator (|) and the safe element removal method (discard) in order.",
       "templateCode": "a = {1, 2, 3}\nb = {3, 4, 5}\nm = a §§ b\nm.§§§§§§§§(5)\nprint(sorted(m & {2, 3, 5}))",
       "targetCode": "a = {1, 2, 3}\nb = {3, 4, 5}\nm = a | b\nm.discard(5)\nprint(sorted(m & {2, 3, 5}))",
       "testCases": [

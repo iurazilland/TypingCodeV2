@@ -185,7 +185,7 @@ export const PYTHON_LEVEL_46: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 리스트에서 3의 배수만 골라 10을 더한 값들을 새 리스트에 모아 출력하도록 코드를 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the code to collect multiples of 3 plus 10 from nums into a new list.",
       "hint_ko": "빈 리스트 기호([])와 리스트 요소 추가 메서드(append)를 순서대로 채우세요.",
-      "hint_en": "Fill in the empty list literal, iteration keyword, and append method in order.",
+      "hint_en": "Fill in the empty list brackets ([]) and the list element addition method (append) in order.",
       "templateCode": "nums = [3, 5, 6, 8, 9]\nres = §§§\nfor x in nums:\n    if x % 3 == 0:\n        res.§§§§§§§(x + 10)\nprint(res)",
       "targetCode": "nums = [3, 5, 6, 8, 9]\nres = []\nfor x in nums:\n    if x % 3 == 0:\n        res.append(x + 10)\nprint(res)",
       "testCases": [

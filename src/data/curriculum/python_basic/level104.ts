@@ -193,9 +193,9 @@ export const PYTHON_LEVEL_104: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 혼합 리스트 data에서 정수만 골라낸 뒤 모든 숫자가 양수인지와 50 이상인 숫자가 있는지 판별하도록 빈칸 2곳을 채워보세요.",
-      "prompt_en": "[Fill Blank] Complete the two blanks to filter integers from data and check whether all of them are positive and any is at least 50.",
+      "prompt_en": "[Fill Blank] Complete the two blanks to filter integers from data and check whether every number is positive and at least one is 50 or more.",
       "hint_ko": "자료형 확인 함수(isinstance)와 전체 참 검사 함수(all)를 순서대로 채워보세요.",
-      "hint_en": "Supply the type-checking function, the universal quantifier, and the existential quantifier.",
+      "hint_en": "Fill in the type-checking function (isinstance) and the universal truth-testing function (all) in order.",
       "targetCode": "data = [10, \"skip\", 60, 25]\nnums = [x for x in data if isinstance(x, int)]\nprint(all([n > 0 for n in nums]), any([n >= 50 for n in nums]))",
       "templateCode": "data = [10, \"skip\", 60, 25]\nnums = [x for x in data if §§§§§§§§§§§(x, int)]\nprint(§§§§([n > 0 for n in nums]), any([n >= 50 for n in nums]))",
       "testCases": [

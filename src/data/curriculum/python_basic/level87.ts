@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_87: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 리스트의 문자 등장 횟수를 집계하고 추가 항목을 병합해 빈도수와 전체 값의 합계를 구하도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the dictionary operations to tally character counts, merge the extra entry, and sum the values.",
       "hint_ko": "기본값을 지정해 안전 조회하는 메서드(get)와 다른 딕셔너리를 병합하는 메서드(update)를 차례로 채우세요.",
-      "hint_en": "Check the lookup method, merge method, and view method.",
+      "hint_en": "Fill in the safe default-lookup method (get) and the dictionary merging method (update) in order.",
       "templateCode": "freq = {}\nfor w in [\"a\", \"b\", \"a\"]:\n    freq[w] = freq.§§§§(w, 0) + 1\nfreq.§§§§§§§({\"c\": 5})\nprint(freq[\"a\"], sum(freq.values()))",
       "targetCode": "freq = {}\nfor w in [\"a\", \"b\", \"a\"]:\n    freq[w] = freq.get(w, 0) + 1\nfreq.update({\"c\": 5})\nprint(freq[\"a\"], sum(freq.values()))",
       "testCases": [

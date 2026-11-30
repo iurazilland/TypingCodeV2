@@ -175,7 +175,7 @@ export const PYTHON_LEVEL_21: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 5를 더한 n이 3의 배수인지 판별하도록 비교 연산자 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Fill in the comparison operator to check whether updated n is a multiple of 3.",
       "hint_ko": "3으로 나눈 나머지가 0과 같은지 비교하는 연산자(==)를 채웁니다.",
-      "hint_en": "Use compound addition first, then the equality operator for remainder 0, and the inequality operator for non-zero.",
+      "hint_en": "Use the equality operator (==) to check whether the remainder when divided by 3 is 0.",
       "templateCode": "n = int(input())\nn += 5\nprint(n % 3 §§§ 0, n != 0)",
       "targetCode": "n = int(input())\nn += 5\nprint(n % 3 == 0, n != 0)",
       "testCases": [

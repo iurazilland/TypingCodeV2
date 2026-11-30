@@ -195,7 +195,7 @@ export const PYTHON_LEVEL_105: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 가변 인자로 전달된 (이름, 점수) 튜플들 중 최고 득점자의 이름을 반환하도록 함수의 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two blanks in top_user so it accepts any number of (name, score) tuples and returns the highest scorer's name.",
       "hint_ko": "첫째 줄의 가변 인자 매개변수(*rows)와 둘째 줄 정렬 기준의 익명 함수 키워드(lambda)를 차례로 채우세요.",
-      "hint_en": "Supply the variadic parameter *rows, the copy-sorting function, and the anonymous function keyword.",
+      "hint_en": "Fill in the variadic parameter (*rows) on line 1 and the anonymous function keyword (lambda) on line 2 in order.",
       "targetCode": "def top_user(*rows):\n    s = sorted(rows, key=lambda x: x[1], reverse=True)\n    return s[0][0]\n\nprint(top_user((\"Kim\", 80), (\"Lee\", 95), (\"Park\", 88)))",
       "templateCode": "def top_user(§§§§§§):\n    s = sorted(rows, key=§§§§§§§ x: x[1], reverse=True)\n    return s[0][0]\n\nprint(top_user((\"Kim\", 80), (\"Lee\", 95), (\"Park\", 88)))",
       "testCases": [

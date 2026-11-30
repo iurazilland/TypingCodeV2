@@ -178,7 +178,7 @@ export const PYTHON_LEVEL_35: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 1부터 n까지 중 4의 배수의 개수와 총합을 함께 구하도록 조건문과 누적 연산 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Fill in the blanks to count and sum all multiples of 4 from 1 through n.",
       "hint_ko": "4의 배수인지 판별하는 나머지 연산자(%)와 개수를 1씩 늘리는 복합 대입 연산자(+=)를 채웁니다.",
-      "hint_en": "Enter the loop keyword, modulo operator, and plus-equals operator in order.",
+      "hint_en": "Enter the modulo operator (%) to test divisibility by 4 and the compound addition operator (+=) to increment the count.",
       "templateCode": "n = int(input())\ncount = 0\ntotal = 0\nfor i in range(1, n + 1):\n    if i §§ 4 == 0:\n        count §§§ 1\n        total += i\nprint(count, total)",
       "targetCode": "n = int(input())\ncount = 0\ntotal = 0\nfor i in range(1, n + 1):\n    if i % 4 == 0:\n        count += 1\n        total += i\nprint(count, total)",
       "testCases": [

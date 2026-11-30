@@ -195,7 +195,7 @@ export const PYTHON_LEVEL_103: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 키 리스트와 역순으로 뒤집은 값 리스트를 나란히 짝지어 딕셔너리로 만들도록 내장 함수를 채워보세요.",
       "prompt_en": "[Fill Blank] Fill in the parallel-pairing built-in function to pair keys with the reversed values list into a dictionary.",
       "hint_ko": "두 시퀀스의 같은 위치 요소들을 짝지어 묶어주는 내장 함수(zip)를 채우세요.",
-      "hint_en": "Fill in the dictionary constructor, the parallel-pairing function, and the reverse iterator function.",
+      "hint_en": "Fill in the built-in function (zip) that pairs matching elements from two sequences.",
       "targetCode": "keys = [\"first\", \"second\", \"third\"]\nvals = [10, 20, 30]\nres = dict(zip(keys, reversed(vals)))\nprint(res)",
       "templateCode": "keys = [\"first\", \"second\", \"third\"]\nvals = [10, 20, 30]\nres = dict(§§§§(keys, reversed(vals)))\nprint(res)",
       "testCases": [

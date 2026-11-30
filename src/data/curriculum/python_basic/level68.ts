@@ -190,7 +190,7 @@ export const PYTHON_LEVEL_68: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 리스트의 합계와 원소 개수를 다중 반환 함수로 한꺼번에 구해 두 변수에 언패킹해보세요.",
       "prompt_en": "[Fill Blank] Complete the multi-value function and unpack the total and element count into two variables.",
       "hint_ko": "다중 값을 돌려주는 반환 키워드(return)와 호출부에서 언패킹할 두 변수(s, c)를 차례로 채우세요.",
-      "hint_en": "Fill in the return keyword, the length function name, and the two unpacked variables.",
+      "hint_en": "Fill in the multi-value return keyword (return) and the two unpacked variables (s, c) at the call site in order.",
       "templateCode": "def sum_len(nums):\n    if len(nums) == 0:\n        return 0, 0\n    §§§§§§§ sum(nums), len(nums)\n§§§§§ = sum_len([10, 20, 30])\nprint(s, c)",
       "targetCode": "def sum_len(nums):\n    if len(nums) == 0:\n        return 0, 0\n    return sum(nums), len(nums)\ns, c = sum_len([10, 20, 30])\nprint(s, c)",
       "testCases": [
@@ -226,7 +226,7 @@ export const PYTHON_LEVEL_68: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] 호출부에서 몫과 나머지를 두 변수로 언패킹할 수 있도록 함수 본문을 수정해보세요.",
-      "prompt_en": "[Fix Bug] Fix the function body so it sends back the quotient and remainder for unpacking instead of printing them.",
+      "prompt_en": "[Fix Bug] Fix the function body so the quotient and remainder can be unpacked into two variables at the call site.",
       "hint_ko": "호출부에서 두 변수로 언패킹하려면 print() 대신 다중 return문을 사용해야 합니다.",
       "hint_en": "Replace print(a // b, a % b) with return a // b, a % b.",
       "templateCode": "def split_num(a, b):\n    print(a // b, a % b)\nq, r = split_num(19, 5)\nprint(q, r)",

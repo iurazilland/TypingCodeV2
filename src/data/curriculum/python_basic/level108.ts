@@ -195,7 +195,7 @@ export const PYTHON_LEVEL_108: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] Coin 객체를 초기화하고 문자열로 변환해 쉼표로 이어 출력할 수 있도록 클래스의 매직 메서드 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two magic method blanks in Coin to initialize each coin and format it as a string.",
       "hint_ko": "생성자 매직 메서드(__init__)와 문자열 표현 매직 메서드(__str__)를 차례로 채워보세요.",
-      "hint_en": "Supply the initializer dunder name, the string representation dunder name, and the return keyword.",
+      "hint_en": "Fill in the initializer magic method (__init__) and the string representation magic method (__str__) in order.",
       "targetCode": "class Coin:\n    def __init__(self, sym, val):\n        self.sym = sym\n        self.val = val\n\n    def __str__(self):\n        return f\"{self.sym}:{self.val}\"\n\ncs = [Coin(\"BTC\", 90), Coin(\"ETH\", 30)]\nprint(\",\".join([str(c) for c in cs]))",
       "templateCode": "class Coin:\n    def §§§§§§§§§(self, sym, val):\n        self.sym = sym\n        self.val = val\n\n    def §§§§§§§§(self):\n        return f\"{self.sym}:{self.val}\"\n\ncs = [Coin(\"BTC\", 90), Coin(\"ETH\", 30)]\nprint(\",\".join([str(c) for c in cs]))",
       "testCases": [
@@ -212,7 +212,7 @@ export const PYTHON_LEVEL_108: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] Box 객체 b를 출력했을 때 오류가 발생하지 않도록 문자열 표현 매직 메서드 내부의 버그를 고쳐보세요.",
-      "prompt_en": "[Fix Bug] Fix the bug inside __str__ so printing Box instance b returns a string instead of causing a TypeError.",
+      "prompt_en": "[Fix Bug] Fix the bug inside __str__ so printing Box instance b outputs its formatted string without error.",
       "hint_ko": "__str__ 메서드는 반드시 문자열을 return 문으로 반환해야 합니다.",
       "hint_en": "Replace print(...) with return ... inside __str__(self).",
       "templateCode": "class Box:\n    def __init__(self, w):\n        self.w = w\n\n    def __str__(self):\n        print(f\"Box({self.w}kg)\")\n\nb = Box(5)\nprint(b)",

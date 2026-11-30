@@ -192,7 +192,7 @@ export const PYTHON_LEVEL_79: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 두 입력값의 정수 나눗셈에서 발생할 수 있는 두 가지 구체적인 예외를 원인별로 구분해 처리하도록 코드를 완성해보세요.",
       "prompt_en": "[Fill Blank] Complete the two specific exception handlers to distinguish between invalid number input and division by zero.",
       "hint_ko": "변환 실패 예외(ValueError)와 0 나눗셈 예외(ZeroDivisionError) 이름을 순서대로 채우세요.",
-      "hint_en": "Check the int() conversion function, the invalid-value exception, and the division-by-zero exception.",
+      "hint_en": "Fill in the conversion failure exception (ValueError) and the division-by-zero exception (ZeroDivisionError) in order.",
       "templateCode": "a, b = input().split()\ntry:\n    res = int(a) // int(b)\nexcept §§§§§§§§§§§:\n    res = -1\nexcept §§§§§§§§§§§§§§§§§§:\n    res = -2\nprint(res)",
       "targetCode": "a, b = input().split()\ntry:\n    res = int(a) // int(b)\nexcept ValueError:\n    res = -1\nexcept ZeroDivisionError:\n    res = -2\nprint(res)",
       "testCases": [

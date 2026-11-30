@@ -193,9 +193,9 @@ export const PYTHON_LEVEL_106: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 표준 수학 모듈을 불러와 실수 x의 올림값·내림값과 25의 제곱근 정수를 출력하도록 빈칸 2곳을 채워보세요.",
-      "prompt_en": "[Fill Blank] Complete the two blanks to import the math module and print the ceiling and floor of x along with the square root of 25.",
+      "prompt_en": "[Fill Blank] Complete the two blanks to load the standard math module and print the ceiling and floor of x along with the square root of 25.",
       "hint_ko": "모듈 불러오기 키워드(import)와 올림 함수 이름(ceil)을 순서대로 채워보세요.",
-      "hint_en": "Fill in the module import keyword, the ceiling function, and the floor function.",
+      "hint_en": "Fill in the module-loading keyword (import) and the ceiling function name (ceil) in order.",
       "targetCode": "import math\nx = 4.3\nprint(math.ceil(x), math.floor(x), int(math.sqrt(25)))",
       "templateCode": "§§§§§§§ math\nx = 4.3\nprint(math.§§§§§(x), math.floor(x), int(math.sqrt(25)))",
       "testCases": [

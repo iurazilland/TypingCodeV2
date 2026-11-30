@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_85: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 점수 리스트에서 95점의 위치 번호, 80점의 개수, 그리고 내림차순 정렬 시 첫 번째 값을 출력하도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the code to print the position of 95, the frequency of 80, and the highest score.",
       "hint_ko": "값의 위치를 찾는 메서드(index)와 정렬된 새 리스트를 반환하는 내장 함수(sorted)를 차례로 채우세요.",
-      "hint_en": "Check the position method, tally method, and sorting function.",
+      "hint_en": "Fill in the position-finding method (index) and the copy-sorting built-in function (sorted) in order.",
       "templateCode": "pts = [80, 95, 80, 70]\npos = pts.§§§§§§(95)\ncnt = pts.count(80)\nranked = §§§§§§§(pts, reverse=True)\nprint(pos, cnt, ranked[0])",
       "targetCode": "pts = [80, 95, 80, 70]\npos = pts.index(95)\ncnt = pts.count(80)\nranked = sorted(pts, reverse=True)\nprint(pos, cnt, ranked[0])",
       "testCases": [

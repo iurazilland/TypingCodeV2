@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_91: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 리스트에서 양수만 추려낸 뒤 각 양수의 2배 값을 매핑한 사전을 만들어 결과를 출력하도록 컴프리헨션 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the list and dictionary comprehensions to filter positive numbers and map each to double its value.",
       "hint_ko": "둘째 줄의 필터 조건 키워드(if)와 셋째 줄 딕셔너리 컴프리헨션의 반복 키워드(for)를 차례로 채우세요.",
-      "hint_en": "Check the trailing if keyword, the colon separating key and value, and the for keyword.",
+      "hint_en": "Fill in the filter condition keyword (if) on line 2 and the loop keyword (for) in the dictionary comprehension on line 3 in order.",
       "templateCode": "nums = [-2, 3, -1, 5]\npos = [x for x in nums §§§ x > 0]\ntable = {x: x * 2 §§§§ x in pos}\nprint(pos, table[5])",
       "targetCode": "nums = [-2, 3, -1, 5]\npos = [x for x in nums if x > 0]\ntable = {x: x * 2 for x in pos}\nprint(pos, table[5])",
       "testCases": [

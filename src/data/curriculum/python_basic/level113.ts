@@ -114,7 +114,7 @@ export const PYTHON_LEVEL_113: PracticeRound = {
       "type": "typing",
       "kind": "fix_bug",
       "prompt_ko": "[틀린 곳 수정] 자식 클래스 TaxItem에서 세금 100원이 더해진 결제 금액을 반환하도록 연산자 버그를 고쳐보세요.",
-      "prompt_en": "[Fix Bug] Fix the operator in TaxItem.pay() so it adds 100 tax to the price instead of subtracting it.",
+      "prompt_en": "[Fix Bug] Fix the arithmetic operator in TaxItem.pay() so it returns the price with 100 tax added.",
       "hint_ko": "세금이 추가되어야 하므로 self.price - 100을 self.price + 100으로 수정하세요.",
       "hint_en": "Change self.price - 100 to self.price + 100 in TaxItem.pay.",
       "templateCode": "class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    def pay(self):\n        return self.price\n\n    def __str__(self):\n        return f\"{self.name}:{self.pay()}\"\n\nclass TaxItem(Item):\n    def pay(self):\n        return self.price - 100\n\nbag = [Item(\"Pen\", 900), TaxItem(\"Book\", 1500)]\ns = sorted(bag, key=lambda x: x.pay(), reverse=True)\nprint(\",\".join([str(x) for x in s]))",

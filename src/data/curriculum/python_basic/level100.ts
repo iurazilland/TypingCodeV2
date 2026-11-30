@@ -99,7 +99,7 @@ export const PYTHON_LEVEL_100: PracticeRound = {
       "type": "typing",
       "kind": "fill_blank",
       "prompt_ko": "[빈칸 채우기] 평균 점수 avg를 소수 첫째 자리까지 반올림해 출력하도록 내장 함수를 채워보세요.",
-      "prompt_en": "[Fill Blank] Fill in the built-in rounding function to round avg to 1 decimal place.",
+      "prompt_en": "[Fill Blank] Fill in the built-in precision function to format avg to 1 decimal place.",
       "hint_ko": "숫자를 반올림해 다듬는 내장 함수를 호출하세요.",
       "hint_en": "Call the built-in function that rounds a number to a given precision.",
       "targetCode": "avg = 87.678\nprint(round(avg, 1))",
@@ -194,7 +194,7 @@ export const PYTHON_LEVEL_100: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 리스트 nums의 절댓값 총합에 대해 10으로 나눈 몫·나머지와 평균을 구해 출력하도록 빈칸 2곳을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the two blanks to compute the sum of magnitudes in nums, its quotient and remainder when divided by 10, and the rounded average.",
       "hint_ko": "절댓값 내장 함수(abs)와 몫·나머지 동시 반환 함수(divmod)를 차례로 채워보세요.",
-      "hint_en": "Supply the absolute value function, the quotient-remainder function, and the rounding function.",
+      "hint_en": "Fill in the magnitude built-in function (abs) and the quotient-remainder built-in function (divmod) in order.",
       "targetCode": "nums = [-14, 9, -12]\ntotal = sum([abs(n) for n in nums])\nq, r = divmod(total, 10)\nprint(q, r, round(total / len(nums), 1))",
       "templateCode": "nums = [-14, 9, -12]\ntotal = sum([§§§§(n) for n in nums])\nq, r = §§§§§§§(total, 10)\nprint(q, r, round(total / len(nums), 1))",
       "testCases": [

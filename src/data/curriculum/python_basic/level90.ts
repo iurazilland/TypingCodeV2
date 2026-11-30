@@ -193,7 +193,7 @@ export const PYTHON_LEVEL_90: PracticeRound = {
       "prompt_ko": "[빈칸 채우기] 공백으로 입력된 숫자들을 정수로 변환한 뒤 각각 5씩 더한 값들의 총합을 구하도록 빈칸을 채워보세요.",
       "prompt_en": "[Fill Blank] Complete the list comprehensions to parse the input numbers, add 5 to each, and sum them.",
       "hint_ko": "첫째 줄 컴프리헨션의 정수 변환 함수(int)와 둘째 줄 컴프리헨션의 반복 키워드(for)를 차례로 채우세요.",
-      "hint_en": "Check the int function, split method, and for keyword.",
+      "hint_en": "Fill in the integer conversion function (int) in the first comprehension and the loop keyword (for) in the second comprehension in order.",
       "templateCode": "raw = [§§§§(s) for s in input().split()]\nplus = [n + 5 §§§§ n in raw]\nprint(sum(plus))",
       "targetCode": "raw = [int(s) for s in input().split()]\nplus = [n + 5 for n in raw]\nprint(sum(plus))",
       "testCases": [
