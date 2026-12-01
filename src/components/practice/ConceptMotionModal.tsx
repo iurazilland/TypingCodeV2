@@ -11,6 +11,8 @@ interface ConceptMotionModalProps {
   concept: ConceptConfig | null;
   isEn: boolean;
   onClose: () => void;
+  finishLabelKo?: string;
+  finishLabelEn?: string;
 }
 
 const MASCOT_SRC: Record<MascotMood, string> = {
@@ -24,6 +26,8 @@ export function ConceptMotionModal({
   concept,
   isEn,
   onClose,
+  finishLabelKo,
+  finishLabelEn,
 }: ConceptMotionModalProps) {
   const sfx = useMemo(() => createMotionSfx(true), []);
   const [playing, setPlaying] = useState(true);
@@ -618,7 +622,7 @@ export function ConceptMotionModal({
                 cursor: 'pointer',
               }}
             >
-              <span>{isEn ? 'Start Practice' : '연습하기'}</span>
+              <span>{isEn ? (finishLabelEn || 'Start Practice') : (finishLabelKo || '연습하기')}</span>
               <ArrowRight size={16} className="cm-arrow-nudge" />
             </button>
           ) : (

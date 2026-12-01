@@ -2179,11 +2179,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   }, []);
   const { user, isLoading: isAuthLoading } = useAuth();
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
-  const [isTourHovering, setIsTourHovering] = useState<boolean>(false);
   const tourStorageKey = user?.id
-    ? `typingcode_tour_seen_v2_${user.id}`
-    : 'typingcode_tour_seen_v2_guest';
-  const autoOpenedTourKeyRef = useRef<string | null>(null);
+    ? `typingcode_tour_seen_v3_${user.id}`
+    : 'typingcode_tour_seen_v3_guest';
+  const onboardingCheckedKeyRef = useRef<string | null>(null);
+  const pendingTourAfterConceptRef = useRef<boolean>(false);
+  const [willChainTourAfterConcept, setWillChainTourAfterConcept] = useState<boolean>(false);
 
   const rawLang = params.language || 'python_basic';
   const langKey = (rawLang.startsWith('python') || rawLang.startsWith('py-') || rawLang.startsWith('py_')) ? 'python' : rawLang;
@@ -2197,13 +2198,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const conceptStorageKey = activeConcept
     ? `typingcode_concept_seen_v1_${user?.id || 'guest'}_${activeConcept.id}`
     : null;
-  const autoOpenedConceptKeyRef = useRef<string | null>(null);
   const handleCloseConcept = useCallback(() => {
     setIsConceptOpen(false);
     if (conceptStorageKey) {
       try {
         localStorage.setItem(conceptStorageKey, 'true');
       } catch { }
+    }
+    if (pendingTourAfterConceptRef.current) {
+      pendingTourAfterConceptRef.current = false;
+      setWillChainTourAfterConcept(false);
+      setIsTourOpen(true);
     }
   }, [conceptStorageKey]);
 
@@ -2301,55 +2306,50 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // States
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(initialStep);
 
-  // Auto-launch spotlight tour ONLY on Level 1 (Step 1) per user account if not previously seen
+  // Unified first-visit onboarding sequence:
+  // Level 1: (1) print() Concept Animation -> (2) Full-screen Animated Screen Guide
+  // Other levels with a registered concept: Concept Animation once
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (levelNum !== 1) {
-      setIsTourOpen(false);
-      return;
-    }
+    if (typeof window === 'undefined' || problemStudio) return;
+    if (isAuthLoading || currentStepIndex !== 0) return;
+
+    const runKey = `${tourStorageKey}:${conceptStorageKey || 'none'}:${levelNum}`;
+    if (onboardingCheckedKeyRef.current === runKey) return;
+
     try {
-      if (isAuthLoading || autoOpenedTourKeyRef.current === tourStorageKey) return;
-      const seen = localStorage.getItem(tourStorageKey);
-      if (seen !== 'true' && currentStepIndex === 0) {
+      const needConcept = Boolean(
+        activeConcept && conceptStorageKey && localStorage.getItem(conceptStorageKey) !== 'true'
+      );
+      const needTour = levelNum === 1 && localStorage.getItem(tourStorageKey) !== 'true';
+
+      if (needConcept) {
         const timer = setTimeout(() => {
-          autoOpenedTourKeyRef.current = tourStorageKey;
+          onboardingCheckedKeyRef.current = runKey;
+          if (needTour) {
+            pendingTourAfterConceptRef.current = true;
+            setWillChainTourAfterConcept(true);
+          }
+          setIsConceptOpen(true);
+          if (conceptStorageKey) {
+            try {
+              localStorage.setItem(conceptStorageKey, 'true');
+            } catch { }
+          }
+        }, 350);
+        return () => clearTimeout(timer);
+      }
+
+      if (needTour) {
+        const timer = setTimeout(() => {
+          onboardingCheckedKeyRef.current = runKey;
           setIsTourOpen(true);
         }, 350);
         return () => clearTimeout(timer);
       }
-      autoOpenedTourKeyRef.current = tourStorageKey;
-    } catch { }
-  }, [isAuthLoading, tourStorageKey, levelNum, currentStepIndex]);
 
-  // Auto-open concept motion animation once per concept on first visit (after SpotlightTour if unseen)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!activeConcept || !conceptStorageKey || problemStudio) {
-      setIsConceptOpen(false);
-      return;
-    }
-    if (isAuthLoading || isTourOpen || currentStepIndex !== 0) return;
-    if (autoOpenedConceptKeyRef.current === conceptStorageKey) return;
-    try {
-      if (levelNum === 1 && localStorage.getItem(tourStorageKey) !== 'true') {
-        // Wait for SpotlightTour to run and finish first so the two overlays never clash
-        return;
-      }
-      const seen = localStorage.getItem(conceptStorageKey);
-      if (seen !== 'true') {
-        const timer = setTimeout(() => {
-          autoOpenedConceptKeyRef.current = conceptStorageKey;
-          setIsConceptOpen(true);
-          try {
-            localStorage.setItem(conceptStorageKey, 'true');
-          } catch { }
-        }, 420);
-        return () => clearTimeout(timer);
-      }
-      autoOpenedConceptKeyRef.current = conceptStorageKey;
+      onboardingCheckedKeyRef.current = runKey;
     } catch { }
-  }, [activeConcept, conceptStorageKey, problemStudio, isAuthLoading, isTourOpen, currentStepIndex, levelNum, tourStorageKey]);
+  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, conceptStorageKey, levelNum, tourStorageKey]);
 
   const [hearts, setHearts] = useState<number>(5);
   const penalizedStepsRef = useRef<Set<number>>(new Set());
@@ -5800,21 +5800,24 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             </button>
           )}
 
-          {/* UI Guide Hover / Click Trigger Button */}
+          {/* Animated Screen Guide Trigger Button */}
           <button
             type="button"
-            onClick={() => setIsTourOpen((prev) => !prev)}
+            onClick={() => {
+              setIsConceptOpen(false);
+              setIsTourOpen(true);
+            }}
             onMouseEnter={(e) => {
-              setIsTourHovering(true);
               e.currentTarget.style.background = 'rgba(56, 189, 248, 0.22)';
               e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.6)';
             }}
             onMouseLeave={(e) => {
-              setIsTourHovering(false);
-              e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
-              e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+              if (!isTourOpen) {
+                e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
+                e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+              }
             }}
-            title={isEn ? 'Hover or click to view Screen & Shortcut Guide' : '마우스를 올리거나 클릭하여 화면·단축키 가이드를 확인합니다'}
+            title={isEn ? 'Watch animated Screen Guide' : '클릭하여 화면 가이드 애니메이션을 재생합니다'}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -5822,8 +5825,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               padding: '0 12px',
               height: '32px',
               borderRadius: '8px',
-              background: (isTourOpen || isTourHovering) ? 'rgba(56, 189, 248, 0.22)' : 'rgba(56, 189, 248, 0.1)',
-              border: (isTourOpen || isTourHovering) ? '1px solid rgba(56, 189, 248, 0.6)' : '1px solid rgba(56, 189, 248, 0.3)',
+              background: isTourOpen ? 'rgba(56, 189, 248, 0.22)' : 'rgba(56, 189, 248, 0.1)',
+              border: isTourOpen ? '1px solid rgba(56, 189, 248, 0.6)' : '1px solid rgba(56, 189, 248, 0.3)',
               color: '#38bdf8',
               fontSize: '0.80rem',
               fontWeight: 800,
@@ -9581,13 +9584,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         )
       }
 
-      {/* Interactive Screen Layout Guide Overlay */}
+      {/* Full-Screen Animated Screen Guide Overlay */}
       <SpotlightTour
-        isOpen={isTourOpen || isTourHovering}
-        isHoverMode={isTourHovering && !isTourOpen}
+        isOpen={isTourOpen}
         onClose={() => {
           setIsTourOpen(false);
-          setIsTourHovering(false);
         }}
         language={language}
         storageKey={tourStorageKey}
@@ -9599,6 +9600,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         concept={activeConcept}
         isEn={isEn}
         onClose={handleCloseConcept}
+        finishLabelKo={willChainTourAfterConcept ? '화면 가이드 보기' : '연습하기'}
+        finishLabelEn={willChainTourAfterConcept ? 'Watch Screen Guide' : 'Start Practice'}
       />
     </div >
   );
