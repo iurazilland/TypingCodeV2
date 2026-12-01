@@ -905,6 +905,72 @@ body.blk-dragging * {
   user-select: none !important;
 }
 
+/* ============================================================================
+   Concept Motion Graphics Keyframes (docs/CONCEPT_ANIMATION_GUIDE.md §8)
+   ============================================================================ */
+@keyframes cmTileDrop {
+  0%   { transform: translateY(-62px) rotate(var(--r0, -18deg)) scale(0.45); opacity: 0; }
+  65%  { transform: translateY(6px) rotate(var(--r1, 4deg)) scale(1.08); opacity: 1; }
+  100% { transform: translateY(0) rotate(var(--r2, 0deg)) scale(1); opacity: 1; }
+}
+@keyframes cmDiagWipe {
+  0%   { transform: translate(-115%, 15%) rotate(-28deg); opacity: 1; }
+  55%  { transform: translate(0%, 0%) rotate(-28deg); opacity: 1; }
+  100% { transform: translate(115%, -15%) rotate(-28deg); opacity: 0; }
+}
+@keyframes cmIrisPop {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
+  75%  { transform: translate(-50%, -50%) scale(1.05); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+@keyframes cmBurstScale {
+  0%   { transform: scale(0.35) rotate(-12deg); opacity: 0; }
+  35%  { opacity: 0.95; }
+  100% { transform: scale(1.25) rotate(12deg); opacity: 0; }
+}
+@keyframes cmBubblePop {
+  0%   { transform: scale(0.7) rotate(-8deg); opacity: 0; }
+  60%  { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes cmConfusedShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  22% { transform: translateX(-6px) rotate(-5deg); }
+  48% { transform: translateX(6px) rotate(5deg); }
+  74% { transform: translateX(-3px) rotate(-2deg); }
+}
+@keyframes cmZoomRing {
+  0%   { transform: scale(0.62); opacity: 0; }
+  65%  { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes cmCardRise {
+  0%   { transform: translateY(20px) scale(0.92); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.cm-tile-drop { animation: cmTileDrop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.cm-diag-wipe { animation: cmDiagWipe 0.72s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.cm-iris-anim { animation: cmIrisPop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.cm-burst-anim { animation: cmBurstScale 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.cm-bubble-pop { animation: cmBubblePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.cm-confused-shake { animation: cmConfusedShake 0.6s ease-in-out; }
+.cm-zoom-ring { animation: cmZoomRing 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.cm-card-rise { animation: cmCardRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-tile-drop,
+  .cm-diag-wipe,
+  .cm-iris-anim,
+  .cm-burst-anim,
+  .cm-bubble-pop,
+  .cm-confused-shake,
+  .cm-zoom-ring,
+  .cm-card-rise {
+    animation-duration: 0.01ms !important;
+  }
+}
+
 
 
 

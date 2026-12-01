@@ -25,12 +25,15 @@ import {
   Bug,
   Square,
   AlertCircle,
-  Compass
+  Compass,
+  Clapperboard
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/AuthContext';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import SpotlightTour from '@/components/practice/SpotlightTour';
+import { ConceptMotionModal } from '@/components/practice/ConceptMotionModal';
+import { getConceptForLevel } from '@/components/practice/concepts/registry';
 import { getPracticeRound } from '@/lib/practiceData';
 import {
   fetchCurriculumRoundFromDb,
@@ -2186,6 +2189,24 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const langKey = (rawLang.startsWith('python') || rawLang.startsWith('py-') || rawLang.startsWith('py_')) ? 'python' : rawLang;
   const levelNum = parseInt(params.level || '1', 10);
 
+  const activeConcept = useMemo(
+    () => (problemStudio ? null : getConceptForLevel(langKey, levelNum)),
+    [problemStudio, langKey, levelNum]
+  );
+  const [isConceptOpen, setIsConceptOpen] = useState<boolean>(false);
+  const conceptStorageKey = activeConcept
+    ? `typingcode_concept_seen_v1_${user?.id || 'guest'}_${activeConcept.id}`
+    : null;
+  const autoOpenedConceptKeyRef = useRef<string | null>(null);
+  const handleCloseConcept = useCallback(() => {
+    setIsConceptOpen(false);
+    if (conceptStorageKey) {
+      try {
+        localStorage.setItem(conceptStorageKey, 'true');
+      } catch { }
+    }
+  }, [conceptStorageKey]);
+
   const problemRound = useMemo(() => {
     if (!problemStudio) return null;
     const p = problemStudio.problem;
@@ -2300,6 +2321,35 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       autoOpenedTourKeyRef.current = tourStorageKey;
     } catch { }
   }, [isAuthLoading, tourStorageKey, levelNum, currentStepIndex]);
+
+  // Auto-open concept motion animation once per concept on first visit (after SpotlightTour if unseen)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!activeConcept || !conceptStorageKey || problemStudio) {
+      setIsConceptOpen(false);
+      return;
+    }
+    if (isAuthLoading || isTourOpen || currentStepIndex !== 0) return;
+    if (autoOpenedConceptKeyRef.current === conceptStorageKey) return;
+    try {
+      if (levelNum === 1 && localStorage.getItem(tourStorageKey) !== 'true') {
+        // Wait for SpotlightTour to run and finish first so the two overlays never clash
+        return;
+      }
+      const seen = localStorage.getItem(conceptStorageKey);
+      if (seen !== 'true') {
+        const timer = setTimeout(() => {
+          autoOpenedConceptKeyRef.current = conceptStorageKey;
+          setIsConceptOpen(true);
+          try {
+            localStorage.setItem(conceptStorageKey, 'true');
+          } catch { }
+        }, 420);
+        return () => clearTimeout(timer);
+      }
+      autoOpenedConceptKeyRef.current = conceptStorageKey;
+    } catch { }
+  }, [activeConcept, conceptStorageKey, problemStudio, isAuthLoading, isTourOpen, currentStepIndex, levelNum, tourStorageKey]);
 
   const [hearts, setHearts] = useState<number>(5);
   const penalizedStepsRef = useRef<Set<number>>(new Set());
@@ -5717,8 +5767,39 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         </div>
 
 
-        {/* Right: Level Step Navigator & UI Guide Button */}
+        {/* Right: Concept Guide, Level Step Navigator & UI Guide Button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Concept Animation Button (shown on levels with a registered concept) */}
+          {!problemStudio && activeConcept && (
+            <button
+              type="button"
+              onClick={() => setIsConceptOpen(true)}
+              title={isEn ? `Watch ${activeConcept.titleEn} concept animation` : `${activeConcept.titleKo} 개념 애니메이션 보기`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '0 12px',
+                height: '32px',
+                borderRadius: '8px',
+                background: isConceptOpen
+                  ? 'rgba(20, 184, 166, 0.28)'
+                  : 'linear-gradient(135deg, rgba(20, 184, 166, 0.2) 0%, rgba(14, 165, 233, 0.2) 100%)',
+                border: isConceptOpen
+                  ? '1px solid rgba(45, 212, 191, 0.75)'
+                  : '1px solid rgba(45, 212, 191, 0.42)',
+                color: '#5eead4',
+                fontSize: '0.80rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              <Clapperboard size={14} color="#2dd4bf" />
+              <span>{isEn ? 'Concept' : '개념 보기'}</span>
+            </button>
+          )}
+
           {/* UI Guide Hover / Click Trigger Button */}
           <button
             type="button"
@@ -9510,6 +9591,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         }}
         language={language}
         storageKey={tourStorageKey}
+      />
+
+      {/* Grammar Concept Kinetic Motion Animation Modal */}
+      <ConceptMotionModal
+        isOpen={isConceptOpen}
+        concept={activeConcept}
+        isEn={isEn}
+        onClose={handleCloseConcept}
       />
     </div >
   );
