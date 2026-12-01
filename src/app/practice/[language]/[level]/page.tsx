@@ -7200,21 +7200,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 </span>
                 {(problemStudio.isSolved || isSuccess) && (
                   <span
+                    title={isEn ? 'Solved' : '해결 완료'}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 9px',
-                      borderRadius: '6px',
-                      background: 'rgba(16, 185, 129, 0.2)',
-                      border: '1px solid rgba(16, 185, 129, 0.45)',
-                      color: '#34d399',
-                      fontSize: '0.73rem',
-                      fontWeight: 800,
+                      justifyContent: 'center',
                     }}
                   >
-                    <CheckCircle2 size={13} color="#10b981" />
-                    <span>{isEn ? 'Solved (+100 PT)' : '해결 완료 (+100 PT)'}</span>
+                    <CheckCircle2 size={17} color="#10b981" />
                   </span>
                 )}
               </>
