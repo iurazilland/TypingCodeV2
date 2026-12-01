@@ -145,3 +145,105 @@ TypingClub 스타일의 고밀도 flat 모션그래픽 연출을 웹 표준으�
 - [ ] **다국어 대응**: `ko` / `en` 전환 시 레이아웃 깨짐이나 줄바꿈 넘침이 없는가?
 - [ ] **효과음 정책**: 최초 로드 시 강제 발화하지 않고, 사용자 클릭 후 `Web Audio API`로만 재생되는가?
 - [ ] **무외부 의존성**: 추가 npm 패키지, MP4, MP3 없이 순수 React/CSS/SVG + 공용 마스코트 이미지로 동작하는가?
+
+---
+
+## 8. 100% 동일 질감 재현용 레퍼런스 코드 (복사·재사용)
+
+새 대화창이나 추후 작업 시 **지금 확정된 탄성·전환·효과음 질감을 오차 없이 재현**하기 위한 핵심 구현 스니펫입니다.
+
+### 8-1. 핵심 CSS Keyframes (스프링 탄성·와이프·아이리스)
+```css
+@keyframes tileDrop {
+  0%   { transform: translateY(-62px) rotate(var(--r0, -18deg)) scale(0.45); opacity: 0; }
+  65%  { transform: translateY(6px) rotate(var(--r1, 4deg)) scale(1.08); opacity: 1; }
+  100% { transform: translateY(0) rotate(var(--r2, 0deg)) scale(1); opacity: 1; }
+}
+@keyframes diagWipe {
+  0%   { transform: translate(-115%, 15%) rotate(-28deg); opacity: 1; }
+  55%  { transform: translate(0%, 0%) rotate(-28deg); opacity: 1; }
+  100% { transform: translate(115%, -15%) rotate(-28deg); opacity: 0; }
+}
+@keyframes irisPop {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
+  75%  { transform: translate(-50%, -50%) scale(1.05); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+@keyframes burstScale {
+  0%   { transform: scale(0.35) rotate(-12deg); opacity: 0; }
+  35%  { opacity: 0.95; }
+  100% { transform: scale(1.25) rotate(12deg); opacity: 0; }
+}
+@keyframes bubblePop {
+  0%   { transform: scale(0.7) rotate(-8deg); opacity: 0; }
+  60%  { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes confusedShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  22% { transform: translateX(-6px) rotate(-5deg); }
+  48% { transform: translateX(6px) rotate(5deg); }
+  74% { transform: translateX(-3px) rotate(-2deg); }
+}
+```
+
+### 8-2. Web Audio API 효과음 합성기 (4종)
+```ts
+export function createMotionSfx() {
+  let ctx: AudioContext | null = null;
+  const ensure = () => (ctx ??= new AudioContext());
+  return {
+    pop(freq = 520, delay = 0) {
+      const c = ensure(), t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.65, t + 0.08);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.14, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.12);
+    },
+    whoosh() {
+      const c = ensure(), dur = 0.22;
+      const b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const s = c.createBufferSource(); s.buffer = b;
+      const f = c.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.setValueAtTime(340, c.currentTime);
+      f.frequency.exponentialRampToValueAtTime(1600, c.currentTime + dur);
+      const g = c.createGain(); g.gain.setValueAtTime(0.1, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+    },
+    ding(notes = [523, 659]) {
+      const c = ensure();
+      notes.forEach((n, i) => {
+        const t = c.currentTime + i * 0.09;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(n, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.13, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.28);
+      });
+    },
+    boing() {
+      const c = ensure(), t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(320, t);
+      o.frequency.exponentialRampToValueAtTime(185, t + 0.2);
+      g.gain.setValueAtTime(0.13, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.24);
+    },
+  };
+}
+```
+
+### 8-3. 마스코트 시트(`1376×768`) 3표정 크롭 좌표
+- `happy` (좌): `x=55, y=135, w=460, h=565`
+- `neutral` (중): `x=530, y=135, w=400, h=565`
+- `tired` (우): `x=940, y=135, w=390, h=565`
+- 원형 버블 렌더링 시 `object-cover scale-[1.22]` 적용 시 여백 없이 얼굴 중심 정렬.
+
