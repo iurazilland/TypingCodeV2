@@ -7654,7 +7654,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       >
                         {terminalOutput}
                       </pre>
-                      {(isErrorShown || problemStudio) && renderSampleIoBox('10px')}
+                      {isErrorShown && renderSampleIoBox('10px')}
                     </div>
                   );
                 }
@@ -7742,7 +7742,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         />
                       </div>
                     </div>
-                    {renderSampleIoBox('12px')}
                   </div>
                 );
               })()}
