@@ -187,11 +187,17 @@ export function PrintConceptScene({
     );
   }
 
-  // Scene 1: Just writing "Hello" -> Empty Screen (1 short line)
-  if (sceneIndex === 1) {
+  // Scene 1 & Scene 2 share an identical fixed-geometry stage so the code card
+  // and terminal never jump or resize while transitioning and typing print( ... )
+  if (sceneIndex === 1 || sceneIndex === 2) {
+    const isTypingScene = sceneIndex === 2;
+    const typedPrefix = isTypingScene ? PRINT_PREFIX.slice(0, prefixChars) : '';
+    const isTypingPrefix = isTypingScene && prefixChars > 0 && prefixChars < PRINT_PREFIX.length;
+    const isTypingSuffix = isTypingScene && prefixChars === PRINT_PREFIX.length && !hasClosingParen;
+
     return (
       <div
-        key={`sc1-${sceneCycleKey}`}
+        key={`sc12-${sceneCycleKey}`}
         style={{
           position: 'absolute',
           inset: 0,
@@ -203,43 +209,103 @@ export function PrintConceptScene({
           gap: '20px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '18px', width: '100%' }}>
-          {/* Raw string floating alone */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '264px 36px 210px',
+            gap: '14px',
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
+          {/* Fixed-size Left Code Card (never moves or resizes while print() types) */}
           <div
             className="cm-card-rise"
             style={{
+              width: '264px',
+              height: '96px',
+              boxSizing: 'border-box',
               background: '#ffffff',
               borderRadius: '18px',
-              padding: '20px 26px',
+              border:
+                isTypingScene && hasClosingParen
+                  ? '3.5px dashed #2F74D0'
+                  : '3.5px solid #ffffff',
               boxShadow: '0 12px 28px rgba(15, 23, 42, 0.22)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.75rem',
+              fontSize: '1.52rem',
               fontWeight: 900,
-              color: '#1e293b',
-              flexShrink: 0,
+              whiteSpace: 'nowrap',
+              transition: 'border-color 0.25s ease',
             }}
           >
-            &quot;Hello&quot;
+            {typedPrefix && (
+              <span style={{ color: '#2563eb' }}>{typedPrefix}</span>
+            )}
+            {isTypingPrefix && (
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '2.5px',
+                  height: '24px',
+                  background: '#2563eb',
+                  margin: '0 1px',
+                }}
+              />
+            )}
+            <span style={{ color: '#7c3aed' }}>&quot;Hello&quot;</span>
+            {isTypingSuffix && (
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '2.5px',
+                  height: '24px',
+                  background: '#2563eb',
+                  marginLeft: '1px',
+                }}
+              />
+            )}
+            {isTypingScene && hasClosingParen && (
+              <span className="cm-bubble-pop" style={{ color: '#2563eb' }}>
+                )
+              </span>
+            )}
           </div>
 
-          <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: '2rem', fontWeight: 900 }}>
+          {/* Fixed-width Center Arrow */}
+          <span
+            style={{
+              textAlign: 'center',
+              color:
+                !isTypingScene || showHelloOutput
+                  ? '#ffffff'
+                  : 'rgba(255, 255, 255, 0.45)',
+              fontSize: '2rem',
+              fontWeight: 900,
+              transition: 'color 0.25s ease',
+            }}
+          >
             →
           </span>
 
-          {/* Empty monitor screen shaking */}
+          {/* Fixed-size Right Terminal Card (exact same size & position in Scene 2 & 3) */}
           <div
-            className="cm-confused-shake"
+            className={!isTypingScene ? 'cm-confused-shake' : undefined}
             style={{
-              flex: 1,
-              minWidth: '170px',
+              width: '210px',
+              height: '96px',
+              boxSizing: 'border-box',
               background: '#0f172a',
               borderRadius: '18px',
               border: '4px solid #ffffff',
-              padding: '14px 18px',
-              boxShadow: '0 14px 30px rgba(15, 23, 42, 0.28)',
+              padding: '12px 16px',
+              boxShadow: '0 14px 30px rgba(15, 23, 42, 0.26)',
               display: 'flex',
               flexDirection: 'column',
-              gap: '8px',
+              justifyContent: 'space-between',
             }}
           >
             <div style={{ display: 'flex', gap: '5px' }}>
@@ -247,219 +313,95 @@ export function PrintConceptScene({
               <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#fbbf24' }} />
               <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#34d399' }} />
             </div>
-            <div
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '1.35rem',
-                fontWeight: 800,
-                color: '#64748b',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '4px 0',
-              }}
-            >
-              <span>$ _</span>
-              <span
+
+            {isTypingScene && showHelloOutput ? (
+              <div
+                className="cm-zoom-ring"
                 style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '999px',
-                  background: '#F59352',
-                  color: '#ffffff',
-                  fontSize: '1rem',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '1.48rem',
                   fontWeight: 900,
-                  display: 'inline-flex',
+                  color: '#34d399',
+                  display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  justifyContent: 'space-between',
                 }}
               >
-                ?
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.35rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-            animationDelay: '0.12s',
-          }}
-        >
-          {isEn ? 'Alone, nothing shows up' : '그냥 쓰면 화면엔 안 보여요'}
-        </div>
-      </div>
-    );
-  }
-
-  // Scene 2: Starts from "Hello" alone -> types print( ... ) around it -> Hello ✓ outputs!
-  if (sceneIndex === 2) {
-    const typedPrefix = PRINT_PREFIX.slice(0, prefixChars);
-    const isTypingPrefix = prefixChars > 0 && prefixChars < PRINT_PREFIX.length;
-    const isTypingSuffix = prefixChars === PRINT_PREFIX.length && !hasClosingParen;
-
-    return (
-      <div
-        key={`sc2-${sceneCycleKey}`}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          padding: '0 132px 0 34px',
-          gap: '16px',
-        }}
-      >
-        {/* Spotlight code box: "Hello" gets wrapped by typed print( ... ) */}
-        <div
-          style={{
-            background: '#ffffff',
-            borderRadius: '22px',
-            border: hasClosingParen ? '4px dashed #2F74D0' : '4px solid rgba(255, 255, 255, 0.9)',
-            padding: '18px 22px',
-            minWidth: '252px',
-            boxShadow: '0 14px 30px rgba(15, 23, 42, 0.2)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '3px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '1.55rem',
-            fontWeight: 900,
-            flexShrink: 0,
-            transition: 'border-color 0.25s ease',
-          }}
-        >
-          {typedPrefix && (
-            <span
-              style={{
-                background: '#2F74D0',
-                color: '#ffffff',
-                padding: '3px 9px',
-                borderRadius: '10px',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
-            >
-              <span>{typedPrefix}</span>
-              {isTypingPrefix && (
+                <span>Hello</span>
                 <span
                   style={{
-                    display: 'inline-block',
-                    width: '2.5px',
-                    height: '22px',
-                    background: '#fde047',
-                    marginLeft: '2px',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '999px',
+                    background: '#88C136',
+                    color: '#ffffff',
+                    fontSize: '1rem',
+                    fontWeight: 900,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
-                />
-              )}
-            </span>
-          )}
-          <span style={{ color: '#7c3aed', padding: '0 2px' }}>&quot;Hello&quot;</span>
-          {isTypingSuffix && (
-            <span
-              style={{
-                display: 'inline-block',
-                width: '2.5px',
-                height: '24px',
-                background: '#2F74D0',
-              }}
-            />
-          )}
-          {hasClosingParen && (
-            <span
-              className="cm-bubble-pop"
-              style={{
-                background: '#2F74D0',
-                color: '#ffffff',
-                padding: '3px 8px',
-                borderRadius: '10px',
-              }}
-            >
-              )
-            </span>
-          )}
-        </div>
-
-        <span
-          style={{
-            color: showHelloOutput ? '#ffffff' : 'rgba(255,255,255,0.45)',
-            fontSize: '2rem',
-            fontWeight: 900,
-            transition: 'color 0.25s ease',
-          }}
-        >
-          →
-        </span>
-
-        {/* Terminal: waits at "$ _" while typing, then pops "Hello ✓" */}
-        <div
-          style={{
-            flex: 1,
-            minWidth: '170px',
-            background: '#0f172a',
-            borderRadius: '18px',
-            border: '4px solid #ffffff',
-            padding: '14px 18px',
-            boxShadow: '0 14px 30px rgba(15, 23, 42, 0.25)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-          }}
-        >
-          <div style={{ display: 'flex', gap: '5px' }}>
-            <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#f87171' }} />
-            <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#fbbf24' }} />
-            <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#34d399' }} />
-          </div>
-          {showHelloOutput ? (
-            <div
-              className="cm-zoom-ring"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '1.55rem',
-                fontWeight: 900,
-                color: '#34d399',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <span>Hello</span>
-              <span
+                >
+                  ✓
+                </span>
+              </div>
+            ) : (
+              <div
                 style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '999px',
-                  background: '#88C136',
-                  color: '#ffffff',
-                  fontSize: '1.05rem',
-                  fontWeight: 900,
-                  display: 'inline-flex',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '1.38rem',
+                  fontWeight: 800,
+                  color: '#64748b',
+                  display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  justifyContent: 'space-between',
                 }}
               >
-                ✓
-              </span>
-            </div>
-          ) : (
+                <span>$ _</span>
+                {!isTypingScene && (
+                  <span
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '999px',
+                      background: '#F59352',
+                      color: '#ffffff',
+                      fontSize: '1rem',
+                      fontWeight: 900,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    ?
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Fixed-height caption slot so vertical alignment stays 100% locked across Scene 2 -> 3 */}
+        <div
+          style={{
+            height: '32px',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {!isTypingScene && (
             <div
+              className="cm-card-rise"
               style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '1.45rem',
-                fontWeight: 800,
-                color: '#64748b',
-                padding: '2px 0',
+                color: '#ffffff',
+                fontWeight: 900,
+                fontSize: '1.35rem',
+                letterSpacing: '-0.02em',
+                textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
+                animationDelay: '0.12s',
               }}
             >
-              $ _
+              {isEn ? 'Alone, nothing shows up' : '그냥 쓰면 화면엔 안 보여요'}
             </div>
           )}
         </div>
