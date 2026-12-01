@@ -1895,9 +1895,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     };
   }, [problemStudio]);
 
-  const [dbRound, setDbRound] = useState<PracticeRound | null>(() =>
-    problemStudio ? null : getCachedCurriculumRoundSync(rawLang, levelNum)
-  );
+  // Start null for SSR/hydration parity; localStorage cache is applied immediately in useEffect below
+  const [dbRound, setDbRound] = useState<PracticeRound | null>(null);
 
   useEffect(() => {
     if (problemStudio) return;

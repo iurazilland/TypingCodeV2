@@ -51,10 +51,8 @@ export default function ProblemsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // Problem dataset (initialized synchronously from cache, hydrated from Supabase coding_problems table)
-  const [problemsList, setProblemsList] = useState<JudgeProblem[]>(() =>
-    getCachedCodingProblemsSync()
-  );
+  // Problem dataset (start empty for SSR/hydration parity; load localStorage cache immediately in useEffect, then refresh from Supabase)
+  const [problemsList, setProblemsList] = useState<JudgeProblem[]>([]);
 
   // Active workspace problem (null = Directory List View, non-null = Fullscreen Coding Studio View)
   const [activeProblem, setActiveProblem] = useState<JudgeProblem | null>(null);
@@ -88,6 +86,10 @@ export default function ProblemsPage() {
 
   useEffect(() => {
     let mounted = true;
+    const cached = getCachedCodingProblemsSync();
+    if (cached.length > 0) {
+      setProblemsList(cached);
+    }
     Promise.all([
       fetchCodingProblemsFromDb(),
       fetchSolvedProblemsData(),
