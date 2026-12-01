@@ -1280,11 +1280,7 @@ export default function TypingStage({
                   alignItems: 'center',
                   background: isThisLineExecuting
                     ? 'linear-gradient(90deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.18) 55%, rgba(56, 189, 248, 0.04) 100%)'
-                    : isThisLineDimmed
-                      ? 'transparent'
-                      : isCursorOnThisLine
-                        ? 'rgba(255, 255, 255, 0.025)'
-                        : 'transparent',
+                    : 'transparent',
                   borderLeft: isThisLineExecuting
                     ? '4px solid #38bdf8'
                     : isCursorOnThisLine

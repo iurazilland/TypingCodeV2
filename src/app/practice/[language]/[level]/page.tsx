@@ -6690,9 +6690,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           flex: '1 1 auto',
                           display: 'flex',
                           alignItems: 'center',
-                          padding: '2px 8px',
-                          borderRadius: '5px',
-                          background: 'rgba(56, 189, 248, 0.14)',
+                          padding: 0,
+                          background: 'transparent',
                         }}
                       >
                         <input
