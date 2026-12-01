@@ -5,61 +5,52 @@ import {
   BlockType,
   AssignOperator,
   IfBranch,
+  SnapTarget,
   BLOCK_GEOMETRY,
   BLOCK_THEMES,
-  getBlockInputWidth,
 } from '@/lib/blockGeometry';
 import {
-  PuzzleTab,
-  PuzzleNotch,
-  HorizontalPuzzleTab,
-  HorizontalPuzzleNotch,
-  SvgBottomClosingArm,
-  GhostSnapBlock,
-  GhostCShapeBlock,
+  BlockOutline,
   BlockTraceInput,
+  GhostMethod,
+  InsertionMarker,
+  MarkerShape,
+  OutlineSpec,
+  useBlockOutline,
 } from './BlockPuzzleShapes';
+
+const G = BLOCK_GEOMETRY;
+
+// Blocks that accept a chained method on their right edge (.split(), .append() ...)
+export const METHOD_HOST_TYPES = new Set<string>([
+  'input', 'str', 'open', 'list', 'dict', 'set', 'tuple', 'sorted', 'call', 'variable', 'method',
+]);
+const LOOP_C_TYPES = new Set<string>(['for_range', 'for_in', 'while', 'def', 'class']);
 
 export interface CanvasBlockItemProps {
   block: CanvasBlock;
-  isNested?: boolean;
-  isSlotArg?: boolean;
-  isToolbox?: boolean;
+  isNested?: boolean; // inside a C/E mouth
+  isSlotArg?: boolean; // inside an argument slot
+  isToolbox?: boolean; // palette preview (not interactive)
+  isHead?: boolean; // first block of a root stack
+  connectedAbove?: boolean;
+  connectedBelow?: boolean;
   cIdx?: number;
   parentBlockId?: string;
   branchId?: string;
-  draggedChainIds?: Set<string>;
-  activeInputHelp?: { blockId: string; funcType: string } | null;
-  activeSnapTarget?: {
-    type: string;
-    targetBlockId: string;
-    branchId?: string;
-    insertIndex?: number;
-    markerWidth?: number;
-    markerHeight?: number;
-    markerMouthHeight?: number;
-  } | null;
   canvasBlocks?: CanvasBlock[];
-  isDraggingCBlock?: boolean;
-  onBlockPointerDown?: (e: React.PointerEvent, block: CanvasBlock) => void;
-  onInnerBlockPointerDown?: (
-    e: React.PointerEvent,
-    block: CanvasBlock,
-    parentBlockId: string,
-    cIdx: number,
-    branchId?: string
-  ) => void;
-  onArgBlockPointerDown?: (e: React.PointerEvent, block: CanvasBlock, parentBlockId: string) => void;
+  snap?: SnapTarget | null;
+  marker?: MarkerShape | null;
+  activeInputHelp?: { blockId: string; funcType: string } | null;
+  executingBlockId?: string | null;
+  isDebugging?: boolean;
+  onBlockPointerDown?: (e: React.PointerEvent, blockId: string) => void;
   onContextMenu?: (e: React.MouseEvent, blockId: string) => void;
-  onDragOver?: (e: React.DragEvent) => void;
-  onDrop?: (e: React.DragEvent) => void;
   onContentChange: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
   onVarNameChange?: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
   onBranchConditionChange?: (blockId: string, branchId: string, val: string) => void;
   onAddBranch?: (blockId: string, kind: 'elif' | 'else' | 'except' | 'finally') => void;
   onRemoveBranch?: (blockId: string, branchId: string) => void;
-  executingBlockId?: string | null;
-  isDebugging?: boolean;
   onPrintOptionChange?: (blockId: string, field: 'sep' | 'end', val: string) => void;
   onAssignOpChange?: (blockId: string, op: AssignOperator) => void;
   onRemoveInnerBlock?: (parentBlockId: string, cIdx: number, branchId?: string) => void;
@@ -79,26 +70,187 @@ export interface CanvasBlockItemProps {
   handleInputClickSelect?: (e: React.MouseEvent<HTMLInputElement>) => void;
 }
 
+// Props that describe where a block sits; everything else is shared with child blocks.
+type SharedProps = Omit<
+  CanvasBlockItemProps,
+  'block' | 'isNested' | 'isSlotArg' | 'isHead' | 'connectedAbove' | 'connectedBelow' | 'cIdx' | 'parentBlockId' | 'branchId'
+>;
+
+const pickShared = (p: CanvasBlockItemProps): SharedProps => {
+  const {
+    block: _block,
+    isNested: _nested,
+    isSlotArg: _slot,
+    isHead: _head,
+    connectedAbove: _above,
+    connectedBelow: _below,
+    cIdx: _cIdx,
+    parentBlockId: _parent,
+    branchId: _branch,
+    ...shared
+  } = p;
+  return shared;
+};
+
+// Methods chained to the right of a block: host -> m1 -> m2 ...
+export function getMethodChain(host: CanvasBlock, blocks: CanvasBlock[]): CanvasBlock[] {
+  const chain: CanvasBlock[] = [];
+  const seen = new Set<string>([host.id]);
+  let nextId = host.attachedMethodId;
+  while (nextId && !seen.has(nextId)) {
+    seen.add(nextId);
+    const m = blocks.find((b) => b.id === nextId);
+    if (!m) break;
+    chain.push(m);
+    nextId = m.attachedMethodId;
+  }
+  return chain;
+}
+
+// if/try blocks always render as branches; older data may only carry innerBlocks.
+export function getBranches(block: CanvasBlock): IfBranch[] {
+  if (block.branches && block.branches.length > 0) return block.branches;
+  if (block.type === 'try') {
+    return [
+      { id: `br-try-${block.id}`, kind: 'try', innerBlocks: block.innerBlocks || [] },
+      { id: `br-except-${block.id}`, kind: 'except', innerBlocks: [] },
+    ];
+  }
+  return [
+    {
+      id: `br-if-${block.id}`,
+      kind: 'if',
+      condition: block.content !== undefined ? block.content : block.targetContent !== undefined ? '' : 'False',
+      targetCondition: block.targetContent,
+      innerBlocks: block.innerBlocks || [],
+    },
+  ];
+}
+
+function findInTree(list: CanvasBlock[] | undefined, id: string | undefined): CanvasBlock | null {
+  if (!list || !id) return null;
+  for (const b of list) {
+    if (b.id === id) return b;
+    const found =
+      (b.argBlock && findInTree([b.argBlock], id)) ||
+      findInTree(b.innerBlocks, id) ||
+      (b.branches || []).reduce<CanvasBlock | null>((acc, br) => acc || findInTree(br.innerBlocks, id), null);
+    if (found) return found;
+  }
+  return null;
+}
+
 function hasDescendant(b: CanvasBlock, targetId: string): boolean {
-  if (b.argBlock) {
-    if (b.argBlock.id === targetId || hasDescendant(b.argBlock, targetId)) return true;
+  if (b.argBlock && (b.argBlock.id === targetId || hasDescendant(b.argBlock, targetId))) return true;
+  for (const child of b.innerBlocks || []) {
+    if (child.id === targetId || hasDescendant(child, targetId)) return true;
   }
-  if (b.innerBlocks) {
-    for (const child of b.innerBlocks) {
+  for (const br of b.branches || []) {
+    for (const child of br.innerBlocks || []) {
       if (child.id === targetId || hasDescendant(child, targetId)) return true;
-    }
-  }
-  if (b.branches) {
-    for (const br of b.branches) {
-      if (br.innerBlocks) {
-        for (const child of br.innerBlocks) {
-          if (child.id === targetId || hasDescendant(child, targetId)) return true;
-        }
-      }
     }
   }
   return false;
 }
+
+// Methods (and the grey method marker) rendered inline after `host`.
+function renderMethodChain(host: CanvasBlock, shared: SharedProps, inSlot: boolean): React.ReactNode[] {
+  const { canvasBlocks = [], snap, marker } = shared;
+  const out: React.ReactNode[] = [];
+  const addMarker = (afterId: string) => {
+    if (marker && snap?.type === 'method_right' && snap.targetBlockId === afterId) {
+      out.push(<GhostMethod key={`ghost-${afterId}`} width={marker.width} />);
+    }
+  };
+  addMarker(host.id);
+  for (const m of getMethodChain(host, canvasBlocks)) {
+    out.push(
+      <CanvasBlockItem key={m.id} {...shared} block={m} isSlotArg={inSlot} parentBlockId={m.attachedToBlockId} />
+    );
+    addMarker(m.id);
+  }
+  return out;
+}
+
+// A stack-level block plus the methods chained to its right; rows share one height.
+export const BlockRow: React.FC<CanvasBlockItemProps> = (props) => (
+  <div style={{ display: 'flex', alignItems: 'stretch', width: 'max-content', flexShrink: 0 }}>
+    <CanvasBlockItem {...props} />
+    {renderMethodChain(props.block, pickShared(props), false)}
+  </div>
+);
+
+// A free-standing stack on the canvas: blocks flow top to bottom, so they can never drift apart.
+export const BlockStack: React.FC<SharedProps & { chain: CanvasBlock[]; isDragging?: boolean }> = ({
+  chain,
+  isDragging = false,
+  ...shared
+}) => {
+  const head = chain[0];
+  const { snap, marker } = shared;
+  return (
+    <div
+      className={isDragging ? 'blk-stack dragging' : 'blk-stack'}
+      data-stack={head.id}
+      style={{
+        position: 'absolute',
+        left: `${head.x}px`,
+        top: `${head.y}px`,
+        zIndex: head.zIndex ?? 10,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+      }}
+    >
+      {marker && snap?.type === 'above' && snap.targetBlockId === head.id && (
+        <InsertionMarker shape={marker} style={{ position: 'absolute', left: 0, bottom: '100%' }} />
+      )}
+      {chain.map((b, i) => (
+        <React.Fragment key={b.id}>
+          <BlockRow
+            {...shared}
+            block={b}
+            isHead={i === 0}
+            connectedAbove={i > 0}
+            connectedBelow={i < chain.length - 1}
+          />
+          {marker && snap?.type === 'below' && snap.targetBlockId === b.id && <InsertionMarker shape={marker} />}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+const deleteButtonStyle: React.CSSProperties = {
+  background: 'rgba(0, 0, 0, 0.25)',
+  border: 'none',
+  color: '#ffffff',
+  borderRadius: '50%',
+  width: '13px',
+  height: '13px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: '10px',
+  cursor: 'pointer',
+  padding: 0,
+};
+
+const addButtonStyle: React.CSSProperties = {
+  marginLeft: '3px',
+  background: 'rgba(255, 255, 255, 0.25)',
+  border: '1px dashed rgba(255, 255, 255, 0.6)',
+  color: '#ffffff',
+  borderRadius: '4px',
+  padding: '1px 5px',
+  height: '18px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  fontWeight: 800,
+  fontSize: '0.74rem',
+};
 
 export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
   const {
@@ -106,22 +258,19 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     isNested = false,
     isSlotArg = false,
     isToolbox = false,
+    isHead = false,
+    connectedAbove = false,
+    connectedBelow = false,
     cIdx = 0,
     parentBlockId,
     branchId,
-    draggedChainIds,
-    activeInputHelp,
-    activeSnapTarget,
     canvasBlocks = [],
-    isDraggingCBlock = false,
+    snap = null,
+    marker = null,
     executingBlockId = null,
     isDebugging = false,
     onBlockPointerDown,
-    onInnerBlockPointerDown,
-    onArgBlockPointerDown,
     onContextMenu,
-    onDragOver,
-    onDrop,
     onContentChange,
     onVarNameChange,
     onBranchConditionChange,
@@ -139,80 +288,57 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     onDictValChange,
     methodCategories = [],
     renderSpeechBubble,
-    handleInputFocusSelect,
-    handleInputClickSelect,
   } = props;
+  const shared = pickShared(props);
+  const type = block.type;
 
   const theme =
-    block.type === 'call' && /^[A-Z]/.test((block.varName || block.targetVarName || '').trim())
+    type === 'call' && /^[A-Z]/.test((block.varName || block.targetVarName || '').trim())
       ? BLOCK_THEMES.class
-      : (BLOCK_THEMES[block.type] || BLOCK_THEMES.print);
-  const isCBlock =
-    block.type === 'for_range' ||
-    block.type === 'for_in' ||
-    block.type === 'while' ||
-    block.type === 'def' ||
-    block.type === 'class';
-  const isIfBlock = block.type === 'if' || block.type === 'try';
-  const isChainDragged = draggedChainIds ? draggedChainIds.has(block.id) : false;
-  const isArgSlotTarget = activeSnapTarget?.type === 'arg_slot' && activeSnapTarget.targetBlockId === block.id;
-  const notchBgColor = isToolbox ? '#22304a' : '#1b263b';
+      : BLOCK_THEMES[type] || BLOCK_THEMES.print;
+  const isBranchBlock = type === 'if' || type === 'try';
+  const isCBlock = LOOP_C_TYPES.has(type) || isBranchBlock;
+  const branches = isBranchBlock ? getBranches(block) : [];
+  const isStackLevel = !isSlotArg && type !== 'method';
+  const hasMethod = !isToolbox && getMethodChain(block, canvasBlocks).length > 0;
+  const squareTop = isNested || connectedAbove;
+  const squareBottom = isNested || connectedBelow;
 
-  // Visual debugging mode styling:
-  // Non-executing blocks are dimmed (opacity 0.35, brightness 0.65)
-  // Currently executing block glows bright cyan (brightness 1.35, drop-shadow glow)
-  // C-Block container remains visible when its descendant child block is executing
+  const outline: OutlineSpec =
+    type === 'start'
+      ? { kind: 'hat', squareBL: squareBottom }
+      : isCBlock
+      ? { kind: 'c', squareTL: squareTop, squareBL: squareBottom }
+      : type === 'method'
+      ? { kind: 'method', squareL: !isToolbox && !!block.attachedToBlockId, squareR: hasMethod }
+      : isSlotArg
+      ? { kind: 'reporter', rightNotch: METHOD_HOST_TYPES.has(type), squareR: hasMethod }
+      : { kind: 'stack', squareTL: squareTop, squareBL: squareBottom, squareR: hasMethod, rightNotch: METHOD_HOST_TYPES.has(type) };
+  const { rootRef, pathRef } = useBlockOutline(outline);
+
+  // Visual debugging: dim everything except the executing block (and the blocks containing it).
   const isExecutingThisBlock = Boolean(isDebugging && executingBlockId && executingBlockId === block.id);
   const isDescendantExecuting = Boolean(
     !isExecutingThisBlock && isDebugging && executingBlockId && hasDescendant(block, executingBlockId)
   );
-
   const debugStyle: React.CSSProperties = !isDebugging || !executingBlockId
-    ? { transition: 'opacity 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease' }
+    ? { transition: 'opacity 0.2s ease, filter 0.2s ease' }
     : isExecutingThisBlock
     ? {
         opacity: 1,
         filter: 'brightness(1.35) saturate(1.3) drop-shadow(0 0 5px #38bdf8) drop-shadow(0 0 14px rgba(56, 189, 248, 0.85))',
-        zIndex: (block.zIndex ?? 10) + 200,
+        zIndex: 2,
         transition: 'all 0.15s ease-out',
       }
     : isDescendantExecuting
-    ? {
-        opacity: 0.95,
-        filter: 'none',
-        transition: 'all 0.15s ease-out',
-      }
-    : {
-        opacity: 0.35,
-        filter: 'brightness(0.65) saturate(0.65)',
-        transition: 'all 0.15s ease-out',
-      };
-
-  // Stacking zIndex:
-  // 1. Nested blocks inside a mouth MUST have strictly descending z-index (Child 0 > Child 1 > Child 2)
-  //    so Child 0's bottom tab paints over Child 1's top edge cleanly without line corruption.
-  // 2. Dragged chain blocks float at the highest layer (baseZ + 100).
-  // 3. Canvas root blocks follow their stack zIndex, guaranteeing newly duplicated / clicked blocks
-  //    render in the foreground layer (front) over existing blocks.
-  const baseZ = block.zIndex ?? 10;
-  const effectiveZIndex = isChainDragged
-    ? baseZ + 100
-    : activeInputHelp?.blockId === block.id
-    ? baseZ + 50
-    : isNested
-    ? Math.max(1, 40 - cIdx)
-    : baseZ;
+    ? { opacity: 0.95, filter: 'none', transition: 'all 0.15s ease-out' }
+    : { opacity: 0.35, filter: 'brightness(0.65) saturate(0.65)', transition: 'all 0.15s ease-out' };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (block.type === 'method') {
-      onBlockPointerDown?.(e, block);
-    } else if (isSlotArg && parentBlockId) {
-      onArgBlockPointerDown?.(e, block, parentBlockId);
-    } else if (isNested && parentBlockId) {
-      onInnerBlockPointerDown?.(e, block, parentBlockId, cIdx, branchId);
-    } else {
-      onBlockPointerDown?.(e, block);
-    }
+    if (isToolbox) return;
+    // The open area of a C mouth is not part of the block.
+    if ((e.target as HTMLElement).dataset?.mouth !== undefined) return;
+    onBlockPointerDown?.(e, block.id);
   };
 
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -220,119 +346,18 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     onContextMenu?.(e, block.id);
   };
 
-  // ============================================================================
-  // 0. START HAT BLOCK (시작 블록)
-  // ============================================================================
-  if (block.type === 'start') {
-    return (
-      <div
-        id={`block-${block.id}`}
-        className="canvas-block start-hat-block"
-        onPointerDown={handlePointerDown}
-        onContextMenu={handleContextMenu}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-        style={{
-          position: 'absolute',
-          left: `${block.x}px`,
-          top: `${block.y}px`,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '7px 14px 7px 12px',
-          borderRadius: block.nextBlockId ? '16px 16px 0 0' : '16px 16px 6px 6px',
-          background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-          boxShadow: block.nextBlockId
-            ? '0 4px 12px rgba(34, 197, 94, 0.25)'
-            : '0 2px 0 #14532d, 0 4px 12px rgba(34, 197, 94, 0.35)',
-          border: '1px solid #4ade80',
-          color: '#ffffff',
-          fontWeight: 800,
-          fontSize: '0.82rem',
-          fontFamily: 'var(--font-sans)',
-          cursor: 'grab',
-          zIndex: effectiveZIndex,
-          userSelect: 'none',
-          touchAction: 'none',
-          ...debugStyle,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '20px',
-            height: '20px',
-            borderRadius: '50%',
-            background: '#ffffff',
-            color: '#15803d',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
-          }}
-        >
-          <Play size={11} fill="#15803d" style={{ marginLeft: '1px' }} />
-        </div>
-        <span style={{ fontWeight: 800, letterSpacing: '-0.3px', color: '#ffffff', fontSize: '0.85rem' }}>실행</span>
-        <span
-          style={{
-            fontSize: '0.68rem',
-            padding: '1px 6px',
-            borderRadius: '4px',
-            background: 'rgba(255, 255, 255, 0.2)',
-            color: '#ffffff',
-            fontWeight: 700,
-          }}
-        >
-          Start
-        </span>
-        {/* Standard Puzzle Tab pointing downwards */}
-        <PuzzleTab left={BLOCK_GEOMETRY.TAB_LEFT_ROOT} borderColor="#4ade80" bg="#15803d" zIndex={20} />
-      </div>
-    );
-  }
+  const isArgSlotTarget = !isToolbox && snap?.type === 'arg_slot' && snap.targetBlockId === block.id;
 
   const renderArgSlot = (funcType: string, isVarValue: boolean = false) => {
     if (block.argBlock) {
-      const chainedMethods: CanvasBlock[] = [];
-      if (canvasBlocks) {
-        let currMId = block.argBlock.attachedMethodId;
-        const visited = new Set<string>();
-        while (currMId && !visited.has(currMId)) {
-          visited.add(currMId);
-          const m = canvasBlocks.find((cb) => cb.id === currMId);
-          if (!m) break;
-          chainedMethods.push(m);
-          currMId = m.attachedMethodId;
-        }
-      }
-
       return (
         <div
           id={`arg-slot-${block.id}`}
           className="arg-slot-filled"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '2px',
-          }}
+          style={{ display: 'inline-flex', alignItems: 'stretch' }}
         >
-          <CanvasBlockItem
-            {...props}
-            block={block.argBlock}
-            isSlotArg={true}
-            parentBlockId={block.id}
-            isNested={false}
-          />
-          {chainedMethods.map((m) => (
-            <CanvasBlockItem
-              {...props}
-              key={m.id}
-              block={m}
-              isSlotArg={true}
-              parentBlockId={m.attachedToBlockId || block.argBlock!.id}
-              isNested={false}
-            />
-          ))}
+          <CanvasBlockItem {...shared} block={block.argBlock} isSlotArg parentBlockId={block.id} />
+          {renderMethodChain(block.argBlock, shared, true)}
         </div>
       );
     }
@@ -340,11 +365,8 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     return (
       <div
         id={`arg-slot-${block.id}`}
-        style={{
-          position: 'relative',
-          display: 'inline-flex',
-          borderRadius: '6px',
-        }}
+        data-slot={isToolbox ? undefined : block.id}
+        style={{ position: 'relative', display: 'inline-flex', borderRadius: '6px' }}
       >
         <BlockTraceInput
           value={block.content || ''}
@@ -364,836 +386,310 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     );
   };
 
-  // ============================================================================
-  // 1. C-SHAPE LOOP & DEF BLOCKS (for, while, def ㄷ자 블록)
-  // ============================================================================
-  if (isCBlock) {
-    const isTopConnected = isNested ? true : !!block.prevBlockId;
-    const tabLeft = isNested ? BLOCK_GEOMETRY.TAB_LEFT_INNER : BLOCK_GEOMETRY.TAB_LEFT_ROOT;
-    const spineW = BLOCK_GEOMETRY.SPINE_WIDTH;
-    const innerBlocks = block.innerBlocks || [];
-    const isMouthSnapTarget =
-      activeSnapTarget?.type === 'mouth' &&
-      activeSnapTarget.targetBlockId === block.id &&
-      !activeSnapTarget.branchId;
-    const ghostWidth = activeSnapTarget?.markerWidth || 140;
-    const ghostHeight = activeSnapTarget?.markerHeight || 34;
-    const ghostMouthHeight = activeSnapTarget?.markerMouthHeight || 28;
-
-    return (
-      <div
-        id={`block-${block.id}`}
-        className={isNested ? 'nested-c-shape-block' : 'canvas-block c-shape-loop-block'}
-        onPointerDown={handlePointerDown}
-        onContextMenu={handleContextMenu}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
+  // Dropdown pill used by type / math / iter / method selectors.
+  const renderSelectPill = (label: string, value: string, onChange: (v: string) => void, options: React.ReactNode) => (
+    <div
+      onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '3px',
+        height: isSlotArg ? '22px' : '24px',
+        padding: isSlotArg ? '0 6px' : '0 7px',
+        borderRadius: '5px',
+        background: '#ffffff',
+        color: '#0f172a',
+        fontWeight: 800,
+        fontFamily: 'var(--font-mono)',
+        fontSize: isSlotArg ? '0.82rem' : '0.88rem',
+        cursor: 'pointer',
+        boxSizing: 'border-box',
+        userSelect: 'none',
+        lineHeight: 1,
+      }}
+    >
+      <span>{label}</span>
+      <span style={{ fontSize: isSlotArg ? '0.58rem' : '0.62rem', transform: 'scaleY(0.85)', opacity: 0.9 }}>▼</span>
+      <select
+        tabIndex={-1}
+        value={value}
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onChange={(e) => onChange(e.target.value)}
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignSelf: 'flex-start',
-          width: 'fit-content',
-          minWidth: '120px',
-          userSelect: 'none',
-          cursor: 'grab',
-          fontFamily: 'var(--font-mono)',
-          position: (isNested || isToolbox) ? 'relative' : 'absolute',
-          ...(isNested ? { marginTop: cIdx === 0 ? '0px' : '-1px' } : isToolbox ? {} : { left: `${block.x}px`, top: `${block.y}px` }),
-          filter: isNested ? 'none' : 'drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25))',
-          zIndex: effectiveZIndex,
-          touchAction: (isNested || isToolbox) ? undefined : 'none',
-          ...debugStyle,
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          opacity: 0,
+          cursor: 'pointer',
+          fontSize: '0.85rem',
         }}
       >
-        {/* 1) Top Header Arm: 상단 두께 30px 및 결합부 유지 */}
+        {options}
+      </select>
+    </div>
+  );
+
+  // ==========================================================================
+  // Mouth of a C/E block: inner rows plus the insertion marker
+  // ==========================================================================
+  const renderMouth = (inner: CanvasBlock[], brId: string | undefined, mouthId: string) => {
+    const isTarget =
+      !isToolbox &&
+      snap?.type === 'mouth' &&
+      snap.targetBlockId === block.id &&
+      (snap.branchId ?? '') === (brId ?? '');
+    const insertAt = isTarget ? snap?.insertIndex ?? inner.length : -1;
+    const rows: React.ReactNode[] = [];
+    inner.forEach((child, i) => {
+      if (marker && insertAt === i) rows.push(<InsertionMarker key="marker" shape={marker} />);
+      rows.push(
+        <BlockRow key={child.id} {...shared} block={child} isNested cIdx={i} parentBlockId={block.id} branchId={brId} />
+      );
+    });
+    if (marker && isTarget && insertAt >= inner.length) rows.push(<InsertionMarker key="marker" shape={marker} />);
+
+    return (
+      <div data-sec="mouth" style={{ display: 'flex' }}>
+        <div style={{ width: `${G.SPINE_WIDTH}px`, flexShrink: 0 }} />
         <div
+          id={mouthId}
+          data-mouth={isToolbox ? undefined : block.id}
+          data-br={isToolbox ? undefined : brId ?? ''}
           style={{
+            flex: '1 1 auto',
+            contain: 'inline-size', // inner blocks may stick out; the arms keep their own width
+            minHeight: `${G.EMPTY_MOUTH_HEIGHT}px`,
             display: 'flex',
-            alignItems: 'center',
-            whiteSpace: 'nowrap',
-            gap: block.type === 'for_range' ? '3px' : '4px',
-            minHeight: `${BLOCK_GEOMETRY.ARM_HEIGHT}px`,
-            height: `${BLOCK_GEOMETRY.ARM_HEIGHT}px`,
-            padding: block.type === 'for_range' ? '0 8px' : '0 10px',
-            borderRadius: isNested ? '0 6px 6px 0' : '6px 6px 6px 0',
-            background: theme.bg,
-            border: `1px solid ${theme.border}`,
-            borderBottom: 'none',
-            ...(isNested ? { borderLeft: 'none' } : {}),
-            color: '#ffffff',
-            fontWeight: 800,
-            fontSize: '0.90rem',
-            position: 'relative',
-            cursor: 'grab',
-            boxSizing: 'border-box',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
           }}
         >
-          {/* Top Notch: 연결 상태일 때는 null을 리턴하여 테두리 덮어쓰기 원천 방지 */}
-          <PuzzleNotch left={tabLeft} borderColor={theme.border} bgColor={notchBgColor} isConnected={isTopConnected} />
+          {rows}
+        </div>
+      </div>
+    );
+  };
 
-          {/* Spine junction line */}
-          <div
-            style={{
-              position: 'absolute',
-              left: `${isNested ? spineW - 1 : spineW - 2}px`,
-              right: '5px',
-              bottom: 0,
-              height: '1px',
-              background: theme.border,
-              pointerEvents: 'none',
-            }}
+  const armStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    height: `${G.ARM_HEIGHT}px`,
+    padding: '0 10px',
+    whiteSpace: 'nowrap',
+    boxSizing: 'border-box',
+  };
+
+  const renderCHeader = () => {
+    if (type === 'for_range' || type === 'for_in') {
+      return (
+        <>
+          <span>for</span>
+          <BlockTraceInput
+            value={block.varName ?? (block.targetVarName !== undefined ? '' : type === 'for_range' ? 'i' : 'item')}
+            targetValue={block.targetVarName}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
           />
-
-          {block.type === 'for_range' || block.type === 'for_in' ? (
+          <span>in</span>
+          {renderArgSlot(type)}
+          <span>:</span>
+        </>
+      );
+    }
+    if (type === 'while') {
+      return (
+        <>
+          <span>while</span>
+          <BlockTraceInput
+            value={block.content ?? ''}
+            targetValue={block.targetContent}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>:</span>
+        </>
+      );
+    }
+    if (type === 'class') {
+      return (
+        <>
+          <span>class</span>
+          <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'MyClass'}</span>
+          {block.content !== undefined || block.targetContent !== undefined ? (
             <>
-              <span style={{ color: '#ffffff' }}>for</span>
-              <BlockTraceInput
-                value={block.varName ?? (block.targetVarName !== undefined ? '' : (block.type === 'for_range' ? 'i' : 'item'))}
-                targetValue={block.targetVarName}
-                onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
-              />
-              <span style={{ color: '#ffffff' }}>in</span>
-              {renderArgSlot(block.type)}
-              <span style={{ color: '#ffffff' }}>:</span>
-            </>
-          ) : block.type === 'while' ? (
-            <>
-              <span style={{ color: '#ffffff' }}>while</span>
+              <span>(</span>
               <BlockTraceInput
                 value={block.content ?? ''}
                 targetValue={block.targetContent}
                 onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
               />
-              <span>:</span>
-            </>
-          ) : block.type === 'class' ? (
-            <>
-              <span style={{ color: '#ffffff' }}>class</span>
-              <span style={{ color: '#ffffff', fontWeight: 900 }}>
-                {block.varName || block.targetVarName || 'MyClass'}
-              </span>
-              {block.content !== undefined || block.targetContent !== undefined ? (
-                <>
-                  <span>(</span>
-                  <BlockTraceInput
-                    value={block.content ?? ''}
-                    targetValue={block.targetContent}
-                    onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
-                  />
-                  <span>):</span>
-                </>
-              ) : (
-                <span>:</span>
-              )}
-            </>
-          ) : (
-            <>
-              <span style={{ color: '#ffffff' }}>def</span>
-              <span style={{ color: '#ffffff', fontWeight: 900 }}>
-                {block.varName || block.targetVarName || 'my_func'}
-              </span>
-              <span>(</span>
-              <BlockTraceInput
-                value={block.content || ''}
-                targetValue={block.targetContent}
-                onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
-              />
               <span>):</span>
             </>
+          ) : (
+            <span>:</span>
           )}
-        </div>
-
-        {/* 2) Middle Body: Left Vertical Spine + Indented Cavity Slot */}
-        <div style={{ display: 'flex', flexDirection: 'row', minHeight: '22px', position: 'relative', marginTop: '-1px', zIndex: 5 }}>
-          <div
-            style={{
-              width: `${spineW}px`,
-              background: theme.bg,
-              borderRight: `1px solid ${theme.border}`,
-              ...(isNested ? {} : { borderLeft: `1px solid ${theme.border}` }),
-              boxSizing: 'border-box',
-              flexShrink: 0,
-            }}
-          />
-
-          <div
-            id={`mouth-${block.id}`}
-            onDragOver={onDragOver}
-            onDrop={onDrop}
-            style={{
-              flex: 1,
-              minWidth: '70px',
-              background: 'transparent',
-              borderTop: 'none',
-              position: 'relative',
-              display: 'flex',
-              flexDirection: 'column',
-              padding: 0,
-              margin: 0,
-              gap: 0,
-              boxShadow: 'none',
-              zIndex: 10,
-            }}
-          >
-            {/* Ceiling Tab inside the mouth */}
-            <PuzzleTab isCeiling left={BLOCK_GEOMETRY.TAB_LEFT_INNER} borderColor={theme.border} bg={theme.bg} />
-
-            {innerBlocks.length === 0 ? (
-              isMouthSnapTarget ? (
-                isDraggingCBlock ? (
-                  <GhostCShapeBlock isNested={true} width={ghostWidth} mouthHeight={ghostMouthHeight} />
-                ) : (
-                  <GhostSnapBlock isNested={true} width={ghostWidth} height={ghostHeight} />
-                )
-              ) : (
-                <div style={{ minHeight: '18px', borderRadius: '0 6px 6px 0' }} />
-              )
-            ) : (
-              <>
-                {innerBlocks.map((child, nIdx) => {
-                  const showGhostBefore = isMouthSnapTarget && activeSnapTarget?.insertIndex === nIdx;
-                  const chainedMethods: CanvasBlock[] = [];
-                  if (canvasBlocks && child.attachedMethodId) {
-                    let currMId: string | undefined = child.attachedMethodId;
-                    const visited = new Set<string>();
-                    while (currMId && !visited.has(currMId)) {
-                      visited.add(currMId);
-                      const m = canvasBlocks.find((cb) => cb.id === currMId);
-                      if (!m) break;
-                      chainedMethods.push(m);
-                      currMId = m.attachedMethodId;
-                    }
-                  }
-
-                  return (
-                    <React.Fragment key={child.id || nIdx}>
-                      {showGhostBefore && (
-                        isDraggingCBlock ? (
-                          <GhostCShapeBlock isNested={true} width={ghostWidth} mouthHeight={ghostMouthHeight} />
-                        ) : (
-                          <GhostSnapBlock isNested={true} width={ghostWidth} height={ghostHeight} />
-                        )
-                      )}
-                      <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <CanvasBlockItem
-                          {...props}
-                          block={child}
-                          isNested={true}
-                          cIdx={nIdx}
-                          parentBlockId={block.id}
-                          branchId={undefined}
-                        />
-                        {chainedMethods.map((m) => (
-                          <CanvasBlockItem
-                            {...props}
-                            key={m.id}
-                            block={m}
-                            isNested={true}
-                            isSlotArg={false}
-                            parentBlockId={m.attachedToBlockId || child.id}
-                            branchId={undefined}
-                          />
-                        ))}
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
-                {isMouthSnapTarget && activeSnapTarget?.insertIndex === innerBlocks.length && (
-                  isDraggingCBlock ? (
-                    <GhostCShapeBlock isNested={true} width={ghostWidth} mouthHeight={ghostMouthHeight} />
-                  ) : (
-                    <GhostSnapBlock isNested={true} width={ghostWidth} height={ghostHeight} />
-                  )
-                )}
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* 3) Bottom Closing Arm */}
-        <SvgBottomClosingArm
-          theme={theme}
-          hasInnerBlocks={innerBlocks.length > 0 || isMouthSnapTarget}
-          tabLeft={tabLeft}
-          isNested={isNested}
-          notchBgColor={notchBgColor}
+        </>
+      );
+    }
+    return (
+      <>
+        <span>def</span>
+        <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'my_func'}</span>
+        <span>(</span>
+        <BlockTraceInput
+          value={block.content || ''}
+          targetValue={block.targetContent}
+          onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
         />
-      </div>
+        <span>):</span>
+      </>
     );
-  }
+  };
 
-  // ============================================================================
-  // 2. MULTI-BRANCH CONDITIONAL / EXCEPTION E/C-SHAPE (if/elif/else & try/except/else/finally 블록)
-  // ============================================================================
-  if (isIfBlock) {
-    const isTryBlock = block.type === 'try';
-    const isTopConnected = isNested ? true : !!block.prevBlockId;
-    const tabLeft = isNested ? BLOCK_GEOMETRY.TAB_LEFT_INNER : BLOCK_GEOMETRY.TAB_LEFT_ROOT;
-    const spineW = BLOCK_GEOMETRY.SPINE_WIDTH;
-    const branches: IfBranch[] = (block.branches && block.branches.length > 0)
-      ? block.branches
-      : isTryBlock
-      ? [
-          {
-            id: `br-try-${block.id}`,
-            kind: 'try',
-            innerBlocks: block.innerBlocks || [],
-          },
-          {
-            id: `br-except-${block.id}`,
-            kind: 'except',
-            innerBlocks: [],
-          },
-        ]
-      : [
-          {
-            id: `br-if-${block.id}`,
-            kind: 'if',
-            condition: block.content !== undefined ? block.content : (block.targetContent !== undefined ? '' : 'False'),
-            targetCondition: block.targetContent,
-            innerBlocks: block.innerBlocks || [],
-          },
-        ];
+  const renderBranchArm = (branch: IfBranch, brIdx: number) => {
+    const condVal =
+      branch.kind === 'except'
+        ? branch.condition ?? ''
+        : branch.condition !== undefined
+        ? branch.condition
+        : branch.targetCondition !== undefined
+        ? ''
+        : 'False';
+
+    if (brIdx === 0) {
+      return type === 'try' ? (
+        <span>try:</span>
+      ) : (
+        <>
+          <span>if</span>
+          <BlockTraceInput
+            value={condVal}
+            targetValue={branch.targetCondition ?? block.targetContent}
+            onChange={(val) => onBranchConditionChange?.(block.id, branch.id, val)}
+          />
+          <span>:</span>
+        </>
+      );
+    }
+
+    const showCondInput =
+      branch.kind === 'elif' ||
+      (branch.kind === 'except' && (branch.condition !== undefined || branch.targetCondition !== undefined));
+    const canRemove = branch.kind !== 'if' && branch.kind !== 'try' && (type !== 'try' || branches.length > 2);
 
     return (
-      <div
-        id={`block-${block.id}`}
-        className={isNested ? 'nested-c-shape-block nested-if-block' : 'canvas-block multi-branch-if-block'}
-        onPointerDown={handlePointerDown}
-        onContextMenu={handleContextMenu}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignSelf: 'flex-start',
-          width: 'fit-content',
-          minWidth: '120px',
-          userSelect: 'none',
-          cursor: 'grab',
-          fontFamily: 'var(--font-mono)',
-          position: (isNested || isToolbox) ? 'relative' : 'absolute',
-          ...(isNested ? { marginTop: cIdx === 0 ? '0px' : '-1px' } : isToolbox ? {} : { left: `${block.x}px`, top: `${block.y}px` }),
-          filter: isNested ? 'none' : 'drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25))',
-          zIndex: effectiveZIndex,
-          touchAction: (isNested || isToolbox) ? undefined : 'none',
-          ...debugStyle,
-        }}
-      >
-        {branches.map((branch, brIdx) => {
-          const isFirst = brIdx === 0;
-          const branchTheme = theme;
-          const condVal = branch.kind === 'except'
-            ? (branch.condition ?? '')
-            : (branch.condition !== undefined ? branch.condition : (branch.targetCondition !== undefined ? '' : 'False'));
-          const branchInnerBlocks = branch.innerBlocks || [];
-          const showBranchCondInput =
-            branch.kind === 'elif' || (branch.kind === 'except' && (branch.condition !== undefined || branch.targetCondition !== undefined));
-          const canRemoveBranch =
-            branch.kind !== 'if' && branch.kind !== 'try' && (!isTryBlock || branches.length > 2);
-
-          return (
-            <div
-              key={branch.id}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                position: 'relative',
-                zIndex: Math.max(3, 20 - brIdx * 2),
-              }}
-            >
-              {isFirst ? (
-                /* Top Header Arm */
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    whiteSpace: 'nowrap',
-                    gap: '4px',
-                    minHeight: `${BLOCK_GEOMETRY.ARM_HEIGHT}px`,
-                    height: `${BLOCK_GEOMETRY.ARM_HEIGHT}px`,
-                    padding: '0 10px',
-                    borderRadius: isNested ? '0 6px 6px 0' : '6px 6px 6px 0',
-                    background: branchTheme.bg,
-                    border: `1px solid ${branchTheme.border}`,
-                    borderBottom: 'none',
-                    ...(isNested ? { borderLeft: 'none' } : {}),
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '0.90rem',
-                    position: 'relative',
-                    cursor: 'grab',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <PuzzleNotch left={tabLeft} borderColor={branchTheme.border} bgColor={notchBgColor} isConnected={isTopConnected} />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: `${isNested ? spineW - 1 : spineW - 2}px`,
-                      right: '5px',
-                      bottom: 0,
-                      height: '1px',
-                      background: branchTheme.border,
-                      pointerEvents: 'none',
-                    }}
-                  />
-                  {isTryBlock ? (
-                    <span style={{ color: '#ffffff' }}>try:</span>
-                  ) : (
-                    <>
-                      <span style={{ color: '#ffffff' }}>if</span>
-                      <BlockTraceInput
-                        value={condVal}
-                        targetValue={branch.targetCondition ?? block.targetContent}
-                        onChange={(val) => onBranchConditionChange?.(block.id, branch.id, val)}
-                      />
-                      <span>:</span>
-                    </>
-                  )}
-                </div>
-              ) : (
-                /* Intermediate Branch Arm (elif / else / except / finally) */
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    whiteSpace: 'nowrap',
-                    gap: '4px',
-                    minHeight: `${BLOCK_GEOMETRY.ARM_HEIGHT}px`,
-                    height: `${BLOCK_GEOMETRY.ARM_HEIGHT}px`,
-                    marginTop: '-1px',
-                    padding: '0 10px',
-                    borderRadius: '0 6px 6px 0',
-                    background: branchTheme.bg,
-                    borderTop: `1px solid ${branchTheme.border}`,
-                    borderRight: `1px solid ${branchTheme.border}`,
-                    borderBottom: 'none',
-                    ...(isNested ? {} : { borderLeft: `1px solid ${branchTheme.border}` }),
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '0.90rem',
-                    position: 'relative',
-                    cursor: 'grab',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {/* Spine junction mask: erases the top border across the left vertical spine */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '-1px',
-                      left: 0,
-                      width: `${isNested ? spineW - 1 : spineW - 2}px`,
-                      height: '2px',
-                      background: branchTheme.bg,
-                      zIndex: 3,
-                      pointerEvents: 'none',
-                    }}
-                  />
-                  {/* Intermediate arm notch matching floor of previous mouth */}
-                  <PuzzleNotch
-                    left={spineW + BLOCK_GEOMETRY.TAB_LEFT_INNER}
-                    borderColor={branchTheme.border}
-                    bgColor={notchBgColor}
-                    isConnected={
-                      (branches[brIdx - 1]?.innerBlocks || []).length > 0 ||
-                      (activeSnapTarget?.type === 'mouth' &&
-                       activeSnapTarget.targetBlockId === block.id &&
-                       activeSnapTarget.branchId === branches[brIdx - 1]?.id)
-                    }
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: `${isNested ? spineW - 1 : spineW - 2}px`,
-                      right: '5px',
-                      bottom: 0,
-                      height: '1px',
-                      background: branchTheme.border,
-                      pointerEvents: 'none',
-                    }}
-                  />
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ color: '#ffffff' }}>{branch.kind}</span>
-                    {showBranchCondInput ? (
-                      <>
-                        <BlockTraceInput
-                          value={condVal}
-                          targetValue={branch.targetCondition}
-                          onChange={(val) => onBranchConditionChange?.(block.id, branch.id, val)}
-                        />
-                        <span>:</span>
-                      </>
-                    ) : (
-                      <span>:</span>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '3px', marginLeft: 'auto' }}>
-                    {canRemoveBranch && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRemoveBranch?.(block.id, branch.id);
-                        }}
-                        title={`${branch.kind} 가지 삭제`}
-                        style={{
-                          background: 'rgba(0, 0, 0, 0.35)',
-                          border: 'none',
-                          color: '#ffffff',
-                          borderRadius: '50%',
-                          width: '14px',
-                          height: '14px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '10px',
-                          cursor: 'pointer',
-                          padding: 0,
-                        }}
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Body: Left Vertical Spine + Indented Cavity Slot */}
-              <div style={{ display: 'flex', flexDirection: 'row', minHeight: '22px', position: 'relative', marginTop: '-1px', zIndex: 5 }}>
-                <div
-                  style={{
-                    width: `${spineW}px`,
-                    background: branchTheme.bg,
-                    borderRight: `1px solid ${branchTheme.border}`,
-                    ...(isNested ? {} : { borderLeft: `1px solid ${branchTheme.border}` }),
-                    boxSizing: 'border-box',
-                    flexShrink: 0,
-                  }}
-                />
-
-                <div
-                  id={`mouth-${block.id}-${branch.id}`}
-                  onDragOver={onDragOver}
-                  onDrop={onDrop}
-                  style={{
-                    flex: 1,
-                    minWidth: '70px',
-                    background: 'transparent',
-                    borderTop: 'none',
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    padding: 0,
-                    margin: 0,
-                    gap: 0,
-                    boxShadow: 'none',
-                    zIndex: 10,
-                  }}
-                >
-                  <PuzzleTab isCeiling left={BLOCK_GEOMETRY.TAB_LEFT_INNER} borderColor={branchTheme.border} bg={branchTheme.bg} />
-
-                  {(() => {
-                    const isBranchMouthSnapTarget =
-                      activeSnapTarget?.type === 'mouth' &&
-                      activeSnapTarget.targetBlockId === block.id &&
-                      activeSnapTarget.branchId === branch.id;
-                    const branchGhostWidth = activeSnapTarget?.markerWidth || 140;
-                    const branchGhostHeight = activeSnapTarget?.markerHeight || 34;
-                    const branchGhostMouthHeight = activeSnapTarget?.markerMouthHeight || 28;
-
-                    if (branchInnerBlocks.length === 0) {
-                      return isBranchMouthSnapTarget ? (
-                        isDraggingCBlock ? (
-                          <GhostCShapeBlock isNested={true} width={branchGhostWidth} mouthHeight={branchGhostMouthHeight} />
-                        ) : (
-                          <GhostSnapBlock isNested={true} width={branchGhostWidth} height={branchGhostHeight} />
-                        )
-                      ) : (
-                        <div style={{ minHeight: '18px', borderRadius: '0 6px 6px 0' }} />
-                      );
-                    }
-
-                    return (
-                      <>
-                        {branchInnerBlocks.map((child, nIdx) => {
-                          const showGhostBefore = isBranchMouthSnapTarget && activeSnapTarget?.insertIndex === nIdx;
-                          const chainedMethods: CanvasBlock[] = [];
-                          if (canvasBlocks && child.attachedMethodId) {
-                            let currMId: string | undefined = child.attachedMethodId;
-                            const visited = new Set<string>();
-                            while (currMId && !visited.has(currMId)) {
-                              visited.add(currMId);
-                              const m = canvasBlocks.find((cb) => cb.id === currMId);
-                              if (!m) break;
-                              chainedMethods.push(m);
-                              currMId = m.attachedMethodId;
-                            }
-                          }
-
-                          return (
-                            <React.Fragment key={child.id || nIdx}>
-                              {showGhostBefore && (
-                                isDraggingCBlock ? (
-                                  <GhostCShapeBlock isNested={true} width={branchGhostWidth} mouthHeight={branchGhostMouthHeight} />
-                                ) : (
-                                  <GhostSnapBlock isNested={true} width={branchGhostWidth} height={branchGhostHeight} />
-                                )
-                              )}
-                              <div
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                }}
-                              >
-                                <CanvasBlockItem
-                                  {...props}
-                                  block={child}
-                                  isNested={true}
-                                  cIdx={nIdx}
-                                  parentBlockId={block.id}
-                                  branchId={branch.id}
-                                />
-                                {chainedMethods.map((m) => (
-                                  <CanvasBlockItem
-                                    {...props}
-                                    key={m.id}
-                                    block={m}
-                                    isNested={true}
-                                    isSlotArg={false}
-                                    parentBlockId={m.attachedToBlockId || child.id}
-                                    branchId={branch.id}
-                                  />
-                                ))}
-                              </div>
-                            </React.Fragment>
-                          );
-                        })}
-                        {isBranchMouthSnapTarget && activeSnapTarget?.insertIndex === branchInnerBlocks.length && (
-                          isDraggingCBlock ? (
-                            <GhostCShapeBlock isNested={true} width={branchGhostWidth} mouthHeight={branchGhostMouthHeight} />
-                          ) : (
-                            <GhostSnapBlock isNested={true} width={branchGhostWidth} height={branchGhostHeight} />
-                          )
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Bottom Closing Arm */}
-        <SvgBottomClosingArm
-          theme={theme}
-          hasInnerBlocks={
-            (branches[branches.length - 1]?.innerBlocks || []).length > 0 ||
-            (activeSnapTarget?.type === 'mouth' &&
-             activeSnapTarget.targetBlockId === block.id &&
-             activeSnapTarget.branchId === branches[branches.length - 1]?.id)
-          }
-          tabLeft={tabLeft}
-          isNested={isNested}
-          notchBgColor={notchBgColor}
-        />
-      </div>
+      <>
+        <span>{branch.kind}</span>
+        {showCondInput && (
+          <BlockTraceInput
+            value={condVal}
+            targetValue={branch.targetCondition}
+            onChange={(val) => onBranchConditionChange?.(block.id, branch.id, val)}
+          />
+        )}
+        <span>:</span>
+        {canRemove && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemoveBranch?.(block.id, branch.id);
+            }}
+            title={`${branch.kind} 가지 삭제`}
+            style={{ ...deleteButtonStyle, width: '14px', height: '14px', marginLeft: 'auto', background: 'rgba(0, 0, 0, 0.35)' }}
+          >
+            ×
+          </button>
+        )}
+      </>
     );
-  }
+  };
 
-  // ============================================================================
-  // 3. HORIZONTAL METHOD BLOCK (.split(), .append(), etc.)
-  // ============================================================================
-  if (block.type === 'method') {
-    // Find target block this method is attached to (on its left)
-    const targetBlockId = block.attachedToBlockId || parentBlockId;
-    const findBlockInCanvasTree = (list?: CanvasBlock[], tId?: string): CanvasBlock | null => {
-      if (!list || !tId) return null;
-      for (const b of list) {
-        if (b.id === tId) return b;
-        if (b.argBlock) {
-          const found = findBlockInCanvasTree([b.argBlock], tId);
-          if (found) return found;
-        }
-        if (b.innerBlocks) {
-          const found = findBlockInCanvasTree(b.innerBlocks, tId);
-          if (found) return found;
-        }
-        if (b.branches) {
-          for (const br of b.branches) {
-            const found = findBlockInCanvasTree(br.innerBlocks, tId);
-            if (found) return found;
-          }
-        }
-      }
-      return null;
-    };
-    const targetBlock = findBlockInCanvasTree(canvasBlocks, targetBlockId);
-
-    // Filter method categories based on the target block's data type
-    let filteredCategories = methodCategories || [];
+  // ==========================================================================
+  // Method block: filter the dropdown by the type of value it is attached to
+  // ==========================================================================
+  const renderMethodBody = () => {
+    const targetBlock = findInTree(canvasBlocks, block.attachedToBlockId || parentBlockId);
+    const byCategory = (...keys: string[]) =>
+      methodCategories.filter((c) => keys.some((k) => c.category.includes(k)));
+    let filteredCategories = methodCategories;
     let noMethodNotice: string | null = null;
 
     if (targetBlock) {
-      if (targetBlock.type === 'input' || targetBlock.type === 'str') {
-        filteredCategories = (methodCategories || []).filter((c) => c.category.includes('문자열') || c.category.includes('String'));
-      } else if (targetBlock.type === 'open') {
-        filteredCategories = (methodCategories || []).filter((c) => c.category.includes('파일') || c.category.includes('File'));
-      } else if (targetBlock.type === 'list' || targetBlock.type === 'sorted') {
-        filteredCategories = (methodCategories || []).filter((c) => c.category.includes('리스트') || c.category.includes('List'));
-      } else if (targetBlock.type === 'dict') {
-        filteredCategories = (methodCategories || []).filter((c) => c.category.includes('딕셔너리') || c.category.includes('Dictionary'));
-      } else if (targetBlock.type === 'set') {
-        filteredCategories = (methodCategories || []).filter((c) => c.category.includes('세트') || c.category.includes('Set'));
-      } else if (targetBlock.type === 'tuple') {
-        filteredCategories = (methodCategories || [])
-          .filter((c) => c.category.includes('리스트') || c.category.includes('List'))
-          .map((cat) => ({
-            ...cat,
-            category: '튜플 (Tuple)',
-            methods: cat.methods.filter((m) => m.name === 'count' || m.name === 'index'),
-          }));
-      } else if (targetBlock.type === 'variable') {
+      const t = targetBlock.type;
+      if (t === 'input' || t === 'str') {
+        filteredCategories = byCategory('문자열', 'String');
+      } else if (t === 'open') {
+        filteredCategories = byCategory('파일', 'File');
+      } else if (t === 'list' || t === 'sorted') {
+        filteredCategories = byCategory('리스트', 'List');
+      } else if (t === 'dict') {
+        filteredCategories = byCategory('딕셔너리', 'Dictionary');
+      } else if (t === 'set') {
+        filteredCategories = byCategory('세트', 'Set');
+      } else if (t === 'tuple') {
+        filteredCategories = byCategory('리스트', 'List').map((cat) => ({
+          ...cat,
+          category: '튜플 (Tuple)',
+          methods: cat.methods.filter((m) => m.name === 'count' || m.name === 'index'),
+        }));
+      } else if (t === 'variable') {
         const vContent = (targetBlock.content || '').trim();
         if (/^f?['"]/.test(vContent)) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('문자열') || c.category.includes('String'));
+          filteredCategories = byCategory('문자열', 'String');
         } else if (/^\[/.test(vContent)) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('리스트') || c.category.includes('List'));
+          filteredCategories = byCategory('리스트', 'List');
         } else if (/^\{.*:/.test(vContent)) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('딕셔너리') || c.category.includes('Dictionary'));
+          filteredCategories = byCategory('딕셔너리', 'Dictionary');
         } else if (/^\{/.test(vContent)) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('세트') || c.category.includes('Set'));
+          filteredCategories = byCategory('세트', 'Set');
         } else if (vContent.includes('open(')) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('파일') || c.category.includes('File'));
+          filteredCategories = byCategory('파일', 'File');
         }
-      } else if (targetBlock.type === 'call') {
-        filteredCategories = methodCategories || [];
-      } else if (targetBlock.type === 'method') {
-        const prevM = targetBlock.methodName;
-        if (['split', 'splitlines', 'keys', 'values', 'items', 'readlines'].includes(prevM || '')) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('리스트') || c.category.includes('List'));
-        } else if (['strip', 'lstrip', 'rstrip', 'join', 'upper', 'lower', 'replace', 'capitalize', 'title', 'swapcase', 'zfill', 'format', 'read', 'readline'].includes(prevM || '')) {
-          filteredCategories = (methodCategories || []).filter((c) => c.category.includes('문자열') || c.category.includes('String'));
-        } else if (['append', 'sort', 'reverse', 'remove', 'clear', 'insert', 'extend', 'add', 'discard', 'write', 'close'].includes(prevM || '')) {
+      } else if (t === 'method') {
+        const prevM = targetBlock.methodName || '';
+        if (['split', 'splitlines', 'keys', 'values', 'items', 'readlines'].includes(prevM)) {
+          filteredCategories = byCategory('리스트', 'List');
+        } else if (
+          ['strip', 'lstrip', 'rstrip', 'join', 'upper', 'lower', 'replace', 'capitalize', 'title', 'swapcase', 'zfill', 'format', 'read', 'readline'].includes(prevM)
+        ) {
+          filteredCategories = byCategory('문자열', 'String');
+        } else if (['append', 'sort', 'reverse', 'remove', 'clear', 'insert', 'extend', 'add', 'discard', 'write', 'close'].includes(prevM)) {
           filteredCategories = [];
           noMethodNotice = `.${prevM}()은 반환값이 없어 메서드를 연결할 수 없습니다`;
         }
-      } else {
+      } else if (t !== 'call') {
         filteredCategories = [];
-        noMethodNotice = `${targetBlock.type}()은(는) 메서드를 지원하지 않습니다`;
+        noMethodNotice = `${t}()은(는) 메서드를 지원하지 않습니다`;
       }
     }
 
     return (
-      <div
-        id={`block-${block.id}`}
-        className="canvas-block method-block"
-        onPointerDown={handlePointerDown}
-        onContextMenu={handleContextMenu}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-        style={{
-          position: (isNested || isSlotArg || isToolbox) ? 'relative' : 'absolute',
-          ...(isSlotArg
-            ? { margin: '0 1px' }
-            : isNested
-            ? { margin: '0 0 0 -1px' }
-            : isToolbox
-            ? {}
-            : { left: `${block.x}px`, top: `${block.y}px` }),
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '5px',
-          minHeight: isSlotArg ? '28px' : `${BLOCK_GEOMETRY.STATEMENT_HEIGHT}px`,
-          height: isSlotArg ? '28px' : `${BLOCK_GEOMETRY.STATEMENT_HEIGHT}px`,
-          padding: '0 12px',
-          boxSizing: 'border-box',
-          background: theme.bg,
-          boxShadow: (isNested || isSlotArg) ? 'none' : `0 2px 0 ${theme.shadow}, 0 4px 10px rgba(0, 0, 0, 0.25)`,
-          border: `1px solid ${theme.border}`,
-          borderRadius: (isSlotArg || isNested || block.attachedToBlockId) ? '0 6px 6px 0' : '6px',
-          color: '#ffffff',
-          fontWeight: 800,
-          fontSize: isSlotArg ? '0.84rem' : '0.90rem',
-          fontFamily: 'var(--font-mono)',
-          cursor: 'grab',
-          zIndex: effectiveZIndex,
-          userSelect: 'none',
-          touchAction: (isNested || isSlotArg || isToolbox) ? undefined : 'none',
-          ...debugStyle,
-        }}
-      >
-        <HorizontalPuzzleTab borderColor={theme.border} bg={theme.bg} />
-        <HorizontalPuzzleNotch borderColor={theme.border} bgColor={notchBgColor} isConnected={!!block.attachedMethodId} />
-
+      <>
         <span style={{ fontSize: '0.95rem', fontWeight: 900, marginRight: '-1px' }}>.</span>
-
-        <div
-          onMouseDown={(e) => e.stopPropagation()}
-          onPointerDown={(e) => e.stopPropagation()}
-          style={{
-            position: 'relative',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '3px',
-            height: isSlotArg ? '22px' : '24px',
-            padding: isSlotArg ? '0 6px' : '0 7px',
-            borderRadius: '5px',
-            background: '#ffffff',
-            color: '#0f172a',
-            fontWeight: 800,
-            fontFamily: 'var(--font-mono)',
-            fontSize: isSlotArg ? '0.82rem' : '0.88rem',
-            cursor: 'pointer',
-            boxSizing: 'border-box',
-            userSelect: 'none',
-            lineHeight: 1,
-          }}
-        >
-          <span>{block.methodName || 'method'}</span>
-          <span style={{ fontSize: isSlotArg ? '0.58rem' : '0.62rem', transform: 'scaleY(0.85)', opacity: 0.9 }}>▼</span>
-          <select
-            tabIndex={-1}
-            value={block.methodName || 'method'}
-            onMouseDown={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            onChange={(e) => onMethodNameChange?.(block.id, e.target.value)}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              opacity: 0,
-              cursor: 'pointer',
-              fontSize: '0.85rem',
-            }}
-          >
-            {noMethodNotice ? (
-              <option value="method" disabled>{noMethodNotice}</option>
-            ) : (
-              <>
-                <option value="method" hidden disabled style={{ display: 'none' }}>method</option>
-                {filteredCategories.map((cat) => (
-                  <optgroup key={cat.category} label={cat.category}>
-                    {cat.methods.map((m) => (
-                      <option key={m.name} value={m.name} title={m.label}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </>
-            )}
-          </select>
-        </div>
-
+        {renderSelectPill(
+          block.methodName || 'method',
+          block.methodName || 'method',
+          (v) => onMethodNameChange?.(block.id, v),
+          noMethodNotice ? (
+            <option value="method" disabled>{noMethodNotice}</option>
+          ) : (
+            <>
+              <option value="method" hidden disabled style={{ display: 'none' }}>method</option>
+              {filteredCategories.map((cat) => (
+                <optgroup key={cat.category} label={cat.category}>
+                  {cat.methods.map((m) => (
+                    <option key={m.name} value={m.name} title={m.label}>
+                      {m.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </>
+          )
+        )}
         <span>(</span>
         <BlockTraceInput
           value={block.content || ''}
@@ -1201,77 +697,16 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
         />
         <span>)</span>
-      </div>
+      </>
     );
-  }
+  };
 
-  // ============================================================================
-  // 4. STANDARD STATEMENT BLOCKS (print, input, len, int, variable, break, continue, etc.)
-  // ============================================================================
-  const isTopConnected = (isNested || isSlotArg) ? true : !!block.prevBlockId;
-  const tabLeft = isNested ? BLOCK_GEOMETRY.TAB_LEFT_INNER : BLOCK_GEOMETRY.TAB_LEFT_ROOT;
-
-
-
-  return (
-    <div
-      id={`block-${block.id}`}
-      className={isSlotArg ? 'slot-arg-block' : isNested ? 'nested-statement-block' : 'canvas-block standard-statement-block'}
-      onPointerDown={handlePointerDown}
-      onContextMenu={handleContextMenu}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: isSlotArg ? '2px' : '5px',
-        minHeight: isSlotArg ? '26px' : `${BLOCK_GEOMETRY.STATEMENT_HEIGHT}px`,
-        height: isSlotArg ? '26px' : `${BLOCK_GEOMETRY.STATEMENT_HEIGHT}px`,
-        padding: isSlotArg ? '0 5px' : '0 12px',
-        boxSizing: 'border-box',
-        borderRadius: isSlotArg ? '6px' : isNested ? '0 6px 0 0' : '6px',
-        background: theme.bg,
-        border: `1px solid ${theme.border}`,
-        ...(isNested && !isSlotArg ? { borderLeft: 'none' } : {}),
-        boxShadow: (isNested || isSlotArg) ? 'none' : `0 2px 0 ${theme.shadow}, 0 4px 10px rgba(0, 0, 0, 0.25)`,
-        color: '#ffffff',
-        fontWeight: 800,
-        fontSize: isSlotArg ? '0.82rem' : '0.90rem',
-        fontFamily: 'var(--font-mono)',
-        position: (isNested || isSlotArg || isToolbox) ? 'relative' : 'absolute',
-        width: 'fit-content',
-        userSelect: 'none',
-        cursor: 'grab',
-        ...(isSlotArg
-          ? { margin: 0 }
-          : isNested
-          ? { marginTop: cIdx === 0 ? '0px' : '-1px' }
-          : isToolbox
-          ? {}
-          : { left: `${block.x}px`, top: `${block.y}px` }),
-        zIndex: effectiveZIndex,
-        touchAction: (isNested || isSlotArg || isToolbox) ? undefined : 'none',
-        ...debugStyle,
-      }}
-    >
-      {/* Top Notch: null if connected or inside slot */}
-      {!isSlotArg && (
-        <PuzzleNotch left={tabLeft} borderColor={theme.border} bgColor={notchBgColor} isConnected={isTopConnected} />
-      )}
-
-      {/* Bottom Puzzle Tab: slots cleanly into next block (hidden inside slot) */}
-      {!isSlotArg && (
-        <PuzzleTab left={tabLeft} borderColor={theme.border} bg={theme.bg} zIndex={25} />
-      )}
-
-      {/* Horizontal notch for method chaining on functions, variables, collections */}
-      {(['input', 'str', 'open', 'list', 'dict', 'set', 'tuple', 'sorted', 'call'].includes(block.type) ||
-        block.type === 'variable') && (
-        <HorizontalPuzzleNotch borderColor={theme.border} bgColor={notchBgColor} isConnected={!!block.attachedMethodId} />
-      )}
-
-      {/* Block Body Content */}
-      {block.type === 'print' && (block.hasSep || block.hasEnd) ? (
+  // ==========================================================================
+  // Statement / reporter body (print, input, len, variable, list, comment ...)
+  // ==========================================================================
+  const renderStatementBody = () => {
+    if (type === 'print' && (block.hasSep || block.hasEnd)) {
+      return (
         <>
           <span>print(</span>
           {renderArgSlot('print')}
@@ -1299,59 +734,26 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           )}
           <span>)</span>
         </>
-      ) : block.type === 'print' ||
-      block.type === 'input' ||
-      block.type === 'open' ||
-      block.type === 'range' ||
-      block.type === 'map' ||
-      block.type === 'sorted' ? (
+      );
+    }
+
+    if (['print', 'input', 'open', 'range', 'map', 'sorted'].includes(type)) {
+      return (
         <>
-          <span>{block.type}(</span>
-          {renderArgSlot(block.type)}
+          <span>{type}(</span>
+          {renderArgSlot(type)}
           <span>)</span>
         </>
-      ) : ['type', 'int', 'float', 'str', 'bool', 'isinstance', 'ord', 'chr'].includes(block.type) ? (
+      );
+    }
+
+    const changeType = (v: string) => onBlockTypeChange?.(block.id, v as BlockType);
+
+    if (['type', 'int', 'float', 'str', 'bool', 'isinstance', 'ord', 'chr'].includes(type)) {
+      return (
         <>
-          <div
-            onMouseDown={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            style={{
-              position: 'relative',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '3px',
-              height: isSlotArg ? '22px' : '24px',
-              padding: isSlotArg ? '0 6px' : '0 7px',
-              borderRadius: '5px',
-              background: '#ffffff',
-              color: '#0f172a',
-              fontWeight: 800,
-              fontFamily: 'var(--font-mono)',
-              fontSize: isSlotArg ? '0.82rem' : '0.88rem',
-              cursor: 'pointer',
-              boxSizing: 'border-box',
-              userSelect: 'none',
-              lineHeight: 1,
-            }}
-          >
-            <span>{block.type}</span>
-            <span style={{ fontSize: isSlotArg ? '0.58rem' : '0.62rem', transform: 'scaleY(0.85)', opacity: 0.9 }}>▼</span>
-            <select
-              tabIndex={-1}
-              value={block.type}
-              onMouseDown={(e) => e.stopPropagation()}
-              onPointerDown={(e) => e.stopPropagation()}
-              onChange={(e) => onBlockTypeChange?.(block.id, e.target.value as BlockType)}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                opacity: 0,
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-              }}
-            >
+          {renderSelectPill(type, type, changeType, (
+            <>
               <option value="type">type</option>
               <option value="int">int</option>
               <option value="float">float</option>
@@ -1360,54 +762,20 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
               <option value="isinstance">isinstance</option>
               <option value="ord">ord</option>
               <option value="chr">chr</option>
-            </select>
-          </div>
+            </>
+          ))}
           <span>(</span>
-          {renderArgSlot(block.type)}
+          {renderArgSlot(type)}
           <span>)</span>
         </>
-      ) : ['math', 'len', 'round', 'abs', 'sum', 'min', 'max'].includes(block.type) ? (
+      );
+    }
+
+    if (['math', 'len', 'round', 'abs', 'sum', 'min', 'max'].includes(type)) {
+      return (
         <>
-          <div
-            onMouseDown={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            style={{
-              position: 'relative',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '3px',
-              height: isSlotArg ? '22px' : '24px',
-              padding: isSlotArg ? '0 6px' : '0 7px',
-              borderRadius: '5px',
-              background: '#ffffff',
-              color: '#0f172a',
-              fontWeight: 800,
-              fontFamily: 'var(--font-mono)',
-              fontSize: isSlotArg ? '0.82rem' : '0.88rem',
-              cursor: 'pointer',
-              boxSizing: 'border-box',
-              userSelect: 'none',
-              lineHeight: 1,
-            }}
-          >
-            <span>{block.type}</span>
-            <span style={{ fontSize: isSlotArg ? '0.58rem' : '0.62rem', transform: 'scaleY(0.85)', opacity: 0.9 }}>▼</span>
-            <select
-              tabIndex={-1}
-              value={block.type}
-              onMouseDown={(e) => e.stopPropagation()}
-              onPointerDown={(e) => e.stopPropagation()}
-              onChange={(e) => onBlockTypeChange?.(block.id, e.target.value as BlockType)}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                opacity: 0,
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-              }}
-            >
+          {renderSelectPill(type, type, changeType, (
+            <>
               <option value="math" hidden disabled style={{ display: 'none' }}>math</option>
               <option value="len">len</option>
               <option value="round">round</option>
@@ -1415,89 +783,60 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
               <option value="sum">sum</option>
               <option value="min">min</option>
               <option value="max">max</option>
-            </select>
-          </div>
+            </>
+          ))}
           <span>(</span>
-          {renderArgSlot(block.type)}
+          {renderArgSlot(type)}
           <span>)</span>
         </>
-      ) : ['iter', 'enumerate', 'zip', 'all', 'any', 'reversed'].includes(block.type) ? (
+      );
+    }
+
+    if (['iter', 'enumerate', 'zip', 'all', 'any', 'reversed'].includes(type)) {
+      return (
         <>
-          <div
-            onMouseDown={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            style={{
-              position: 'relative',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '3px',
-              height: isSlotArg ? '22px' : '24px',
-              padding: isSlotArg ? '0 6px' : '0 7px',
-              borderRadius: '5px',
-              background: '#ffffff',
-              color: '#0f172a',
-              fontWeight: 800,
-              fontFamily: 'var(--font-mono)',
-              fontSize: isSlotArg ? '0.82rem' : '0.88rem',
-              cursor: 'pointer',
-              boxSizing: 'border-box',
-              userSelect: 'none',
-              lineHeight: 1,
-            }}
-          >
-            <span>{block.type}</span>
-            <span style={{ fontSize: isSlotArg ? '0.58rem' : '0.62rem', transform: 'scaleY(0.85)', opacity: 0.9 }}>▼</span>
-            <select
-              tabIndex={-1}
-              value={block.type}
-              onMouseDown={(e) => e.stopPropagation()}
-              onPointerDown={(e) => e.stopPropagation()}
-              onChange={(e) => onBlockTypeChange?.(block.id, e.target.value as BlockType)}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                opacity: 0,
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-              }}
-            >
+          {renderSelectPill(type, type, changeType, (
+            <>
               <option value="iter">iter</option>
               <option value="enumerate">enumerate</option>
               <option value="zip">zip</option>
               <option value="all">all</option>
               <option value="any">any</option>
               <option value="reversed">reversed</option>
-            </select>
-          </div>
+            </>
+          ))}
           <span>(</span>
-          {renderArgSlot(block.type)}
+          {renderArgSlot(type)}
           <span>)</span>
         </>
-      ) : block.type === 'call' ? (
+      );
+    }
+
+    if (type === 'call') {
+      return (
         <>
-          <span style={{ color: '#ffffff', fontWeight: 900 }}>
-            {block.varName || block.targetVarName || 'my_func'}
-          </span>
+          <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'my_func'}</span>
           <span>(</span>
           {renderArgSlot('call')}
           <span>)</span>
         </>
-      ) : block.type === 'variable' ? (
+      );
+    }
+
+    if (type === 'variable') {
+      const showAssign = !(
+        isSlotArg ||
+        block.isVarRef ||
+        (Boolean(block.attachedMethodId) &&
+          !(block.content || '').trim() &&
+          !block.targetContent &&
+          !block.argBlock &&
+          (!block.assignOp || block.assignOp === '='))
+      );
+      return (
         <>
-          <span style={{ color: '#ffffff', fontWeight: 900 }}>
-            {block.varName || block.targetVarName || 'x'}
-          </span>
-          {!(
-            isSlotArg ||
-            block.isVarRef ||
-            (Boolean(block.attachedMethodId) &&
-              !(block.content || '').trim() &&
-              !block.targetContent &&
-              !block.argBlock &&
-              (!block.assignOp || block.assignOp === '='))
-          ) && (
+          <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'x'}</span>
+          {showAssign && (
             <>
               <div
                 onMouseDown={(e) => e.stopPropagation()}
@@ -1556,9 +895,13 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
             </>
           )}
         </>
-      ) : block.type === 'return' || block.type === 'raise' ? (
+      );
+    }
+
+    if (type === 'return' || type === 'raise') {
+      return (
         <>
-          <span>{block.type}</span>
+          <span>{type}</span>
           <BlockTraceInput
             value={block.content || ''}
             targetValue={block.targetContent}
@@ -1566,7 +909,11 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
             fontSize="0.88rem"
           />
         </>
-      ) : block.type === 'comment' ? (
+      );
+    }
+
+    if (type === 'comment') {
+      return (
         <>
           <span style={{ color: '#4ade80', fontWeight: 900, marginRight: '3px', fontStyle: 'italic', fontSize: '0.85rem' }}>#</span>
           <BlockTraceInput
@@ -1586,137 +933,52 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
             onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
           />
         </>
-      ) : block.type === 'break' || block.type === 'continue' ? (
-        <span style={{ color: '#ffffff' }}>{block.type}</span>
-      ) : (
+      );
+    }
+
+    if (type === 'break' || type === 'continue') {
+      return <span>{type}</span>;
+    }
+
+    // Collections (list / tuple / set / dict) and any other value block
+    const nameLabel = (block.varName !== undefined || block.targetVarName !== undefined) && (
+      <>
+        <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName}</span>
+        <span>=</span>
+      </>
+    );
+
+    if (type === 'dict') {
+      return (
         <>
-          {(block.varName !== undefined || block.targetVarName !== undefined) && (
+          {nameLabel}
+          <span>&#123;</span>
+          {block.dictPairs && block.dictPairs.length > 0 ? (
             <>
-              <span style={{ color: '#ffffff', fontWeight: 900 }}>
-                {block.varName || block.targetVarName}
-              </span>
-              <span>=</span>
-            </>
-          )}
-          {block.type === 'dict' ? (
-            <>
-              {block.dictPairs && block.dictPairs.length > 0 ? (
-                <>
-                  <span>&#123;</span>
-                  {block.dictPairs.map((pair, idx) => (
-                    <div key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                      {idx > 0 && <span style={{ fontWeight: 800, marginRight: '2px' }}>,</span>}
-                      <BlockTraceInput
-                        value={pair.key}
-                        targetValue={block.targetDictPairs?.[idx]?.key}
-                        onChange={(val) => onDictKeyChange?.(block.id, idx, val)}
-                        borderRadius="5px"
-                      />
-                      <span>:</span>
-                      <BlockTraceInput
-                        value={pair.value}
-                        targetValue={block.targetDictPairs?.[idx]?.value}
-                        onChange={(val) => onDictValChange?.(block.id, idx, val)}
-                        borderRadius="5px"
-                      />
-                      {block.dictPairs && block.dictPairs.length > 1 && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemoveDictPair?.(block.id, idx);
-                          }}
-                          title="쌍 제거"
-                          style={{
-                            background: 'rgba(0, 0, 0, 0.25)',
-                            border: 'none',
-                            color: '#ffffff',
-                            borderRadius: '50%',
-                            width: '13px',
-                            height: '13px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '10px',
-                            cursor: 'pointer',
-                            padding: 0,
-                          }}
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onAddDictPair?.(block.id);
-                    }}
-                    title="키:값 추가"
-                    style={{
-                      marginLeft: '3px',
-                      background: 'rgba(255, 255, 255, 0.25)',
-                      border: '1px dashed rgba(255, 255, 255, 0.6)',
-                      color: '#ffffff',
-                      borderRadius: '4px',
-                      padding: '1px 5px',
-                      height: '18px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      fontWeight: 800,
-                      fontSize: '0.74rem',
-                    }}
-                  >
-                    +
-                  </button>
-                  <span>&#125;</span>
-                </>
-              ) : (
-                <>
-                  <span>&#123;</span>
-                  <BlockTraceInput
-                    value={block.content || ''}
-                    targetValue={block.targetContent}
-                    onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
-                    fontSize="0.88rem"
-                  />
-                  <span>&#125;</span>
-                </>
-              )}
-            </>
-          ) : (block.type === 'list' || block.type === 'tuple' || block.type === 'set') && block.items && block.items.length > 0 ? (
-            <>
-              <span>{block.type === 'list' ? '[' : block.type === 'tuple' ? '(' : '{'}</span>
-              {block.items.map((it, idx) => (
+              {block.dictPairs.map((pair, idx) => (
                 <div key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
                   {idx > 0 && <span style={{ fontWeight: 800, marginRight: '2px' }}>,</span>}
                   <BlockTraceInput
-                    value={it}
-                    targetValue={block.targetItems?.[idx]}
-                    onChange={(val) => onItemChange?.(block.id, idx, val)}
+                    value={pair.key}
+                    targetValue={block.targetDictPairs?.[idx]?.key}
+                    onChange={(val) => onDictKeyChange?.(block.id, idx, val)}
+                    borderRadius="5px"
                   />
-                  {block.items && block.items.length > 1 && (
+                  <span>:</span>
+                  <BlockTraceInput
+                    value={pair.value}
+                    targetValue={block.targetDictPairs?.[idx]?.value}
+                    onChange={(val) => onDictValChange?.(block.id, idx, val)}
+                    borderRadius="5px"
+                  />
+                  {block.dictPairs && block.dictPairs.length > 1 && (
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        onRemoveItem?.(block.id, idx);
+                        onRemoveDictPair?.(block.id, idx);
                       }}
-                      title="항목 제거"
-                      style={{
-                        background: 'rgba(0, 0, 0, 0.25)',
-                        border: 'none',
-                        color: '#ffffff',
-                        borderRadius: '50%',
-                        width: '13px',
-                        height: '13px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '10px',
-                        cursor: 'pointer',
-                        padding: 0,
-                      }}
+                      title="쌍 제거"
+                      style={deleteButtonStyle}
                     >
                       ×
                     </button>
@@ -1726,43 +988,218 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  onAddItem?.(block.id);
+                  onAddDictPair?.(block.id);
                 }}
-                title="값 추가"
-                style={{
-                  marginLeft: '3px',
-                  background: 'rgba(255, 255, 255, 0.25)',
-                  border: '1px dashed rgba(255, 255, 255, 0.6)',
-                  color: '#ffffff',
-                  borderRadius: '4px',
-                  padding: '1px 5px',
-                  height: '18px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  fontWeight: 800,
-                  fontSize: '0.74rem',
-                }}
+                title="키:값 추가"
+                style={addButtonStyle}
               >
                 +
               </button>
-              <span>{block.type === 'list' ? ']' : block.type === 'tuple' ? ')' : '}'}</span>
             </>
           ) : (
-            <>
-              <span>{block.type === 'list' ? '[' : block.type === 'tuple' ? '(' : block.type === 'set' ? '{' : ''}</span>
-              <BlockTraceInput
-                value={block.content || ''}
-                targetValue={block.targetContent}
-                onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
-                fontSize="0.88rem"
-              />
-              <span>{block.type === 'list' ? ']' : block.type === 'tuple' ? ')' : block.type === 'set' ? '}' : ''}</span>
-            </>
+            <BlockTraceInput
+              value={block.content || ''}
+              targetValue={block.targetContent}
+              onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+              fontSize="0.88rem"
+            />
           )}
+          <span>&#125;</span>
         </>
-      )}
+      );
+    }
+
+    const open = type === 'list' ? '[' : type === 'tuple' ? '(' : type === 'set' ? '{' : '';
+    const close = type === 'list' ? ']' : type === 'tuple' ? ')' : type === 'set' ? '}' : '';
+
+    if ((type === 'list' || type === 'tuple' || type === 'set') && block.items && block.items.length > 0) {
+      return (
+        <>
+          {nameLabel}
+          <span>{open}</span>
+          {block.items.map((it, idx) => (
+            <div key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+              {idx > 0 && <span style={{ fontWeight: 800, marginRight: '2px' }}>,</span>}
+              <BlockTraceInput
+                value={it}
+                targetValue={block.targetItems?.[idx]}
+                onChange={(val) => onItemChange?.(block.id, idx, val)}
+              />
+              {block.items && block.items.length > 1 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveItem?.(block.id, idx);
+                  }}
+                  title="항목 제거"
+                  style={deleteButtonStyle}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddItem?.(block.id);
+            }}
+            title="값 추가"
+            style={addButtonStyle}
+          >
+            +
+          </button>
+          <span>{close}</span>
+        </>
+      );
+    }
+
+    return (
+      <>
+        {nameLabel}
+        <span>{open}</span>
+        <BlockTraceInput
+          value={block.content || ''}
+          targetValue={block.targetContent}
+          onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          fontSize="0.88rem"
+        />
+        <span>{close}</span>
+      </>
+    );
+  };
+
+  // ==========================================================================
+  // Layout per block kind (the outline itself is drawn by BlockOutline)
+  // ==========================================================================
+  let layoutStyle: React.CSSProperties;
+  let body: React.ReactNode;
+
+  if (type === 'start') {
+    layoutStyle = {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '8px',
+      minHeight: '40px',
+      padding: '6px 14px 6px 12px',
+      fontFamily: 'var(--font-sans)',
+      fontSize: '0.82rem',
+    };
+    body = (
+      <>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '20px',
+            height: '20px',
+            borderRadius: '50%',
+            background: '#ffffff',
+            color: '#15803d',
+          }}
+        >
+          <Play size={11} fill="#15803d" style={{ marginLeft: '1px' }} />
+        </div>
+        <span style={{ fontWeight: 800, letterSpacing: '-0.3px', fontSize: '0.85rem' }}>실행</span>
+        <span
+          style={{
+            fontSize: '0.68rem',
+            padding: '1px 6px',
+            borderRadius: '4px',
+            background: 'rgba(255, 255, 255, 0.2)',
+            fontWeight: 700,
+          }}
+        >
+          Start
+        </span>
+      </>
+    );
+  } else if (isCBlock) {
+    layoutStyle = {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'stretch',
+      width: 'max-content',
+      minWidth: '110px',
+      fontSize: '0.90rem',
+    };
+    body = (
+      <>
+        {isBranchBlock ? (
+          branches.map((branch, brIdx) => (
+            <React.Fragment key={branch.id}>
+              <div data-sec="arm" style={armStyle}>
+                {renderBranchArm(branch, brIdx)}
+              </div>
+              {renderMouth(branch.innerBlocks || [], branch.id, `mouth-${block.id}-${branch.id}`)}
+            </React.Fragment>
+          ))
+        ) : (
+          <>
+            <div data-sec="arm" style={{ ...armStyle, gap: type === 'for_range' ? '3px' : '4px' }}>
+              {renderCHeader()}
+            </div>
+            {renderMouth(block.innerBlocks || [], undefined, `mouth-${block.id}`)}
+          </>
+        )}
+        <div data-sec="arm" style={{ height: `${G.CLOSING_ARM_HEIGHT}px` }} />
+      </>
+    );
+  } else if (type === 'method') {
+    layoutStyle = {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '5px',
+      minHeight: `${isSlotArg ? G.SLOT_HEIGHT : G.STATEMENT_HEIGHT}px`,
+      padding: '0 10px 0 12px',
+      fontSize: isSlotArg ? '0.84rem' : '0.90rem',
+    };
+    body = renderMethodBody();
+  } else {
+    layoutStyle = {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: isSlotArg ? '2px' : '5px',
+      minHeight: `${isSlotArg ? G.SLOT_HEIGHT : G.STATEMENT_HEIGHT}px`,
+      padding: isSlotArg ? '2px 6px' : '0 12px',
+      fontSize: isSlotArg ? '0.82rem' : '0.90rem',
+      whiteSpace: 'nowrap',
+    };
+    body = renderStatementBody();
+  }
+
+  return (
+    <div
+      ref={rootRef}
+      id={`block-${block.id}`}
+      className="blk"
+      data-sb={!isToolbox && isStackLevel ? block.id : undefined}
+      data-head={!isToolbox && isStackLevel && isHead ? type : undefined}
+      data-in={!isToolbox && isNested ? parentBlockId : undefined}
+      data-br={!isToolbox && isNested ? branchId ?? '' : undefined}
+      data-ix={!isToolbox && isNested ? cIdx : undefined}
+      data-mh={!isToolbox && METHOD_HOST_TYPES.has(type) ? block.id : undefined}
+      onPointerDown={handlePointerDown}
+      onContextMenu={handleContextMenu}
+      style={{
+        ['--blk-bg' as string]: theme.bg, // plain-box fallback until the outline is measured
+        position: 'relative',
+        isolation: 'isolate',
+        boxSizing: 'border-box',
+        flexShrink: 0,
+        color: '#ffffff',
+        fontWeight: 800,
+        fontFamily: 'var(--font-mono)',
+        userSelect: 'none',
+        cursor: 'grab',
+        touchAction: isToolbox ? undefined : 'none',
+        ...layoutStyle,
+        ...debugStyle,
+      }}
+    >
+      <BlockOutline pathRef={pathRef} fill={theme.bg} stroke={theme.border} />
+      {body}
     </div>
   );
 };

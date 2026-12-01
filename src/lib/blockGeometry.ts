@@ -106,27 +106,38 @@ export interface CanvasBlock {
   zIndex?: number;
 }
 
+// Single source of truth for block geometry. Every outline, connector and snap
+// distance is derived from these values, so blocks always line up exactly.
 export const BLOCK_GEOMETRY = {
-  // Puzzle Notch & Tab dimensions
-  TAB_LEFT_ROOT: 16,        // Horizontal offset for top-level root blocks
-  TAB_LEFT_INNER: 12,       // Horizontal offset for blocks inside mouths
-  TAB_WIDTH: 20,            // Notch & Tab width in px
-  TAB_HEIGHT: 6,            // Protrusion depth in px
-  SPINE_WIDTH: 18,          // Width of C-block left vertical column
+  CORNER: 4,                // Outer corner radius (square where blocks connect)
+  NOTCH_X: 12,              // Block left edge -> start of top notch / bottom tab
+  NOTCH_SCALE: 0.75,        // Vertical connector size: 27 x 6 px
+  METHOD_NOTCH_SCALE: 0.5,  // Horizontal (method) connector size: 18 x 4 px
+  SPINE_WIDTH: 16,          // Left column of C/E blocks
 
-  // Standard block heights
   STATEMENT_HEIGHT: 38,
-  ARM_HEIGHT: 36,
-  CLOSING_ARM_HEIGHT: 28,
+  ARM_HEIGHT: 38,
+  CLOSING_ARM_HEIGHT: 24,
+  EMPTY_MOUTH_HEIGHT: 24,
+  SLOT_HEIGHT: 26,
 
-  // Snap thresholds in px
-  SNAP_HORIZONTAL_TOLERANCE: 45,
-  SNAP_VERTICAL_ZONE: 28,
-  MOUTH_SNAP_PADDING: 18,
+  // Snapping (distance between connection points, px; about one block height, like Scratch)
+  SNAP_RADIUS: 40,
+  SNAP_STICKY_EXTRA: 16,    // keep the current target a little beyond its radius...
+  SNAP_PREFERENCE: 10,      // ...unless another target is at least this much closer
 };
+
+// Where a dragged block will connect. Rendered as an insertion marker inside the target.
+export interface SnapTarget {
+  type: 'below' | 'above' | 'mouth' | 'method_right' | 'arg_slot';
+  targetBlockId: string;
+  branchId?: string;
+  insertIndex?: number;
+}
+
 export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: string }> = {
-  // 0. 시작 블록 (선명한 에메랄드 시그널 그린)
-  start: { bg: '#10b981', shadow: '#059669', border: '#34d399' },
+  // 0. 시작 블록 (선명한 시그널 그린)
+  start: { bg: '#16a34a', shadow: '#15803d', border: '#4ade80' },
 
   // 1. 내장 함수 (로얄 블루 통일)
   print: { bg: '#2563eb', shadow: '#1d4ed8', border: '#60a5fa' },
@@ -194,35 +205,4 @@ export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: 
   // 5. 주석 (슬레이트 다크)
   comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
 };
-
-export const getBlockInputWidth = (val: string | undefined | null, minChars: number = 1): number => {
-  const BASE_WIDTH = 32;
-  const str = val ?? '';
-  if (str.length === 0) {
-    return BASE_WIDTH;
-  }
-  let units = 0;
-  for (let i = 0; i < str.length; i++) {
-    const code = str.charCodeAt(i);
-    if ((code >= 0x1100 && code <= 0x11ff) || (code >= 0x3130 && code <= 0x318f) || (code >= 0xac00 && code <= 0xd7af)) {
-      units += 2;
-    } else {
-      units += 1;
-    }
-  }
-  const effectiveLen = Math.max(minChars, units);
-  return Math.max(BASE_WIDTH, Math.round(effectiveLen * 8.8 + 16));
-};
-
-export interface SnapTarget {
-  type: 'below' | 'above' | 'mouth' | 'method_right';
-  targetBlockId: string;
-  branchId?: string;
-  insertIndex?: number;
-  markerX: number;
-  markerY: number;
-  markerWidth?: number;
-  markerHeight?: number;
-  markerMouthHeight?: number;
-}
 

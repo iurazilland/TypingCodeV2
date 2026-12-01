@@ -911,7 +911,19 @@ button {
   user-select: none !important;
 }
 
+/* Server-rendered blocks have no measured outline yet: show a plain box until hydration */
+.blk:not([data-drawn]) {
+  background: var(--blk-bg);
+  border-radius: 4px;
+}
 
+/* Block canvas drag: the dragged stack floats above every other stack */
+.blk-stack.dragging {
+  z-index: 100000 !important;
+}
 
-
-
+body.blk-dragging,
+body.blk-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo, useCallback, useContext } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -38,8 +39,8 @@ import {
 } from '@/lib/contentDb';
 import { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
 import { executeCode } from '@/lib/runner';
-import { CanvasBlockItem } from '@/components/practice/CanvasBlockItem';
-import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, getBlockInputWidth } from '@/lib/blockGeometry';
+import { BlockStack, CanvasBlockItem, getBranches, getMethodChain } from '@/components/practice/CanvasBlockItem';
+import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type SnapTarget } from '@/lib/blockGeometry';
 import { evaluateBlocksLocally, evaluatePythonLocally, evaluateBlocksWithTrace, evaluatePythonWithTrace, getOrderedCanvasBlocks } from '@/lib/blockEvaluator';
 import TypingStage, { tokenizePythonLine, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
 import {
@@ -54,16 +55,7 @@ import SectionFeedbackModal, {
   CompletedSectionInfo,
   findCompletedSectionForLevel,
 } from '@/components/SectionFeedbackModal';
-import {
-  PuzzleTab,
-  PuzzleNotch,
-  HorizontalPuzzleTab,
-  HorizontalPuzzleNotch,
-  SvgBottomClosingArm,
-  GhostSnapBlock,
-  GhostMethodBlock,
-  GhostCShapeBlock,
-} from '@/components/practice/BlockPuzzleShapes';
+import { captureMarkerShape, type MarkerShape } from '@/components/practice/BlockPuzzleShapes';
 import {
   JUDGE_LANGUAGES,
   ProblemStudioContext,
@@ -1628,6 +1620,341 @@ function getDescendantBlockIds(rootId: string, blocks: CanvasBlock[]): string[] 
   return result;
 }
 
+// ============================================================================
+// Block stack model helpers
+// Root stacks are linked lists (prevBlockId / nextBlockId) whose head carries x/y;
+// C/E mouths hold plain arrays; methods live in the root list and are drawn inline
+// next to their host (attachedToBlockId / attachedMethodId).
+// ============================================================================
+
+// Function blocks that may also be dropped into another block's argument slot.
+const ARG_BLOCK_TYPES = new Set<string>([
+  'print', 'input', 'len', 'int', 'float', 'str', 'bool', 'type', 'isinstance', 'ord', 'chr',
+  'math', 'round', 'abs', 'sum', 'min', 'max', 'open',
+  'range', 'map', 'sorted', 'iter', 'enumerate', 'zip', 'all', 'any', 'reversed',
+]);
+
+type BlockLocation =
+  | { kind: 'root' }
+  | { kind: 'method'; hostId: string }
+  | { kind: 'slot'; parentId: string }
+  | { kind: 'mouth'; parentId: string; branchId?: string; index: number };
+
+function locateBlock(blocks: CanvasBlock[], id: string): BlockLocation | null {
+  const rootBlock = blocks.find((b) => b.id === id);
+  if (rootBlock) {
+    return rootBlock.attachedToBlockId && findBlockInTree(blocks, rootBlock.attachedToBlockId)
+      ? { kind: 'method', hostId: rootBlock.attachedToBlockId }
+      : { kind: 'root' };
+  }
+  const walk = (list: CanvasBlock[]): BlockLocation | null => {
+    for (const b of list) {
+      if (b.argBlock) {
+        if (b.argBlock.id === id) return { kind: 'slot', parentId: b.id };
+        const found = walk([b.argBlock]);
+        if (found) return found;
+      }
+      if (b.innerBlocks) {
+        const idx = b.innerBlocks.findIndex((c) => c.id === id);
+        if (idx >= 0) return { kind: 'mouth', parentId: b.id, index: idx };
+        const found = walk(b.innerBlocks);
+        if (found) return found;
+      }
+      for (const br of b.branches || []) {
+        const inner = br.innerBlocks || [];
+        const idx = inner.findIndex((c) => c.id === id);
+        if (idx >= 0) return { kind: 'mouth', parentId: b.id, branchId: br.id, index: idx };
+        const found = walk(inner);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return walk(blocks);
+}
+
+// Ids of a root stack, head first. Follows nextBlockId, exactly like the code generator.
+function rootChainIds(blocks: CanvasBlock[], headId: string): string[] {
+  const byId = new Map(blocks.map((b) => [b.id, b]));
+  const ids: string[] = [];
+  let curr = byId.get(headId);
+  while (curr && !ids.includes(curr.id)) {
+    ids.push(curr.id);
+    curr = curr.nextBlockId ? byId.get(curr.nextBlockId) : undefined;
+  }
+  return ids;
+}
+
+// Every free-standing stack on the canvas (methods are drawn inline with their host).
+function buildRootStacks(blocks: CanvasBlock[]): CanvasBlock[][] {
+  const byId = new Map(blocks.map((b) => [b.id, b]));
+  const inline = new Set<string>();
+  const markMethods = (list: CanvasBlock[]) => {
+    for (const b of list) {
+      let mId = b.attachedMethodId;
+      while (mId && !inline.has(mId) && byId.has(mId)) {
+        inline.add(mId);
+        mId = byId.get(mId)!.attachedMethodId;
+      }
+      if (b.argBlock) markMethods([b.argBlock]);
+      if (b.innerBlocks) markMethods(b.innerBlocks);
+      for (const br of b.branches || []) markMethods(br.innerBlocks || []);
+    }
+  };
+  markMethods(blocks);
+
+  const linkedBelow = new Set(blocks.map((b) => b.nextBlockId).filter((id): id is string => !!id));
+  const drawn = new Set<string>();
+  const stacks: CanvasBlock[][] = [];
+  const addStack = (headId: string) => {
+    const ids: string[] = [];
+    for (const id of rootChainIds(blocks, headId)) {
+      if (drawn.has(id) || inline.has(id)) break;
+      drawn.add(id);
+      ids.push(id);
+    }
+    if (ids.length > 0) stacks.push(ids.map((id) => byId.get(id)!));
+  };
+  blocks.forEach((b) => {
+    if (!inline.has(b.id) && !linkedBelow.has(b.id)) addStack(b.id);
+  });
+  // Safety net: a corrupted (cyclic) chain is still drawn instead of vanishing.
+  blocks.forEach((b) => {
+    if (!inline.has(b.id) && !drawn.has(b.id)) addStack(b.id);
+  });
+  return stacks;
+}
+
+// Replace the blocks of one mouth (loop body or a specific if/try branch).
+function setMouthBlocks(block: CanvasBlock, branchId: string | undefined, list: CanvasBlock[]): CanvasBlock {
+  if (!branchId) return { ...block, innerBlocks: list };
+  const hadBranches = !!block.branches && block.branches.length > 0;
+  return {
+    ...block,
+    ...(hadBranches ? {} : { innerBlocks: undefined }),
+    branches: getBranches(block).map((br) => (br.id === branchId ? { ...br, innerBlocks: list } : br)),
+  };
+}
+
+// Turn the grabbed block (and everything below it) into a free root stack at (x, y).
+function detachForDrag(blocks: CanvasBlock[], id: string, x: number, y: number, z: number): CanvasBlock[] | null {
+  const loc = locateBlock(blocks, id);
+  if (!loc) return null;
+  const place = { x, y, zIndex: z };
+
+  if (loc.kind === 'root') {
+    return blocks.map((b) => {
+      if (b.id === id) return { ...b, ...place, prevBlockId: undefined, attachedToBlockId: undefined };
+      if (b.nextBlockId === id) return { ...b, nextBlockId: undefined };
+      return b;
+    });
+  }
+
+  if (loc.kind === 'method') {
+    const cleared = updateAnyBlockInTree(blocks, loc.hostId, (h) =>
+      h.attachedMethodId === id ? { ...h, attachedMethodId: undefined } : h
+    );
+    return cleared.map((b) =>
+      b.id === id ? { ...b, ...place, attachedToBlockId: undefined, prevBlockId: undefined, nextBlockId: undefined } : b
+    );
+  }
+
+  const parent = findBlockInTree(blocks, loc.parentId);
+  if (!parent) return null;
+
+  if (loc.kind === 'slot') {
+    const arg = parent.argBlock;
+    if (!arg) return null;
+    const without = updateAnyBlockInTree(blocks, loc.parentId, (p) => ({ ...p, argBlock: undefined }));
+    return [...without, { ...arg, ...place, prevBlockId: undefined, nextBlockId: undefined, attachedToBlockId: undefined }];
+  }
+
+  // Mouth: like Scratch, the grabbed block takes every block below it along.
+  const list = loc.branchId
+    ? (parent.branches || []).find((br) => br.id === loc.branchId)?.innerBlocks || []
+    : parent.innerBlocks || [];
+  const taken = list.slice(loc.index);
+  const without = updateAnyBlockInTree(blocks, loc.parentId, (p) =>
+    setMouthBlocks(p, loc.branchId, list.slice(0, loc.index))
+  );
+  const moved = taken.map((b, i) => ({
+    ...b,
+    ...(i === 0 ? place : { x: 0, y: 0 }),
+    prevBlockId: i > 0 ? taken[i - 1].id : undefined,
+    nextBlockId: i < taken.length - 1 ? taken[i + 1].id : undefined,
+  }));
+  return [...without, ...moved];
+}
+
+// Connect the dragged root stack (headId) to the snap target, or drop it free at (x, y).
+function commitDrop(
+  blocks: CanvasBlock[],
+  headId: string,
+  snap: SnapTarget | null,
+  x: number,
+  y: number,
+  stackH: number
+): CanvasBlock[] {
+  const head = blocks.find((b) => b.id === headId);
+  if (!head) return blocks;
+  const chain = rootChainIds(blocks, headId);
+  const tailId = chain[chain.length - 1];
+  const dropFree = () => blocks.map((b) => (b.id === headId ? { ...b, x, y } : b));
+  if (!snap || chain.includes(snap.targetBlockId)) return dropFree();
+
+  if (snap.type === 'below') {
+    const target = blocks.find((b) => b.id === snap.targetBlockId);
+    if (!target) return dropFree();
+    const oldNext = target.nextBlockId;
+    return blocks.map((b) => {
+      if (b.id === target.id) return { ...b, nextBlockId: headId };
+      let nb = b;
+      if (b.id === headId) nb = { ...nb, prevBlockId: target.id };
+      if (b.id === tailId) nb = { ...nb, nextBlockId: oldNext };
+      if (oldNext && b.id === oldNext) nb = { ...nb, prevBlockId: tailId };
+      return nb;
+    });
+  }
+
+  if (snap.type === 'above') {
+    // The target stack stays put; the dragged stack lands right above it.
+    const target = blocks.find((b) => b.id === snap.targetBlockId);
+    if (!target) return dropFree();
+    return blocks.map((b) => {
+      let nb = b;
+      if (b.id === headId) nb = { ...nb, x: target.x, y: Math.max(16, target.y - stackH) };
+      if (b.id === tailId) nb = { ...nb, nextBlockId: target.id };
+      if (b.id === target.id) nb = { ...nb, prevBlockId: tailId };
+      return nb;
+    });
+  }
+
+  if (snap.type === 'mouth') {
+    const ids = new Set(chain);
+    const moved = chain.map((id) => ({
+      ...blocks.find((b) => b.id === id)!,
+      x: 0,
+      y: 0,
+      prevBlockId: undefined,
+      nextBlockId: undefined,
+    }));
+    const rest = blocks.filter((b) => !ids.has(b.id));
+    if (!findBlockInTree(rest, snap.targetBlockId)) return dropFree();
+    return updateAnyBlockInTree(rest, snap.targetBlockId, (c) => {
+      const list = snap.branchId
+        ? getBranches(c).find((br) => br.id === snap.branchId)?.innerBlocks || []
+        : c.innerBlocks || [];
+      const at = Math.max(0, Math.min(snap.insertIndex ?? list.length, list.length));
+      return setMouthBlocks(c, snap.branchId, [...list.slice(0, at), ...moved, ...list.slice(at)]);
+    });
+  }
+
+  if (snap.type === 'method_right') {
+    const host = findBlockInTree(blocks, snap.targetBlockId);
+    if (!host) return dropFree();
+    // The dragged chain is spliced in: its last method takes over the host's old method.
+    const draggedChain = getMethodChain(head, blocks);
+    const lastId = draggedChain.length > 0 ? draggedChain[draggedChain.length - 1].id : headId;
+    const old = host.attachedMethodId && host.attachedMethodId !== headId ? host.attachedMethodId : undefined;
+    return updateAnyBlockInTree(blocks, host.id, (h) => ({ ...h, attachedMethodId: headId })).map((b) => {
+      let nb = b;
+      if (b.id === headId) nb = { ...nb, attachedToBlockId: host.id, prevBlockId: undefined, nextBlockId: undefined };
+      if (old && b.id === lastId) nb = { ...nb, attachedMethodId: old };
+      if (old && b.id === old) nb = { ...nb, attachedToBlockId: lastId };
+      return nb;
+    });
+  }
+
+  // arg_slot: a single block only
+  if (chain.length > 1) return dropFree();
+  const rest = blocks.filter((b) => b.id !== headId);
+  if (!findBlockInTree(rest, snap.targetBlockId)) return dropFree();
+  const arg: CanvasBlock = { ...head, x: 0, y: 0, prevBlockId: undefined, nextBlockId: undefined, attachedToBlockId: undefined };
+  return updateAnyBlockInTree(rest, snap.targetBlockId, (b) => ({ ...b, argBlock: arg }));
+}
+
+type ToolboxExtra = { varName?: string; withElse?: boolean; isVarRef?: boolean };
+
+// A fresh canvas block for a palette item (same defaults as the palette preview).
+function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock {
+  const stamp = Date.now();
+  const varName =
+    extra?.varName ||
+    (bType === 'variable' ? 'x'
+      : bType === 'for_range' ? 'i'
+        : bType === 'for_in' ? 'item'
+          : bType === 'class' ? 'MyClass'
+            : bType === 'def' || bType === 'call' ? 'my_func'
+              : undefined);
+  const defaultContent = bType === 'for_range' ? '5' : bType === 'for_in' ? 'items' : bType === 'while' ? 'False' : '';
+  const isIfElse = bType === 'if' && !!extra?.withElse;
+  let branches: IfBranch[] | undefined;
+  if (bType === 'if') {
+    branches = [{ id: `br-if-${stamp}`, kind: 'if', condition: 'False', innerBlocks: [] }];
+    if (isIfElse) branches.push({ id: `br-else-${stamp + 1}`, kind: 'else', innerBlocks: [] });
+  } else if (bType === 'try') {
+    branches = [
+      { id: `br-try-${stamp}`, kind: 'try', innerBlocks: [] },
+      { id: `br-except-${stamp + 1}`, kind: 'except', innerBlocks: [] },
+    ];
+  }
+  return {
+    id: `${bType}-${stamp}`,
+    type: bType,
+    isIfElse: isIfElse ? true : undefined,
+    varName,
+    isVarRef: extra?.isVarRef ? true : undefined,
+    methodName: bType === 'method' ? 'method' : undefined,
+    content: bType === 'class' ? undefined : defaultContent,
+    argBlock: bType === 'for_range' ? { id: `range-${stamp + 1}`, type: 'range', content: defaultContent, x: 0, y: 0 } : undefined,
+    items: bType === 'list' || bType === 'tuple' || bType === 'set' ? [''] : undefined,
+    dictPairs: bType === 'dict' ? [{ key: '', value: '' }] : undefined,
+    innerBlocks: ['for_range', 'for_in', 'while', 'def', 'class'].includes(bType) ? [] : undefined,
+    branches,
+    x: 0,
+    y: 0,
+  };
+}
+
+// One in-flight pointer drag (kept in a ref: moving a block never re-renders the page).
+type DragSource =
+  | { kind: 'block'; blockId: string }
+  | { kind: 'toolbox'; blockType: BlockType; extra?: ToolboxExtra; itemEl: HTMLElement };
+
+interface SnapCandidate {
+  key: string;
+  conn: 'top' | 'bottom' | 'left'; // which point of the dragged stack connects
+  x: number;
+  y: number;
+  rect?: { left: number; top: number; right: number; bottom: number }; // slots: distance to the whole slot
+  radius: number;
+  snap: SnapTarget;
+}
+
+interface DragSession {
+  source: DragSource;
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  started: boolean;
+  headId: string;
+  headType: BlockType;
+  el: HTMLElement | null;
+  grabX: number;
+  grabY: number;
+  originX: number;
+  originY: number;
+  x: number;
+  y: number;
+  stackH: number;
+  headH: number;
+  chainLength: number;
+  candidates: SnapCandidate[] | null;
+  snap: SnapCandidate | null;
+  overDelete: 'trash' | 'toolbox' | null;
+  cleanup: () => void;
+}
+
 // evaluatePythonLocally and evaluateBlocksLocally are imported from @/lib/blockEvaluator
 
 function QuizCodeCanvas({ code }: { code: string }) {
@@ -2276,69 +2603,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [selectedCallKind, setSelectedCallKind] = useState<'function' | 'class'>('function');
   const [callInputName, setCallInputName] = useState<string>('');
 
-  // Scratch-grade Live Insertion Marker & Snapping Target
-  interface SnapTarget {
-    type: 'below' | 'above' | 'mouth' | 'method_right' | 'arg_slot';
-    targetBlockId: string;
-    branchId?: string;
-    insertIndex?: number;
-    markerX: number;
-    markerY: number;
-    markerWidth?: number;
-    markerHeight?: number;
-    markerMouthHeight?: number;
-  }
-  const [draggedBlockType, setDraggedBlockType] = useState<BlockType | null>(null);
+  // Block drag & snap state (see BLOCK DRAG ENGINE below)
   const [isDraggingBlock, setIsDraggingBlock] = useState<boolean>(false);
   const [draggingBlockId, setDraggingBlockId] = useState<string | null>(null);
   const [activeSnapTarget, setActiveSnapTarget] = useState<SnapTarget | null>(null);
+  const [dragMarker, setDragMarker] = useState<MarkerShape | null>(null);
   const [isTrashHovered, setIsTrashHovered] = useState<boolean>(false);
   const [isToolboxHovered, setIsToolboxHovered] = useState<boolean>(false);
 
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const activeSnapTargetRef = useRef<SnapTarget | null>(null);
   const canvasBlocksRef = useRef<CanvasBlock[]>(canvasBlocks);
   canvasBlocksRef.current = canvasBlocks;
   const maxCanvasZIndexRef = useRef<number>(30);
-  const pointerDragRef = useRef<{
-    blockId?: string;
-    source: 'toolbox' | 'canvas' | 'inner';
-    blockType?: BlockType;
-    varName?: string;
-    isVarRef?: boolean;
-    content?: string;
-    withElse?: boolean;
-    startX: number;
-    startY: number;
-    startPointerX?: number;
-    startPointerY?: number;
-    grabOffsetX: number;
-    grabOffsetY: number;
-    parentBlockId?: string;
-    childIdx?: number;
-    branchId?: string;
-    initialWidth?: number;
-    initialHeight?: number;
-    hasMoved: boolean;
-  } | null>(null);
-  const draggingInfoRef = useRef<{
-    source: 'toolbox' | 'canvas' | 'inner';
-    blockType: BlockType;
-    varName?: string;
-    isVarRef?: boolean;
-    id?: string;
-    parentBlockId?: string;
-    childIdx?: number;
-    branchId?: string;
-    content?: string;
-    withElse?: boolean;
-    initialWidth?: number;
-    initialHeight?: number;
-    grabX?: number;
-    grabY?: number;
-    startX?: number;
-    startY?: number;
-  } | null>(null);
+  const dragRef = useRef<DragSession | null>(null);
 
   // Toast notification state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -2394,21 +2671,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       : 'block';
   const progressPercent = Math.round(((currentStepIndex + 1) / totalQuestions) * 100);
 
-  // Scratch-style downstream shifted blocks to open up preview space for ghost block
-  const shiftedBlockIds = useMemo(() => {
-    if (!activeSnapTarget) return new Set<string>();
-    if (activeSnapTarget.type === 'below') {
-      const target = canvasBlocks.find((b) => b.id === activeSnapTarget.targetBlockId);
-      if (!target || !target.nextBlockId) return new Set<string>();
-      return new Set<string>([target.nextBlockId, ...getDescendantBlockIds(target.nextBlockId, canvasBlocks)]);
-    }
-    if (activeSnapTarget.type === 'above') {
-      const target = canvasBlocks.find((b) => b.id === activeSnapTarget.targetBlockId);
-      if (!target) return new Set<string>();
-      return new Set<string>([target.id, ...getDescendantBlockIds(target.id, canvasBlocks)]);
-    }
-    return new Set<string>();
-  }, [activeSnapTarget, canvasBlocks]);
+  // Free-standing stacks on the canvas (each renders as one positioned column)
+  const rootStacks = useMemo(() => buildRootStacks(canvasBlocks), [canvasBlocks]);
 
   // Record the user's current studying track and level when entering this level
   useEffect(() => {
@@ -2457,107 +2721,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       return () => clearTimeout(focusTimer);
     }
   }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, mode]);
-
-  // Keep connected stacks seamlessly aligned without gaps or overlaps
-  useEffect(() => {
-    if (canvasBlocks.length === 0 || isDraggingBlock) return;
-    let needsUpdate = false;
-    const nextBlocks = canvasBlocks.map((b) => ({ ...b }));
-    const roots = nextBlocks.filter((b) => !b.prevBlockId);
-
-    for (const root of roots) {
-      let currId: string | undefined = root.id;
-      let currX = root.x;
-      let currY = root.y;
-      const visited = new Set<string>();
-
-      while (currId && !visited.has(currId)) {
-        visited.add(currId);
-        const curr = nextBlocks.find((b) => b.id === currId);
-        if (!curr) break;
-
-        const el = document.getElementById(`block-${curr.id}`);
-        const h = el ? el.offsetHeight : 42;
-
-        if (curr.nextBlockId) {
-          const next = nextBlocks.find((b) => b.id === curr.nextBlockId);
-          if (next) {
-            const expectedY = currY + h;
-            if (next.x !== currX || Math.abs(next.y - expectedY) > 1) {
-              next.x = currX;
-              next.y = expectedY;
-              needsUpdate = true;
-            }
-            currY = expectedY;
-            currId = curr.nextBlockId;
-          } else {
-            break;
-          }
-        } else {
-          break;
-        }
-      }
-    }
-
-    // Helper to align method blocks attached horizontally to any block (root or nested)
-    const alignAttachedMethods = (target: CanvasBlock) => {
-      if (!target.attachedMethodId) return;
-      let mTargetId: string = target.id;
-      let mCurrId: string | undefined = target.attachedMethodId;
-      const mVisited = new Set<string>();
-      while (mCurrId && !mVisited.has(mCurrId)) {
-        mVisited.add(mCurrId);
-        const mTarget = findBlockInTree(nextBlocks, mTargetId);
-        const mBlock = findBlockInTree(nextBlocks, mCurrId);
-        if (mTarget && mBlock) {
-          const mTargetEl = document.getElementById(`block-${mTarget.id}`);
-          let expX = mTarget.x + (mTargetEl ? mTargetEl.offsetWidth : 140) - 1;
-          let expY = mTarget.y;
-          if (mTargetEl && workspaceRef.current) {
-            const cRect = workspaceRef.current.getBoundingClientRect();
-            const tRect = mTargetEl.getBoundingClientRect();
-            expX = Math.round(tRect.right - cRect.left) - 1;
-            expY = Math.round(tRect.top - cRect.top);
-          }
-          if (Math.abs(mBlock.x - expX) > 1 || Math.abs(mBlock.y - expY) > 1) {
-            mBlock.x = expX;
-            mBlock.y = expY;
-            needsUpdate = true;
-          }
-          mTargetId = mBlock.id;
-          mCurrId = mBlock.attachedMethodId;
-        } else {
-          break;
-        }
-      }
-    };
-
-    const checkTreeForMethods = (list: CanvasBlock[]) => {
-      for (const b of list) {
-        if (b.attachedMethodId) {
-          alignAttachedMethods(b);
-        }
-        if (b.argBlock) {
-          checkTreeForMethods([b.argBlock]);
-        }
-        if (b.innerBlocks) {
-          checkTreeForMethods(b.innerBlocks);
-        }
-        if (b.branches) {
-          for (const br of b.branches) {
-            if (br.innerBlocks) {
-              checkTreeForMethods(br.innerBlocks);
-            }
-          }
-        }
-      }
-    };
-    checkTreeForMethods(nextBlocks);
-
-    if (needsUpdate) {
-      setCanvasBlocks(nextBlocks);
-    }
-  }, [canvasBlocks, isDraggingBlock]);
 
   // Prevent default browser context menu globally across the practice studio
   useEffect(() => {
@@ -4164,23 +4327,23 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
       const firstFailBlock = firstFail
         ? [
-            '',
-            isEn
-              ? `❌ First Failed Case: ${firstFail.label}`
-              : `❌ 첫 번째 실패: ${firstFail.label}`,
-            isEn ? `[Input]\n${firstFail.input || '(none)'}` : `[입력]\n${firstFail.input || '(없음)'}`,
-            firstFail.stderr
-              ? isEn
-                ? `[Error]\n${formatValue(firstFail.stderr)}`
-                : `[에러]\n${formatValue(firstFail.stderr)}`
-              : isEn
-                ? `[Your Output]\n${formatValue(firstFail.actual)}`
-                : `[내 출력]\n${formatValue(firstFail.actual)}`,
-            isEn
-              ? `[Expected]\n${formatValue(firstFail.expected)}`
-              : `[기대 출력]\n${formatValue(firstFail.expected)}`,
-            '',
-          ].join('\n')
+          '',
+          isEn
+            ? `❌ First Failed Case: ${firstFail.label}`
+            : `❌ 첫 번째 실패: ${firstFail.label}`,
+          isEn ? `[Input]\n${firstFail.input || '(none)'}` : `[입력]\n${firstFail.input || '(없음)'}`,
+          firstFail.stderr
+            ? isEn
+              ? `[Error]\n${formatValue(firstFail.stderr)}`
+              : `[에러]\n${formatValue(firstFail.stderr)}`
+            : isEn
+              ? `[Your Output]\n${formatValue(firstFail.actual)}`
+              : `[내 출력]\n${formatValue(firstFail.actual)}`,
+          isEn
+            ? `[Expected]\n${formatValue(firstFail.expected)}`
+            : `[기대 출력]\n${formatValue(firstFail.expected)}`,
+          '',
+        ].join('\n')
         : '';
 
       const firstActualOut = caseResults[0]?.actual || '';
@@ -4298,72 +4461,22 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setIsHeartShaking(false);
   };
 
-  // Global dragend listener to ensure snap indicators and dragging states reset cleanly
-  useEffect(() => {
-    const handleGlobalDragEnd = () => {
-      setIsDraggingBlock(false);
-      setIsTrashHovered(false);
-      setIsToolboxHovered(false);
-      activeSnapTargetRef.current = null;
-      setActiveSnapTarget(null);
-      draggingInfoRef.current = null;
-      setDraggedBlockType(null);
-    };
-    window.addEventListener('dragend', handleGlobalDragEnd);
-    return () => window.removeEventListener('dragend', handleGlobalDragEnd);
-  }, []);
-
   // ==========================================================================
-  // DRAG & DROP HANDLERS (Canvas remains completely stationary)
+  // BLOCK DRAG ENGINE (Scratch-style)
+  // - Pointer events only. The dragged stack follows the cursor through a CSS
+  //   transform, so moving a block never re-renders the page.
+  // - Snapping compares connection points (Scratch radius rule with hysteresis)
+  //   and shows a grey insertion marker inside the target stack; dropping lands
+  //   exactly where the marker was.
   // ==========================================================================
+  const DRAG_THRESHOLD_PX = 4;
 
-  // 2. Dragging blocks from toolbox or moving on canvas
-  const handleDragStartFromToolbox = (
-    e: React.DragEvent,
-    blockType: BlockType,
-    extra?: { varName?: string; withElse?: boolean; isVarRef?: boolean }
-  ) => {
-    // In typing mode, dragging blocks out is locked, but wheel scrolling is preserved
-    if (mode === 'typing') {
-      e.preventDefault();
-      return;
-    }
-
-    const targetEl = e.currentTarget as HTMLElement;
-    const rect = targetEl.getBoundingClientRect();
-    const rawGrabX = Math.round(e.clientX - rect.left);
-    const rawGrabY = Math.round(e.clientY - rect.top);
-    const payload = {
-      source: 'toolbox' as const,
-      blockType,
-      varName: extra?.varName,
-      isVarRef: extra?.isVarRef,
-      withElse: extra?.withElse,
-      grabX: Math.max(10, Math.min(rawGrabX, 60)),
-      grabY: Math.max(5, Math.min(rawGrabY, 25)),
-      initialWidth: Math.round(rect.width),
-      initialHeight: Math.round(rect.height),
-    };
-    draggingInfoRef.current = payload;
-    try {
-      e.dataTransfer.setData('text/plain', JSON.stringify(payload));
-    } catch { }
-    e.dataTransfer.effectAllowed = 'all';
-    setDraggedBlockType(blockType);
-    setIsDraggingBlock(true);
-  };
-
-  const renderToolboxItem = (
-    block: CanvasBlock,
-    dragType: BlockType,
-    title: string,
-    extra?: { varName?: string; withElse?: boolean; isVarRef?: boolean }
-  ) => (
+  // Palette item: pressing it and moving creates a real block under the pointer.
+  const renderToolboxItem = (block: CanvasBlock, dragType: BlockType, title: string, extra?: ToolboxExtra) => (
     <div
       key={block.id}
-      draggable
-      onDragStart={(e) => handleDragStartFromToolbox(e, dragType, extra)}
-      style={{ width: 'fit-content', cursor: 'grab', userSelect: 'none' }}
+      onPointerDown={(e) => handleToolboxPointerDown(e, dragType, extra)}
+      style={{ width: 'fit-content', cursor: 'grab', userSelect: 'none', touchAction: 'pan-y' }}
       title={title}
     >
       <div style={{ pointerEvents: 'none' }}>
@@ -4372,1955 +4485,320 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     </div>
   );
 
-  // Bring entire connected stack on canvas to front layer with ordered zIndex (root > downstream)
-  const bringStackToFront = (blockId: string, blocks: CanvasBlock[]): CanvasBlock[] => {
-    let curr: CanvasBlock | undefined = findBlockInTree(blocks, blockId) || undefined;
-    if (!curr) return blocks;
-
-    const visitedUp = new Set<string>();
-    while (curr) {
-      visitedUp.add(curr.id);
-      const parentId: string | undefined = curr.prevBlockId || curr.attachedToBlockId;
-      if (!parentId || visitedUp.has(parentId)) break;
-      const parent: CanvasBlock | undefined = findBlockInTree(blocks, parentId) || undefined;
-      if (!parent) break;
-      curr = parent;
+  const getDeleteZone = (clientX: number, clientY: number, ws: DOMRect): 'trash' | 'toolbox' | null => {
+    const trash = document.querySelector('.trash-dropzone')?.getBoundingClientRect();
+    if (trash && clientX >= trash.left && clientX <= trash.right && clientY >= trash.top && clientY <= trash.bottom) {
+      return 'trash';
     }
-
-    if (!curr) return blocks;
-    const rootBlock: CanvasBlock = curr;
-
-    const newBaseZ = (maxCanvasZIndexRef.current += 20);
-    const queue: { id: string; depth: number }[] = [{ id: rootBlock.id, depth: 0 }];
-    const zMap = new Map<string, number>();
-    const visitedDown = new Set<string>();
-
-    while (queue.length > 0) {
-      const { id, depth } = queue.shift()!;
-      if (visitedDown.has(id)) continue;
-      visitedDown.add(id);
-      zMap.set(id, Math.max(1, newBaseZ - depth));
-
-      const blk = findBlockInTree(blocks, id);
-      if (!blk) continue;
-
-      if (blk.nextBlockId && !visitedDown.has(blk.nextBlockId)) {
-        queue.push({ id: blk.nextBlockId, depth: depth + 1 });
-      }
-      if (blk.attachedMethodId && !visitedDown.has(blk.attachedMethodId)) {
-        queue.push({ id: blk.attachedMethodId, depth: depth + 1 });
-      }
-    }
-
-    return blocks.map((b) => (zMap.has(b.id) ? { ...b, zIndex: zMap.get(b.id)! } : b));
+    return clientX <= ws.left + 15 ? 'toolbox' : null;
   };
 
-  // Scratch Stack: 현재 드래그 중인 체인(잡은 블록 + 하위 연결된 모든 자손 블록) 식별
-  const draggedChainIds = useMemo(() => {
-    if (!draggingBlockId) return new Set<string>();
-    const descendants = getDescendantBlockIds(draggingBlockId, canvasBlocks);
-    return new Set<string>([draggingBlockId, ...descendants]);
-  }, [draggingBlockId, canvasBlocks]);
-
-  // Helper to dynamically calculate the exact rendered dimensions of whatever block is currently being dragged
-  const getDraggedBlockDimensions = (draggedId?: string, type?: BlockType | null) => {
-    const effectiveId =
-      draggedId ||
-      draggingBlockId ||
-      pointerDragRef.current?.blockId ||
-      draggingInfoRef.current?.id;
-
-    if (effectiveId) {
-      const el = document.getElementById(`block-${effectiveId}`);
-      if (el) {
-        const mouthEl = el.querySelector(`[id^="mouth-"]`) as HTMLElement | null;
-        const headerArmEl = el.firstElementChild as HTMLElement | null;
-        const headerWidth = headerArmEl && headerArmEl.offsetHeight <= 46 ? headerArmEl.offsetWidth : el.offsetWidth;
-        const mouthHeight = mouthEl ? Math.max(28, mouthEl.offsetHeight) : Math.max(28, el.offsetHeight - 50);
-
-        return {
-          width: el.offsetWidth,
-          height: el.offsetHeight,
-          headerWidth,
-          mouthHeight,
-          totalHeight: el.offsetHeight,
-        };
-      }
-    }
-
-    const info = draggingInfoRef.current;
-    const ptr = pointerDragRef.current;
-    const toolboxWidth = (info as any)?.initialWidth || (ptr as any)?.initialWidth;
-    const toolboxHeight = (info as any)?.initialHeight || (ptr as any)?.initialHeight;
-    const bType =
-      type ||
-      draggedBlockType ||
-      info?.blockType ||
-      ptr?.blockType ||
-      (effectiveId ? findBlockInTree(canvasBlocksRef.current || canvasBlocks, effectiveId)?.type : null);
-
-    const isC =
-      bType === 'for_range' ||
-      bType === 'for_in' ||
-      bType === 'while' ||
-      bType === 'if' ||
-      bType === 'try' ||
-      bType === 'def' ||
-      bType === 'class';
-
-    const defaultWidth = isC ? 170 : (bType === 'method' ? 160 : 140);
-    const width = toolboxWidth || defaultWidth;
-    const mouthHeight = 28;
-    const totalHeight = isC ? 34 + mouthHeight + 16 : (toolboxHeight || 34);
-
-    return {
-      width,
-      height: toolboxHeight || (isC ? totalHeight : 34),
-      headerWidth: width,
-      mouthHeight,
-      totalHeight,
-    };
-  };
-
-  // Scratch-grade Connection Snapping Calculator (실행 블록 및 연결 블록 하단 자동 자석 스냅)
-  const findSnapTarget = (
-    draggedX: number,
-    draggedY: number,
-    draggedId: string | undefined,
-    blocksList: CanvasBlock[]
-  ): SnapTarget | null => {
-    if (!workspaceRef.current) return null;
-    const draggedBlock = draggedId ? (findBlockInTree(blocksList, draggedId) || blocksList.find((b) => b.id === draggedId)) : null;
-    if (draggedBlock?.type === 'start') {
-      return null;
-    }
-    const draggedType = draggedBlock?.type || draggingInfoRef.current?.blockType;
-    const isDefBlock = draggedType === 'def';
-    const isClassBlock = draggedType === 'class';
-    const canvasRect = workspaceRef.current.getBoundingClientRect();
-
-    // 드래그 중인 블록 및 하위 연결된 모든 자손 블록은 스냅 대상에서 제외 (순환 결합 및 자가 스냅 원천 차단)
-    const excludedIds = new Set<string>();
-    if (draggedId) {
-      excludedIds.add(draggedId);
-      const descendants = getDescendantBlockIds(draggedId, blocksList);
-      for (const did of descendants) {
-        excludedIds.add(did);
-      }
-    }
-
-    // 0. Horizontal Method Snapping (메서드 블록이 우측 홈을 가진 블록에 스냅)
-    const isDraggingMethod =
-      draggedBlock?.type === 'method' ||
-      draggingInfoRef.current?.blockType === 'method' ||
-      draggedBlockType === 'method';
-
-    if (isDraggingMethod) {
-      const candidates: CanvasBlock[] = [];
-      const collectCandidates = (list: CanvasBlock[]) => {
-        for (const b of list) {
-          if (excludedIds.has(b.id)) continue;
-          const canAcceptMethod =
-            b.type === 'input' ||
-            b.type === 'str' ||
-            b.type === 'open' ||
-            b.type === 'list' ||
-            b.type === 'dict' ||
-            b.type === 'set' ||
-            b.type === 'tuple' ||
-            b.type === 'sorted' ||
-            b.type === 'variable' ||
-            b.type === 'call' ||
-            b.type === 'method';
-          if (canAcceptMethod) {
-            candidates.push(b);
-          }
-          if (b.argBlock) {
-            collectCandidates([b.argBlock]);
-          }
-          if (b.innerBlocks && b.innerBlocks.length > 0) {
-            collectCandidates(b.innerBlocks);
-          }
-          if (b.branches && b.branches.length > 0) {
-            for (const br of b.branches) {
-              if (br.innerBlocks && br.innerBlocks.length > 0) {
-                collectCandidates(br.innerBlocks);
-              }
-            }
-          }
-        }
-      };
-      collectCandidates(blocksList);
-
-      const grabX = draggingInfoRef.current?.grabX ?? (pointerDragRef.current?.grabOffsetX ?? 30);
-      const grabY = draggingInfoRef.current?.grabY ?? (pointerDragRef.current?.grabOffsetY ?? 15);
-      const cursorX = draggedX + grabX;
-      const cursorY = draggedY + grabY;
-
-      const draggedDim = getDraggedBlockDimensions(draggedId, 'method');
-      const methodBlockWidth = draggedDim.width || 160;
-      const methodBlockHeight = draggedDim.height || 34;
-
-      for (const b of candidates) {
-        const bEl = document.getElementById(`block-${b.id}`);
-        if (!bEl) continue;
-        const rect = bEl.getBoundingClientRect();
-        const bScreenX = rect.left - canvasRect.left;
-        const bScreenY = rect.top - canvasRect.top;
-        const bW = rect.width;
-        const bH = rect.height;
-        const bRight = bScreenX + bW;
-
-        const nearRight =
-          Math.abs(draggedX - bRight) <= 60 ||
-          Math.abs(cursorX - bRight) <= 60 ||
-          (cursorX >= bScreenX + Math.max(10, bW * 0.3) && cursorX <= bRight + 75);
-
-        const nearY =
-          (cursorY >= bScreenY - 18 && cursorY <= bScreenY + bH + 18) ||
-          (draggedY >= bScreenY - 20 && draggedY <= bScreenY + bH + 20) ||
-          Math.abs(draggedY - bScreenY) <= 32;
-
-        if (nearRight && nearY) {
-          return {
-            type: 'method_right',
-            targetBlockId: b.id,
-            markerX: bRight - 1,
-            markerY: bScreenY,
-            markerWidth: methodBlockWidth,
-            markerHeight: methodBlockHeight,
-          };
-        }
-      }
-      return null;
-    }
-
-    // 0.5. Argument Slot Snapping (함수/변수 인자 슬롯에 다른 함수/변수 블록 스냅)
-    const ALL_FUNC_TYPES = [
-      'print', 'input', 'len', 'int', 'float', 'str', 'bool', 'type',
-      'isinstance', 'ord', 'chr',
-      'math', 'round', 'abs', 'sum', 'min', 'max', 'open',
-      'range', 'map', 'sorted', 'iter', 'enumerate', 'zip', 'all', 'any', 'reversed'
-    ];
-    const isDraggedVarRef =
-      draggedType === 'variable' &&
-      Boolean(
-        draggingInfoRef.current?.isVarRef ||
-        (draggedId && findBlockInTree(blocksList, draggedId)?.isVarRef)
-      );
-    const canBeArg =
-      (!!draggedType && ALL_FUNC_TYPES.includes(draggedType)) ||
-      isDraggedVarRef ||
-      draggedType === 'call';
-
-    if (canBeArg) {
-      const slotCandidates: CanvasBlock[] = [];
-      const collectSlotCandidates = (list: CanvasBlock[]) => {
-        for (const b of list) {
-          if (excludedIds.has(b.id)) continue;
-          if (
-            (ALL_FUNC_TYPES.includes(b.type) || b.type === 'variable' || b.type === 'call' || b.type === 'for_range' || b.type === 'for_in') &&
-            !b.argBlock
-          ) {
-            slotCandidates.push(b);
-          }
-          if (b.argBlock) {
-            collectSlotCandidates([b.argBlock]);
-          }
-          if (b.innerBlocks && b.innerBlocks.length > 0) {
-            collectSlotCandidates(b.innerBlocks);
-          }
-          if (b.branches && b.branches.length > 0) {
-            for (const br of b.branches) {
-              if (br.innerBlocks && br.innerBlocks.length > 0) {
-                collectSlotCandidates(br.innerBlocks);
-              }
-            }
-          }
-        }
-      };
-      collectSlotCandidates(blocksList);
-
-      const draggedEl = draggedId ? document.getElementById(`block-${draggedId}`) : null;
-      const draggedH = draggedEl ? draggedEl.offsetHeight : 34;
-
-      // 앞머리 (Front Head): 블록의 좌측 시작점(앞머리 팁)과 세로 중심선
-      const headTipX = draggedX;
-      const headCenterY = draggedY + draggedH / 2;
-
-      for (const b of slotCandidates) {
-        const slotEl = document.getElementById(`arg-slot-${b.id}`);
-        if (!slotEl) continue;
-        const rect = slotEl.getBoundingClientRect();
-        const sScreenX = rect.left - canvasRect.left;
-        const sScreenY = rect.top - canvasRect.top;
-        const sW = rect.width;
-        const sH = rect.height;
-        const slotCenterY = sScreenY + sH / 2;
-
-        // 스크래치 방식: 블록의 앞머리(headTipX, headCenterY)가 입력창 슬롯 입구 또는 내부에 닿았을 때 정확히 스냅
-        const headNearX = headTipX >= sScreenX - 30 && headTipX <= sScreenX + sW + 15;
-        const headNearY = Math.abs(headCenterY - slotCenterY) <= 22;
-
-        if (headNearX && headNearY) {
-          return {
-            type: 'arg_slot',
-            targetBlockId: b.id,
-            markerX: sScreenX - 2,
-            markerY: sScreenY - 2,
-            markerWidth: sW + 4,
-            markerHeight: sH + 4,
-          };
-        }
-      }
-    }
-
-    // 1. Check C-blocks and E-branch mouths (recursively at any nesting depth, depth-first so inner loops match before parent)
-    const checkMouthsRecursive = (list: CanvasBlock[]): SnapTarget | null => {
-      const draggedDim = getDraggedBlockDimensions(draggedId, draggedType);
-      const isC =
-        draggedType === 'for_range' ||
-        draggedType === 'for_in' ||
-        draggedType === 'while' ||
-        draggedType === 'if' ||
-        draggedType === 'try' ||
-        draggedType === 'def' ||
-        draggedType === 'class';
-
-      for (const b of list) {
-        if (excludedIds.has(b.id)) continue;
-
-        if (b.type === 'for_range' || b.type === 'for_in' || b.type === 'while' || b.type === 'def' || b.type === 'class') {
-          // Check deeper nested innerBlocks FIRST so deepest mouth gets priority
-          if (b.innerBlocks && b.innerBlocks.length > 0) {
-            const innerSnap = checkMouthsRecursive(b.innerBlocks);
-            if (innerSnap) return innerSnap;
-          }
-
-          // def blocks are allowed ONLY inside class mouths; class blocks are top-level only
-          const canEnterThisMouth = !isClassBlock && (!isDefBlock || b.type === 'class');
-          const mouthEl = canEnterThisMouth ? document.getElementById(`mouth-${b.id}`) : null;
-          if (mouthEl) {
-            const mRect = mouthEl.getBoundingClientRect();
-            const mLeft = mRect.left - canvasRect.left;
-            const mTop = mRect.top - canvasRect.top;
-            const mRight = mLeft + mRect.width;
-            const mBottom = mTop + mRect.height;
-
-            const checkX = draggedX + 30;
-            const checkY = draggedY + 15;
-
-            if (
-              checkX >= mLeft - 20 &&
-              checkX <= mRight + 25 &&
-              checkY >= mTop - 15 &&
-              checkY <= mBottom + 15
-            ) {
-              const inBlocks = b.innerBlocks || [];
-              let targetIdx = inBlocks.length;
-              let markerLineY = mTop + 1;
-
-              if (inBlocks.length === 0) {
-                targetIdx = 0;
-                markerLineY = mTop + 1;
-              } else {
-                targetIdx = inBlocks.length;
-                markerLineY = mBottom - 2;
-                for (let idx = 0; idx < inBlocks.length; idx++) {
-                  const child = inBlocks[idx];
-                  const childEl = document.getElementById(`block-${child.id}`);
-                  if (childEl) {
-                    const cRect = childEl.getBoundingClientRect();
-                    const cTop = cRect.top - canvasRect.top;
-                    const cBottom = cTop + cRect.height;
-                    const cMid = cTop + cRect.height / 2;
-                    if (checkY < cMid) {
-                      targetIdx = idx;
-                      markerLineY = idx === 0 ? mTop + 1 : cTop;
-                      break;
-                    } else if (idx === inBlocks.length - 1) {
-                      targetIdx = inBlocks.length;
-                      markerLineY = cBottom;
-                    }
-                  }
-                }
-              }
-
-              return {
-                type: 'mouth',
-                targetBlockId: b.id,
-                insertIndex: targetIdx,
-                markerX: mLeft,
-                markerY: markerLineY,
-                markerWidth: isC ? draggedDim.headerWidth : draggedDim.width,
-                markerHeight: isC ? draggedDim.totalHeight : draggedDim.height,
-                markerMouthHeight: draggedDim.mouthHeight,
-              };
-            }
-          }
-        }
-
-        if ((b.type === 'if' || b.type === 'try') && b.branches) {
-          for (const br of b.branches) {
-            // Check deeper nested innerBlocks FIRST so deepest mouth gets priority
-            if (br.innerBlocks && br.innerBlocks.length > 0) {
-              const innerSnap = checkMouthsRecursive(br.innerBlocks);
-              if (innerSnap) return innerSnap;
-            }
-
-            const mouthEl = (!isClassBlock && !isDefBlock) ? document.getElementById(`mouth-${b.id}-${br.id}`) : null;
-            if (mouthEl) {
-              const mRect = mouthEl.getBoundingClientRect();
-              const mLeft = mRect.left - canvasRect.left;
-              const mTop = mRect.top - canvasRect.top;
-              const mRight = mLeft + mRect.width;
-              const mBottom = mTop + mRect.height;
-
-              const checkX = draggedX + 30;
-              const checkY = draggedY + 15;
-
-              if (
-                checkX >= mLeft - 20 &&
-                checkX <= mRight + 25 &&
-                checkY >= mTop - 15 &&
-                checkY <= mBottom + 15
-              ) {
-                const inBlocks = br.innerBlocks || [];
-                let targetIdx = inBlocks.length;
-                let markerLineY = mTop + 1;
-
-                if (inBlocks.length === 0) {
-                  targetIdx = 0;
-                  markerLineY = mTop + 1;
-                } else {
-                  targetIdx = inBlocks.length;
-                  markerLineY = mBottom - 2;
-                  for (let idx = 0; idx < inBlocks.length; idx++) {
-                    const child = inBlocks[idx];
-                    const childEl = document.getElementById(`block-${child.id}`);
-                    if (childEl) {
-                      const cRect = childEl.getBoundingClientRect();
-                      const cTop = cRect.top - canvasRect.top;
-                      const cBottom = cTop + cRect.height;
-                      const cMid = cTop + cRect.height / 2;
-                      if (checkY < cMid) {
-                        targetIdx = idx;
-                        markerLineY = idx === 0 ? mTop + 1 : cTop;
-                        break;
-                      } else if (idx === inBlocks.length - 1) {
-                        targetIdx = inBlocks.length;
-                        markerLineY = cBottom;
-                      }
-                    }
-                  }
-                }
-
-                return {
-                  type: 'mouth',
-                  targetBlockId: b.id,
-                  branchId: br.id,
-                  insertIndex: targetIdx,
-                  markerX: mLeft,
-                  markerY: markerLineY,
-                  markerWidth: isC ? draggedDim.headerWidth : draggedDim.width,
-                  markerHeight: isC ? draggedDim.totalHeight : draggedDim.height,
-                  markerMouthHeight: draggedDim.mouthHeight,
-                };
-              }
-            }
-          }
-        }
-      }
-      return null;
-    };
-
-    // class 블록은 최상위 전용이며, def 블록은 오직 class 블록 내부(메서드)에만 삽입 허용
-    const mouthSnap = isClassBlock ? null : checkMouthsRecursive(blocksList);
-    if (mouthSnap) return mouthSnap;
-
-    // 2. Scratch Connection Snapping (실행 블록 및 하단 탭 스냅)
-    let bestSnap: SnapTarget | null = null;
-    let minScore = Infinity;
-
-    const draggedDim = getDraggedBlockDimensions(draggedId, draggedType);
-    const isDraggingC =
-      draggedType === 'for_range' ||
-      draggedType === 'for_in' ||
-      draggedType === 'while' ||
-      draggedType === 'if' ||
-      draggedType === 'try' ||
-      draggedType === 'def' ||
-      draggedType === 'class';
-    const draggedH = isDraggingC ? draggedDim.totalHeight : draggedDim.height;
-    const snapMarkerWidth = isDraggingC ? Math.max(draggedDim.headerWidth, draggedDim.width) : draggedDim.width;
-    const snapMarkerHeight = draggedH;
-
-    for (const b of blocksList) {
-      if (excludedIds.has(b.id)) continue;
-      // 메서드 블록 및 가로 결합 블록은 상하(below/above) 수직 스냅 대상에서 원천 제외
-      if (b.type === 'method' || b.attachedToBlockId) continue;
-      const bEl = document.getElementById(`block-${b.id}`);
-      const bH = bEl ? bEl.offsetHeight : (b.type === 'start' ? 38 : 34);
-
-      const bBottom = b.y + bH;
-      // 블록 가로 스냅 범위: 블록 좌측 정렬 기준 오차 허용 (±36px 이내로 정렬될 때만 스냅)
-      const horizontalMatch = Math.abs(draggedX - b.x) <= 36;
-
-      // 하단 탭 연결부 근처 (상단 모서리가 하단 탭 근처 ±26px 이내)
-      const isStart = b.type === 'start';
-      const isNearBottom = isStart
-        ? (draggedY >= b.y - 10 && draggedY <= bBottom + 26)
-        : (Math.abs(draggedY - bBottom) <= 26);
-
-      if (horizontalMatch && isNearBottom) {
-        const score = Math.abs(draggedY - bBottom) * 2 + Math.abs(draggedX - b.x);
-        if (score < minScore) {
-          minScore = score;
-          bestSnap = {
-            type: 'below',
-            targetBlockId: b.id,
-            markerX: b.x,
-            markerY: bBottom,
-            markerWidth: snapMarkerWidth,
-            markerHeight: snapMarkerHeight,
-            markerMouthHeight: draggedDim.mouthHeight,
-          };
-        }
-      }
-
-      // 상단 홈 스냅 (start 블록 위로는 결합 불가, 하단 모서리가 상단 홈 근처 ±26px 이내)
-      if (b.type !== 'start') {
-        const isNearTop = Math.abs((draggedY + draggedH) - b.y) <= 26;
-        if (horizontalMatch && isNearTop) {
-          const score = Math.abs((draggedY + draggedH) - b.y) * 2 + Math.abs(draggedX - b.x);
-          if (score < minScore) {
-            minScore = score;
-            bestSnap = {
-              type: 'above',
-              targetBlockId: b.id,
-              markerX: b.x,
-              markerY: b.y,
-              markerWidth: snapMarkerWidth,
-              markerHeight: snapMarkerHeight,
-              markerMouthHeight: draggedDim.mouthHeight,
-            };
-          }
-        }
-      }
-    }
-
-    if (bestSnap) {
-      return bestSnap;
-    }
-
-    return null;
-  };
-
-
-
-  // Unified Scratch Block Placement & Snapping Resolution
-  const executeBlockPlacement = (
-    source: 'canvas' | 'toolbox' | 'inner',
-    blockInfo: {
-      id?: string;
-      blockType?: BlockType;
-      varName?: string;
-      isVarRef?: boolean;
-      content?: string;
-      withElse?: boolean;
-      parentBlockId?: string;
-      childIdx?: number;
-      branchId?: string;
-    },
-    dropX: number,
-    dropY: number,
-    snap: SnapTarget | null
-  ) => {
-    const currentBlocks = canvasBlocksRef.current;
-    let baseBlock: CanvasBlock;
-    let extractedFromInner = false;
-
-    if (source === 'inner' && blockInfo.parentBlockId) {
-      extractedFromInner = true;
-      const pId = blockInfo.parentBlockId;
-      const cIdx = blockInfo.childIdx ?? 0;
-      const brId = blockInfo.branchId;
-
-      const parent = findBlockInTree(currentBlocks, pId);
-      let foundChild: CanvasBlock | null = null;
-      if (parent) {
-        if (brId && parent.branches) {
-          const branch = parent.branches.find((br) => br.id === brId);
-          if (branch?.innerBlocks) foundChild = branch.innerBlocks[cIdx];
-        } else if (parent.innerBlocks) {
-          foundChild = parent.innerBlocks[cIdx];
-        }
-      }
-
-      baseBlock = foundChild
-        ? { ...foundChild, x: dropX, y: dropY, zIndex: (maxCanvasZIndexRef.current += 20) }
-        : {
-          id: blockInfo.id || `${blockInfo.blockType}-${Date.now()}`,
-          type: blockInfo.blockType || 'print',
-          content: blockInfo.content || '',
-          varName: blockInfo.varName,
-          x: dropX,
-          y: dropY,
-          zIndex: (maxCanvasZIndexRef.current += 20),
-        };
-
-      // Remove from parent
-      setCanvasBlocks((prev) =>
-        updateAnyBlockInTree(prev, pId, (b) => {
-          if (brId && b.branches) {
-            return {
-              ...b,
-              branches: b.branches.map((br) => {
-                if (br.id !== brId || !br.innerBlocks) return br;
-                return {
-                  ...br,
-                  innerBlocks: br.innerBlocks.filter((_, idx) => idx !== cIdx),
-                };
-              }),
-            };
-          }
-          if (b.innerBlocks) {
-            return {
-              ...b,
-              innerBlocks: b.innerBlocks.filter((_, idx) => idx !== cIdx),
-            };
-          }
-          return b;
-        })
-      );
-    } else if (source === 'canvas' && blockInfo.id) {
-      const existing = currentBlocks.find((b) => b.id === blockInfo.id);
-      if (!existing) return;
-      baseBlock = { ...existing };
-    } else {
-      // From toolbox
-      const bType = (blockInfo.blockType || draggedBlockType || 'print') as BlockType;
-      const varName = blockInfo.varName || (
-        bType === 'variable' ? 'x' :
-          bType === 'for_range' ? 'i' :
-            bType === 'for_in' ? 'item' :
-              bType === 'class' ? 'MyClass' :
-                (bType === 'def' || bType === 'call') ? 'my_func' : undefined
-      );
-      const isLoopOrDef = bType === 'for_range' || bType === 'for_in' || bType === 'while' || bType === 'def' || bType === 'class';
-      const isIf = bType === 'if';
-      const isTry = bType === 'try';
-      const defaultContent = blockInfo.content || (
-        bType === 'for_range' ? '5' :
-          bType === 'for_in' ? 'items' :
-            bType === 'while' ? 'False' : ''
-      );
-      const isIfElse = isIf && !!blockInfo.withElse;
-      baseBlock = {
-        id: `${bType}-${Date.now()}`,
-        type: bType,
-        isIfElse: isIfElse ? true : undefined,
-        varName,
-        isVarRef: blockInfo.isVarRef ? true : undefined,
-        methodName: bType === 'method' ? 'method' : undefined,
-        content: bType === 'class' ? blockInfo.content : defaultContent,
-        argBlock: bType === 'for_range' ? {
-          id: `range-${Date.now() + 1}`,
-          type: 'range',
-          content: defaultContent || '5',
-          x: 0,
-          y: 0,
-        } : undefined,
-        items: (bType === 'list' || bType === 'tuple' || bType === 'set') ? [''] : undefined,
-        dictPairs: bType === 'dict' ? [{ key: '', value: '' }] : undefined,
-        innerBlocks: isLoopOrDef ? [] : undefined,
-        branches: isIf
-          ? isIfElse
-            ? [
-              { id: `br-if-${Date.now()}`, kind: 'if', condition: 'False', innerBlocks: [] },
-              { id: `br-else-${Date.now() + 1}`, kind: 'else', innerBlocks: [] },
-            ]
-            : [
-              { id: `br-if-${Date.now()}`, kind: 'if', condition: 'False', innerBlocks: [] },
-            ]
-          : isTry
-            ? [
-              { id: `br-try-${Date.now()}`, kind: 'try', innerBlocks: [] },
-              { id: `br-except-${Date.now() + 1}`, kind: 'except', innerBlocks: [] },
-            ]
-            : undefined,
-        x: dropX,
-        y: dropY,
-        zIndex: (maxCanvasZIndexRef.current += 20),
-      };
-    }
-
-    // CASE 0: Snap to target block's right notch (method_right)
-    if (snap && snap.type === 'method_right') {
-      const target = findBlockInTree(currentBlocks, snap.targetBlockId);
-      if (target) {
-        const methodId = source === 'canvas' && blockInfo.id ? blockInfo.id : baseBlock.id;
-        const oldAttachedId = target.attachedMethodId && target.attachedMethodId !== methodId ? target.attachedMethodId : undefined;
-
-        const tEl = document.getElementById(`block-${target.id}`);
-        const cRect = workspaceRef.current?.getBoundingClientRect();
-        let finalX = target.x + (tEl ? tEl.offsetWidth : 140) - 1;
-        let finalY = target.y;
-        if (tEl && cRect) {
-          const tRect = tEl.getBoundingClientRect();
-          finalX = Math.round(tRect.right - cRect.left) - 1;
-          finalY = Math.round(tRect.top - cRect.top);
-        }
-
-        setCanvasBlocks((prev) => {
-          let list = prev;
-          if (source !== 'canvas') {
-            list = [
-              ...list,
-              {
-                ...baseBlock,
-                x: finalX,
-                y: finalY,
-                attachedToBlockId: target.id,
-                attachedMethodId: oldAttachedId,
-                prevBlockId: undefined,
-                nextBlockId: undefined,
-              },
-            ];
-          }
-
-          const withMethodUpdated = updateAnyBlockInTree(list, methodId, (m) => ({
-            ...m,
-            x: finalX,
-            y: finalY,
-            attachedToBlockId: target.id,
-            attachedMethodId: oldAttachedId,
-            prevBlockId: undefined,
-            nextBlockId: undefined,
-          }));
-
-          let updatedList = updateAnyBlockInTree(withMethodUpdated, target.id, (t) => ({
-            ...t,
-            attachedMethodId: methodId,
-          }));
-
-          if (oldAttachedId) {
-            updatedList = updateAnyBlockInTree(updatedList, oldAttachedId, (oldM) => ({
-              ...oldM,
-              attachedToBlockId: methodId,
-            }));
-          }
-
-          if (source === 'canvas') {
-            const clearPrevious = (l: CanvasBlock[]): CanvasBlock[] => {
-              return l.map((b) => {
-                let nb = b;
-                if (b.attachedMethodId === methodId && b.id !== target.id) {
-                  nb = { ...nb, attachedMethodId: undefined };
-                }
-                if (nb.innerBlocks) {
-                  nb = { ...nb, innerBlocks: clearPrevious(nb.innerBlocks) };
-                }
-                if (nb.branches) {
-                  nb = {
-                    ...nb,
-                    branches: nb.branches.map((br) => ({
-                      ...br,
-                      innerBlocks: clearPrevious(br.innerBlocks || []),
-                    })),
-                  };
-                }
-                return nb;
-              });
-            };
-            updatedList = clearPrevious(updatedList);
-          }
-
-          canvasBlocksRef.current = updatedList;
-          return updatedList;
-        });
-        return;
-      }
-    }
-
-    // CASE 0.5: Snap into function or variable argument slot (arg_slot)
-    if (snap && snap.type === 'arg_slot') {
-      const target = findBlockInTree(currentBlocks, snap.targetBlockId);
-      if (target) {
-        const slottedBlock: CanvasBlock = {
-          ...baseBlock,
-          x: 0,
-          y: 0,
-          prevBlockId: undefined,
-          nextBlockId: undefined,
-          attachedToBlockId: undefined,
-        };
-
-        setCanvasBlocks((prev) => {
-          let list = prev;
-          if (source === 'canvas' && blockInfo.id) {
-            list = list
-              .filter((b) => b.id !== blockInfo.id)
-              .map((b) => {
-                if (b.id === baseBlock.prevBlockId) return { ...b, nextBlockId: undefined };
-                if (b.id === baseBlock.nextBlockId) return { ...b, prevBlockId: undefined };
-                return b;
-              });
-          }
-
-          return updateAnyBlockInTree(list, snap.targetBlockId, (b) => ({
-            ...b,
-            argBlock: slottedBlock,
-          }));
-        });
-        return;
-      }
-    }
-
-    // CASE 1: Snap into C-block or branch mouth (class는 내부 삽입 차단, def는 class 내부에만 허용)
-    const mouthTargetBlk = snap && snap.type === 'mouth' ? findBlockInTree(currentBlocks, snap.targetBlockId) : null;
-    const allowMouthCommit =
-      baseBlock.type !== 'class' &&
-      (baseBlock.type !== 'def' || (mouthTargetBlk?.type === 'class' && !snap?.branchId));
-    if (snap && snap.type === 'mouth' && allowMouthCommit) {
-      const childToAdd: CanvasBlock = {
-        ...baseBlock,
-        x: 0,
-        y: 0,
-        prevBlockId: undefined,
-        nextBlockId: undefined,
-      };
-
-      setCanvasBlocks((prev) => {
-        let list = prev;
-        if (source === 'canvas' && blockInfo.id) {
-          list = list.filter((b) => b.id !== blockInfo.id).map((b) => {
-            if (b.id === baseBlock.prevBlockId) return { ...b, nextBlockId: undefined };
-            if (b.id === baseBlock.nextBlockId) return { ...b, prevBlockId: undefined };
-            return b;
-          });
-        }
-
-        return updateAnyBlockInTree(list, snap.targetBlockId, (b) => {
-          if (snap.branchId && b.branches) {
-            return {
-              ...b,
-              branches: b.branches.map((br) => {
-                if (br.id !== snap.branchId) return br;
-                const existing = br.innerBlocks || [];
-                const idx = snap.insertIndex !== undefined ? Math.max(0, Math.min(snap.insertIndex, existing.length)) : existing.length;
-                const nextInner = [...existing];
-                nextInner.splice(idx, 0, childToAdd);
-                return { ...br, innerBlocks: nextInner };
-              }),
-            };
-          }
-          const existing = b.innerBlocks || [];
-          const idx = snap.insertIndex !== undefined ? Math.max(0, Math.min(snap.insertIndex, existing.length)) : existing.length;
-          const nextInner = [...existing];
-          nextInner.splice(idx, 0, childToAdd);
-          return {
-            ...b,
-            innerBlocks: nextInner,
-          };
-        });
+  // Connection points of every block the dragged stack could attach to (measured from the DOM).
+  const collectSnapCandidates = (d: DragSession): SnapCandidate[] => {
+    const ws = workspaceRef.current;
+    if (!ws) return [];
+    const wsRect = ws.getBoundingClientRect();
+    const blocks = canvasBlocksRef.current;
+    const type = d.headType;
+    const radius = BLOCK_GEOMETRY.SNAP_RADIUS;
+    const out: SnapCandidate[] = [];
+    const each = (
+      selector: string,
+      fn: (el: HTMLElement, r: { left: number; top: number; right: number; bottom: number }) => void
+    ) => {
+      ws.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        if (d.el?.contains(el) || el.closest('[data-marker]')) return;
+        const b = el.getBoundingClientRect();
+        fn(el, { left: b.left - wsRect.left, top: b.top - wsRect.top, right: b.right - wsRect.left, bottom: b.bottom - wsRect.top });
       });
+    };
 
-      return;
+    if (type === 'method') {
+      each('[data-mh]', (el, r) => {
+        const id = el.dataset.mh!;
+        out.push({ key: `m:${id}`, conn: 'left', x: r.right, y: (r.top + r.bottom) / 2, radius: 40, snap: { type: 'method_right', targetBlockId: id } });
+      });
+      return out;
     }
 
-    // CASE 2: Snap BELOW target block (기존 블록 및 하위 체인 자동 밀어내기/하향 이동)
-    if (snap && snap.type === 'below') {
-      const target = currentBlocks.find((b) => b.id === snap.targetBlockId);
-      if (target) {
-        const tEl = document.getElementById(`block-${target.id}`);
-        const tH = tEl ? tEl.offsetHeight : (target.type === 'start' ? 38 : 42);
-        const finalX = target.x;
-        const finalY = target.y + tH;
+    const head = findBlockInTree(blocks, d.headId);
+    const canBeArg =
+      d.chainLength === 1 && (ARG_BLOCK_TYPES.has(type) || type === 'call' || (type === 'variable' && !!head?.isVarRef));
+    if (canBeArg) {
+      each('[data-slot]', (el, r) => {
+        const id = el.dataset.slot!;
+        out.push({ key: `s:${id}`, conn: 'left', x: r.left, y: (r.top + r.bottom) / 2, rect: r, radius: 20, snap: { type: 'arg_slot', targetBlockId: id } });
+      });
+    }
 
-        // 1. 드래그된 블록 체인 분석 (head, tail, 자식 목록, 전체 높이, 오프셋)
-        let headBlock: CanvasBlock;
-        let headId: string;
-        let tailId: string;
-        let chainHeight: number;
-        let draggedIds: string[] = [];
-        const draggedOffsets = new Map<string, { dx: number; dy: number }>();
-
-        if (source === 'canvas' && blockInfo.id) {
-          const orig = currentBlocks.find((b) => b.id === blockInfo.id);
-          if (!orig || orig.id === target.id) return;
-          headBlock = orig;
-          headId = orig.id;
-          const descendantIds = getDescendantBlockIds(orig.id, currentBlocks);
-          draggedIds = [orig.id, ...descendantIds];
-          if (draggedIds.includes(target.id)) return;
-          tailId = descendantIds.length > 0 ? descendantIds[descendantIds.length - 1] : orig.id;
-
-          for (const did of descendantIds) {
-            const db = currentBlocks.find((b) => b.id === did);
-            if (db) draggedOffsets.set(did, { dx: db.x - orig.x, dy: db.y - orig.y });
-          }
-
-          const tailEl = document.getElementById(`block-${tailId}`);
-          const tailH = tailEl ? tailEl.offsetHeight : 42;
-          const tailBlock = currentBlocks.find((b) => b.id === tailId);
-          chainHeight = (tailBlock ? (tailBlock.y - orig.y) : 0) + tailH;
+    if (type !== 'start') {
+      // class bodies are top-level only; def blocks may only go inside a class body
+      const mouthAllowed = (parentId: string, branchId: string) =>
+        type === 'class' ? false : type === 'def' ? !branchId && findBlockInTree(blocks, parentId)?.type === 'class' : true;
+      each('[data-mouth]', (el, r) => {
+        const parentId = el.dataset.mouth!;
+        const br = el.dataset.br ?? '';
+        if (!mouthAllowed(parentId, br)) return;
+        out.push({ key: `i:${parentId}:${br}:0`, conn: 'top', x: r.left, y: r.top, radius, snap: { type: 'mouth', targetBlockId: parentId, branchId: br || undefined, insertIndex: 0 } });
+      });
+      each('[data-sb]', (el, r) => {
+        const parentId = el.dataset.in;
+        if (parentId) {
+          const br = el.dataset.br ?? '';
+          if (!mouthAllowed(parentId, br)) return;
+          const idx = Number(el.dataset.ix) + 1;
+          out.push({ key: `i:${parentId}:${br}:${idx}`, conn: 'top', x: r.left, y: r.bottom, radius, snap: { type: 'mouth', targetBlockId: parentId, branchId: br || undefined, insertIndex: idx } });
         } else {
-          // From toolbox or extracted from inner
-          headBlock = baseBlock;
-          headId = baseBlock.id;
-          tailId = baseBlock.id;
-          draggedIds = [baseBlock.id];
-          const isLoopOrDef = baseBlock.type === 'for_range' || baseBlock.type === 'for_in' || baseBlock.type === 'while' || baseBlock.type === 'def' || baseBlock.type === 'class' || baseBlock.type === 'try';
-          chainHeight = isLoopOrDef ? 72 : 40;
+          const id = el.dataset.sb!;
+          out.push({ key: `b:${id}`, conn: 'top', x: r.left, y: r.bottom, radius, snap: { type: 'below', targetBlockId: id } });
         }
-
-        // 2. target 하단에 이미 붙어있던 기존 블록 체인 식별 (밀어내기 대상)
-        const oldNextId = target.nextBlockId;
-        const hasExistingBelow = !!(oldNextId && !draggedIds.includes(oldNextId));
-        const oldDescendantIds = hasExistingBelow ? getDescendantBlockIds(oldNextId!, currentBlocks) : [];
-
-        // 3. 캔버스 블록 상태 일괄 업데이트
-        setCanvasBlocks((prev) => {
-          let list = prev;
-          if (source !== 'canvas') {
-            list = [
-              ...list,
-              {
-                ...headBlock,
-                x: finalX,
-                y: finalY,
-                prevBlockId: target.id,
-                nextBlockId: hasExistingBelow ? oldNextId : undefined,
-              },
-            ];
-          }
-
-          return list.map((b) => {
-            // 새로 배치된 드래그 헤드 블록
-            if (b.id === headId) {
-              return {
-                ...b,
-                x: finalX,
-                y: finalY,
-                prevBlockId: target.id,
-                nextBlockId: tailId === headId ? (hasExistingBelow ? oldNextId : undefined) : b.nextBlockId,
-              };
-            }
-
-            // 드래그된 체인의 하위 자식 블록들
-            if (draggedOffsets.has(b.id)) {
-              const off = draggedOffsets.get(b.id)!;
-              return {
-                ...b,
-                x: finalX + off.dx,
-                y: finalY + off.dy,
-                nextBlockId: b.id === tailId ? (hasExistingBelow ? oldNextId : undefined) : b.nextBlockId,
-              };
-            }
-
-            // 대상 타깃 블록 (새 헤드 블록을 next로 가리킴)
-            if (b.id === target.id) {
-              return { ...b, nextBlockId: headId };
-            }
-
-            // 기존에 드래그 블록의 부모였던 블록의 nextBlockId 정리
-            if (source === 'canvas' && blockInfo.id && b.nextBlockId === headId && b.id !== target.id) {
-              return { ...b, nextBlockId: undefined };
-            }
-
-            // 기존에 target 아래 붙어있던 블록: 새로 붙은 블록의 tail 밑으로 내려가고 y 좌표 이동
-            if (hasExistingBelow && b.id === oldNextId) {
-              return {
-                ...b,
-                x: finalX,
-                y: finalY + chainHeight,
-                prevBlockId: tailId,
-              };
-            }
-
-            // 기존 하위 체인의 자식 블록들도 동일하게 chainHeight 만큼 아래로 이동
-            if (hasExistingBelow && oldDescendantIds.includes(b.id) && !draggedIds.includes(b.id)) {
-              return {
-                ...b,
-                x: finalX,
-                y: b.y + chainHeight,
-              };
-            }
-
-            return b;
-          });
-        });
-
-
-        return;
-      }
+      });
     }
 
-    // CASE 3: Snap ABOVE target block (target 블록 및 하위 체인 자동 밀어내기/하향 이동)
-    if (snap && snap.type === 'above') {
-      const target = currentBlocks.find((b) => b.id === snap.targetBlockId);
-      if (target && target.type !== 'start') {
-        const finalX = target.x;
-        const finalY = target.y; // 새 블록이 target의 원래 위치를 차지
+    // On top of another stack (never above a start block)
+    each('[data-head]', (el, r) => {
+      if (el.dataset.head === 'start') return;
+      const id = el.dataset.sb!;
+      out.push({ key: `a:${id}`, conn: 'bottom', x: r.left, y: r.top, radius, snap: { type: 'above', targetBlockId: id } });
+    });
+    return out;
+  };
 
-        // 1. 드래그된 블록 체인 분석
-        let headBlock: CanvasBlock;
-        let headId: string;
-        let tailId: string;
-        let chainHeight: number;
-        let draggedIds: string[] = [];
-        const draggedOffsets = new Map<string, { dx: number; dy: number }>();
-
-        if (source === 'canvas' && blockInfo.id) {
-          const orig = currentBlocks.find((b) => b.id === blockInfo.id);
-          if (!orig || orig.id === target.id) return;
-          headBlock = orig;
-          headId = orig.id;
-          const descendantIds = getDescendantBlockIds(orig.id, currentBlocks);
-          draggedIds = [orig.id, ...descendantIds];
-          if (draggedIds.includes(target.id)) return;
-          tailId = descendantIds.length > 0 ? descendantIds[descendantIds.length - 1] : orig.id;
-
-          for (const did of descendantIds) {
-            const db = currentBlocks.find((b) => b.id === did);
-            if (db) draggedOffsets.set(did, { dx: db.x - orig.x, dy: db.y - orig.y });
-          }
-
-          const tailEl = document.getElementById(`block-${tailId}`);
-          const tailH = tailEl ? tailEl.offsetHeight : 42;
-          const tailBlock = currentBlocks.find((b) => b.id === tailId);
-          chainHeight = (tailBlock ? (tailBlock.y - orig.y) : 0) + tailH;
-        } else {
-          headBlock = baseBlock;
-          headId = baseBlock.id;
-          tailId = baseBlock.id;
-          draggedIds = [baseBlock.id];
-          const isLoopOrDef = baseBlock.type === 'for_range' || baseBlock.type === 'for_in' || baseBlock.type === 'while' || baseBlock.type === 'def' || baseBlock.type === 'class' || baseBlock.type === 'try';
-          chainHeight = isLoopOrDef ? 72 : 40;
+  const updateSnap = (d: DragSession) => {
+    let best: SnapCandidate | null = null;
+    if (!d.overDelete) {
+      if (!d.candidates) d.candidates = collectSnapCandidates(d);
+      const points = {
+        top: { x: d.x, y: d.y },
+        bottom: { x: d.x, y: d.y + d.stackH },
+        left: { x: d.x, y: d.y + d.headH / 2 },
+      };
+      let bestDist = Infinity;
+      let current: SnapCandidate | null = null;
+      let currentDist = Infinity;
+      for (const c of d.candidates) {
+        const p = points[c.conn];
+        const dist = c.rect
+          ? Math.hypot(Math.max(c.rect.left - p.x, 0, p.x - c.rect.right), Math.max(c.rect.top - p.y, 0, p.y - c.rect.bottom))
+          : Math.hypot(p.x - c.x, p.y - c.y);
+        if (d.snap && c.key === d.snap.key) {
+          current = c;
+          currentDist = dist;
         }
-
-        // 2. target 블록 및 그 하위 체인은 chainHeight만큼 아래로 밀려남
-        const targetDescendantIds = getDescendantBlockIds(target.id, currentBlocks);
-        const oldParentId = target.prevBlockId && !draggedIds.includes(target.prevBlockId) ? target.prevBlockId : undefined;
-
-        setCanvasBlocks((prev) => {
-          let list = prev;
-          if (source !== 'canvas') {
-            list = [
-              ...list,
-              {
-                ...headBlock,
-                x: finalX,
-                y: finalY,
-                prevBlockId: oldParentId,
-                nextBlockId: target.id,
-              },
-            ];
-          }
-
-          return list.map((b) => {
-            // 새로 배치된 드래그 헤드 블록
-            if (b.id === headId) {
-              return {
-                ...b,
-                x: finalX,
-                y: finalY,
-                prevBlockId: oldParentId,
-                nextBlockId: tailId === headId ? target.id : b.nextBlockId,
-              };
-            }
-
-            // 드래그된 자식 블록들
-            if (draggedOffsets.has(b.id)) {
-              const off = draggedOffsets.get(b.id)!;
-              return {
-                ...b,
-                x: finalX + off.dx,
-                y: finalY + off.dy,
-                nextBlockId: b.id === tailId ? target.id : b.nextBlockId,
-              };
-            }
-
-            // target의 이전 부모가 새 헤드를 가리키도록 연결
-            if (oldParentId && b.id === oldParentId) {
-              return { ...b, nextBlockId: headId };
-            }
-
-            // 기존 드래그 블록의 이전 부모 링크 정리
-            if (source === 'canvas' && blockInfo.id && b.nextBlockId === headId && b.id !== oldParentId) {
-              return { ...b, nextBlockId: undefined };
-            }
-
-            // target 블록: 새 블록의 tail 아래로 연결되며 아래로 밀려남
-            if (b.id === target.id) {
-              return {
-                ...b,
-                x: finalX,
-                y: finalY + chainHeight,
-                prevBlockId: tailId,
-              };
-            }
-
-            // target의 하위 블록들도 동일하게 chainHeight 만큼 아래로 이동
-            if (targetDescendantIds.includes(b.id) && !draggedIds.includes(b.id)) {
-              return {
-                ...b,
-                x: finalX,
-                y: b.y + chainHeight,
-              };
-            }
-
-            return b;
-          });
-        });
-
-        return;
+        if (dist <= c.radius && dist < bestDist) {
+          best = c;
+          bestDist = dist;
+        }
+      }
+      // Keep the current target unless another one is clearly closer (prevents flicker).
+      if (
+        current &&
+        currentDist <= current.radius + BLOCK_GEOMETRY.SNAP_STICKY_EXTRA &&
+        (!best || bestDist > currentDist - BLOCK_GEOMETRY.SNAP_PREFERENCE)
+      ) {
+        best = current;
       }
     }
+    if ((best?.key ?? null) !== (d.snap?.key ?? null)) {
+      d.snap = best;
+      d.candidates = null; // the marker moves blocks; measure again after it renders
+      setActiveSnapTarget(best ? best.snap : null);
+    }
+  };
 
-    // CASE 4: Free drop on canvas (no snap)
-    if (source === 'canvas' && blockInfo.id) {
-      const orig = currentBlocks.find((b) => b.id === blockInfo.id);
-      if (orig) {
-        const descendantIds = getDescendantBlockIds(orig.id, currentBlocks);
-        const offsets = new Map<string, { dx: number; dy: number }>();
-        for (const did of descendantIds) {
-          const db = currentBlocks.find((b) => b.id === did);
-          if (db) offsets.set(did, { dx: db.x - orig.x, dy: db.y - orig.y });
-        }
+  // Threshold passed: turn the grabbed block (or a new palette block) into a free stack under the pointer.
+  const startDrag = (d: DragSession): boolean => {
+    const ws = workspaceRef.current?.getBoundingClientRect();
+    if (!ws) return false;
+    const blocks = canvasBlocksRef.current;
+    const z = (maxCanvasZIndexRef.current += 1);
+    let rect: DOMRect;
+    let headId: string;
+    let next: CanvasBlock[] | null;
 
-        setCanvasBlocks((prev) => {
-          let updated = prev.map((b) => {
-            if (b.id === orig.id) {
-              return {
-                ...b,
-                x: dropX,
-                y: dropY,
-                prevBlockId: undefined,
-                attachedToBlockId: undefined,
-              };
-            }
-            if (offsets.has(b.id)) {
-              const off = offsets.get(b.id)!;
-              return { ...b, x: dropX + off.dx, y: dropY + off.dy };
-            }
-            if (b.id === orig.prevBlockId) {
-              return { ...b, nextBlockId: undefined };
-            }
-            return b;
-          });
-          if (orig.attachedToBlockId) {
-            updated = updateAnyBlockInTree(updated, orig.attachedToBlockId, (p) => ({
-              ...p,
-              attachedMethodId: undefined,
-            }));
-          }
-          return updated;
-        });
-        return;
-      }
+    if (d.source.kind === 'toolbox') {
+      const preview = d.source.itemEl.querySelector<HTMLElement>('.blk') ?? d.source.itemEl;
+      rect = preview.getBoundingClientRect();
+      const created = createToolboxBlock(d.source.blockType, d.source.extra);
+      headId = created.id;
+      next = [...blocks, { ...created, x: Math.round(rect.left - ws.left), y: Math.round(rect.top - ws.top), zIndex: z }];
     } else {
-      // From toolbox or extracted from inner
-      setCanvasBlocks((prev) => [
-        ...prev,
-        {
-          ...baseBlock,
-          x: dropX,
-          y: dropY,
-          prevBlockId: undefined,
-          nextBlockId: undefined,
-        },
-      ]);
-      if (extractedFromInner) {
-
-      } else {
-
-      }
+      const el = document.getElementById(`block-${d.source.blockId}`);
+      if (!el) return false;
+      rect = el.getBoundingClientRect();
+      headId = d.source.blockId;
+      next = detachForDrag(blocks, headId, Math.round(rect.left - ws.left), Math.round(rect.top - ws.top), z);
     }
+    if (!next) return false;
+    const nextBlocks = next;
+
+    d.started = true;
+    d.headId = headId;
+    d.grabX = d.startClientX - rect.left;
+    d.grabY = d.startClientY - rect.top;
+    d.originX = Math.round(rect.left - ws.left);
+    d.originY = Math.round(rect.top - ws.top);
+    d.x = d.originX;
+    d.y = d.originY;
+    d.headType = nextBlocks.find((b) => b.id === headId)?.type ?? 'print';
+    d.chainLength = rootChainIds(nextBlocks, headId).length;
+
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    document.body.classList.add('blk-dragging');
+    flushSync(() => {
+      setCanvasBlocks(nextBlocks);
+      setIsDraggingBlock(true);
+      setDraggingBlockId(headId);
+    });
+
+    d.el = workspaceRef.current?.querySelector<HTMLElement>(`[data-stack="${CSS.escape(headId)}"]`) ?? null;
+    try {
+      d.el?.setPointerCapture(d.pointerId); // the pressed element may have been re-mounted
+    } catch { }
+    d.stackH = d.el?.offsetHeight ?? BLOCK_GEOMETRY.STATEMENT_HEIGHT;
+    d.headH = document.getElementById(`block-${headId}`)?.offsetHeight ?? BLOCK_GEOMETRY.STATEMENT_HEIGHT;
+    d.candidates = null;
+    if (d.el) setDragMarker(captureMarkerShape(d.el));
+    return true;
   };
 
-  // Authentic Scratch Pointer Drag & Snap Engine (Canvas Blocks)
-  const handleBlockPointerDown = (e: React.PointerEvent, block: CanvasBlock) => {
-    if (e.button !== 0) return;
-    const targetTag = (e.target as HTMLElement).tagName;
-    if (targetTag === 'INPUT' || targetTag === 'BUTTON' || targetTag === 'SELECT') {
-      return;
+  const handleDragMove = (ev: PointerEvent) => {
+    const d = dragRef.current;
+    if (!d) return;
+    if (!d.started) {
+      if (Math.hypot(ev.clientX - d.startClientX, ev.clientY - d.startClientY) < DRAG_THRESHOLD_PX) return;
+      if (!startDrag(d)) {
+        d.cleanup();
+        dragRef.current = null;
+        return;
+      }
     }
+    ev.preventDefault();
+    const ws = workspaceRef.current?.getBoundingClientRect();
+    if (!ws) return;
+    d.x = Math.round(ev.clientX - ws.left - d.grabX);
+    d.y = Math.round(ev.clientY - ws.top - d.grabY);
+    if (d.el) d.el.style.transform = `translate(${d.x - d.originX}px, ${d.y - d.originY}px)`;
 
-    e.stopPropagation();
-    const blockEl = document.getElementById(`block-${block.id}`);
-    if (!blockEl || !workspaceRef.current) return;
-
-    const blockRect = blockEl.getBoundingClientRect();
-    const grabOffsetX = e.clientX - blockRect.left;
-    const grabOffsetY = e.clientY - blockRect.top;
-
-    // Bring clicked stack to the front layer
-    setCanvasBlocks((prev) => bringStackToFront(block.id, prev));
-
-    // Cache initial positions of the dragged block and all its descendants
-    const descendantIds = getDescendantBlockIds(block.id, canvasBlocks);
-    const initialPositions = new Map<string, { x: number; y: number }>();
-    initialPositions.set(block.id, { x: block.x, y: block.y });
-    for (const did of descendantIds) {
-      const db = canvasBlocks.find((b) => b.id === did);
-      if (db) initialPositions.set(did, { x: db.x, y: db.y });
+    const overDelete = getDeleteZone(ev.clientX, ev.clientY, ws);
+    if (overDelete !== d.overDelete) {
+      d.overDelete = overDelete;
+      setIsTrashHovered(overDelete === 'trash');
+      setIsToolboxHovered(overDelete === 'toolbox');
     }
-
-    pointerDragRef.current = {
-      blockId: block.id,
-      source: 'canvas',
-      blockType: block.type,
-      startX: block.x,
-      startY: block.y,
-      startPointerX: e.clientX,
-      startPointerY: e.clientY,
-      grabOffsetX,
-      grabOffsetY,
-      initialWidth: blockEl.offsetWidth,
-      initialHeight: blockEl.offsetHeight,
-      hasMoved: false,
-    };
-
-    let hasUnplugged = false;
-
-    const onPointerMove = (moveEv: PointerEvent) => {
-      moveEv.preventDefault();
-      if (!pointerDragRef.current || !workspaceRef.current) return;
-      const cRect = workspaceRef.current.getBoundingClientRect();
-      const currX = Math.round(moveEv.clientX - cRect.left - pointerDragRef.current.grabOffsetX);
-      const currY = Math.round(moveEv.clientY - cRect.top - pointerDragRef.current.grabOffsetY);
-
-      if (!pointerDragRef.current.hasMoved) {
-        const startPX = pointerDragRef.current.startPointerX ?? moveEv.clientX;
-        const startPY = pointerDragRef.current.startPointerY ?? moveEv.clientY;
-        if (Math.hypot(moveEv.clientX - startPX, moveEv.clientY - startPY) > 3) {
-          pointerDragRef.current.hasMoved = true;
-          setIsDraggingBlock(true);
-          setDraggingBlockId(block.id);
-
-          // Scratch Unplug: If this block is plugged below a parent, unplug immediately upon drag!
-          if (block.prevBlockId && !hasUnplugged) {
-            hasUnplugged = true;
-            const pId = block.prevBlockId;
-            setCanvasBlocks((prev) =>
-              prev.map((b) => {
-                if (b.id === pId) return { ...b, nextBlockId: undefined };
-                if (b.id === block.id) return { ...b, prevBlockId: undefined };
-                return b;
-              })
-            );
-          }
-          if (block.attachedToBlockId && !hasUnplugged) {
-            hasUnplugged = true;
-            const pId = block.attachedToBlockId;
-            setCanvasBlocks((prev) => {
-              const clearedP = updateAnyBlockInTree(prev, pId, (p) => ({ ...p, attachedMethodId: undefined }));
-              return updateAnyBlockInTree(clearedP, block.id, (b) => ({ ...b, attachedToBlockId: undefined }));
-            });
-          }
-        }
-      }
-
-      if (pointerDragRef.current.hasMoved) {
-        // Highlight trash can or toolbox if hovering over them
-        const trashEl = document.querySelector('.trash-dropzone');
-        if (trashEl) {
-          const tr = trashEl.getBoundingClientRect();
-          const isOverTrash =
-            moveEv.clientX >= tr.left &&
-            moveEv.clientX <= tr.right &&
-            moveEv.clientY >= tr.top &&
-            moveEv.clientY <= tr.bottom;
-          setIsTrashHovered(isOverTrash);
-        }
-
-        const toolboxEl = document.getElementById('toolbox-section');
-        const isOverToolbox =
-          (toolboxEl
-            ? (() => {
-              const tb = toolboxEl.getBoundingClientRect();
-              return (
-                moveEv.clientX >= tb.left &&
-                moveEv.clientX <= tb.right &&
-                moveEv.clientY >= tb.top &&
-                moveEv.clientY <= tb.bottom
-              );
-            })()
-            : false) || (workspaceRef.current ? moveEv.clientX <= cRect.left + 15 : false);
-        setIsToolboxHovered(isOverToolbox);
-
-        const snap = findSnapTarget(currX, currY, block.id, canvasBlocksRef.current);
-        activeSnapTargetRef.current = snap;
-        setActiveSnapTarget(snap);
-
-        // Move block and its descendants with constant relative offsets
-        const totalDx = currX - pointerDragRef.current.startX;
-        const totalDy = currY - pointerDragRef.current.startY;
-
-        setCanvasBlocks((prev) =>
-          prev.map((b) => {
-            if (b.id === block.id) return { ...b, x: currX, y: currY };
-            if (initialPositions.has(b.id)) {
-              const init = initialPositions.get(b.id)!;
-              return { ...b, x: init.x + totalDx, y: init.y + totalDy };
-            }
-            return b;
-          })
-        );
-      }
-    };
-
-    const onPointerUp = (upEv: PointerEvent) => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-
-      if (!pointerDragRef.current) return;
-      const hadMoved = pointerDragRef.current.hasMoved;
-      const snap = activeSnapTargetRef.current;
-      activeSnapTargetRef.current = null;
-      setActiveSnapTarget(null);
-      setIsDraggingBlock(false);
-      setDraggingBlockId(null);
-      setIsTrashHovered(false);
-      setIsToolboxHovered(false);
-
-      if (hadMoved && workspaceRef.current) {
-        const cRect = workspaceRef.current.getBoundingClientRect();
-
-        // Check if dropped onto trash can
-        const trashEl = document.querySelector('.trash-dropzone');
-        const isOverTrash = trashEl
-          ? (() => {
-            const tr = trashEl.getBoundingClientRect();
-            return (
-              upEv.clientX >= tr.left &&
-              upEv.clientX <= tr.right &&
-              upEv.clientY >= tr.top &&
-              upEv.clientY <= tr.bottom
-            );
-          })()
-          : false;
-
-        // Check if dropped onto toolbox section (or left sidebar area)
-        const toolboxEl = document.getElementById('toolbox-section');
-        const isOverToolbox =
-          (toolboxEl
-            ? (() => {
-              const tb = toolboxEl.getBoundingClientRect();
-              return (
-                upEv.clientX >= tb.left &&
-                upEv.clientX <= tb.right &&
-                upEv.clientY >= tb.top &&
-                upEv.clientY <= tb.bottom
-              );
-            })()
-            : false) || upEv.clientX <= cRect.left + 15;
-
-        if (isOverTrash || isOverToolbox) {
-          handleDeleteBlock(block.id);
-          showToast(
-            isOverToolbox
-              ? '🗑️ 블록이 블록 모음함으로 드래그되어 제거되었습니다.'
-              : '🗑️ 블록이 휴지통에 버려졌습니다.'
-          );
-          pointerDragRef.current = null;
-          return;
-        }
-
-        const finalX = Math.max(10, Math.min(cRect.width - 120, upEv.clientX - cRect.left - pointerDragRef.current.grabOffsetX));
-        const finalY = Math.max(10, Math.min(cRect.height - 40, upEv.clientY - cRect.top - pointerDragRef.current.grabOffsetY));
-
-        executeBlockPlacement(
-          'canvas',
-          { id: block.id },
-          finalX,
-          finalY,
-          snap
-        );
-      }
-
-      pointerDragRef.current = null;
-    };
-
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    updateSnap(d);
   };
 
-  // Authentic Scratch Pointer Drag & Snap Engine (Inner Blocks inside Loops/Branches)
-  const handleInnerBlockPointerDown = (
-    e: React.PointerEvent,
-    child: CanvasBlock,
-    parentBlockId: string,
-    childIdx: number,
-    branchId?: string
-  ) => {
-    if (e.button !== 0) return;
-    const targetTag = (e.target as HTMLElement).tagName;
-    if (targetTag === 'INPUT' || targetTag === 'BUTTON' || targetTag === 'SELECT') {
-      return;
-    }
+  const handleDragEnd = (ev: PointerEvent) => {
+    const d = dragRef.current;
+    if (!d) return;
+    d.cleanup();
+    dragRef.current = null;
+    if (!d.started) return;
+    document.body.classList.remove('blk-dragging');
 
-    e.stopPropagation();
-    if (!workspaceRef.current) return;
-    const targetEl = e.currentTarget as HTMLElement;
-    const tRect = targetEl.getBoundingClientRect();
-    const grabOffsetX = e.clientX - tRect.left;
-    const grabOffsetY = e.clientY - tRect.top;
+    const ws = workspaceRef.current?.getBoundingClientRect();
+    const cancelled = ev.type === 'pointercancel';
+    const deleteZone = !cancelled && ws ? getDeleteZone(ev.clientX, ev.clientY, ws) : null;
+    const isStart = d.headType === 'start';
+    const x = ws ? Math.max(4, Math.min(ws.width - 40, d.x)) : d.x;
+    const y = ws ? Math.max(16, Math.min(ws.height - 30, d.y)) : d.y;
+    const snap = cancelled || deleteZone ? null : d.snap?.snap ?? null;
 
-    pointerDragRef.current = {
-      blockId: child.id,
-      source: 'inner',
-      blockType: child.type,
-      varName: child.varName,
-      content: child.content,
-      parentBlockId,
-      childIdx,
-      branchId,
-      startX: 0,
-      startY: 0,
-      startPointerX: e.clientX,
-      startPointerY: e.clientY,
-      grabOffsetX,
-      grabOffsetY,
-      initialWidth: Math.round(tRect.width),
-      initialHeight: Math.round(tRect.height),
-      hasMoved: false,
-    };
-
-    let hasExtracted = false;
-
-    const onPointerMove = (moveEv: PointerEvent) => {
-      moveEv.preventDefault();
-      if (!pointerDragRef.current || !workspaceRef.current) return;
-      const cRect = workspaceRef.current.getBoundingClientRect();
-      const currX = Math.round(moveEv.clientX - cRect.left - pointerDragRef.current.grabOffsetX);
-      const currY = Math.round(moveEv.clientY - cRect.top - pointerDragRef.current.grabOffsetY);
-
-      if (!pointerDragRef.current.hasMoved) {
-        const startPX = pointerDragRef.current.startPointerX ?? moveEv.clientX;
-        const startPY = pointerDragRef.current.startPointerY ?? moveEv.clientY;
-        if (Math.hypot(moveEv.clientX - startPX, moveEv.clientY - startPY) > 3) {
-          pointerDragRef.current.hasMoved = true;
-          pointerDragRef.current.source = 'canvas';
-          setIsDraggingBlock(true);
-          setDraggingBlockId(child.id);
-
-          hasExtracted = true;
-          // Scratch Unplug: Remove child immediately from parent loop/branch and add to canvasBlocks
-          setCanvasBlocks((prev) => {
-            const updated = updateAnyBlockInTree(prev, parentBlockId, (p) => {
-              if (branchId && p.branches) {
-                return {
-                  ...p,
-                  branches: p.branches.map((br) => {
-                    if (br.id !== branchId || !br.innerBlocks) return br;
-                    return {
-                      ...br,
-                      innerBlocks: br.innerBlocks.filter((_, idx) => idx !== childIdx),
-                    };
-                  }),
-                };
-              }
-              if (p.innerBlocks) {
-                return {
-                  ...p,
-                  innerBlocks: p.innerBlocks.filter((_, idx) => idx !== childIdx),
-                };
-              }
-              return p;
-            });
-
-            const movingBlock: CanvasBlock = {
-              ...child,
-              x: currX,
-              y: currY,
-              prevBlockId: undefined,
-              nextBlockId: undefined,
-              attachedToBlockId: undefined,
-              attachedMethodId: child.attachedMethodId,
-            };
-
-            const nextList = [...updated, movingBlock];
-            canvasBlocksRef.current = nextList;
-            return nextList;
-          });
-        }
-      }
-
-      if (pointerDragRef.current.hasMoved) {
-        // Highlight trash can or toolbox if hovering over them
-        const trashEl = document.querySelector('.trash-dropzone');
-        if (trashEl) {
-          const tr = trashEl.getBoundingClientRect();
-          const isOverTrash =
-            moveEv.clientX >= tr.left &&
-            moveEv.clientX <= tr.right &&
-            moveEv.clientY >= tr.top &&
-            moveEv.clientY <= tr.bottom;
-          setIsTrashHovered(isOverTrash);
-        }
-
-        const toolboxEl = document.getElementById('toolbox-section');
-        const isOverToolbox =
-          (toolboxEl
-            ? (() => {
-              const tb = toolboxEl.getBoundingClientRect();
-              return (
-                moveEv.clientX >= tb.left &&
-                moveEv.clientX <= tb.right &&
-                moveEv.clientY >= tb.top &&
-                moveEv.clientY <= tb.bottom
-              );
-            })()
-            : false) || (workspaceRef.current ? moveEv.clientX <= cRect.left + 15 : false);
-        setIsToolboxHovered(isOverToolbox);
-
-        const snap = findSnapTarget(currX, currY, child.id, canvasBlocksRef.current);
-        activeSnapTargetRef.current = snap;
-        setActiveSnapTarget(snap);
-
-        // Move block with pointer smoothly in real-time
+    if (d.el) d.el.style.transform = '';
+    flushSync(() => {
+      if (deleteZone && !isStart) {
         setCanvasBlocks((prev) => {
-          const nextList = prev.map((b) => (b.id === child.id ? { ...b, x: currX, y: currY } : b));
-          canvasBlocksRef.current = nextList;
-          return nextList;
+          const ids = new Set([d.headId, ...getDescendantBlockIds(d.headId, prev)]);
+          return prev.filter((b) => !ids.has(b.id));
         });
+      } else if (!deleteZone) {
+        setCanvasBlocks((prev) => commitDrop(prev, d.headId, snap, x, y, d.stackH));
       }
-    };
-
-    const onPointerUp = (upEv: PointerEvent) => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-
-      if (!pointerDragRef.current) return;
-      const hadMoved = pointerDragRef.current.hasMoved;
-      const snap = activeSnapTargetRef.current;
-      activeSnapTargetRef.current = null;
       setActiveSnapTarget(null);
+      setDragMarker(null);
       setIsDraggingBlock(false);
       setDraggingBlockId(null);
       setIsTrashHovered(false);
       setIsToolboxHovered(false);
+    });
 
-      if (hadMoved && workspaceRef.current && hasExtracted) {
-        const cRect = workspaceRef.current.getBoundingClientRect();
-
-        // Check if dropped onto trash can
-        const trashEl = document.querySelector('.trash-dropzone');
-        const isOverTrash = trashEl
-          ? (() => {
-            const tr = trashEl.getBoundingClientRect();
-            return (
-              upEv.clientX >= tr.left &&
-              upEv.clientX <= tr.right &&
-              upEv.clientY >= tr.top &&
-              upEv.clientY <= tr.bottom
-            );
-          })()
-          : false;
-
-        // Check if dropped onto toolbox section (or left sidebar area)
-        const toolboxEl = document.getElementById('toolbox-section');
-        const isOverToolbox =
-          (toolboxEl
-            ? (() => {
-              const tb = toolboxEl.getBoundingClientRect();
-              return (
-                upEv.clientX >= tb.left &&
-                upEv.clientX <= tb.right &&
-                upEv.clientY >= tb.top &&
-                upEv.clientY <= tb.bottom
-              );
-            })()
-            : false) || upEv.clientX <= cRect.left + 15;
-
-        if (isOverTrash || isOverToolbox) {
-          setCanvasBlocks((prev) => {
-            const nextList = prev.filter((b) => b.id !== child.id);
-            canvasBlocksRef.current = nextList;
-            return nextList;
-          });
-          showToast(
-            isOverToolbox
-              ? '🗑️ 블록이 블록 모음함으로 드래그되어 제거되었습니다.'
-              : '🗑️ 블록이 휴지통에 버려졌습니다.'
-          );
-          pointerDragRef.current = null;
-          return;
-        }
-
-        const finalX = Math.max(10, upEv.clientX - cRect.left - pointerDragRef.current.grabOffsetX);
-        const finalY = Math.max(10, upEv.clientY - cRect.top - pointerDragRef.current.grabOffsetY);
-
-        executeBlockPlacement(
-          'canvas',
-          { id: child.id },
-          finalX,
-          finalY,
-          snap
-        );
-      }
-
-      pointerDragRef.current = null;
-    };
-
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    if (deleteZone && isStart) {
+      showToast('ℹ️ 실행 블록은 삭제할 수 없습니다.');
+    } else if (deleteZone && d.source.kind === 'block') {
+      showToast(
+        deleteZone === 'toolbox'
+          ? '🗑️ 블록이 블록 모음함으로 드래그되어 제거되었습니다.'
+          : '🗑️ 블록이 휴지통에 버려졌습니다.'
+      );
+    }
   };
 
-  // Authentic Scratch Pointer Drag & Snap Engine (Nested Argument Blocks inside Functions/Variables)
-  const handleArgBlockPointerDown = (
-    e: React.PointerEvent,
-    child: CanvasBlock,
-    parentBlockId: string
-  ) => {
+  const beginPointerDrag = (e: React.PointerEvent, source: DragSource) => {
+    dragRef.current?.cleanup();
+    const onMove = (ev: PointerEvent) => handleDragMove(ev);
+    const onUp = (ev: PointerEvent) => handleDragEnd(ev);
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    dragRef.current = {
+      source,
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      started: false,
+      headId: '',
+      headType: 'print',
+      el: null,
+      grabX: 0,
+      grabY: 0,
+      originX: 0,
+      originY: 0,
+      x: 0,
+      y: 0,
+      stackH: 0,
+      headH: 0,
+      chainLength: 1,
+      candidates: null,
+      snap: null,
+      overDelete: null,
+      cleanup,
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    // Keep receiving the release even if it happens outside the window.
+    try {
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    } catch { }
+  };
+
+  const handleBlockPointerDown = (e: React.PointerEvent, blockId: string) => {
     if (e.button !== 0) return;
-    const targetTag = (e.target as HTMLElement).tagName;
-    if (targetTag === 'INPUT' || targetTag === 'BUTTON' || targetTag === 'SELECT') {
-      return;
-    }
-
+    const tag = (e.target as HTMLElement).tagName;
+    if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'SELECT' || tag === 'OPTION' || tag === 'TEXTAREA') return;
     e.stopPropagation();
-    if (!workspaceRef.current) return;
-    const targetEl = e.currentTarget as HTMLElement;
-    const tRect = targetEl.getBoundingClientRect();
-    const grabOffsetX = e.clientX - tRect.left;
-    const grabOffsetY = e.clientY - tRect.top;
-
-    pointerDragRef.current = {
-      blockId: child.id,
-      source: 'canvas',
-      blockType: child.type,
-      varName: child.varName,
-      content: child.content,
-      parentBlockId,
-      startX: 0,
-      startY: 0,
-      startPointerX: e.clientX,
-      startPointerY: e.clientY,
-      grabOffsetX,
-      grabOffsetY,
-      initialWidth: Math.round(tRect.width),
-      initialHeight: Math.round(tRect.height),
-      hasMoved: false,
-    };
-
-    // Cache descendant method block IDs (e.g. .split() attached to input())
-    const descendantIds = getDescendantBlockIds(child.id, canvasBlocksRef.current);
-    let hasExtracted = false;
-
-    const onPointerMove = (moveEv: PointerEvent) => {
-      moveEv.preventDefault();
-      if (!pointerDragRef.current || !workspaceRef.current) return;
-      const cRect = workspaceRef.current.getBoundingClientRect();
-      const currX = Math.round(moveEv.clientX - cRect.left - pointerDragRef.current.grabOffsetX);
-      const currY = Math.round(moveEv.clientY - cRect.top - pointerDragRef.current.grabOffsetY);
-
-      if (!pointerDragRef.current.hasMoved) {
-        const startPX = pointerDragRef.current.startPointerX ?? moveEv.clientX;
-        const startPY = pointerDragRef.current.startPointerY ?? moveEv.clientY;
-        if (Math.hypot(moveEv.clientX - startPX, moveEv.clientY - startPY) > 3) {
-          pointerDragRef.current.hasMoved = true;
-          setIsDraggingBlock(true);
-          setDraggingBlockId(child.id);
-          hasExtracted = true;
-        }
-      }
-
-      if (pointerDragRef.current.hasMoved) {
-        // Highlight trash can or toolbox if hovering over them
-        const trashEl = document.querySelector('.trash-dropzone');
-        if (trashEl) {
-          const tr = trashEl.getBoundingClientRect();
-          const isOverTrash =
-            moveEv.clientX >= tr.left &&
-            moveEv.clientX <= tr.right &&
-            moveEv.clientY >= tr.top &&
-            moveEv.clientY <= tr.bottom;
-          setIsTrashHovered(isOverTrash);
-        }
-
-        const toolboxEl = document.getElementById('toolbox-section');
-        const isOverToolbox =
-          (toolboxEl
-            ? (() => {
-              const tb = toolboxEl.getBoundingClientRect();
-              return (
-                moveEv.clientX >= tb.left &&
-                moveEv.clientX <= tb.right &&
-                moveEv.clientY >= tb.top &&
-                moveEv.clientY <= tb.bottom
-              );
-            })()
-            : false) || (workspaceRef.current ? moveEv.clientX <= cRect.left + 15 : false);
-        setIsToolboxHovered(isOverToolbox);
-
-        const snap = findSnapTarget(currX, currY, child.id, canvasBlocksRef.current);
-        activeSnapTargetRef.current = snap;
-        setActiveSnapTarget(snap);
-
-        // Dynamically compute exact horizontal positions for all attached chained methods
-        let runningX = currX;
-        const childEl = document.getElementById(`block-${child.id}`);
-        const childW = (childEl && !childEl.closest('.arg-slot-filled')) ? childEl.offsetWidth : 130;
-        runningX += childW - 1;
-
-        const methodPositions = new Map<string, { x: number; y: number }>();
-        for (const did of descendantIds) {
-          methodPositions.set(did, { x: runningX, y: currY });
-          const dEl = document.getElementById(`block-${did}`);
-          const dW = (dEl && !dEl.closest('.arg-slot-filled')) ? dEl.offsetWidth : 115;
-          runningX += dW - 1;
-        }
-
-        // Move block AND all attached chained methods with pointer smoothly in real-time
-        setCanvasBlocks((prev) => {
-          let list = prev;
-          const isAtRoot = list.some((b) => b.id === child.id);
-          if (!isAtRoot) {
-            list = updateAnyBlockInTree(list, parentBlockId, (p) => {
-              if (p.argBlock?.id === child.id) {
-                return { ...p, argBlock: undefined };
-              }
-              if (p.attachedMethodId === child.id) {
-                return { ...p, attachedMethodId: undefined };
-              }
-              return p;
-            });
-            const movingBlock: CanvasBlock = {
-              ...child,
-              x: currX,
-              y: currY,
-              prevBlockId: undefined,
-              nextBlockId: undefined,
-              attachedToBlockId: undefined,
-              zIndex: (maxCanvasZIndexRef.current += 20),
-            };
-            list = [...list, movingBlock];
-          }
-
-          const nextList = list.map((b) => {
-            if (b.id === child.id) return { ...b, x: currX, y: currY };
-            if (methodPositions.has(b.id)) {
-              const pos = methodPositions.get(b.id)!;
-              return { ...b, x: pos.x, y: pos.y };
-            }
-            return b;
-          });
-          canvasBlocksRef.current = nextList;
-          return nextList;
-        });
-      }
-    };
-
-    const onPointerUp = (upEv: PointerEvent) => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-
-      if (!pointerDragRef.current) return;
-      const hadMoved = pointerDragRef.current.hasMoved;
-      const snap = activeSnapTargetRef.current;
-      activeSnapTargetRef.current = null;
-      setActiveSnapTarget(null);
-      setIsDraggingBlock(false);
-      setDraggingBlockId(null);
-      setIsTrashHovered(false);
-      setIsToolboxHovered(false);
-
-      if (hadMoved && workspaceRef.current && hasExtracted) {
-        const cRect = workspaceRef.current.getBoundingClientRect();
-
-        const trashEl = document.querySelector('.trash-dropzone');
-        const isOverTrash = trashEl
-          ? (() => {
-            const tr = trashEl.getBoundingClientRect();
-            return (
-              upEv.clientX >= tr.left &&
-              upEv.clientX <= tr.right &&
-              upEv.clientY >= tr.top &&
-              upEv.clientY <= tr.bottom
-            );
-          })()
-          : false;
-
-        const toolboxEl = document.getElementById('toolbox-section');
-        const isOverToolbox =
-          (toolboxEl
-            ? (() => {
-              const tb = toolboxEl.getBoundingClientRect();
-              return (
-                upEv.clientX >= tb.left &&
-                upEv.clientX <= tb.right &&
-                upEv.clientY >= tb.top &&
-                upEv.clientY <= tb.bottom
-              );
-            })()
-            : false) || upEv.clientX <= cRect.left + 15;
-
-        if (isOverTrash || isOverToolbox) {
-          setCanvasBlocks((prev) => {
-            const toDelete = new Set([child.id, ...descendantIds]);
-            const nextList = prev.filter((b) => !toDelete.has(b.id));
-            canvasBlocksRef.current = nextList;
-            return nextList;
-          });
-          showToast(
-            isOverToolbox
-              ? '🗑️ 블록이 블록 모음함으로 드래그되어 제거되었습니다.'
-              : '🗑️ 블록이 휴지통에 버려졌습니다.'
-          );
-          pointerDragRef.current = null;
-          return;
-        }
-
-        const finalX = Math.max(10, upEv.clientX - cRect.left - pointerDragRef.current.grabOffsetX);
-        const finalY = Math.max(10, upEv.clientY - cRect.top - pointerDragRef.current.grabOffsetY);
-
-        executeBlockPlacement(
-          'canvas',
-          { id: child.id },
-          finalX,
-          finalY,
-          snap
-        );
-      }
-
-      pointerDragRef.current = null;
-    };
-
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    beginPointerDrag(e, { kind: 'block', blockId });
   };
 
-  // Live Scratch Snapping & Insertion Marker Tracking (HTML5 Drag fallback)
-  const handleCanvasDragOver = (e: React.DragEvent) => {
+  const handleToolboxPointerDown = (e: React.PointerEvent<HTMLElement>, blockType: BlockType, extra?: ToolboxExtra) => {
+    if (e.button !== 0 || mode === 'typing') return;
     e.preventDefault();
-    e.stopPropagation();
-    e.dataTransfer.dropEffect = draggingInfoRef.current?.source === 'toolbox' ? 'copy' : 'move';
-
-    if (!workspaceRef.current) return;
-    const cRect = workspaceRef.current.getBoundingClientRect();
-    const grabX = draggingInfoRef.current?.grabX ?? 30;
-    const grabY = draggingInfoRef.current?.grabY ?? 15;
-    const currX = Math.round(Math.max(10, e.clientX - cRect.left - grabX));
-    const currY = Math.round(Math.max(10, e.clientY - cRect.top - grabY));
-
-    const snap = findSnapTarget(currX, currY, draggingInfoRef.current?.id, canvasBlocksRef.current);
-    activeSnapTargetRef.current = snap;
-    setActiveSnapTarget(snap);
+    beginPointerDrag(e, { kind: 'toolbox', blockType, extra, itemEl: e.currentTarget });
   };
 
-  const handleCanvasDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingBlock(false);
-    setIsTrashHovered(false);
+  // The insertion marker moves blocks around: re-measure connection points after it renders.
+  useEffect(() => {
+    if (dragRef.current) dragRef.current.candidates = null;
+  }, [activeSnapTarget, dragMarker]);
 
-    if (!workspaceRef.current) return;
-    const cRect = workspaceRef.current.getBoundingClientRect();
-
-    let info = draggingInfoRef.current;
-    if (!info) {
-      try {
-        const raw = e.dataTransfer.getData('text/plain');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && (parsed.source || parsed.blockType || parsed.id)) {
-            info = parsed;
-          }
-        }
-      } catch { }
-    }
-
-    if (!info || (!info.blockType && !info.id)) {
-      return;
-    }
-
-    const snap = activeSnapTargetRef.current || activeSnapTarget;
-    activeSnapTargetRef.current = null;
-    setActiveSnapTarget(null);
-
-    const grabX = info?.grabX ?? 30;
-    const grabY = info?.grabY ?? 15;
-    const dropX = Math.max(10, e.clientX - cRect.left - grabX);
-    const dropY = Math.max(10, e.clientY - cRect.top - grabY);
-
-    executeBlockPlacement(
-      info?.source || 'toolbox',
-      {
-        id: info?.id,
-        blockType: info?.blockType,
-        varName: info?.varName,
-        content: info?.content,
-        withElse: (info as any)?.withElse,
-        parentBlockId: info?.parentBlockId,
-        childIdx: info?.childIdx,
-        branchId: info?.branchId,
-      },
-      dropX,
-      dropY,
-      snap
-    );
-
-    draggingInfoRef.current = null;
-    setDraggedBlockType(null);
-  };
-
-  // 3. Trash Can Drop (보드 오른쪽 아래 휴지통에 드래그하여 버리기)
-  const handleTrashDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    e.dataTransfer.dropEffect = 'move';
-    if (!isTrashHovered) setIsTrashHovered(true);
-  };
-
-  const handleTrashDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-      setIsTrashHovered(false);
-    }
-  };
-
-  const handleTrashDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsTrashHovered(false);
-    setIsDraggingBlock(false);
-    activeSnapTargetRef.current = null;
-    setActiveSnapTarget(null);
-
-    let info = draggingInfoRef.current;
-    if (!info) {
-      try {
-        const raw = e.dataTransfer.getData('text/plain');
-        if (raw) info = JSON.parse(raw);
-      } catch { }
-    }
-
-    if (info?.source === 'canvas' && info.id) {
-      handleDeleteBlock(info.id);
-      showToast('🗑️ 블록이 휴지통에 버려졌습니다.');
-    } else if (info?.source === 'inner' && info.parentBlockId) {
-      if (info.branchId) {
-        handleRemoveInnerBlockFromBranch(info.parentBlockId, info.branchId, info.childIdx!);
-      } else {
-        handleRemoveInnerBlockFromLoop(info.parentBlockId, info.childIdx!);
-      }
-      showToast('🗑️ 블록이 휴지통에 버려졌습니다.');
-    }
-
-    draggingInfoRef.current = null;
-    setDraggedBlockType(null);
-  };
+  // Never leave window listeners behind if the page unmounts mid-drag.
+  useEffect(() => () => {
+    dragRef.current?.cleanup();
+    document.body.classList.remove('blk-dragging');
+  }, []);
 
   // 4. Right-click Context Menu (블록 우클릭)
   const handleBlockContextMenu = (e: React.MouseEvent, blockId: string) => {
@@ -6387,20 +4865,15 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const newBaseZ = (maxCanvasZIndexRef.current += 20);
     const OFFSET = 35;
 
-    // Calculate canvas coordinates for cloned target
-    let baseX = target.x;
-    let baseY = target.y;
-    if (!isTargetRootCanvas) {
-      const el = document.getElementById(`block-${target.id}`);
-      if (el && workspaceRef.current) {
-        const wRect = workspaceRef.current.getBoundingClientRect();
-        const bRect = el.getBoundingClientRect();
-        baseX = Math.round(bRect.left - wRect.left);
-        baseY = Math.round(bRect.top - wRect.top);
-      } else {
-        baseX = 80;
-        baseY = 80;
-      }
+    // Canvas coordinates of the target as drawn (only stack heads store a meaningful x/y)
+    let baseX = isTargetRootCanvas ? target.x : 80;
+    let baseY = isTargetRootCanvas ? target.y : 80;
+    const targetEl = document.getElementById(`block-${target.id}`);
+    if (targetEl && workspaceRef.current) {
+      const wRect = workspaceRef.current.getBoundingClientRect();
+      const bRect = targetEl.getBoundingClientRect();
+      baseX = Math.round(bRect.left - wRect.left);
+      baseY = Math.round(bRect.top - wRect.top);
     }
 
     // 4. Recursive cloner function
@@ -6462,17 +4935,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     };
 
     // 5. Clone all chain blocks with spatial offset in front
-    const clonedBlocks: CanvasBlock[] = chainBlocks.map((cb, idx) => {
-      const isRoot = cb.id === target.id;
-      const cloned = deepCloneBlock(cb, isRoot, idx);
-      const posX = isTargetRootCanvas ? cb.x + OFFSET : baseX + OFFSET + (cb.x - target.x);
-      const posY = isTargetRootCanvas ? cb.y + OFFSET : baseY + OFFSET + (cb.y - target.y);
-      return {
-        ...cloned,
-        x: posX,
-        y: posY,
-      };
-    });
+    // The clone of the target heads the new stack; the rest render below it in flow.
+    const clonedBlocks: CanvasBlock[] = chainBlocks.map((cb, idx) => ({
+      ...deepCloneBlock(cb, cb.id === target.id, idx),
+      x: baseX + OFFSET,
+      y: baseY + OFFSET,
+    }));
 
     setCanvasBlocks((prev) => [...prev, ...clonedBlocks]);
     setContextMenu({ visible: false, x: 0, y: 0, blockId: null, targetType: 'block' });
@@ -6939,25 +5407,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setIsCallModalOpen(false);
     showToast(`✨ '${name}' (${selectedCallKind === 'class' ? '클래스 정의 및 생성' : '함수 정의 및 호출'}) 블록이 생성되었습니다.`);
   };
-
-  const currentDraggedType =
-    draggedBlockType ||
-    draggingInfoRef.current?.blockType ||
-    (draggingBlockId ? findBlockInTree(canvasBlocks, draggingBlockId)?.type : null) ||
-    (pointerDragRef.current?.blockId ? findBlockInTree(canvasBlocks, pointerDragRef.current.blockId)?.type : null);
-
-  const isDraggingCBlock =
-    currentDraggedType === 'for_range' ||
-    currentDraggedType === 'for_in' ||
-    currentDraggedType === 'while' ||
-    currentDraggedType === 'if' ||
-    currentDraggedType === 'try' ||
-    currentDraggedType === 'def' ||
-    currentDraggedType === 'class';
-
-  const draggedDim = getDraggedBlockDimensions(undefined, currentDraggedType);
-  const cBlockMouthHeight = draggedDim.mouthHeight;
-  const cBlockTotalHeight = draggedDim.totalHeight;
 
   return (
     <div
@@ -8112,50 +6561,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             ================================================================== */}
         <section
           id="tour-col-toolbox"
-          onDragOver={(e) => {
-            if (mode === 'typing') return;
-            e.preventDefault();
-            e.stopPropagation();
-            e.dataTransfer.dropEffect = 'move';
-            if (!isToolboxHovered) setIsToolboxHovered(true);
-          }}
-          onDragLeave={(e) => {
-            if (mode === 'typing') return;
-            e.preventDefault();
-            e.stopPropagation();
-            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-              setIsToolboxHovered(false);
-            }
-          }}
-          onDrop={(e) => {
-            if (mode === 'typing') return;
-            e.preventDefault();
-            e.stopPropagation();
-            setIsToolboxHovered(false);
-            setIsDraggingBlock(false);
-
-            let info = draggingInfoRef.current;
-            if (!info) {
-              try {
-                const raw = e.dataTransfer.getData('text/plain');
-                if (raw) info = JSON.parse(raw);
-              } catch { }
-            }
-
-            if (info?.source === 'canvas' && info.id) {
-              handleDeleteBlock(info.id);
-              showToast('🗑️ 블록이 블록 모음함으로 드래그되어 제거되었습니다.');
-            } else if (info?.source === 'inner' && info.parentBlockId) {
-              if (info.branchId) {
-                handleRemoveInnerBlockFromBranch(info.parentBlockId, info.branchId, info.childIdx!);
-              } else {
-                handleRemoveInnerBlockFromLoop(info.parentBlockId, info.childIdx!);
-              }
-              showToast('🗑️ 블록이 블록 모음함으로 드래그되어 제거되었습니다.');
-            }
-            draggingInfoRef.current = null;
-            setDraggedBlockType(null);
-          }}
           style={{
             display: 'flex',
             flexDirection: 'column',
@@ -8946,8 +7351,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             className={isScreenBlurred ? 'screen-blurred' : undefined}
             ref={workspaceRef}
             onClick={() => setActiveInputHelp(null)}
-            onDragOver={handleCanvasDragOver}
-            onDrop={handleCanvasDrop}
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -8960,63 +7363,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               overflow: isDraggingBlock ? 'visible' : 'hidden',
             }}
           >
-            {/* Scratch-style Ghost / Shadow Snap Block (for below and above snaps) */}
-            {activeSnapTarget && (activeSnapTarget.type === 'below' || activeSnapTarget.type === 'above') && (
-              isDraggingCBlock ? (
-                <GhostCShapeBlock
-                  left={activeSnapTarget.markerX}
-                  top={
-                    activeSnapTarget.type === 'below'
-                      ? activeSnapTarget.markerY - 1
-                      : activeSnapTarget.markerY - ((activeSnapTarget.markerHeight || cBlockTotalHeight) - 1)
-                  }
-                  width={activeSnapTarget.markerWidth || draggedDim.headerWidth || 150}
-                  mouthHeight={activeSnapTarget.markerMouthHeight || cBlockMouthHeight}
-                  isNested={false}
-                />
-              ) : (
-                <GhostSnapBlock
-                  left={activeSnapTarget.markerX}
-                  top={
-                    activeSnapTarget.type === 'below'
-                      ? activeSnapTarget.markerY - 1
-                      : activeSnapTarget.markerY - ((activeSnapTarget.markerHeight || draggedDim.height || 34) - 1)
-                  }
-                  width={activeSnapTarget.markerWidth || draggedDim.width || 140}
-                  height={activeSnapTarget.markerHeight || draggedDim.height || 34}
-                  isNested={false}
-                />
-              )
-            )}
-
-            {activeSnapTarget && activeSnapTarget.type === 'method_right' && (
-              <GhostMethodBlock
-                left={activeSnapTarget.markerX}
-                top={activeSnapTarget.markerY}
-                height={activeSnapTarget.markerHeight || draggedDim.height || 34}
-                width={activeSnapTarget.markerWidth || draggedDim.width || 160}
-              />
-            )}
-
-            {activeSnapTarget && activeSnapTarget.type === 'arg_slot' && (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: `${activeSnapTarget.markerX}px`,
-                  top: `${activeSnapTarget.markerY}px`,
-                  width: `${activeSnapTarget.markerWidth || 36}px`,
-                  height: `${activeSnapTarget.markerHeight || 24}px`,
-                  borderRadius: '6px',
-                  border: '2.5px solid #facc15',
-                  background: 'rgba(254, 240, 138, 0.25)',
-                  boxShadow: '0 0 0 3px rgba(250, 204, 21, 0.45), 0 0 14px rgba(234, 179, 8, 0.75)',
-                  zIndex: 100,
-                  pointerEvents: 'none',
-                  transition: 'all 0.12s ease-out',
-                }}
-              />
-            )}
-
             {mode === 'block' ? (
               /* ============================================================
                  BLOCK MODE: Free Draggable Blocks with Auto-Expanding Input
@@ -9053,108 +7399,73 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   </button>
                 )}
 
-                <div className="capture-blur-target">
-                  {canvasBlocks
-                    .filter((block) => {
-                      // Do not render blocks that are attached horizontally to an argBlock (they render inside the arg slot)
-                      if (block.attachedToBlockId) {
-                        let rootHostId: string | undefined = block.attachedToBlockId;
-                        const seenH = new Set<string>();
-                        while (rootHostId && !seenH.has(rootHostId)) {
-                          seenH.add(rootHostId);
-                          const h = canvasBlocks.find((b) => b.id === rootHostId);
-                          if (!h) {
-                            rootHostId = undefined;
-                            break;
-                          }
-                          if (!h.attachedToBlockId) break;
-                          rootHostId = h.attachedToBlockId;
+                {/* Block layer: below the trash can at rest, above the whole board while dragging */}
+                <div className="capture-blur-target" style={{ position: 'relative', zIndex: isDraggingBlock ? 50 : 0 }}>
+                  {rootStacks.map((chain) => (
+                    <BlockStack
+                      key={chain[0].id}
+                      chain={chain}
+                      isDragging={draggingBlockId === chain[0].id}
+                      canvasBlocks={canvasBlocks}
+                      snap={activeSnapTarget}
+                      marker={dragMarker}
+                      activeInputHelp={activeInputHelp}
+                      isDebugging={isDebugging}
+                      executingBlockId={executingBlockId}
+                      onBlockPointerDown={handleBlockPointerDown}
+                      onContextMenu={handleBlockContextMenu}
+                      onContentChange={(val, blockId) => {
+                        handleBlockInputChange(blockId, val);
+                      }}
+                      onVarNameChange={(val, blockId) => {
+                        handleLoopInnerVarNameChange(blockId, val);
+                      }}
+                      onAssignOpChange={handleAssignOpChange}
+                      onBranchConditionChange={handleBranchConditionChange}
+                      onAddBranch={(blockId, kind) => {
+                        const blk = findBlockInTree(canvasBlocks, blockId);
+                        if (blk?.type === 'try') {
+                          if (kind === 'except') handleAddTryBranch(blockId, 'except');
+                          else if (kind === 'finally') handleAddTryBranch(blockId, 'finally');
+                          else handleAddTryBranch(blockId, 'else');
+                        } else if (kind === 'elif') {
+                          handleAddElifBranch(blockId);
+                        } else {
+                          handleAddElseBranch(blockId);
                         }
-                        if (!rootHostId) return false;
+                      }}
+                      onRemoveBranch={handleRemoveBranch}
+                      onPrintOptionChange={handlePrintOptionChange}
+                      onRemoveInnerBlock={(parentBlockId, cIdx, branchId) => {
+                        if (branchId) {
+                          handleRemoveInnerBlockFromBranch(parentBlockId, branchId, cIdx);
+                        } else {
+                          handleRemoveInnerBlockFromLoop(parentBlockId, cIdx);
+                        }
+                      }}
+                      onMethodNameChange={handleMethodNameChange}
+                      onBlockTypeChange={handleBlockTypeChange}
+                      onAddItem={handleAddItemToBlock}
+                      onRemoveItem={handleRemoveItem}
+                      onItemChange={handleItemChange}
+                      onAddDictPair={handleAddDictPair}
+                      onRemoveDictPair={handleRemoveDictPair}
+                      onDictKeyChange={handleDictKeyChange}
+                      onDictValChange={handleDictValueChange}
+                      methodCategories={METHOD_CATEGORIES}
+                      getMethodSelectWidth={getMethodSelectWidth}
+                      renderSpeechBubble={(blockId, funcType) =>
+                        activeInputHelp?.blockId === blockId && activeInputHelp.funcType === funcType ? (
+                          <FunctionParamSpeechBubble
+                            funcType={funcType}
+                            onApplyOption={(opt) => handleBlockInputChange(blockId, opt)}
+                          />
+                        ) : null
                       }
-                      return true;
-                    })
-                    .map((block) => (
-                      <CanvasBlockItem
-                        key={block.id}
-                        block={
-                          shiftedBlockIds.has(block.id)
-                            ? {
-                              ...block,
-                              y:
-                                block.y +
-                                (activeSnapTarget?.markerHeight ||
-                                  (isDraggingCBlock ? cBlockTotalHeight : draggedDim.height || 34)),
-                            }
-                            : block
-                        }
-                        isNested={false}
-                        isSlotArg={false}
-                        isDraggingCBlock={isDraggingCBlock}
-                        canvasBlocks={canvasBlocks}
-                        activeSnapTarget={activeSnapTarget}
-                        draggedChainIds={draggedChainIds}
-                        activeInputHelp={activeInputHelp}
-                        isDebugging={isDebugging}
-                        executingBlockId={executingBlockId}
-                        onBlockPointerDown={handleBlockPointerDown}
-                        onInnerBlockPointerDown={handleInnerBlockPointerDown}
-                        onArgBlockPointerDown={handleArgBlockPointerDown}
-                        onContextMenu={handleBlockContextMenu}
-                        onDragOver={handleCanvasDragOver}
-                        onDrop={handleCanvasDrop}
-                        onContentChange={(val, blockId) => {
-                          handleBlockInputChange(blockId, val);
-                        }}
-                        onVarNameChange={(val, blockId) => {
-                          handleLoopInnerVarNameChange(blockId, val);
-                        }}
-                        onAssignOpChange={handleAssignOpChange}
-                        onBranchConditionChange={handleBranchConditionChange}
-                        onAddBranch={(blockId, kind) => {
-                          const blk = findBlockInTree(canvasBlocks, blockId);
-                          if (blk?.type === 'try') {
-                            if (kind === 'except') handleAddTryBranch(blockId, 'except');
-                            else if (kind === 'finally') handleAddTryBranch(blockId, 'finally');
-                            else handleAddTryBranch(blockId, 'else');
-                          } else if (kind === 'elif') {
-                            handleAddElifBranch(blockId);
-                          } else {
-                            handleAddElseBranch(blockId);
-                          }
-                        }}
-                        onRemoveBranch={handleRemoveBranch}
-                        onPrintOptionChange={handlePrintOptionChange}
-                        onRemoveInnerBlock={(parentBlockId, cIdx, branchId) => {
-                          if (branchId) {
-                            handleRemoveInnerBlockFromBranch(parentBlockId, branchId, cIdx);
-                          } else {
-                            handleRemoveInnerBlockFromLoop(parentBlockId, cIdx);
-                          }
-                        }}
-                        onMethodNameChange={handleMethodNameChange}
-                        onBlockTypeChange={handleBlockTypeChange}
-                        onAddItem={handleAddItemToBlock}
-                        onRemoveItem={handleRemoveItem}
-                        onItemChange={handleItemChange}
-                        onAddDictPair={handleAddDictPair}
-                        onRemoveDictPair={handleRemoveDictPair}
-                        onDictKeyChange={handleDictKeyChange}
-                        onDictValChange={handleDictValueChange}
-                        methodCategories={METHOD_CATEGORIES}
-                        getMethodSelectWidth={getMethodSelectWidth}
-                        renderSpeechBubble={(blockId, funcType) =>
-                          activeInputHelp?.blockId === blockId && activeInputHelp.funcType === funcType ? (
-                            <FunctionParamSpeechBubble
-                              funcType={funcType}
-                              onApplyOption={(opt) => handleBlockInputChange(blockId, opt)}
-                            />
-                          ) : null
-                        }
-                        handleInputFocusSelect={handleInputFocusSelect}
-                        handleInputClickSelect={handleInputClickSelect}
-                      />
-                    ))}
+                      handleInputFocusSelect={handleInputFocusSelect}
+                      handleInputClickSelect={handleInputClickSelect}
+                    />
+                  ))}
                 </div>
 
 
@@ -9164,9 +7475,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     ========================================================== */}
                 <div
                   className="trash-dropzone"
-                  onDragOver={handleTrashDragOver}
-                  onDragLeave={handleTrashDragLeave}
-                  onDrop={handleTrashDrop}
                   style={{
                     position: 'absolute',
                     bottom: '28px',

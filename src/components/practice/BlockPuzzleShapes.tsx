@@ -1,11 +1,5 @@
-import React from 'react';
-import { BLOCK_GEOMETRY, getBlockInputWidth } from '@/lib/blockGeometry';
-
-export interface BlockTheme {
-  bg: string;
-  shadow: string;
-  border: string;
-}
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { BLOCK_GEOMETRY } from '@/lib/blockGeometry';
 
 export interface BlockTraceInputProps {
   value: string;
@@ -206,473 +200,307 @@ export const BlockTraceInput: React.FC<BlockTraceInputProps> = ({
   );
 };
 
-// 1. Puzzle Notch (오목한 홈)
-// 연결된 상태(isConnected === true)에서는 들어온 탭과 테두리 색상이 충돌하거나 덮어쓰지 않도록 border를 지웁니다.
-export const PuzzleNotch: React.FC<{
-  left?: number | string;
-  borderColor: string;
-  bgColor?: string;
-  isConnected?: boolean;
-}> = ({
-  left = `${BLOCK_GEOMETRY.TAB_LEFT_ROOT}px`,
-  borderColor,
-  bgColor = '#1b263b',
-  isConnected = false,
-}) => {
-  const leftStyle = typeof left === 'number' ? `${left}px` : left;
+// ============================================================================
+// Block outlines (Scratch-style)
+// Every block draws ONE SVG path for its whole silhouette: fill, stroke, tab and a
+// REAL notch hole. A connected tab therefore fits its notch exactly no matter which
+// block paints first: no masks, no fake background patches, no z-index tricks.
+// ============================================================================
 
-  if (isConnected) {
-    // 이미 탭이 결합된 상태: 상위 블록의 탭 색상과 테두리가 그대로 들어오므로 별도 테두리/배경 그리지 않음
-    return null;
+const G = BLOCK_GEOMETRY;
+const R = G.CORNER;
+const HALF = 0.5; // shapes sit on the half pixel so shared edges collapse into one crisp line
+
+const num = (v: number) => Math.round(v * 100) / 100;
+
+// Scratch notch curve (36 x 8 at scale 1): relative cubic / line segments traced
+// along +x while dipping toward +y.
+const CONNECTOR: number[][] = [
+  [2, 0, 3, 1, 4, 2],
+  [4, 4],
+  [1, 1, 2, 2, 4, 2],
+  [12, 0],
+  [2, 0, 3, -1, 4, -2],
+  [4, -4],
+  [1, -1, 2, -2, 4, -2],
+];
+
+// Trace the connector along (ux, uy), dipping toward (vx, vy).
+const connector = (s: number, ux: number, uy: number, vx: number, vy: number) =>
+  CONNECTOR.map((seg) => {
+    const pts: string[] = [];
+    for (let i = 0; i < seg.length; i += 2) {
+      pts.push(`${num((seg[i] * ux + seg[i + 1] * vx) * s)} ${num((seg[i] * uy + seg[i + 1] * vy) * s)}`);
+    }
+    return `${seg.length === 6 ? 'c' : 'l'} ${pts.join(' ')}`;
+  }).join(' ');
+
+const CONN_W = 36 * G.NOTCH_SCALE;
+const METHOD_CONN_L = 36 * G.METHOD_NOTCH_SCALE;
+const NOTCH_RIGHTWARD = connector(G.NOTCH_SCALE, 1, 0, 0, 1); // top edge / C floor, left -> right
+const TAB_LEFTWARD = connector(G.NOTCH_SCALE, -1, 0, 0, 1); // bottom edge / C ceiling, right -> left
+const METHOD_NOTCH_DOWN = connector(G.METHOD_NOTCH_SCALE, 0, 1, -1, 0); // right edge, top -> bottom
+const METHOD_TAB_UP = connector(G.METHOD_NOTCH_SCALE, 0, -1, -1, 0); // left edge, bottom -> top
+
+const arc = (dx: number, dy: number, sweep: 0 | 1 = 1) => ` a ${R} ${R} 0 0 ${sweep} ${dx} ${dy}`;
+
+export type OutlineKind = 'stack' | 'hat' | 'reporter' | 'method' | 'c';
+
+export interface OutlineSpec {
+  kind: OutlineKind;
+  squareTL?: boolean; // a block is connected above
+  squareBL?: boolean; // a block is connected below
+  squareR?: boolean; // a method is attached on the right
+  squareL?: boolean; // (method) attached to a host on the left
+  rightNotch?: boolean; // accepts a method on the right
+}
+
+interface BoxEdges {
+  tl: number;
+  tr: number;
+  br: number;
+  bl: number;
+  topNotch?: boolean;
+  bottomTab?: boolean;
+  rightNotch?: boolean;
+  leftTab?: boolean;
+}
+
+function boxPath(w: number, h: number, e: BoxEdges): string {
+  const X = G.NOTCH_X;
+  let d = `M ${HALF} ${num(e.tl + HALF)}`;
+  if (e.tl) d += arc(R, -R);
+  if (e.topNotch) d += ` H ${X + HALF} ${NOTCH_RIGHTWARD}`;
+  d += ` H ${num(w - e.tr + HALF)}`;
+  if (e.tr) d += arc(R, R);
+  if (e.rightNotch) d += ` V ${num((h - METHOD_CONN_L) / 2 + HALF)} ${METHOD_NOTCH_DOWN}`;
+  d += ` V ${num(h - e.br + HALF)}`;
+  if (e.br) d += arc(-R, R);
+  if (e.bottomTab) d += ` H ${num(X + CONN_W + HALF)} ${TAB_LEFTWARD}`;
+  d += ` H ${num(e.bl + HALF)}`;
+  if (e.bl) d += arc(-R, -R);
+  if (e.leftTab) d += ` V ${num((h + METHOD_CONN_L) / 2 + HALF)} ${METHOD_TAB_UP}`;
+  return `${d} Z`;
+}
+
+function hatPath(w: number, h: number, squareBL: boolean): string {
+  const bump = Math.max(0, Math.min(80, w - R - 12));
+  let d = `M ${HALF} ${HALF} c ${num(bump * 0.26)} -16 ${num(bump * 0.74)} -16 ${num(bump)} 0`;
+  d += ` H ${num(w - R + HALF)}${arc(R, R)} V ${num(h - R + HALF)}${arc(-R, R)}`;
+  d += ` H ${num(G.NOTCH_X + CONN_W + HALF)} ${TAB_LEFTWARD} H ${num((squareBL ? 0 : R) + HALF)}`;
+  if (!squareBL) d += arc(-R, -R);
+  return `${d} Z`;
+}
+
+// C / E shape: arms span the full width, mouths are open on the right. Each mouth has a
+// ceiling tab and a floor notch at the same x as every other connector.
+function cPath(el: HTMLElement, rect: DOMRect, o: OutlineSpec): string {
+  const w = rect.width;
+  const h = rect.height;
+  const S = G.SPINE_WIDTH;
+  const X = G.NOTCH_X;
+  const tl = o.squareTL ? 0 : R;
+  const bl = o.squareBL ? 0 : R;
+  let d = `M ${HALF} ${num(tl + HALF)}`;
+  if (tl) d += arc(R, -R);
+  d += ` H ${X + HALF} ${NOTCH_RIGHTWARD} H ${num(w - R + HALF)}${arc(R, R)}`;
+  for (const child of Array.from(el.children)) {
+    if ((child as HTMLElement).dataset.sec !== 'mouth') continue;
+    const m = child.getBoundingClientRect();
+    const top = m.top - rect.top;
+    const bottom = m.bottom - rect.top;
+    d += ` V ${num(top - R + HALF)}${arc(-R, R)}`;
+    d += ` H ${num(S + X + CONN_W + HALF)} ${TAB_LEFTWARD} H ${num(S + R + HALF)}${arc(-R, R, 0)}`;
+    d += ` V ${num(bottom - R + HALF)}${arc(R, R, 0)}`;
+    d += ` H ${num(S + X + HALF)} ${NOTCH_RIGHTWARD} H ${num(w - R + HALF)}${arc(R, R)}`;
   }
+  d += ` V ${num(h - R + HALF)}${arc(-R, R)} H ${num(X + CONN_W + HALF)} ${TAB_LEFTWARD} H ${num(bl + HALF)}`;
+  if (bl) d += arc(-R, -R);
+  return `${d} Z`;
+}
 
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        top: '-1px',
-        left: leftStyle,
-        width: `${BLOCK_GEOMETRY.TAB_WIDTH}px`,
-        height: `${BLOCK_GEOMETRY.TAB_HEIGHT}px`,
-        background: bgColor,
-        borderRadius: '0 0 4px 4px',
-        border: `1px solid ${borderColor}`,
-        borderTop: 'none',
-        boxSizing: 'border-box',
-        zIndex: 5,
-        pointerEvents: 'none',
-      }}
-    >
-      {/* Subpixel anti-aliasing guard: masks the parent's 1px top border across the notch opening */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-1px',
-          left: 0,
-          right: 0,
-          height: '2px',
-          background: bgColor,
-          pointerEvents: 'none',
-        }}
-      />
-    </div>
-  );
+function buildOutline(el: HTMLElement, o: OutlineSpec): string {
+  const rect = el.getBoundingClientRect();
+  const w = rect.width;
+  const h = rect.height;
+  if (!w || !h) return '';
+  if (o.kind === 'c') return cPath(el, rect, o);
+  if (o.kind === 'hat') return hatPath(w, h, !!o.squareBL);
+  const rr = o.squareR ? 0 : R;
+  if (o.kind === 'method') {
+    const lr = o.squareL ? 0 : R;
+    return boxPath(w, h, { tl: lr, bl: lr, tr: rr, br: rr, rightNotch: true, leftTab: true });
+  }
+  if (o.kind === 'reporter') {
+    return boxPath(w, h, { tl: R, bl: R, tr: rr, br: rr, rightNotch: o.rightNotch });
+  }
+  return boxPath(w, h, {
+    tl: o.squareTL ? 0 : R,
+    bl: o.squareBL ? 0 : R,
+    tr: rr,
+    br: rr,
+    topNotch: true,
+    bottomTab: true,
+    rightNotch: o.rightNotch,
+  });
+}
+
+// One shared ResizeObserver redraws an outline when its block resizes without re-rendering,
+// e.g. after a late font load. It fires after layout, before paint. Observing the block root
+// is enough: any mouth that grows or shrinks changes the root height too.
+const resizeHandlers = new WeakMap<Element, () => void>();
+let resizeObserver: ResizeObserver | null = null;
+
+const observeResize = (el: Element, cb: () => void) => {
+  if (typeof ResizeObserver === 'undefined') return;
+  if (!resizeObserver) {
+    resizeObserver = new ResizeObserver((entries) => {
+      const run = new Set<() => void>();
+      for (const entry of entries) {
+        const handler = resizeHandlers.get(entry.target);
+        if (handler) run.add(handler);
+      }
+      run.forEach((f) => f());
+    });
+  }
+  resizeHandlers.set(el, cb);
+  resizeObserver.observe(el);
 };
 
-// 2. Puzzle Tab (돌출 탭)
-// 상위 블록의 자체 배경색과 테두리색을 온전히 보존하며, 하위 블록의 top edge 위에 깨끗하게 안착합니다.
-export const PuzzleTab: React.FC<{
-  left?: number | string;
-  borderColor: string;
-  bg: string;
-  isCeiling?: boolean;
-  zIndex?: number;
-}> = ({
-  left = `${BLOCK_GEOMETRY.TAB_LEFT_ROOT}px`,
-  borderColor,
-  bg,
-  isCeiling = false,
-  zIndex,
-}) => {
-  const leftStyle = typeof left === 'number' ? `${left}px` : left;
-  const effectiveZIndex = zIndex ?? (isCeiling ? 60 : 25);
-
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        ...(isCeiling ? { top: '-1px' } : { bottom: '-5px' }),
-        left: leftStyle,
-        width: `${BLOCK_GEOMETRY.TAB_WIDTH}px`,
-        height: `${BLOCK_GEOMETRY.TAB_HEIGHT}px`,
-        background: bg,
-        borderRadius: '0 0 4px 4px',
-        border: `1px solid ${borderColor}`,
-        borderTop: 'none',
-        boxSizing: 'border-box',
-        zIndex: effectiveZIndex,
-        pointerEvents: 'none',
-      }}
-    />
-  );
+const unobserveResize = (el: Element) => {
+  resizeHandlers.delete(el);
+  resizeObserver?.unobserve(el);
 };
 
-// 3. Horizontal Puzzle Pieces (가로 메서드 결합부)
-export const HorizontalPuzzleNotch: React.FC<{
-  borderColor: string;
-  bgColor?: string;
-  isConnected?: boolean;
-}> = ({
-  borderColor,
-  bgColor = '#1b263b',
-  isConnected = false,
-}) => {
-  if (isConnected) return null;
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        right: '-1px',
-        top: '50%',
-        transform: 'translateY(-50%)',
-        width: '5px',
-        height: '16px',
-        background: bgColor,
-        borderRadius: '3px 0 0 3px',
-        border: `1px solid ${borderColor}`,
-        borderRight: 'none',
-        boxSizing: 'border-box',
-        zIndex: 4,
-        pointerEvents: 'none',
-      }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          right: '-1px',
-          top: 0,
-          bottom: 0,
-          width: '2px',
-          background: bgColor,
-          pointerEvents: 'none',
-        }}
-      />
-    </div>
-  );
+// Measures the block root and writes its outline path directly, before paint.
+export function useBlockOutline(spec: OutlineSpec) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const specRef = useRef(spec);
+  specRef.current = spec;
+
+  const draw = useCallback(() => {
+    const el = rootRef.current;
+    const path = pathRef.current;
+    if (!el || !path) return;
+    const d = buildOutline(el, specRef.current);
+    if (!d) return;
+    if (path.getAttribute('d') !== d) path.setAttribute('d', d);
+    // Drops the plain-box fallback (see globals.css) once the real outline exists.
+    if (!el.hasAttribute('data-drawn')) el.setAttribute('data-drawn', '');
+  }, []);
+
+  // Content or connection flags can change on any render.
+  useIsoLayoutEffect(draw);
+
+  useIsoLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    observeResize(el, draw);
+    return () => unobserveResize(el);
+  }, [draw]);
+
+  return { rootRef, pathRef };
+}
+
+const OUTLINE_SVG_STYLE: React.CSSProperties = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  width: '100%',
+  height: '100%',
+  overflow: 'visible',
+  pointerEvents: 'none',
+  zIndex: -1,
 };
 
-export const HorizontalPuzzleTab: React.FC<{
-  borderColor: string;
-  bg: string;
-}> = ({ borderColor, bg }) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: '-5px',
-      top: '50%',
-      transform: 'translateY(-50%)',
-      width: '5px',
-      height: '16px',
-      background: bg,
-      borderRadius: '3px 0 0 3px',
-      border: `1px solid ${borderColor}`,
-      borderRight: 'none',
-      boxSizing: 'border-box',
-      zIndex: 10,
-      pointerEvents: 'none',
-    }}
-  />
+// The block silhouette. Lives inside an isolated block root, so all block content paints above it.
+export const BlockOutline: React.FC<{ pathRef: React.Ref<SVGPathElement>; fill: string; stroke: string }> = ({
+  pathRef,
+  fill,
+  stroke,
+}) => (
+  <svg aria-hidden="true" focusable="false" style={OUTLINE_SVG_STYLE}>
+    <path ref={pathRef} data-outline="" fill={fill} stroke={stroke} strokeWidth={1} strokeLinejoin="round" />
+  </svg>
 );
 
-// 4. C-Shape / E-Shape Bottom Closing Arm (ㄷ자/E자 하단 마감 암)
-export const SvgBottomClosingArm: React.FC<{
-  theme: BlockTheme;
-  extraButtons?: React.ReactNode;
-  hasInnerBlocks?: boolean;
-  tabLeft?: number;
-  isNested?: boolean;
-  notchBgColor?: string;
-}> = ({
-  theme,
-  extraButtons,
-  hasInnerBlocks = false,
-  tabLeft,
-  isNested = false,
-  notchBgColor = '#1b263b',
-}) => {
-  const H = BLOCK_GEOMETRY.CLOSING_ARM_HEIGHT;
-  const spineW = BLOCK_GEOMETRY.SPINE_WIDTH;
-  const effectiveTabLeft = tabLeft ?? (isNested ? BLOCK_GEOMETRY.TAB_LEFT_INNER : BLOCK_GEOMETRY.TAB_LEFT_ROOT);
-  const notchLeft = spineW + BLOCK_GEOMETRY.TAB_LEFT_INNER;
+// ============================================================================
+// Insertion markers (Scratch-style): a grey copy of the dragged blocks placed inside
+// the target stack itself, so the blocks below move aside exactly as they will on drop.
+// ============================================================================
 
+const MARKER_FILL = 'rgba(148, 163, 184, 0.35)';
+const MARKER_STROKE = 'rgba(203, 213, 225, 0.8)';
+
+export interface MarkerShape {
+  width: number;
+  height: number;
+  paths: { d: string; x: number; y: number }[];
+}
+
+// Snapshot the outline paths of a rendered stack (taken once, when a drag starts).
+// Reporters nested in argument slots are left out so the marker reads as a clean silhouette.
+export const captureMarkerShape = (el: HTMLElement): MarkerShape => {
+  const base = el.getBoundingClientRect();
+  const paths: MarkerShape['paths'] = [];
+  el.querySelectorAll<SVGPathElement>('path[data-outline]').forEach((p) => {
+    const host = p.ownerSVGElement?.parentElement;
+    if (!host || host.closest('.arg-slot-filled')) return;
+    const r = host.getBoundingClientRect();
+    paths.push({ d: p.getAttribute('d') || '', x: num(r.left - base.left), y: num(r.top - base.top) });
+  });
+  return { width: num(base.width), height: num(base.height), paths };
+};
+
+export const InsertionMarker: React.FC<{ shape: MarkerShape; style?: React.CSSProperties }> = ({ shape, style }) => (
+  <div
+    data-marker=""
+    style={{
+      position: 'relative',
+      width: `${shape.width}px`,
+      height: `${shape.height}px`,
+      flexShrink: 0,
+      pointerEvents: 'none',
+      ...style,
+    }}
+  >
+    <svg aria-hidden="true" focusable="false" style={{ ...OUTLINE_SVG_STYLE, zIndex: 'auto' }}>
+      {shape.paths.map((p, i) => (
+        <path
+          key={i}
+          d={p.d}
+          transform={`translate(${p.x} ${p.y})`}
+          fill={MARKER_FILL}
+          stroke={MARKER_STROKE}
+          strokeWidth={1}
+          strokeLinejoin="round"
+        />
+      ))}
+    </svg>
+  </div>
+);
+
+// Grey method marker; stretches to the height of the row it is inserted into.
+export const GhostMethod: React.FC<{ width: number }> = ({ width }) => {
+  const { rootRef, pathRef } = useBlockOutline({ kind: 'method', squareL: true });
   return (
     <div
+      ref={rootRef}
+      data-marker=""
       style={{
         position: 'relative',
-        width: '100%',
-        minHeight: `${H}px`,
-        height: `${H}px`,
-        marginTop: '-1px',
-        boxSizing: 'border-box',
-        background: theme.bg,
-        borderTop: `1px solid ${theme.border}`,
-        borderRight: `1px solid ${theme.border}`,
-        borderBottom: `1px solid ${theme.border}`,
-        borderLeft: isNested ? 'none' : `1px solid ${theme.border}`,
-        borderRadius: isNested ? '0 6px 6px 0' : '0 6px 6px 6px',
-        display: 'flex',
-        alignItems: 'center',
-        paddingLeft: extraButtons ? `${notchLeft + 24}px` : '0px',
-        paddingRight: '0px',
-        gap: '4px',
-        whiteSpace: 'nowrap',
-        zIndex: 2,
-      }}
-    >
-      {/* 1. 기둥(Spine) 접합면 마스크: 상단 테두리 선을 지워 완전 일체형으로 결합 */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-1px',
-          left: 0,
-          width: `${isNested ? spineW - 1 : spineW - 2}px`,
-          height: '2px',
-          background: theme.bg,
-          zIndex: 3,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* 2. 입구 바닥 결합 홈: 내부 자식 블록이 없을 때만 빈 홈 표시 */}
-      <PuzzleNotch left={notchLeft} borderColor={theme.border} bgColor={notchBgColor} isConnected={hasInnerBlocks} />
-
-      {/* 3. 하단 돌출 퍼즐 탭: 다음 블록과 정확한 위치에서 스냅되는 표준 퍼즐 탭 */}
-      <PuzzleTab left={effectiveTabLeft} borderColor={theme.border} bg={theme.bg} zIndex={25} />
-
-      {/* 4. 컨트롤 버튼 */}
-      {extraButtons}
-    </div>
-  );
-};
-
-// 5. Scratch-Style Ghost / Shadow Snap Block (스냅 위치를 미리 보여주는 회색 그림자 블록)
-export const GhostSnapBlock: React.FC<{
-  left?: number | string;
-  top?: number | string;
-  width?: number | string;
-  height?: number | string;
-  isNested?: boolean;
-  style?: React.CSSProperties;
-}> = ({
-  left,
-  top,
-  width = 140,
-  height = 34,
-  isNested = false,
-  style,
-}) => {
-  const tabLeft = isNested ? BLOCK_GEOMETRY.TAB_LEFT_INNER : BLOCK_GEOMETRY.TAB_LEFT_ROOT;
-  const isAbsolute = left !== undefined || top !== undefined;
-
-  return (
-    <div
-      className={isNested ? 'nested-ghost-snap-block' : 'canvas-ghost-snap-block'}
-      style={{
-        position: isAbsolute ? 'absolute' : 'relative',
-        ...(left !== undefined ? { left: typeof left === 'number' ? `${left}px` : left } : {}),
-        ...(top !== undefined ? { top: typeof top === 'number' ? `${top}px` : top } : {}),
-        width: typeof width === 'number' ? `${width}px` : width,
-        height: typeof height === 'number' ? `${height}px` : height,
-        minHeight: typeof height === 'number' ? `${height}px` : height,
-        boxSizing: 'border-box',
-        borderRadius: isNested ? '0 6px 6px 0' : '6px',
-        background: 'rgba(148, 163, 184, 0.45)', // Scratch neutral slate grey
-        border: '1.5px solid #94a3b8',
-        ...(isNested ? { borderLeft: 'none', marginTop: '-1px' } : {}),
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-        zIndex: 60,
-        pointerEvents: 'none',
-        display: 'flex',
-        alignItems: 'center',
+        isolation: 'isolate',
+        width: `${width}px`,
+        minHeight: `${G.SLOT_HEIGHT}px`,
+        alignSelf: 'stretch',
         flexShrink: 0,
-        transition: 'height 0.1s ease, width 0.1s ease',
-        ...style,
-      }}
-    >
-      {/* Top Notch (상단 홈) */}
-      <PuzzleNotch left={tabLeft} borderColor="#94a3b8" bgColor="#1b263b" isConnected={false} />
-
-      {/* Bottom Puzzle Tab (하단 탭) */}
-      <PuzzleTab left={tabLeft} borderColor="#94a3b8" bg="rgba(148, 163, 184, 0.45)" zIndex={65} />
-    </div>
-  );
-};
-
-// 6. Scratch-Style Ghost Method Snap Block (메서드 결합 위치를 미리 보여주는 회색 그림자 블록)
-export const GhostMethodBlock: React.FC<{
-  left: number | string;
-  top: number | string;
-  height?: number | string;
-  width?: number | string;
-  style?: React.CSSProperties;
-}> = ({
-  left,
-  top,
-  height = 34,
-  width = 160,
-  style,
-}) => {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: typeof left === 'number' ? `${left}px` : left,
-        top: typeof top === 'number' ? `${top}px` : top,
-        width: typeof width === 'number' ? `${width}px` : width,
-        height: typeof height === 'number' ? `${height}px` : height,
-        boxSizing: 'border-box',
-        borderRadius: '0 6px 6px 0',
-        background: 'rgba(148, 163, 184, 0.45)', // Scratch neutral slate grey
-        border: '1.5px solid #94a3b8',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-        zIndex: 60,
         pointerEvents: 'none',
-        display: 'flex',
-        alignItems: 'center',
-        ...style,
       }}
     >
-      <HorizontalPuzzleTab borderColor="#94a3b8" bg="rgba(148, 163, 184, 0.45)" />
-      <HorizontalPuzzleNotch borderColor="#94a3b8" bgColor="#1b263b" />
+      <BlockOutline pathRef={pathRef} fill={MARKER_FILL} stroke={MARKER_STROKE} />
     </div>
   );
 };
-
-// 7. Scratch-Style Ghost C-Shape Snap Block (ㄷ자 블록 결합 시 나타나는 회색 그림자 블록)
-export const GhostCShapeBlock: React.FC<{
-  left?: number | string;
-  top?: number | string;
-  width?: number | string;
-  mouthHeight?: number;
-  isNested?: boolean;
-  style?: React.CSSProperties;
-}> = ({
-  left,
-  top,
-  width = 150,
-  mouthHeight = 28,
-  isNested = false,
-  style,
-}) => {
-  const isAbsolute = left !== undefined || top !== undefined;
-  const tabLeft = isNested ? BLOCK_GEOMETRY.TAB_LEFT_INNER : BLOCK_GEOMETRY.TAB_LEFT_ROOT;
-  const spineW = BLOCK_GEOMETRY.SPINE_WIDTH;
-  const closingArmH = BLOCK_GEOMETRY.CLOSING_ARM_HEIGHT;
-  const headerArmH = BLOCK_GEOMETRY.ARM_HEIGHT;
-  const numWidth = typeof width === 'number' ? width : 150;
-  const closingArmW = numWidth;
-
-  return (
-    <div
-      className={isNested ? 'nested-ghost-c-block' : 'canvas-ghost-c-block'}
-      style={{
-        position: isAbsolute ? 'absolute' : 'relative',
-        ...(left !== undefined ? { left: typeof left === 'number' ? `${left}px` : left } : {}),
-        ...(top !== undefined ? { top: typeof top === 'number' ? `${top}px` : top } : {}),
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        width: 'fit-content',
-        zIndex: 60,
-        pointerEvents: 'none',
-        boxSizing: 'border-box',
-        ...(isNested ? { marginTop: '-1px' } : {}),
-        ...style,
-      }}
-    >
-      {/* 1) Top Header Arm (34px) */}
-      <div
-        style={{
-          position: 'relative',
-          width: `${numWidth}px`,
-          height: `${headerArmH}px`,
-          minHeight: `${headerArmH}px`,
-          background: 'rgba(148, 163, 184, 0.45)', // Scratch slate grey
-          border: '1.5px solid #94a3b8',
-          borderBottom: 'none',
-          borderRadius: isNested ? '0 6px 6px 0' : '6px 6px 6px 0',
-          boxSizing: 'border-box',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
-        }}
-      >
-        {/* Top Notch */}
-        <PuzzleNotch left={tabLeft} borderColor="#94a3b8" bgColor="#1b263b" isConnected={false} />
-
-        {/* Junction line between top arm and mouth */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `${spineW}px`,
-            right: 0,
-            bottom: '-1px',
-            height: '1.5px',
-            background: '#94a3b8',
-          }}
-        />
-      </div>
-
-      {/* 2) Middle Mouth Section (Left Spine + Transparent Mouth Opening) */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          position: 'relative',
-          height: `${mouthHeight}px`,
-          minHeight: `${mouthHeight}px`,
-          boxSizing: 'border-box',
-        }}
-      >
-        {/* Left Spine (14px) */}
-        <div
-          style={{
-            width: `${spineW}px`,
-            height: '100%',
-            background: 'rgba(148, 163, 184, 0.45)',
-            borderLeft: isNested ? 'none' : '1.5px solid #94a3b8',
-            borderRight: '1.5px solid #94a3b8',
-            boxSizing: 'border-box',
-            flexShrink: 0,
-          }}
-        />
-
-        {/* Mouth Interior with Ceiling Tab */}
-        <div
-          style={{
-            position: 'relative',
-            width: `${numWidth - spineW}px`,
-            height: '100%',
-            background: 'transparent',
-            boxSizing: 'border-box',
-          }}
-        >
-          {/* Ceiling Tab inside the mouth */}
-          <PuzzleTab isCeiling left={BLOCK_GEOMETRY.TAB_LEFT_INNER} borderColor="#94a3b8" bg="rgba(148, 163, 184, 0.45)" />
-        </div>
-      </div>
-
-      {/* 3) Bottom Closing Arm (16px) */}
-      <div
-        style={{
-          position: 'relative',
-          width: `${closingArmW}px`,
-          height: `${closingArmH}px`,
-          minHeight: `${closingArmH}px`,
-          background: 'rgba(148, 163, 184, 0.45)',
-          border: '1.5px solid #94a3b8',
-          borderTop: 'none',
-          borderRadius: isNested ? '0 6px 6px 0' : '0 6px 6px 6px',
-          boxSizing: 'border-box',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
-        }}
-      >
-        {/* Junction line between mouth and bottom arm */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `${spineW}px`,
-            right: 0,
-            top: '-1px',
-            height: '1.5px',
-            background: '#94a3b8',
-          }}
-        />
-
-        {/* Bottom Tab */}
-        <PuzzleTab left={tabLeft} borderColor="#94a3b8" bg="rgba(148, 163, 184, 0.45)" zIndex={65} />
-      </div>
-    </div>
-  );
-};
-
-
