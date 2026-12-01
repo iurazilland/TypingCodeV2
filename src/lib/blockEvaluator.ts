@@ -635,6 +635,9 @@ export function evaluateBlocksWithTrace(
       }
       if (stdinIdx < stdinLines.length) {
         const lineVal = stdinLines[stdinIdx++];
+        if (promptStr) {
+          stdoutBuffer += `${lineVal}\n`;
+        }
         displayStdoutBuffer += `${lineVal}\n`;
         return lineVal;
       }
