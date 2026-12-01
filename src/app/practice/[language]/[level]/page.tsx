@@ -1990,7 +1990,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       const targets = document.querySelectorAll<HTMLElement>('.capture-blur-target');
       targets.forEach((el) => {
         el.style.transition = blurred ? 'none' : 'filter 0.12s ease';
-        el.style.filter = blurred ? 'blur(5px)' : 'none';
+        el.style.filter = blurred ? 'blur(6px)' : 'none';
       });
     };
 
@@ -8543,7 +8543,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   <span>{isEn ? 'Create Variable' : '변수 생성'}</span>
                 </button>
 
-                {/* List of Created Custom Variables (Assignment + Reference Block Pair) in Toolbox */}
+                {/* List of Created Custom Variables (Assignment Block Only) in Toolbox */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '2px' }}>
                   {customVariables.map((cv) => (
                     <React.Fragment key={cv.id}>
@@ -8561,20 +8561,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         cv.kind,
                         `${cv.name} (${getKindLabel(cv.kind)} 선언/대입) 블록 (드래그하여 배치)`,
                         { varName: cv.name }
-                      )}
-                      {renderToolboxItem(
-                        {
-                          id: `tb-cv-ref-${cv.id}`,
-                          type: 'variable',
-                          varName: cv.name,
-                          isVarRef: true,
-                          content: '',
-                          x: 0,
-                          y: 0,
-                        },
-                        'variable',
-                        `${cv.name} (변수 호출/참조 및 메서드 결합) 블록 (슬롯에 넣거나 우측에 메서드 연결)`,
-                        { varName: cv.name, isVarRef: true }
                       )}
                     </React.Fragment>
                   ))}
