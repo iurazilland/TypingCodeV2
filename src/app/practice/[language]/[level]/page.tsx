@@ -7765,8 +7765,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       <div
                         style={{
                           marginTop,
-                          display: 'grid',
-                          gridTemplateColumns: '1fr 1fr',
+                          display: 'flex',
+                          flexDirection: 'column',
                           gap: '8px',
                         }}
                       >
