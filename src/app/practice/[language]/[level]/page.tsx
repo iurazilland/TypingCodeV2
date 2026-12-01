@@ -1850,7 +1850,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const problemRound = useMemo(() => {
     if (!problemStudio) return null;
     const p = problemStudio.problem;
-    const sample = p.testCases[0];
     const descEn = p.description_en || p.description;
     const inEn = p.inputDesc_en || p.inputDesc;
     const outEn = p.outputDesc_en || p.outputDesc;
@@ -1861,14 +1860,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       kind: 'standard',
       prompt_ko: p.description,
       prompt_en: descEn,
-      hint_ko: `[문제 설명]\n${p.description}\n\n[입력 조건]\n${p.inputDesc}\n\n[출력 조건]\n${p.outputDesc}${sample
-        ? `\n\n[예제 입력 1]\n${sample.input}\n\n[예제 출력 1]\n${sample.output}`
-        : ''
-        }`,
-      hint_en: `[Problem Description]\n${descEn}\n\n[Input Format]\n${inEn}\n\n[Output Format]\n${outEn}${sample
-        ? `\n\n[Sample Input 1]\n${sample.input}\n\n[Sample Output 1]\n${sample.output}`
-        : ''
-        }`,
+      hint_ko: `[문제 설명]\n${p.description}\n\n[입력 조건]\n${p.inputDesc}\n\n[출력 조건]\n${p.outputDesc}`,
+      hint_en: `[Problem Description]\n${descEn}\n\n[Input Format]\n${inEn}\n\n[Output Format]\n${outEn}`,
       targetCode: '',
       templateCode: '',
       expectedOutput: p.testCases[0]?.output || '',
@@ -8848,8 +8841,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>
                       {problemStudio
                         ? isEn
-                          ? 'Details & Sample'
-                          : '상세 · 입출력 예제'
+                          ? 'Problem Details'
+                          : '문제 상세'
                         : isEn
                           ? 'Hint'
                           : '도움말'}
@@ -8898,8 +8891,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           <span>
                             {problemStudio
                               ? isEn
-                                ? 'Problem Details & Sample I/O'
-                                : '문제 상세 조건 및 입출력 예제'
+                                ? 'Problem Details'
+                                : '문제 상세'
                               : isEn
                                 ? 'Hint'
                                 : '도움말'}
@@ -8937,28 +8930,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                                 </span>
                               </div>
                             </div>
-
-                            {problemStudio.problem.testCases[0] && (
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                                <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
-                                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', marginBottom: '4px' }}>
-                                    {isEn ? 'Sample Input 1' : '예제 입력 1'}
-                                  </div>
-                                  <pre style={{ margin: 0, fontFamily: 'var(--font-mono), monospace', fontSize: '0.82rem', color: '#f8fafc', whiteSpace: 'pre-wrap' }}>
-                                    {problemStudio.problem.testCases[0].input}
-                                  </pre>
-                                </div>
-
-                                <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#34d399', marginBottom: '4px' }}>
-                                    {isEn ? 'Sample Output 1' : '예제 출력 1'}
-                                  </div>
-                                  <pre style={{ margin: 0, fontFamily: 'var(--font-mono), monospace', fontSize: '0.82rem', color: '#f8fafc', whiteSpace: 'pre-wrap' }}>
-                                    {problemStudio.problem.testCases[0].output}
-                                  </pre>
-                                </div>
-                              </div>
-                            )}
                           </div>
                         ) : (
                           <div
