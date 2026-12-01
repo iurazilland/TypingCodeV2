@@ -2507,10 +2507,30 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
   const [terminalOutput, setTerminalOutput] = useState<string>('');
+  const [terminalErrorText, setTerminalErrorText] = useState<string>('');
+  const [wrongAnswerModal, setWrongAnswerModal] = useState<{
+    kind: 'output' | 'structure' | 'input' | 'quiz' | 'empty';
+    title: string;
+    message: string;
+    actual?: string;
+    expected?: string;
+  } | null>(null);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isErrorShown, setIsErrorShown] = useState<boolean>(false);
   const [isHeartShaking, setIsHeartShaking] = useState<boolean>(false);
   const [runtimeMemory, setRuntimeMemory] = useState<Record<string, any>>({});
+
+  useEffect(() => {
+    if (!wrongAnswerModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        setWrongAnswerModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [wrongAnswerModal]);
 
   // Stable callback for TypingStage (regular curriculum does NOT measure typing speed/CPM)
   const handleUserCodeChange = useCallback((c: string) => {
@@ -2699,6 +2719,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setUserCode('');
     setSelectedChoiceIndex(null);
     setTerminalOutput('');
+    setTerminalErrorText('');
+    setWrongAnswerModal(null);
     setRuntimeMemory({});
     setHighlightedMemoryKeys(new Set());
     setIsSuccess(false);
@@ -3745,6 +3767,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }
       setIsSuccess(false);
       setIsErrorShown(false);
+      setTerminalErrorText('');
+      setWrongAnswerModal(null);
       const correctIdx = currentQuestion.correctChoiceIndex ?? 0;
       if (selectedChoiceIndex === correctIdx) {
         const quizStdin = currentQuestion.testCases?.[0]?.input ?? '';
@@ -3754,18 +3778,23 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         setTerminalOutput(out);
         markStepSolved(stepIdxAtRun);
       } else {
-        setTerminalOutput(
-          isEn
-            ? '❌ Incorrect choice. Trace the code carefully and try again!'
-            : '❌ 선택한 결과가 실제 실행 출력과 다릅니다. 코드를 차근차근 계산해보세요!'
-        );
+        setTerminalOutput('');
         setIsErrorShown(true);
+        setWrongAnswerModal({
+          kind: 'quiz',
+          title: isEn ? 'Incorrect Choice' : '오답입니다',
+          message: isEn
+            ? 'Your selected choice does not match the actual output. Trace the code step by step and try again!'
+            : '선택한 결과가 실제 실행 출력과 다릅니다. 코드를 차근차근 계산해보세요!',
+        });
         penalizeHeartOnError();
       }
       return;
     }
 
     const codeToRun = getAssembledCode().trim();
+    setTerminalErrorText('');
+    setWrongAnswerModal(null);
     if (!codeToRun) {
       lastExecutedCodeRef.current = '';
       setTerminalOutput('');
@@ -3774,6 +3803,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       setIsSuccess(false);
       if (!problemStudio) {
         setIsErrorShown(true);
+        setWrongAnswerModal({
+          kind: 'empty',
+          title: isEn ? 'No Code to Run' : '코드가 비어 있습니다',
+          message: isEn
+            ? 'Write your code or assemble the blocks first, then click Run.'
+            : '실행할 코드를 작성하거나 블록을 조립한 뒤 실행해주세요.',
+        });
       }
       return;
     }
@@ -3782,6 +3818,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     // Always clear terminal, memory, and success/error state cleanly before new execution
     setTerminalOutput('');
+    setTerminalErrorText('');
+    setWrongAnswerModal(null);
     setRuntimeMemory({});
     setHighlightedMemoryKeys(new Set());
     setIsSuccess(false);
@@ -3801,9 +3839,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         if (debugAbortRef.current) return;
         const out = (res.stdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
         const err = (res.stderr || '').trim();
-        setTerminalOutput(err ? (out ? `${out}\n${err}` : err) : out);
+        setTerminalOutput(out);
+        setTerminalErrorText(err);
       } catch (err: any) {
-        setTerminalOutput(err?.message || (isEn ? 'Execution error.' : '실행 중 오류가 발생했습니다.'));
+        setTerminalOutput('');
+        setTerminalErrorText(err?.message || (isEn ? 'Execution error.' : '실행 중 오류가 발생했습니다.'));
       } finally {
         setIsExecuting(false);
       }
@@ -3816,6 +3856,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       try {
         let actualOut = '';
         let displayOut = '';
+        let errOut = '';
         let isErr = false;
         let evalScope: Record<string, any> | undefined = undefined;
         let cachedOrderedBlocks: CanvasBlock[] | undefined = undefined;
@@ -3850,7 +3891,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               isErr = true;
               const preOut = (evalRes.displayStdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
               actualOut = evalRes.stderr.trim();
-              displayOut = preOut ? `${preOut}\n${actualOut}` : actualOut;
+              displayOut = preOut;
+              errOut = actualOut;
             }
             break;
           }
@@ -3866,8 +3908,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               displayOut = actualOut;
               if (res.stderr) {
                 isErr = true;
-                actualOut = res.stderr.trim();
-                displayOut = actualOut;
+                errOut = res.stderr.trim();
+                actualOut = errOut;
               }
               break;
             }
@@ -3893,7 +3935,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               isErr = true;
               const preOut = (localRes.displayStdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
               actualOut = localRes.stderr.trim();
-              displayOut = preOut ? `${preOut}\n${actualOut}` : actualOut;
+              displayOut = preOut;
+              errOut = actualOut;
             }
             break;
           }
@@ -3903,8 +3946,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           displayOut = actualOut;
           if (res.stderr) {
             isErr = true;
-            actualOut = res.stderr.trim();
-            displayOut = actualOut;
+            errOut = res.stderr.trim();
+            actualOut = errOut;
           }
         }
 
@@ -3912,6 +3955,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
         lastExecutedCodeRef.current = codeToRun;
         setTerminalOutput(displayOut);
+        setTerminalErrorText(errOut);
 
         // Problem Studio: [Run] only executes code without judging pass/fail; [Submit] judges all test cases
         if (problemStudio) {
@@ -3937,22 +3981,18 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         if (!passed && !isErr && usedDifferentInput) {
           const guidedIn = primaryStdin.replace(/\n/g, ' ↵ ');
           const typedIn = providedLines.join(' ↵ ') || (isEn ? '(empty)' : '(빈 값)');
-          const inputGuideMsg = isEn
-            ? `\n\n💡 Please enter the input example (${guidedIn}) in the terminal to pass this step. (You entered: ${typedIn})`
-            : `\n\n💡 문제를 통과하려면 터미널의 입력 예제(${guidedIn})와 동일하게 입력해주세요. (현재 입력한 값: ${typedIn})`;
-          setTerminalOutput((displayOut || '') + inputGuideMsg);
+          setWrongAnswerModal({
+            kind: 'input',
+            title: isEn ? 'Check Input Example' : '입력 예제를 확인해주세요',
+            message: isEn
+              ? 'To pass this step, enter the exact Input Example shown at the top-right of the terminal.'
+              : '문제를 통과하려면 터미널 우측 상단의 입력 예제와 동일하게 입력해주세요.',
+            actual: typedIn,
+            expected: guidedIn,
+          });
           setIsSuccess(false);
           setIsErrorShown(true);
           return;
-        } else if (!passed && !isErr && expectedOut && actualOut.trim() === expectedOut) {
-          const structMsg = problemStudio
-            ? isEn
-              ? '\n\n⚠️ Sample output matched, but a hidden judge test case failed. Check edge cases and input constraints!'
-              : '\n\n⚠️ 예제 출력은 일치하지만 다른 채점 테스트케이스(경계값/히든 케이스)에서 오답이 발생했습니다. 모든 입력 조건에서 동작하도록 로직을 확인해주세요.'
-            : isEn
-              ? '\n\n⚠️ Output matches, but required variables, operators, or syntax from the prompt were not used.'
-              : '\n\n⚠️ 출력 결과는 같지만 문제에서 요구한 변수·연산자·문법을 사용하지 않았습니다. 지시문을 확인해주세요.';
-          setTerminalOutput((displayOut || '') + structMsg);
         }
 
         if (passed) {
@@ -3961,10 +4001,32 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         } else {
           setIsSuccess(false);
           setIsErrorShown(true);
+          if (!isErr) {
+            if (expectedOut && actualOut.trim() === expectedOut) {
+              setWrongAnswerModal({
+                kind: 'structure',
+                title: isEn ? 'Check Required Syntax' : '요구한 문법을 확인해주세요',
+                message: isEn
+                  ? 'Your output matches, but required variables, operators, or syntax from the prompt were not used.'
+                  : '출력 결과는 같지만 문제에서 요구한 변수·연산자·문법을 사용하지 않았습니다. 지시문을 확인해주세요.',
+              });
+            } else {
+              setWrongAnswerModal({
+                kind: 'output',
+                title: isEn ? 'Incorrect Output' : '오답입니다',
+                message: isEn
+                  ? 'Your output does not match the expected output. Compare the values below and try again.'
+                  : '실행 결과가 출력 예제와 다릅니다. 아래 결과를 비교한 뒤 다시 시도해보세요.',
+                actual: actualOut.trim() || (isEn ? '(no output)' : '(출력 없음)'),
+                expected: expectedOut || undefined,
+              });
+            }
+          }
           penalizeHeartOnError();
         }
       } catch (err: any) {
-        setTerminalOutput(err?.message || '실행 중 오류가 발생했습니다.');
+        setTerminalOutput('');
+        setTerminalErrorText(err?.message || '실행 중 오류가 발생했습니다.');
         setIsSuccess(false);
         if (!problemStudio) {
           setIsErrorShown(true);
@@ -3986,6 +4048,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       try {
         let actualOut = '';
         let displayOut = '';
+        let errOut = '';
         let isErr = false;
         let finalDebugScope: Record<string, any> | undefined = undefined;
         let cachedOrderedBlocks: CanvasBlock[] | undefined = undefined;
@@ -4022,8 +4085,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               if (step.stderr) {
                 isErr = true;
                 actualOut = step.stderr.trim();
-                displayOut = step.stderr.trim();
+                displayOut = (step.displayStdout ?? step.stdout ?? '').replace(/^\r?\n+|\r?\n+$/g, '');
+                errOut = actualOut;
                 setTerminalOutput(displayOut);
+                setTerminalErrorText(errOut);
                 break;
               }
               await sleepInterruptible(600);
@@ -4047,8 +4112,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               isErr = true;
               const preOut = (trace.displayStdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
               actualOut = trace.stderr.trim();
-              displayOut = preOut ? `${preOut}\n${actualOut}` : actualOut;
+              displayOut = preOut;
+              errOut = actualOut;
               setTerminalOutput(displayOut);
+              setTerminalErrorText(errOut);
             } else {
               actualOut = (trace.stdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
               displayOut = (trace.displayStdout ?? trace.stdout ?? '').replace(/^\r?\n+|\r?\n+$/g, '');
@@ -4079,8 +4146,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               if (step.stderr) {
                 isErr = true;
                 actualOut = step.stderr.trim();
-                displayOut = step.stderr.trim();
+                displayOut = (step.displayStdout ?? step.stdout ?? '').replace(/^\r?\n+|\r?\n+$/g, '');
+                errOut = actualOut;
                 setTerminalOutput(displayOut);
+                setTerminalErrorText(errOut);
                 break;
               }
               await sleepInterruptible(600);
@@ -4104,8 +4173,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               isErr = true;
               const preOut = (trace.displayStdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
               actualOut = trace.stderr.trim();
-              displayOut = preOut ? `${preOut}\n${actualOut}` : actualOut;
+              displayOut = preOut;
+              errOut = actualOut;
               setTerminalOutput(displayOut);
+              setTerminalErrorText(errOut);
             } else {
               actualOut = (trace.stdout || '').replace(/^\r?\n+|\r?\n+$/g, '');
               displayOut = (trace.displayStdout ?? trace.stdout ?? '').replace(/^\r?\n+|\r?\n+$/g, '');
@@ -4151,18 +4222,18 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             if (!passed && !isErr && usedDifferentInput) {
               const guidedIn = primaryStdin.replace(/\n/g, ' ↵ ');
               const typedIn = providedLines.join(' ↵ ') || (isEn ? '(empty)' : '(빈 값)');
-              const inputGuideMsg = isEn
-                ? `\n\n💡 Please enter the input example (${guidedIn}) in the terminal to pass this step. (You entered: ${typedIn})`
-                : `\n\n💡 문제를 통과하려면 터미널의 입력 예제(${guidedIn})와 동일하게 입력해주세요. (현재 입력한 값: ${typedIn})`;
-              setTerminalOutput((displayOut || '') + inputGuideMsg);
+              setWrongAnswerModal({
+                kind: 'input',
+                title: isEn ? 'Check Input Example' : '입력 예제를 확인해주세요',
+                message: isEn
+                  ? 'To pass this step, enter the exact Input Example shown at the top-right of the terminal.'
+                  : '문제를 통과하려면 터미널 우측 상단의 입력 예제와 동일하게 입력해주세요.',
+                actual: typedIn,
+                expected: guidedIn,
+              });
               setIsSuccess(false);
               setIsErrorShown(true);
               return;
-            } else if (!passed && !isErr && expectedOut && actualOut.trim() === expectedOut) {
-              const structMsg = isEn
-                ? '\n\n⚠️ Output matches, but required variables, operators, or syntax from the prompt were not used.'
-                : '\n\n⚠️ 출력 결과는 같지만 문제에서 요구한 변수·연산자·문법을 사용하지 않았습니다. 지시문을 확인해주세요.';
-              setTerminalOutput((displayOut || '') + structMsg);
             }
 
             if (passed) {
@@ -4171,13 +4242,35 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             } else {
               setIsSuccess(false);
               setIsErrorShown(true);
+              if (!isErr) {
+                if (expectedOut && actualOut.trim() === expectedOut) {
+                  setWrongAnswerModal({
+                    kind: 'structure',
+                    title: isEn ? 'Check Required Syntax' : '요구한 문법을 확인해주세요',
+                    message: isEn
+                      ? 'Your output matches, but required variables, operators, or syntax from the prompt were not used.'
+                      : '출력 결과는 같지만 문제에서 요구한 변수·연산자·문법을 사용하지 않았습니다. 지시문을 확인해주세요.',
+                  });
+                } else {
+                  setWrongAnswerModal({
+                    kind: 'output',
+                    title: isEn ? 'Incorrect Output' : '오답입니다',
+                    message: isEn
+                      ? 'Your output does not match the expected output. Compare the values below and try again.'
+                      : '실행 결과가 출력 예제와 다릅니다. 아래 결과를 비교한 뒤 다시 시도해보세요.',
+                    actual: actualOut.trim() || (isEn ? '(no output)' : '(출력 없음)'),
+                    expected: expectedOut || undefined,
+                  });
+                }
+              }
               penalizeHeartOnError();
             }
           }
         }
       } catch (err: any) {
         if (!debugAbortRef.current) {
-          setTerminalOutput(err?.message || '디버깅 실행 중 오류가 발생했습니다.');
+          setTerminalOutput('');
+          setTerminalErrorText(err?.message || '디버깅 실행 중 오류가 발생했습니다.');
           setIsSuccess(false);
           if (!problemStudio) {
             setIsErrorShown(true);
@@ -4200,6 +4293,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     cancelPendingTerminalInput();
 
     const codeToRun = getAssembledCode().trim();
+    setTerminalErrorText('');
+    setWrongAnswerModal(null);
     if (!codeToRun) {
       setTerminalOutput(
         isEn
@@ -4459,6 +4554,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setUserCode('');
     setSelectedChoiceIndex(null);
     setTerminalOutput('');
+    setTerminalErrorText('');
+    setWrongAnswerModal(null);
     setIsSuccess(false);
     setIsErrorShown(false);
     setIsHeartShaking(false);
@@ -6112,7 +6209,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       ? 'python -m pdb main.py'
                       : 'python main.py'}
                 </span>
-                {isSuccess && (
+                {isSuccess && (!hasInputExample || showVerdictBadge) && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -6134,7 +6231,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>{isEn ? 'Passed' : '정답'}</span>
                   </span>
                 )}
-                {isErrorShown && (
+                {isErrorShown && (!hasInputExample || showVerdictBadge) && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -6156,13 +6253,46 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>{isEn ? 'Failed' : '오답'}</span>
                   </span>
                 )}
+                {!problemStudio && hasInputExample && !showVerdictBadge && (
+                  <span
+                    style={{
+                      marginLeft: 'auto',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      fontSize: '0.9rem',
+                      fontWeight: 800,
+                      color: '#38bdf8',
+                      background: 'rgba(56, 189, 248, 0.2)',
+                      padding: '4px 12px',
+                      borderRadius: '6px',
+                      border: '1.5px solid rgba(56, 189, 248, 0.55)',
+                      boxShadow: '0 0 14px rgba(56, 189, 248, 0.28)',
+                    }}
+                  >
+                    <span>{isEn ? 'Input Example:' : '입력 예제:'}</span>
+                    <span
+                      style={{
+                        color: '#ffffff',
+                        fontSize: '0.96rem',
+                        fontWeight: 900,
+                        background: 'rgba(15, 23, 42, 0.65)',
+                        padding: '1px 8px',
+                        borderRadius: '4px',
+                        border: '1px solid rgba(56, 189, 248, 0.35)',
+                      }}
+                    >
+                      {(currentQuestion.testCases?.[0]?.input || '').replace(/\r?\n/g, ' ↵ ')}
+                    </span>
+                  </span>
+                )}
               </div>
 
               {(() => {
                 const isPredictQuiz =
                   currentQuestion.type === 'quiz' ||
                   currentQuestion.kind === 'predict_output';
-                const sampleInputPreview = !isPredictQuiz
+                const sampleInputPreview = !isPredictQuiz && problemStudio
                   ? currentQuestion.testCases?.[0]?.input ?? ''
                   : '';
                 const expectedPreview = !isPredictQuiz
@@ -6172,7 +6302,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
                 const renderSampleIoBox = (marginTop: string = '10px') => {
                   if (!hasSampleIo) return null;
-                  if (sampleInputPreview) {
+                  if (problemStudio && sampleInputPreview) {
                     return (
                       <div
                         style={{
@@ -6300,26 +6430,44 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 };
 
                 if (!isWaitingForInput) {
-                  if (!terminalOutput) {
+                  if (!terminalOutput && !terminalErrorText) {
                     return renderSampleIoBox('10px');
                   }
 
                   return (
                     <div style={{ margin: '8px 0 0 0' }}>
-                      <pre
-                        style={{
-                          margin: 0,
-                          padding: 0,
-                          fontFamily: 'inherit',
-                          fontSize: '0.88rem',
-                          color: '#f8fafc',
-                          whiteSpace: 'pre-wrap',
-                          wordBreak: 'break-word',
-                          lineHeight: 1.6,
-                        }}
-                      >
-                        {terminalOutput}
-                      </pre>
+                      {terminalOutput && (
+                        <pre
+                          style={{
+                            margin: 0,
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '0.88rem',
+                            color: '#f8fafc',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          {terminalOutput}
+                        </pre>
+                      )}
+                      {terminalErrorText && (
+                        <pre
+                          style={{
+                            margin: terminalOutput ? '6px 0 0 0' : 0,
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '0.88rem',
+                            color: '#f87171',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          {terminalErrorText}
+                        </pre>
+                      )}
                       {isErrorShown && renderSampleIoBox('10px')}
                     </div>
                   );
@@ -8537,6 +8685,185 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             sectionInfo={pendingSectionSurvey}
             onClose={() => setPendingSectionSurvey(null)}
           />
+        )
+      }
+
+      {/* ====================================================================
+          6.5. LEARNING MODE WRONG ANSWER MODAL (Syntax/runtime errors stay in terminal)
+          ==================================================================== */}
+      {
+        !problemStudio && wrongAnswerModal && !isGameOver && (
+          <div
+            onClick={() => setWrongAnswerModal(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9500,
+              background: 'rgba(2, 6, 23, 0.72)',
+              backdropFilter: 'blur(6px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: '460px',
+                width: '100%',
+                background: '#131e33',
+                border:
+                  wrongAnswerModal.kind === 'input' || wrongAnswerModal.kind === 'structure'
+                    ? '1.5px solid rgba(251, 191, 36, 0.5)'
+                    : '1.5px solid rgba(239, 68, 68, 0.5)',
+                borderRadius: '20px',
+                padding: '26px 24px 22px',
+                boxShadow:
+                  wrongAnswerModal.kind === 'input' || wrongAnswerModal.kind === 'structure'
+                    ? '0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(251, 191, 36, 0.18)'
+                    : '0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(239, 68, 68, 0.22)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    minWidth: '40px',
+                    borderRadius: '12px',
+                    background:
+                      wrongAnswerModal.kind === 'input' || wrongAnswerModal.kind === 'structure'
+                        ? 'rgba(251, 191, 36, 0.16)'
+                        : 'rgba(239, 68, 68, 0.16)',
+                    border:
+                      wrongAnswerModal.kind === 'input' || wrongAnswerModal.kind === 'structure'
+                        ? '1px solid rgba(251, 191, 36, 0.45)'
+                        : '1px solid rgba(239, 68, 68, 0.45)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <AlertCircle
+                    size={22}
+                    color={
+                      wrongAnswerModal.kind === 'input' || wrongAnswerModal.kind === 'structure'
+                        ? '#fbbf24'
+                        : '#f87171'
+                    }
+                  />
+                </div>
+                <div style={{ fontSize: '1.06rem', fontWeight: 900, color: '#f8fafc' }}>
+                  {wrongAnswerModal.title}
+                </div>
+              </div>
+
+              <p
+                style={{
+                  margin: '0 0 14px 0',
+                  fontSize: '0.88rem',
+                  color: '#cbd5e1',
+                  lineHeight: 1.6,
+                }}
+              >
+                {wrongAnswerModal.message}
+              </p>
+
+              {(wrongAnswerModal.actual !== undefined || wrongAnswerModal.expected !== undefined) && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px' }}>
+                  {wrongAnswerModal.actual !== undefined && (
+                    <div
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: '10px',
+                        background: 'rgba(15, 23, 42, 0.72)',
+                        border: '1px solid rgba(248, 113, 113, 0.3)',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#f87171', marginBottom: '4px' }}>
+                        {wrongAnswerModal.kind === 'input'
+                          ? isEn
+                            ? 'Your Input'
+                            : '입력한 값'
+                          : isEn
+                            ? 'Your Output'
+                            : '내 출력'}
+                      </div>
+                      <pre
+                        style={{
+                          margin: 0,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.84rem',
+                          color: '#f8fafc',
+                          whiteSpace: 'pre-wrap',
+                          wordBreak: 'break-word',
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {wrongAnswerModal.actual}
+                      </pre>
+                    </div>
+                  )}
+                  {wrongAnswerModal.expected !== undefined && (
+                    <div
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: '10px',
+                        background: 'rgba(15, 23, 42, 0.72)',
+                        border: '1px solid rgba(56, 189, 248, 0.35)',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#38bdf8', marginBottom: '4px' }}>
+                        {wrongAnswerModal.kind === 'input'
+                          ? isEn
+                            ? 'Input Example'
+                            : '입력 예제'
+                          : isEn
+                            ? 'Expected Output'
+                            : '기대 출력'}
+                      </div>
+                      <pre
+                        style={{
+                          margin: 0,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.84rem',
+                          color: '#e2e8f0',
+                          whiteSpace: 'pre-wrap',
+                          wordBreak: 'break-word',
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {wrongAnswerModal.expected}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setWrongAnswerModal(null)}
+                style={{
+                  width: '100%',
+                  padding: '10px 16px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background:
+                    wrongAnswerModal.kind === 'input' || wrongAnswerModal.kind === 'structure'
+                      ? 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)'
+                      : 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)',
+                  color: '#ffffff',
+                  fontSize: '0.88rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)',
+                }}
+              >
+                {isEn ? 'Try Again' : '다시 시도하기'}
+              </button>
+            </div>
+          </div>
         )
       }
 
