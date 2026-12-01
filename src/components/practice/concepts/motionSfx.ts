@@ -11,9 +11,9 @@ export interface MotionSfxPlayer {
   dispose: () => void;
 }
 
-export function createMotionSfx(): MotionSfxPlayer {
+export function createMotionSfx(defaultEnabled = true): MotionSfxPlayer {
   let ctx: AudioContext | null = null;
-  let enabled = false;
+  let enabled = defaultEnabled;
 
   const ensure = (): AudioContext | null => {
     if (typeof window === 'undefined') return null;

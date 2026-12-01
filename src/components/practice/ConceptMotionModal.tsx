@@ -25,9 +25,10 @@ export function ConceptMotionModal({
   isEn,
   onClose,
 }: ConceptMotionModalProps) {
-  const sfx = useMemo(() => createMotionSfx(), []);
+  const sfx = useMemo(() => createMotionSfx(true), []);
   const [playing, setPlaying] = useState(true);
-  const [sfxEnabled, setSfxEnabled] = useState(false);
+  const [isFinished, setIsFinished] = useState(false);
+  const [sfxEnabled, setSfxEnabled] = useState(true);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [sceneCycleKey, setSceneCycleKey] = useState(0);
   const [sceneMeta, setSceneMeta] = useState<ConceptSceneState>({ bgColor: '#FFF7E0' });
@@ -39,11 +40,12 @@ export function ConceptMotionModal({
 
   const elapsedRef = useRef(0);
   const playingRef = useRef(true);
+  const finishedRef = useRef(false);
   const lastTsRef = useRef(0);
   const prevSceneIdxRef = useRef(-1);
 
   const durations = useMemo(
-    () => concept?.sceneDurations ?? ([2000, 2800, 3000, 3600] as [number, number, number, number]),
+    () => concept?.sceneDurations ?? ([2000, 3600, 3600, 4000] as [number, number, number, number]),
     [concept]
   );
   const totalMs = durations[0] + durations[1] + durations[2] + durations[3];
@@ -67,19 +69,35 @@ export function ConceptMotionModal({
     };
   }, [sfx]);
 
+  // Unlock AudioContext on first user gesture if browser suspended autoplay
+  useEffect(() => {
+    if (!isOpen || !sfxEnabled) return;
+    const resumeIfEnabled = () => {
+      if (sfx.isEnabled()) sfx.unlock();
+    };
+    window.addEventListener('pointerdown', resumeIfEnabled, { passive: true });
+    window.addEventListener('keydown', resumeIfEnabled, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', resumeIfEnabled);
+      window.removeEventListener('keydown', resumeIfEnabled);
+    };
+  }, [isOpen, sfxEnabled, sfx]);
+
   // Reset timeline whenever modal opens
   useEffect(() => {
     if (!isOpen || !concept) return;
     elapsedRef.current = 0;
     playingRef.current = true;
+    finishedRef.current = false;
     prevSceneIdxRef.current = 0;
     setElapsedMs(0);
     setPlaying(true);
+    setIsFinished(false);
     setSceneCycleKey((k) => k + 1);
     setSceneMeta({ bgColor: '#FFF7E0' });
   }, [isOpen, concept]);
 
-  // 60fps requestAnimationFrame timeline loop
+  // 60fps requestAnimationFrame timeline loop (single playthrough, stops at end & reveals Practice CTA)
   useEffect(() => {
     if (!isOpen || !concept) return;
     let rafId = 0;
@@ -89,27 +107,33 @@ export function ConceptMotionModal({
       const dt = Math.min(60, now - lastTsRef.current);
       lastTsRef.current = now;
 
-      if (playingRef.current) {
-        const next = (elapsedRef.current + dt) % totalMs;
-        const wrapped = next < elapsedRef.current;
-        elapsedRef.current = next;
-        const nextIdx = getSceneIndex(next);
-        if (wrapped || nextIdx !== prevSceneIdxRef.current) {
-          prevSceneIdxRef.current = nextIdx;
-          if (wrapped) {
-            setSceneCycleKey((k) => k + 1);
+      if (playingRef.current && !finishedRef.current) {
+        const next = elapsedRef.current + dt;
+        if (next >= totalMs) {
+          elapsedRef.current = totalMs;
+          playingRef.current = false;
+          finishedRef.current = true;
+          setElapsedMs(totalMs);
+          setPlaying(false);
+          setIsFinished(true);
+          sfx.ding([523, 659, 784, 1046]);
+        } else {
+          elapsedRef.current = next;
+          const nextIdx = getSceneIndex(next);
+          if (nextIdx !== prevSceneIdxRef.current) {
+            prevSceneIdxRef.current = nextIdx;
           }
+          setElapsedMs(next);
         }
-        setElapsedMs(next);
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isOpen, concept, totalMs, getSceneIndex]);
+  }, [isOpen, concept, totalMs, getSceneIndex, sfx]);
 
-  // Keyboard shortcuts while modal is open (Escape to close, Space to toggle play)
+  // Keyboard shortcuts while modal is open (Escape to close, Space to toggle play/replay)
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -120,8 +144,19 @@ export function ConceptMotionModal({
       } else if (e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        playingRef.current = !playingRef.current;
-        setPlaying(playingRef.current);
+        if (finishedRef.current) {
+          elapsedRef.current = 0;
+          prevSceneIdxRef.current = 0;
+          finishedRef.current = false;
+          playingRef.current = true;
+          setIsFinished(false);
+          setPlaying(true);
+          setElapsedMs(0);
+          setSceneCycleKey((k) => k + 1);
+        } else {
+          playingRef.current = !playingRef.current;
+          setPlaying(playingRef.current);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
@@ -142,6 +177,10 @@ export function ConceptMotionModal({
   const sceneIndex = getSceneIndex(elapsedMs);
 
   const handleTogglePlay = () => {
+    if (finishedRef.current) {
+      handleReplay();
+      return;
+    }
     playingRef.current = !playingRef.current;
     setPlaying(playingRef.current);
     lastTsRef.current = performance.now();
@@ -150,7 +189,9 @@ export function ConceptMotionModal({
   const handleReplay = () => {
     elapsedRef.current = 0;
     prevSceneIdxRef.current = 0;
+    finishedRef.current = false;
     playingRef.current = true;
+    setIsFinished(false);
     setPlaying(true);
     setElapsedMs(0);
     setSceneCycleKey((k) => k + 1);
@@ -161,6 +202,10 @@ export function ConceptMotionModal({
     for (let i = 0; i < idx; i++) start += durations[i];
     elapsedRef.current = start + 15;
     prevSceneIdxRef.current = idx;
+    finishedRef.current = false;
+    playingRef.current = true;
+    setIsFinished(false);
+    setPlaying(true);
     setElapsedMs(elapsedRef.current);
     setSceneCycleKey((k) => k + 1);
   };
@@ -174,11 +219,7 @@ export function ConceptMotionModal({
 
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    if (!sfxEnabled) {
-      setSfxEnabled(true);
-      sfx.unlock();
-      sfx.ding([659, 880]);
-    }
+    if (sfxEnabled) sfx.unlock();
   };
 
   return (
@@ -557,27 +598,50 @@ export function ConceptMotionModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 16px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #0d9488 0%, #0284c7 100%)',
-              border: 'none',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(13, 148, 136, 0.35)',
-            }}
-          >
-            <span>{isEn ? 'Start Practice' : '바로 연습 시작'}</span>
-            <ArrowRight size={14} />
-          </button>
+          {isFinished ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="cm-cta-enter"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '9px 20px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #10b981 0%, #0d9488 52%, #0284c7 100%)',
+                border: '1.5px solid rgba(167, 243, 208, 0.75)',
+                color: '#ffffff',
+                fontSize: '0.88rem',
+                fontWeight: 900,
+                letterSpacing: '-0.01em',
+                cursor: 'pointer',
+              }}
+            >
+              <span>{isEn ? 'Start Practice' : '연습하기'}</span>
+              <ArrowRight size={16} className="cm-arrow-nudge" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '7px 12px',
+                borderRadius: '9px',
+                background: 'transparent',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                color: '#94a3b8',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <span>{isEn ? 'Skip' : '건너뛰기'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

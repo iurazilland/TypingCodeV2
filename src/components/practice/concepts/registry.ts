@@ -26,8 +26,8 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     titleKo: 'print() 출력',
     titleEn: 'print() Output',
     badge: 'print()',
-    // 2.0s title + 2.8s alone(?) + 3.0s wrap print(✓) + 3.6s text & number(★) = 11.4s
-    sceneDurations: [2000, 2800, 3000, 3600],
+    // 2.0s title + 3.6s alone(?) + 3.6s wrap print(✓) + 4.0s text & number(★) = 13.2s
+    sceneDurations: [2000, 3600, 3600, 4000],
   },
 };
 
