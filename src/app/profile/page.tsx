@@ -26,6 +26,7 @@ import {
   encodeAvatarPresetWithBadge,
 } from '@/lib/avatarPresets';
 import UserAvatar from '@/components/UserAvatar';
+import SubscriptionCard from '@/components/profile/SubscriptionCard';
 import {
   deleteUploadedAvatar,
   uploadCompressedAvatar,
@@ -1284,6 +1285,9 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
+
+      {/* Subscription & Plan Status */}
+      <SubscriptionCard isKo={isKo} />
 
       {/* Achievement Badges Grid (업적 = 뱃지) */}
       <div

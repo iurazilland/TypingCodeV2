@@ -9,6 +9,7 @@ import {
   CheckSquare,
   ChevronDown,
   Code2,
+  CreditCard,
   Flame,
   GraduationCap,
   Keyboard,
@@ -122,6 +123,12 @@ export default function Navbar() {
       href: '/ranking',
       icon: Trophy,
       isActive: pathname.startsWith('/ranking'),
+    },
+    {
+      label: language === 'ko' ? '요금제' : 'Pricing',
+      href: '/pricing',
+      icon: CreditCard,
+      isActive: pathname.startsWith('/pricing'),
     },
   ];
 

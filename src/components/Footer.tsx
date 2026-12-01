@@ -76,6 +76,7 @@ export default function Footer() {
             { href: '/problems', ko: '문제풀이', en: 'Problems' },
             { href: '/compiler', ko: '컴파일러', en: 'Compiler' },
             { href: '/ranking', ko: '리더보드', en: 'Leaderboard' },
+            { href: '/pricing', ko: '요금제', en: 'Pricing' },
           ].map((item, idx) => (
             <Link
               key={idx}
@@ -97,6 +98,38 @@ export default function Footer() {
 
         <div style={{ fontSize: '0.8rem', color: copyrightColor }}>
           &copy; 2026 TypingCode
+        </div>
+      </div>
+
+      {/* Legal & Merchant Info Row (PG Review Ready) */}
+      <div style={{
+        maxWidth: '1240px',
+        margin: '16px auto 0',
+        paddingTop: '14px',
+        borderTop: '1px solid rgba(148, 163, 184, 0.3)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '10px',
+        fontSize: '0.76rem',
+        color: '#64748b',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <Link href="/terms" style={{ color: '#475569', textDecoration: 'none', fontWeight: 700 }}>
+            {isEn ? 'Terms of Service' : '이용약관'}
+          </Link>
+          <Link href="/privacy" style={{ color: '#475569', textDecoration: 'none', fontWeight: 700 }}>
+            {isEn ? 'Privacy Policy' : '개인정보처리방침'}
+          </Link>
+          <Link href="/refund" style={{ color: '#475569', textDecoration: 'none', fontWeight: 700 }}>
+            {isEn ? 'Refund Policy' : '결제·환불정책'}
+          </Link>
+        </div>
+        <div>
+          {isEn
+            ? 'TypingCode · Contact: support@typingcode.kr'
+            : '상호명: TypingCode | 문의: support@typingcode.kr (PG 심사 전 사업자정보 입력 예정)'}
         </div>
       </div>
     </footer>

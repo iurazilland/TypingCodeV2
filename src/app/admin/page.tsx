@@ -34,6 +34,7 @@ import {
 } from '@/lib/progressSync';
 import UserAvatar from '@/components/UserAvatar';
 import AdminContentEditor from '@/components/admin/AdminContentEditor';
+import AdminBillingPanel from '@/components/admin/AdminBillingPanel';
 import type {
   ClassroomRow,
   OrganizationRow,
@@ -64,7 +65,7 @@ export default function AdminConsolePage() {
 
   const isAdmin = useMemo(() => isAdminUser(profile, user), [profile, user]);
 
-  const [activeTab, setActiveTab] = useState<'users' | 'orgs' | 'curriculum' | 'problems'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'orgs' | 'billing' | 'curriculum' | 'problems'>('users');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
   const [classrooms, setClassrooms] = useState<ClassroomRow[]>([]);
@@ -76,10 +77,10 @@ export default function AdminConsolePage() {
   const [levelInputs, setLevelInputs] = useState<Record<string, number>>({});
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
 
-  // Organization creation state
+  // Organization creation state (B2B base 20 seats)
   const [orgName, setOrgName] = useState<string>('');
   const [orgType, setOrgType] = useState<OrganizationType>('school');
-  const [orgSeats, setOrgSeats] = useState<number>(30);
+  const [orgSeats, setOrgSeats] = useState<number>(20);
   const [isCreatingOrg, setIsCreatingOrg] = useState<boolean>(false);
 
   const [banner, setBanner] = useState<{
@@ -749,6 +750,26 @@ export default function AdminConsolePage() {
 
           <button
             type="button"
+            onClick={() => setActiveTab('billing')}
+            style={{
+              padding: '10px 18px',
+              borderRadius: '12px',
+              border:
+                activeTab === 'billing'
+                  ? '1.5px solid #0891b2'
+                  : '1.5px solid #cbd5e1',
+              background: activeTab === 'billing' ? '#0891b2' : '#ffffff',
+              color: activeTab === 'billing' ? '#ffffff' : '#334155',
+              fontSize: '0.88rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            💳 결제 · 구독 · B2B 정책
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('curriculum')}
             style={{
               padding: '10px 18px',
@@ -788,7 +809,13 @@ export default function AdminConsolePage() {
           </button>
         </div>
 
-        {activeTab === 'curriculum' ? (
+        {activeTab === 'billing' ? (
+          <AdminBillingPanel
+            users={users}
+            organizations={organizations}
+            onRefreshParent={() => void loadAllAdminData()}
+          />
+        ) : activeTab === 'curriculum' ? (
           <AdminContentEditor mode="curriculum" />
         ) : activeTab === 'problems' ? (
           <AdminContentEditor mode="problems" />
