@@ -1003,40 +1003,81 @@ export default function HomePage() {
                   <span>{isEn ? 'Most Recommended First Track' : '가장 추천하는 첫 코딩 코스'}</span>
                 </div>
 
-                {/* Big Python Start Button */}
-                <Link
-                  href="/practice/python/1"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '14px',
-                    padding: '20px 42px',
-                    fontSize: '1.18rem',
-                    fontWeight: 800,
-                    borderRadius: '22px',
-                    background: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 50%, #2563eb 100%)',
-                    color: '#ffffff',
-                    boxShadow: '0 16px 38px -4px rgba(6, 182, 212, 0.55), 0 0 24px rgba(14, 165, 233, 0.35)',
-                    textDecoration: 'none',
-                    transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
-                    letterSpacing: '-0.01em',
-                    whiteSpace: 'nowrap',
-                    border: '1px solid rgba(255, 255, 255, 0.25)',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-3px) scale(1.03)';
-                    e.currentTarget.style.boxShadow = '0 22px 46px -4px rgba(6, 182, 212, 0.75), 0 0 32px rgba(14, 165, 233, 0.55)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                    e.currentTarget.style.boxShadow = '0 16px 38px -4px rgba(6, 182, 212, 0.55), 0 0 24px rgba(14, 165, 233, 0.35)';
-                  }}
-                >
-                  <LanguageIcon language="python" size={26} />
-                  <span>{isEn ? 'Start with Python Basics' : '파이썬 기초로 시작하기'}</span>
-                  <ArrowRight size={20} strokeWidth={2.8} />
-                </Link>
+                {/* Two Action Buttons: Python Free Start + Pricing Plans */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', maxWidth: '340px' }}>
+                  <Link
+                    href="/practice/python/1"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '14px',
+                      width: '100%',
+                      padding: '18px 34px',
+                      fontSize: '1.12rem',
+                      fontWeight: 800,
+                      borderRadius: '20px',
+                      background: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 50%, #2563eb 100%)',
+                      color: '#ffffff',
+                      boxShadow: '0 16px 38px -4px rgba(6, 182, 212, 0.55), 0 0 24px rgba(14, 165, 233, 0.35)',
+                      textDecoration: 'none',
+                      transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+                      letterSpacing: '-0.01em',
+                      whiteSpace: 'nowrap',
+                      border: '1px solid rgba(255, 255, 255, 0.25)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-3px) scale(1.02)';
+                      e.currentTarget.style.boxShadow = '0 22px 46px -4px rgba(6, 182, 212, 0.75), 0 0 32px rgba(14, 165, 233, 0.55)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                      e.currentTarget.style.boxShadow = '0 16px 38px -4px rgba(6, 182, 212, 0.55), 0 0 24px rgba(14, 165, 233, 0.35)';
+                    }}
+                  >
+                    <LanguageIcon language="python" size={24} />
+                    <span>{isEn ? 'Start with Python Basics' : '파이썬 기초로 시작하기'}</span>
+                    <ArrowRight size={19} strokeWidth={2.8} />
+                  </Link>
+
+                  <Link
+                    href="/pricing"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '10px',
+                      width: '100%',
+                      padding: '14px 28px',
+                      fontSize: '0.98rem',
+                      fontWeight: 800,
+                      borderRadius: '16px',
+                      background: 'rgba(15, 23, 42, 0.65)',
+                      color: '#e2e8f0',
+                      border: '1.5px solid rgba(56, 189, 248, 0.42)',
+                      boxShadow: '0 8px 22px rgba(0, 0, 0, 0.28)',
+                      textDecoration: 'none',
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                      letterSpacing: '-0.01em',
+                      whiteSpace: 'nowrap',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.background = 'rgba(30, 41, 59, 0.9)';
+                      e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.8)';
+                      e.currentTarget.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.background = 'rgba(15, 23, 42, 0.65)';
+                      e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.42)';
+                      e.currentTarget.style.color = '#e2e8f0';
+                    }}
+                  >
+                    <span>{isEn ? 'Pro & B2B Pricing Plans' : '요금제 · 기관 도입 안내'}</span>
+                    <ArrowRight size={17} strokeWidth={2.5} />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

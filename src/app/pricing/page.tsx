@@ -30,7 +30,7 @@ export default function PricingPage() {
   const { user } = useAuth();
   const isEn = language === 'en';
 
-  const [cycle, setCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [cycle, setCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [currency, setCurrency] = useState<BillingCurrency>(isEn ? 'USD' : 'KRW');
   const [b2bSeats, setB2bSeats] = useState<number>(B2B_MIN_SEATS);
   const [entitlement, setEntitlement] = useState<UserEntitlement>(DEFAULT_ENTITLEMENT);
