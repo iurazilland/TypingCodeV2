@@ -314,7 +314,8 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       : isSlotArg
       ? { kind: 'reporter', rightNotch: METHOD_HOST_TYPES.has(type), squareR: hasMethod }
       : { kind: 'stack', squareTL: squareTop, squareBL: squareBottom, squareR: hasMethod, rightNotch: METHOD_HOST_TYPES.has(type) };
-  const { rootRef, pathRef } = useBlockOutline(outline);
+  const mouthCount = isCBlock ? (isBranchBlock ? branches.length : 1) : 0;
+  const { rootRef, pathRef } = useBlockOutline(outline, mouthCount);
 
   // Visual debugging: dim everything except the executing block (and the blocks containing it).
   const isExecutingThisBlock = Boolean(isDebugging && executingBlockId && executingBlockId === block.id);
@@ -543,6 +544,11 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           value={block.content || ''}
           targetValue={block.targetContent}
           onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          height={isSlotArg ? '20px' : '24px'}
+          padding={isSlotArg ? '0 5px' : '1px 6px'}
+          borderRadius={isSlotArg ? '5px' : '6px'}
+          minWidthPx={isSlotArg ? 20 : 22}
+          fontSize={isSlotArg ? '0.82rem' : '0.88rem'}
         />
         <span>):</span>
       </>
@@ -695,6 +701,11 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           value={block.content || ''}
           targetValue={block.targetContent}
           onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          height={isSlotArg ? '20px' : '24px'}
+          padding={isSlotArg ? '0 5px' : '1px 6px'}
+          borderRadius={isSlotArg ? '5px' : '6px'}
+          minWidthPx={isSlotArg ? 20 : 22}
+          fontSize={isSlotArg ? '0.82rem' : '0.88rem'}
         />
         <span>)</span>
       </>

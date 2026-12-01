@@ -1948,7 +1948,10 @@ interface DragSession {
   y: number;
   stackH: number;
   headH: number;
+  headW: number;
   chainLength: number;
+  leftToolbox: boolean;
+  preDragBlocks: CanvasBlock[];
   candidates: SnapCandidate[] | null;
   snap: SnapCandidate | null;
   overDelete: 'trash' | 'toolbox' | null;
@@ -4532,9 +4535,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
 
     if (type !== 'start') {
-      // class bodies are top-level only; def blocks may only go inside a class body
+      // class bodies are top-level only; def blocks may only go inside a class body (check whole dragged chain)
+      const chainIds = rootChainIds(blocks, d.headId);
+      const chainTypes = chainIds.map((id) => blocks.find((b) => b.id === id)?.type);
+      const hasClassInChain = chainTypes.includes('class');
+      const hasDefInChain = chainTypes.includes('def');
       const mouthAllowed = (parentId: string, branchId: string) =>
-        type === 'class' ? false : type === 'def' ? !branchId && findBlockInTree(blocks, parentId)?.type === 'class' : true;
+        hasClassInChain
+          ? false
+          : hasDefInChain
+            ? !branchId && findBlockInTree(blocks, parentId)?.type === 'class'
+            : true;
       each('[data-mouth]', (el, r) => {
         const parentId = el.dataset.mouth!;
         const br = el.dataset.br ?? '';
@@ -4566,7 +4577,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   const updateSnap = (d: DragSession) => {
     let best: SnapCandidate | null = null;
-    if (!d.overDelete) {
+    if (!d.overDelete && d.leftToolbox) {
       if (!d.candidates) d.candidates = collectSnapCandidates(d);
       const points = {
         top: { x: d.x, y: d.y },
@@ -4579,7 +4590,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       for (const c of d.candidates) {
         const p = points[c.conn];
         const dist = c.rect
-          ? Math.hypot(Math.max(c.rect.left - p.x, 0, p.x - c.rect.right), Math.max(c.rect.top - p.y, 0, p.y - c.rect.bottom))
+          ? Math.hypot(
+              Math.max(c.rect.left - (d.x + d.headW), 0, d.x - c.rect.right),
+              Math.max(c.rect.top - p.y, 0, p.y - c.rect.bottom)
+            )
           : Math.hypot(p.x - c.x, p.y - c.y);
         if (d.snap && c.key === d.snap.key) {
           current = c;
@@ -4634,6 +4648,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     d.started = true;
     d.headId = headId;
+    d.preDragBlocks = blocks;
+    d.leftToolbox = d.source.kind !== 'toolbox';
     d.grabX = d.startClientX - rect.left;
     d.grabY = d.startClientY - rect.top;
     d.originX = Math.round(rect.left - ws.left);
@@ -4655,8 +4671,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     try {
       d.el?.setPointerCapture(d.pointerId); // the pressed element may have been re-mounted
     } catch { }
+    const headEl = document.getElementById(`block-${headId}`);
     d.stackH = d.el?.offsetHeight ?? BLOCK_GEOMETRY.STATEMENT_HEIGHT;
-    d.headH = document.getElementById(`block-${headId}`)?.offsetHeight ?? BLOCK_GEOMETRY.STATEMENT_HEIGHT;
+    d.headH = headEl?.offsetHeight ?? BLOCK_GEOMETRY.STATEMENT_HEIGHT;
+    d.headW = headEl?.offsetWidth ?? 80;
     d.candidates = null;
     if (d.el) setDragMarker(captureMarkerShape(d.el));
     return true;
@@ -4680,7 +4698,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     d.y = Math.round(ev.clientY - ws.top - d.grabY);
     if (d.el) d.el.style.transform = `translate(${d.x - d.originX}px, ${d.y - d.originY}px)`;
 
-    const overDelete = getDeleteZone(ev.clientX, ev.clientY, ws);
+    if (!d.leftToolbox && ev.clientX > ws.left + 15) {
+      d.leftToolbox = true;
+    }
+
+    const rawDelete = getDeleteZone(ev.clientX, ev.clientY, ws);
+    const overDelete =
+      d.headType === 'start' || (rawDelete === 'toolbox' && !d.leftToolbox) ? null : rawDelete;
     if (overDelete !== d.overDelete) {
       d.overDelete = overDelete;
       setIsTrashHovered(overDelete === 'trash');
@@ -4699,15 +4723,18 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     const ws = workspaceRef.current?.getBoundingClientRect();
     const cancelled = ev.type === 'pointercancel';
-    const deleteZone = !cancelled && ws ? getDeleteZone(ev.clientX, ev.clientY, ws) : null;
+    const droppedBackBeforeEntering = !cancelled && d.source.kind === 'toolbox' && !d.leftToolbox;
+    const deleteZone = !cancelled && !droppedBackBeforeEntering && ws ? getDeleteZone(ev.clientX, ev.clientY, ws) : null;
     const isStart = d.headType === 'start';
     const x = ws ? Math.max(4, Math.min(ws.width - 40, d.x)) : d.x;
     const y = ws ? Math.max(16, Math.min(ws.height - 30, d.y)) : d.y;
-    const snap = cancelled || deleteZone ? null : d.snap?.snap ?? null;
+    const snap = cancelled || droppedBackBeforeEntering || deleteZone ? null : d.snap?.snap ?? null;
 
     if (d.el) d.el.style.transform = '';
     flushSync(() => {
-      if (deleteZone && !isStart) {
+      if (cancelled || droppedBackBeforeEntering) {
+        setCanvasBlocks(d.preDragBlocks);
+      } else if (deleteZone && !isStart) {
         setCanvasBlocks((prev) => {
           const ids = new Set([d.headId, ...getDescendantBlockIds(d.headId, prev)]);
           return prev.filter((b) => !ids.has(b.id));
@@ -4760,7 +4787,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       y: 0,
       stackH: 0,
       headH: 0,
+      headW: 0,
       chainLength: 1,
+      leftToolbox: source.kind !== 'toolbox',
+      preDragBlocks: canvasBlocksRef.current,
       candidates: null,
       snap: null,
       overDelete: null,

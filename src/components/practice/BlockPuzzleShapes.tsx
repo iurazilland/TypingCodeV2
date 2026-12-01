@@ -375,7 +375,9 @@ const unobserveResize = (el: Element) => {
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 // Measures the block root and writes its outline path directly, before paint.
-export function useBlockOutline(spec: OutlineSpec) {
+// Redraws only when outline flags / branch count change or ResizeObserver detects
+// a real size change on the block (or a C-block mouth), avoiding full-page reflows.
+export function useBlockOutline(spec: OutlineSpec, mouthCount: number = 0) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const specRef = useRef(spec);
@@ -392,15 +394,27 @@ export function useBlockOutline(spec: OutlineSpec) {
     if (!el.hasAttribute('data-drawn')) el.setAttribute('data-drawn', '');
   }, []);
 
-  // Content or connection flags can change on any render.
-  useIsoLayoutEffect(draw);
+  useIsoLayoutEffect(draw, [
+    draw,
+    spec.kind,
+    spec.squareTL,
+    spec.squareBL,
+    spec.squareR,
+    spec.squareL,
+    spec.rightNotch,
+    mouthCount,
+  ]);
 
   useIsoLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    observeResize(el, draw);
-    return () => unobserveResize(el);
-  }, [draw]);
+    const observed: Element[] = [el];
+    if (spec.kind === 'c') {
+      el.querySelectorAll(':scope > [data-sec="mouth"]').forEach((m) => observed.push(m));
+    }
+    observed.forEach((node) => observeResize(node, draw));
+    return () => observed.forEach((node) => unobserveResize(node));
+  }, [draw, spec.kind, mouthCount]);
 
   return { rootRef, pathRef };
 }
