@@ -17,6 +17,8 @@ import {
   ProblemStudioContext,
   getProblemCategoryLabel,
   getProblemDifficultyLabel,
+  getStarterSkeleton,
+  type JudgeLanguage,
   type JudgeProblem,
 } from '@/data/problemsBank';
 import {
@@ -30,8 +32,8 @@ type StatusFilter = 'all' | 'solved' | 'unsolved';
 
 const PAGE_SIZE = 20;
 
-function getDraftKey(problemId: number): string {
-  return `problem_draft_v2_${problemId}_python`;
+function getDraftKey(problemId: number, lang: JudgeLanguage): string {
+  return `problem_draft_v2_${problemId}_${lang}`;
 }
 
 function formatProblemCode(id: number): string {
@@ -56,6 +58,7 @@ export default function ProblemsPage() {
 
   // Active workspace problem (null = Directory List View, non-null = Fullscreen Coding Studio View)
   const [activeProblem, setActiveProblem] = useState<JudgeProblem | null>(null);
+  const [selectedLang, setSelectedLang] = useState<JudgeLanguage>('python');
 
   const [solvedIds, setSolvedIds] = useState<Set<number>>(new Set());
   const [solutionsByProblem, setSolutionsByProblem] = useState<
@@ -65,19 +68,20 @@ export default function ProblemsPage() {
   const resolveInitialCode = useCallback(
     (
       problemId: number,
+      lang: JudgeLanguage,
       dbSolutions: Record<number, Record<string, string>>
     ): string => {
       if (typeof window !== 'undefined') {
-        const draft = localStorage.getItem(getDraftKey(problemId));
-        if (draft && draft.trim() && !draft.includes('import sys')) {
+        const draft = localStorage.getItem(getDraftKey(problemId, lang));
+        if (draft && draft.trim() && !(lang === 'python' && draft.includes('import sys'))) {
           return draft;
         }
       }
-      const savedAccepted = dbSolutions[problemId]?.python;
+      const savedAccepted = dbSolutions[problemId]?.[lang];
       if (savedAccepted && savedAccepted.trim()) {
         return savedAccepted;
       }
-      return '';
+      return lang === 'python' ? '' : getStarterSkeleton(lang);
     },
     []
   );
@@ -194,27 +198,33 @@ export default function ProblemsPage() {
     }
   };
 
-  const handleDraftChange = useCallback((problemId: number, code: string) => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(getDraftKey(problemId), code);
-      } catch {
-        // Non-fatal
+  const handleDraftChange = useCallback(
+    (problemId: number, code: string, lang: JudgeLanguage) => {
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(getDraftKey(problemId, lang), code);
+        } catch {
+          // Non-fatal
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
-  const handleProblemSolved = useCallback((problemId: number, code: string) => {
-    setSolvedIds((prev) => new Set(prev).add(problemId));
-    setSolutionsByProblem((prev) => ({
-      ...prev,
-      [problemId]: {
-        ...(prev[problemId] || {}),
-        python: code,
-      },
-    }));
-    void recordProblemSolve(problemId, 'python', code, 0);
-  }, []);
+  const handleProblemSolved = useCallback(
+    (problemId: number, code: string, lang: JudgeLanguage) => {
+      setSolvedIds((prev) => new Set(prev).add(problemId));
+      setSolutionsByProblem((prev) => ({
+        ...prev,
+        [problemId]: {
+          ...(prev[problemId] || {}),
+          [lang]: code,
+        },
+      }));
+      void recordProblemSolve(problemId, lang, code, 0);
+    },
+    []
+  );
 
   // ============================================================================
   // STAGE 2: CODING STUDIO WORKSPACE (Unified with Coding Learning UI)
@@ -239,7 +249,9 @@ export default function ProblemsPage() {
         value={{
           problem: activeProblem,
           isSolved: solvedIds.has(activeProblem.id),
-          initialCode: resolveInitialCode(activeProblem.id, solutionsByProblem),
+          selectedLanguage: selectedLang,
+          onLanguageChange: setSelectedLang,
+          initialCode: resolveInitialCode(activeProblem.id, selectedLang, solutionsByProblem),
           currentIndex: currentIdx,
           totalCount: navList.length,
           hasPrev: Boolean(prevProblem),
@@ -252,7 +264,7 @@ export default function ProblemsPage() {
         }}
       >
         <PracticePage
-          key={`problem-studio-${activeProblem.id}`}
+          key={`problem-studio-${activeProblem.id}-${selectedLang}`}
           params={{ language: 'python_basic', level: '113' }}
         />
       </ProblemStudioContext.Provider>

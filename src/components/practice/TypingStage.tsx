@@ -17,6 +17,7 @@ interface TypingStageProps {
   language?: 'ko' | 'en';
   initialCode?: string;
   hideVirtualKeyboard?: boolean;
+  fileName?: string;
 }
 
 // ============================================================================
@@ -473,6 +474,7 @@ export default function TypingStage({
   language = 'ko',
   initialCode,
   hideVirtualKeyboard = false,
+  fileName = 'main.py',
 }: TypingStageProps) {
   const isEn = language === 'en';
   const targetCode = (question.targetCode || '').replace(/\r\n/g, '\n');
@@ -1159,7 +1161,7 @@ export default function TypingStage({
               }}
             >
               <Code2 size={13} color={isSuccess ? '#10b981' : '#38bdf8'} />
-              <span>main.py</span>
+              <span>{fileName}</span>
               {isSuccess && (
                 <span style={{ fontSize: '0.75rem', color: '#34d399', fontWeight: 800, marginLeft: '6px' }}>
                   {isEn ? '✓ Success' : '✓ 성공'}

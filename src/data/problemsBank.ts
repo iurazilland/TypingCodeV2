@@ -5,6 +5,8 @@ export type JudgeLanguage = 'python' | 'c' | 'cpp' | 'java' | 'javascript';
 export interface ProblemStudioConfig {
   problem: JudgeProblem;
   isSolved: boolean;
+  selectedLanguage: JudgeLanguage;
+  onLanguageChange: (lang: JudgeLanguage) => void;
   initialCode?: string;
   currentIndex: number;
   totalCount: number;
@@ -13,8 +15,8 @@ export interface ProblemStudioConfig {
   onBackToList: () => void;
   onPrevProblem: () => void;
   onNextProblem: () => void;
-  onSolved: (problemId: number, code: string) => void;
-  onDraftChange?: (problemId: number, code: string) => void;
+  onSolved: (problemId: number, code: string, lang: JudgeLanguage) => void;
+  onDraftChange?: (problemId: number, code: string, lang: JudgeLanguage) => void;
 }
 
 export const ProblemStudioContext = createContext<ProblemStudioConfig | null>(null);
@@ -82,6 +84,38 @@ export function getProblemCategoryLabel(category: string, isEn: boolean): string
 export function getProblemDifficultyLabel(difficulty: '입문' | '중급' | '심화', isEn: boolean): string {
   if (!isEn) return difficulty;
   return PROBLEM_DIFFICULTY_EN_MAP[difficulty] || difficulty;
+}
+
+export function getJudgeFileName(lang: JudgeLanguage): string {
+  switch (lang) {
+    case 'c':
+      return 'main.c';
+    case 'cpp':
+      return 'main.cpp';
+    case 'java':
+      return 'Main.java';
+    case 'javascript':
+      return 'main.js';
+    case 'python':
+    default:
+      return 'main.py';
+  }
+}
+
+export function getJudgeRunCommand(lang: JudgeLanguage, isDebug: boolean): string {
+  switch (lang) {
+    case 'c':
+      return 'gcc main.c && ./a.out';
+    case 'cpp':
+      return 'g++ main.cpp && ./a.out';
+    case 'java':
+      return 'javac Main.java && java Main';
+    case 'javascript':
+      return 'node main.js';
+    case 'python':
+    default:
+      return isDebug ? 'python -m pdb main.py' : 'python main.py';
+  }
 }
 
 export function getStarterSkeleton(lang: JudgeLanguage): string {
