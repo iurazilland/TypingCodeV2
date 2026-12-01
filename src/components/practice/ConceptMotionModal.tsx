@@ -179,6 +179,9 @@ export function ConceptMotionModal({
   if (!isOpen || !concept) return null;
 
   const sceneIndex = getSceneIndex(elapsedMs);
+  let sceneStartMs = 0;
+  for (let i = 0; i < sceneIndex; i++) sceneStartMs += durations[i];
+  const sceneLocalMs = Math.max(0, elapsedMs - sceneStartMs);
 
   const handleTogglePlay = () => {
     if (finishedRef.current) {
@@ -425,6 +428,7 @@ export function ConceptMotionModal({
           {concept.id === 'print' && (
             <PrintConceptScene
               sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}
               isEn={isEn}
               sfx={sfx}

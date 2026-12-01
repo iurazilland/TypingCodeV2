@@ -7,6 +7,8 @@ import type { ConceptSceneState } from './registry';
 interface PrintConceptSceneProps {
   /** 0..3 active scene index */
   sceneIndex: number;
+  /** Elapsed ms inside the active scene (pause-aware) */
+  sceneLocalMs: number;
   /** Monotonic key that increments whenever a scene re-enters (for replay animation restart) */
   sceneCycleKey: number;
   isEn: boolean;
@@ -30,19 +32,40 @@ const TITLE_TILES: Array<{
   { ch: 'T', bg: '#8B5CF6', r0: '-20deg', r1: '5deg', r2: '-4deg', offsetY: 4, delay: 0.36 },
 ];
 
+const PRINT_PREFIX = 'print(';
+
 export function PrintConceptScene({
   sceneIndex,
+  sceneLocalMs,
   sceneCycleKey,
   isEn,
   sfx,
   onSceneMetaChange,
 }: PrintConceptSceneProps) {
   const lastFiredKeyRef = useRef<string>('');
+  const lastTypedStepRef = useRef<number>(-1);
+  const outputShownRef = useRef<boolean>(false);
+
+  // Scene 2 progressive typing state:
+  // 0..320ms: "Hello" alone
+  // 320..1280ms: "p","r","i","n","t","(" typed in front of "Hello" (160ms/char)
+  // 1280..1520ms: ")" typed after "Hello"
+  // >= 1650ms: terminal outputs "Hello ✓"
+  const prefixChars =
+    sceneIndex === 2
+      ? Math.max(0, Math.min(PRINT_PREFIX.length, Math.floor((sceneLocalMs - 320) / 160)))
+      : PRINT_PREFIX.length;
+  const hasClosingParen = sceneIndex === 2 ? sceneLocalMs >= 1340 : true;
+  const showHelloOutput = sceneIndex === 2 ? sceneLocalMs >= 1650 : false;
+  const typedProgressStep =
+    sceneIndex === 2 ? prefixChars + (hasClosingParen ? 1 : 0) : -1;
 
   useEffect(() => {
     const key = `${sceneIndex}:${sceneCycleKey}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
+    lastTypedStepRef.current = 0;
+    outputShownRef.current = false;
 
     if (sceneIndex === 0) {
       onSceneMetaChange({ bgColor: '#FFF7E0' });
@@ -59,11 +82,8 @@ export function PrintConceptScene({
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral' },
       });
-      sfx.pop(560, 0.06);
-      const t = window.setTimeout(() => sfx.ding([523, 659]), 380);
-      return () => window.clearTimeout(t);
     } else {
       onSceneMetaChange({
         bgColor: '#5EC2F2',
@@ -82,6 +102,26 @@ export function PrintConceptScene({
       };
     }
   }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+
+  // Play crisp keystroke pops as print( and ) type in Scene 2
+  useEffect(() => {
+    if (sceneIndex !== 2) return;
+    if (typedProgressStep > lastTypedStepRef.current) {
+      lastTypedStepRef.current = typedProgressStep;
+      sfx.pop(520 + typedProgressStep * 32);
+    }
+  }, [sceneIndex, typedProgressStep, sfx]);
+
+  // Celebrate with happy mascot + chime the moment Hello prints on screen
+  useEffect(() => {
+    if (sceneIndex !== 2 || !showHelloOutput || outputShownRef.current) return;
+    outputShownRef.current = true;
+    onSceneMetaChange({
+      bgColor: '#88C136',
+      mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+    });
+    sfx.ding([523, 659]);
+  }, [sceneIndex, showHelloOutput, onSceneMetaChange, sfx]);
 
   // Scene 0: Kinetic Title "P R I N T" (0 lines of prose)
   if (sceneIndex === 0) {
@@ -257,8 +297,12 @@ export function PrintConceptScene({
     );
   }
 
-  // Scene 2: Wrap with print( ) -> Hello ✓ on Screen (0 lines of prose)
+  // Scene 2: Starts from "Hello" alone -> types print( ... ) around it -> Hello ✓ outputs!
   if (sceneIndex === 2) {
+    const typedPrefix = PRINT_PREFIX.slice(0, prefixChars);
+    const isTypingPrefix = prefixChars > 0 && prefixChars < PRINT_PREFIX.length;
+    const isTypingSuffix = prefixChars === PRINT_PREFIX.length && !hasClosingParen;
+
     return (
       <div
         key={`sc2-${sceneCycleKey}`}
@@ -272,52 +316,90 @@ export function PrintConceptScene({
           gap: '16px',
         }}
       >
-        {/* Spotlight print("Hello") */}
+        {/* Spotlight code box: "Hello" gets wrapped by typed print( ... ) */}
         <div
-          className="cm-zoom-ring"
           style={{
             background: '#ffffff',
             borderRadius: '22px',
-            border: '4px dashed #2F74D0',
+            border: hasClosingParen ? '4px dashed #2F74D0' : '4px solid rgba(255, 255, 255, 0.9)',
             padding: '18px 22px',
+            minWidth: '252px',
             boxShadow: '0 14px 30px rgba(15, 23, 42, 0.2)',
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
+            justifyContent: 'center',
+            gap: '3px',
             fontFamily: 'var(--font-mono)',
             fontSize: '1.55rem',
             fontWeight: 900,
             flexShrink: 0,
+            transition: 'border-color 0.25s ease',
           }}
         >
-          <span
-            style={{
-              background: '#2F74D0',
-              color: '#ffffff',
-              padding: '3px 10px',
-              borderRadius: '10px',
-            }}
-          >
-            print(
-          </span>
+          {typedPrefix && (
+            <span
+              style={{
+                background: '#2F74D0',
+                color: '#ffffff',
+                padding: '3px 9px',
+                borderRadius: '10px',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              <span>{typedPrefix}</span>
+              {isTypingPrefix && (
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '2.5px',
+                    height: '22px',
+                    background: '#fde047',
+                    marginLeft: '2px',
+                  }}
+                />
+              )}
+            </span>
+          )}
           <span style={{ color: '#7c3aed', padding: '0 2px' }}>&quot;Hello&quot;</span>
-          <span
-            style={{
-              background: '#2F74D0',
-              color: '#ffffff',
-              padding: '3px 8px',
-              borderRadius: '10px',
-            }}
-          >
-            )
-          </span>
+          {isTypingSuffix && (
+            <span
+              style={{
+                display: 'inline-block',
+                width: '2.5px',
+                height: '24px',
+                background: '#2F74D0',
+              }}
+            />
+          )}
+          {hasClosingParen && (
+            <span
+              className="cm-bubble-pop"
+              style={{
+                background: '#2F74D0',
+                color: '#ffffff',
+                padding: '3px 8px',
+                borderRadius: '10px',
+              }}
+            >
+              )
+            </span>
+          )}
         </div>
 
-        <span style={{ color: '#ffffff', fontSize: '2rem', fontWeight: 900 }}>→</span>
+        <span
+          style={{
+            color: showHelloOutput ? '#ffffff' : 'rgba(255,255,255,0.45)',
+            fontSize: '2rem',
+            fontWeight: 900,
+            transition: 'color 0.25s ease',
+          }}
+        >
+          →
+        </span>
 
-        {/* Terminal outputting Hello ✓ */}
+        {/* Terminal: waits at "$ _" while typing, then pops "Hello ✓" */}
         <div
-          className="cm-zoom-ring"
           style={{
             flex: 1,
             minWidth: '170px',
@@ -329,7 +411,6 @@ export function PrintConceptScene({
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
-            animationDelay: '0.18s',
           }}
         >
           <div style={{ display: 'flex', gap: '5px' }}>
@@ -337,35 +418,50 @@ export function PrintConceptScene({
             <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#fbbf24' }} />
             <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#34d399' }} />
           </div>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '1.55rem',
-              fontWeight: 900,
-              color: '#34d399',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span>Hello</span>
-            <span
+          {showHelloOutput ? (
+            <div
+              className="cm-zoom-ring"
               style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '999px',
-                background: '#88C136',
-                color: '#ffffff',
-                fontSize: '1.05rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '1.55rem',
                 fontWeight: 900,
-                display: 'inline-flex',
+                color: '#34d399',
+                display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'space-between',
               }}
             >
-              ✓
-            </span>
-          </div>
+              <span>Hello</span>
+              <span
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '999px',
+                  background: '#88C136',
+                  color: '#ffffff',
+                  fontSize: '1.05rem',
+                  fontWeight: 900,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                ✓
+              </span>
+            </div>
+          ) : (
+            <div
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '1.45rem',
+                fontWeight: 800,
+                color: '#64748b',
+                padding: '2px 0',
+              }}
+            >
+              $ _
+            </div>
+          )}
         </div>
       </div>
     );
