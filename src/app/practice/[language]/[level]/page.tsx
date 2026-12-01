@@ -1990,7 +1990,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       const targets = document.querySelectorAll<HTMLElement>('.capture-blur-target');
       targets.forEach((el) => {
         el.style.transition = blurred ? 'none' : 'filter 0.12s ease';
-        el.style.filter = blurred ? 'blur(6px)' : 'none';
+        el.style.filter = blurred ? 'blur(5px)' : 'none';
       });
     };
 
