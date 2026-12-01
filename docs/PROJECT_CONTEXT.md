@@ -13,11 +13,12 @@
     - **Typing & Quiz Mode**: 글자 수 1:1 매칭 `§` 빈칸 캡슐(`fill_blank`), 버그 수정(`fix_bug`), 한 줄 코드 추가(`one_line`), 실행 결과 예측 4지선다(`predict_output`), 붙여넣기·드래그앤드롭 차단 안내, 1레벨 첫 진입 전용 스포트라이트 투어(`SpotlightTour`).
   - **2-Part 나선형 파이썬 베이직 커리큘럼 (`py-basic`)**:
     - **총 14섹션 · 113레벨 · 1,625문항** 구현 및 전수 검증 완료 (`Part 1 핵심 개념 기초편 Lv 1~82 [10섹션]` + `Part 2 반복 심화 & 부가 함수·기능 확장편 Lv 83~113 [4섹션]`, 일반 레벨 15문항 / 섹션 종합 레벨 10문항). 미구현 타 코스 모듈은 `isLocked: true` 잠금 및 라우트 가드 적용.
-  - **비누적(Non-Accumulating) DB & B2B·B2G 강사 LMS 기반 (`supabase/migrations/20261118000000_typingcode_v2_unified_schema.sql`)**:
-    - `user_cleared_levels` 및 `user_attendance` 누적 테이블을 폐지하고 `profiles` 단일 Row의 `cleared_levels (JSONB)`, `active_curriculum_type/id`, `current_track_id/level`, `completed_tracks` 및 O(1) 스트릭 컬럼으로 통합.
-    - 가입 시 이메일 필수 기입·중복 검증(`check_email_available`) 적용, `organizations` · `classrooms` · `classroom_members` 강사 LMS 스키마 및 담당 학생 레벨 초기화/특정 레벨 재지정 RPC(`set_student_learning_level`) 탑재.
-  - **통합 학습 로드맵 탐색 (`/languages`) · 코드타자 (`/code-typing`) · 실전 문제풀이 (`/problems`) · 자유코딩 (`/compiler`) · 리더보드 (`/ranking`)**:
-    - 코드타자 25종 예제 CPM·정확도 측정 및 언어별 최고 기록 저장, 26문항 다국어 온라인 저지 자동 채점, 클라우드 스니펫 저장/불러오기 IDE, 실시간 Supabase 종합·언어별 리더보드 연동.
+  - **비누적(Non-Accumulating) DB · 정규화 콘텐츠 DB · B2C/B2B 결제·LMS 기반 (`supabase/migrations/`)**:
+    - `20261118000000_typingcode_v2_unified_schema.sql`: 코어 5종(`profiles` 단일 Row JSONB/O(1) 출석) + B2B/B2G LMS 3종(`organizations`, `classrooms`, `classroom_members`) 및 `set_student_learning_level` RPC.
+    - `20261201000000_curriculum_and_coding_problems.sql`: 정규화 콘텐츠 3종(`coding_problems` 212문항 · 5,033 TC, `curriculum_rounds` 113레벨, `curriculum_questions` 1,625문항) DB 이관 및 `/admin` 웹 편집기 연동.
+    - `20261202000000_billing_and_entitlements.sql`: B2C/B2B 결제·권한·IP 정책 7종(`billing_settings`, `billing_plans`, `subscriptions`, `payments`, `webhook_events`, `b2b_inquiries`, `active_course_sessions`) + `get_my_entitlement()` RPC + `/pricing`, `/terms`, `/privacy`, `/refund`, `/admin` 결제·정책 관리 탭 구축 (테스트 기간 `paywall_enabled=false`, `b2b_block_same_ip_enabled=false`).
+  - **통합 학습 로드맵 탐색 (`/languages`) · 코드타자 (`/code-typing`) · 실전 문제풀이 (`/problems`) · 자유코딩 (`/compiler`) · 리더보드 (`/ranking`) · 요금제 (`/pricing`)**:
+    - 코드타자 25종 예제 CPM·정확도 측정 및 언어별 최고 기록 저장, 212문항 다국어 온라인 저지(Python/C/C++/Java/JS, 문항당 20~25 테스트케이스, LeetCode 스타일 오답 출력), 클라우드 스니펫 저장/불러오기 IDE, 실시간 Supabase 종합·언어별 리더보드 연동.
 
 ---
 

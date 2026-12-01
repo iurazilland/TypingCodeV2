@@ -56,13 +56,17 @@ export type SupportedLanguage =
   3. `public.user_speed_records`: `(user_id, snippet_id)` 코드타자(`/code-typing`) 예제·언어별 최고 CPM 및 정확도 Upsert (+ `speed_language_leaderboard` 뷰).
   4. `public.section_feedbacks`: `(user_id, track_id, section_number)` 섹션 완주 시 난이도·별점·의견 설문 Upsert.
   5. `public.user_saved_snippets`: 자유코딩(`/compiler`) 사용자 클라우드 저장 코드 스니펫(최대 20개).
+- **정규화 콘텐츠 3개 테이블 (`20261201000000_curriculum_and_coding_problems.sql`)**:
+  6. `public.coding_problems`: MBPP + MBPP+ 기반 212문항(문항당 20~25개, 총 5,033 검증 테스트케이스), `is_free`(기본 `true`).
+  7. `public.curriculum_rounds`: 파이썬 기초 113레벨 메타데이터 및 `unlocked_blocks`, `is_free`.
+  8. `public.curriculum_questions`: 1,625개별 문항 정규화 테이블 (`/admin` 웹 편집기 연동).
 - **B2B · B2G 강사 LMS 대시보드 3개 테이블**:
-  6. `public.organizations`: 학교·학원·기업·공공기관 정보, 대표 관리자(`owner_id`), 계약 좌석 수(`max_seats`).
-  7. `public.classrooms`: 담당 강사(`instructor_id`), 학급명, 초대 코드(`invite_code`), 지정 학습 트랙(`assigned_tracks`).
-  8. `public.classroom_members`: `(classroom_id, student_id)` 학급별 담당 학생 배정 매핑 및 학번/출석번호 라벨(`student_label`).
-     - 강사 전용 RPC `assign_student_to_classroom`, `get_classroom_students_progress`, 그리고 **지정 학생 진도 초기화·특정 레벨 재지정 RPC(`set_student_learning_level`)** 를 통해 담당 학생 지정과 전 과목 진도·출석 현황 조회 및 레벨 조정을 지원합니다.
-- **[추후 진행 로드맵] 결제·구독 연동 아키텍처**:
-  - `public.subscriptions` (B2C 개인 구독 `user_id` 및 B2B/B2G 기관 구독 `org_id` 단일 Row 상태 관리) 및 `public.payment_transactions` (PG 웹훅 영수증 이력) 상세 설계는 [`docs/DATABASE_GUIDE.md`](file:///d:/Projects/TypingCode_V2/docs/DATABASE_GUIDE.md#L168-L195)에 정의되어 있습니다.
+  9. `public.organizations`: 학교·학원·기업·공공기관 정보, 대표 관리자(`owner_id`), 계약 좌석 수(`max_seats`, 기본 20), 기관별 동일 IP 차단(`block_same_ip`).
+  10. `public.classrooms`: 담당 강사(`instructor_id`), 학급명, 초대 코드(`invite_code`), 지정 학습 트랙(`assigned_tracks`).
+  11. `public.classroom_members`: `(classroom_id, student_id)` 학급별 담당 학생 배정 매핑 및 학번/출석번호 라벨(`student_label`).
+      - 강사 전용 RPC `assign_student_to_classroom`, `get_classroom_students_progress`, `set_student_learning_level` 지원 (추후 `is_access_allowed` 학생 개별 선택 허용 + 20석 한도 검증 RPC 확장 예정).
+- **B2C · B2B 결제 · 구독 · IP 정책 7개 테이블 (`20261202000000_billing_and_entitlements.sql`)**:
+  12. `public.billing_settings` (전역 `paywall_enabled` / `b2b_block_same_ip_enabled` 스위치 — 테스트 기간 모두 `false`), `public.billing_plans` (Free · Pro ₩9,900/\$9.90 · 연간 20% 할인 · B2B 기본 20인), `public.subscriptions` (B2C/B2B 공용), `public.payments` (결제 원장), `public.webhook_events` (웹훅 멱등성), `public.b2b_inquiries` (도입 문의), `public.active_course_sessions` (B2B 동일 IP 세션 추적) 및 `get_my_entitlement()` RPC. 상세 명세는 [`docs/DATABASE_GUIDE.md`](file:///d:/Projects/TypingCode_V2/docs/DATABASE_GUIDE.md)에 정의되어 있습니다.
 
 ### 2.3 연습 라운드 및 문항 모델 ([`src/lib/practiceTypes.ts`](file:///d:/Projects/TypingCode_V2/src/lib/practiceTypes.ts))
 ```typescript
