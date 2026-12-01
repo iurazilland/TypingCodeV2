@@ -25,15 +25,25 @@ export interface JudgeLanguageOption {
   id: JudgeLanguage;
   label: string;
   ext: string;
+  /** Toggle to true once Block Mode code generation/palette is implemented for this language */
+  supportsBlockMode: boolean;
 }
 
 export const JUDGE_LANGUAGES: JudgeLanguageOption[] = [
-  { id: 'python', label: 'Python', ext: 'py' },
-  { id: 'c', label: 'C', ext: 'c' },
-  { id: 'cpp', label: 'C++', ext: 'cpp' },
-  { id: 'java', label: 'Java', ext: 'java' },
-  { id: 'javascript', label: 'JavaScript', ext: 'js' },
+  { id: 'python', label: 'Python', ext: 'py', supportsBlockMode: true },
+  { id: 'c', label: 'C', ext: 'c', supportsBlockMode: false },
+  { id: 'cpp', label: 'C++', ext: 'cpp', supportsBlockMode: false },
+  { id: 'java', label: 'Java', ext: 'java', supportsBlockMode: false },
+  { id: 'javascript', label: 'JavaScript', ext: 'js', supportsBlockMode: false },
 ];
+
+export function isBlockModeSupported(lang: JudgeLanguage): boolean {
+  return JUDGE_LANGUAGES.some((opt) => opt.id === lang && opt.supportsBlockMode);
+}
+
+export function getJudgeLanguageLabel(lang: JudgeLanguage): string {
+  return JUDGE_LANGUAGES.find((opt) => opt.id === lang)?.label || lang.toUpperCase();
+}
 
 export interface ProblemTestCase {
   input: string;

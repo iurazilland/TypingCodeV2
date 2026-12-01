@@ -68,9 +68,11 @@ import {
   JUDGE_LANGUAGES,
   ProblemStudioContext,
   getJudgeFileName,
+  getJudgeLanguageLabel,
   getJudgeRunCommand,
   getProblemCategoryLabel,
   getProblemDifficultyLabel,
+  isBlockModeSupported,
   type JudgeLanguage,
 } from '@/data/problemsBank';
 
@@ -1827,7 +1829,8 @@ export default function PracticePage(props: PracticePageProps) {
 function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const problemStudio = useContext(ProblemStudioContext);
   const judgeLang: JudgeLanguage = problemStudio?.selectedLanguage || 'python';
-  const isNonPythonJudge = Boolean(problemStudio && judgeLang !== 'python');
+  const isRemoteJudge = Boolean(problemStudio && judgeLang !== 'python');
+  const isBlockModeAvailable = !problemStudio || isBlockModeSupported(judgeLang);
   const { language } = useLanguage();
   const isEn = language === 'en';
   const isLocalServer = useIsLocalServer();
@@ -2384,7 +2387,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [problemSolveMode, setProblemSolveMode] = useState<'block' | 'typing'>('typing');
   const isQuiz = currentQuestion.type === 'quiz' || currentQuestion.kind === 'predict_output';
   const mode: 'block' | 'typing' = problemStudio
-    ? isNonPythonJudge
+    ? !isBlockModeAvailable
       ? 'typing'
       : problemSolveMode
     : currentQuestion.type === 'typing' || isQuiz
@@ -3625,7 +3628,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const primaryStdin = currentQuestion.testCases?.[0]?.input ?? '';
 
     // 0. NON-PYTHON PROBLEM STUDIO EXECUTION (C / C++ / Java / JavaScript via sandbox runner)
-    if (isNonPythonJudge) {
+    if (isRemoteJudge) {
       setIsExecuting(true);
       try {
         setTerminalOutput(isEn ? 'Compiling & running...' : '컴파일 및 실행 중...');
@@ -4045,33 +4048,83 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     const cases = problemStudio.problem.testCases;
     const activeBlocks = mode !== 'typing' ? getOrderedCanvasBlocks(canvasBlocks) : [];
-    const verdictLines: string[] = [];
-    let allPassed = true;
+    const verdictLines: string[] = new Array(cases.length);
+    let passedCount = 0;
     let firstActualOut = '';
     let firstStderr = '';
+    const langLabel = getJudgeLanguageLabel(judgeLang);
 
     setIsExecuting(true);
-    if (isNonPythonJudge) {
+    if (isRemoteJudge) {
       setTerminalOutput(
         isEn
-          ? `Running ${cases.length} judge test cases (${judgeLang.toUpperCase()})...`
-          : `${judgeLang.toUpperCase()} 채점 테스트케이스 ${cases.length}개 실행 중...`
+          ? `Running ${cases.length} judge test cases (${langLabel})... (0/${cases.length})`
+          : `${langLabel} 채점 테스트케이스 ${cases.length}개 실행 중... (0/${cases.length})`
       );
     }
 
-    try {
-      for (let idx = 0; idx < cases.length; idx++) {
-        const tc = cases[idx];
-        let actual = '';
-        let stderr = '';
-        let success = true;
+    const recordResult = (idx: number, actual: string, stderr: string, success: boolean) => {
+      const expected = cases[idx].output.trim();
+      const passed = success && actual === expected;
 
-        if (isNonPythonJudge) {
-          const remoteRes = await executeCode(judgeLang, codeToRun, tc.input);
-          actual = (remoteRes.stdout || '').trim();
-          stderr = (remoteRes.stderr || '').trim();
-          success = remoteRes.exitCode === 0 && !stderr;
-        } else {
+      if (idx === 0) {
+        firstActualOut = actual;
+      }
+      if (!passed && !firstStderr && stderr) {
+        firstStderr = stderr;
+      }
+      if (passed) {
+        passedCount++;
+      }
+
+      const label =
+        idx === 0
+          ? isEn
+            ? 'Case #1 (Sample)'
+            : '테스트케이스 #1 (예제)'
+          : isEn
+            ? `Case #${idx + 1} (Hidden ${idx})`
+            : `테스트케이스 #${idx + 1} (히든 ${idx})`;
+      const status = passed
+        ? isEn
+          ? '✅ PASS'
+          : '✅ 통과'
+        : isEn
+          ? '❌ FAIL'
+          : '❌ 실패';
+      verdictLines[idx] = `${label}: ${status}`;
+    };
+
+    try {
+      if (isRemoteJudge) {
+        const BATCH_SIZE = 4;
+        let doneCount = 0;
+        for (let start = 0; start < cases.length; start += BATCH_SIZE) {
+          const batchIndices = Array.from(
+            { length: Math.min(BATCH_SIZE, cases.length - start) },
+            (_, offset) => start + offset
+          );
+          await Promise.all(
+            batchIndices.map(async (idx) => {
+              const remoteRes = await executeCode(judgeLang, codeToRun, cases[idx].input);
+              const actual = (remoteRes.stdout || '').trim();
+              const stderr = (remoteRes.stderr || '').trim();
+              const success = remoteRes.exitCode === 0 && !stderr;
+              recordResult(idx, actual, stderr, success);
+            })
+          );
+          doneCount += batchIndices.length;
+          if (doneCount < cases.length) {
+            setTerminalOutput(
+              isEn
+                ? `Running ${cases.length} judge test cases (${langLabel})... (${doneCount}/${cases.length})`
+                : `${langLabel} 채점 테스트케이스 ${cases.length}개 실행 중... (${doneCount}/${cases.length})`
+            );
+          }
+        }
+      } else {
+        for (let idx = 0; idx < cases.length; idx++) {
+          const tc = cases[idx];
           const res =
             mode !== 'typing'
               ? evaluateBlocksLocally(activeBlocks, tc.input)
@@ -4079,46 +4132,20 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           if (idx === 0 && res.scope) {
             setRuntimeMemory(res.scope);
           }
-          actual = (res.stdout || '').trim();
-          stderr = (res.stderr || '').trim();
-          success = res.success && !stderr;
+          const actual = (res.stdout || '').trim();
+          const stderr = (res.stderr || '').trim();
+          const success = res.success && !stderr;
+          recordResult(idx, actual, stderr, success);
         }
-
-        const expected = tc.output.trim();
-        const passed = success && actual === expected;
-
-        if (idx === 0) {
-          firstActualOut = actual;
-        }
-        if (!passed && !firstStderr && stderr) {
-          firstStderr = stderr;
-        }
-        if (!passed) {
-          allPassed = false;
-        }
-
-        const label =
-          idx === 0
-            ? isEn
-              ? 'Case #1 (Sample)'
-              : '테스트케이스 #1 (예제)'
-            : isEn
-              ? `Case #${idx + 1} (Hidden ${idx})`
-              : `테스트케이스 #${idx + 1} (히든 ${idx})`;
-        const status = passed
-          ? isEn
-            ? '✅ PASS'
-            : '✅ 통과'
-          : isEn
-            ? '❌ FAIL'
-            : '❌ 실패';
-        verdictLines.push(`${label}: ${status}`);
       }
 
+      const allPassed = passedCount === cases.length;
       const summaryOut = [
         firstActualOut ? `${firstActualOut}\n` : '',
         firstStderr ? `${firstStderr}\n` : '',
-        isEn ? '─── Judge Result ───' : '─── 채점 결과 ───',
+        isEn
+          ? `─── Judge Result (${passedCount}/${cases.length} PASS) ───`
+          : `─── 채점 결과 (${passedCount}/${cases.length} 통과) ───`,
         ...verdictLines,
       ]
         .filter(Boolean)
@@ -7117,7 +7144,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 value={judgeLang}
                 onChange={(e) => {
                   const nextLang = e.target.value as JudgeLanguage;
-                  if (nextLang !== 'python') {
+                  if (!isBlockModeSupported(nextLang)) {
                     setProblemSolveMode('typing');
                   }
                   problemStudio.onLanguageChange(nextLang);
@@ -7161,16 +7188,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               >
                 <button
                   type="button"
-                  disabled={isNonPythonJudge}
+                  disabled={!isBlockModeAvailable}
                   title={
-                    isNonPythonJudge
+                    !isBlockModeAvailable
                       ? isEn
-                        ? 'Block Mode is available for Python only'
-                        : '블록 모드는 Python 언어에서만 지원됩니다'
+                        ? `Block Mode for ${getJudgeLanguageLabel(judgeLang)} is coming soon`
+                        : `${getJudgeLanguageLabel(judgeLang)} 블록 모드는 추후 지원 예정입니다`
                       : undefined
                   }
                   onClick={() => {
-                    if (!isNonPythonJudge) setProblemSolveMode('block');
+                    if (isBlockModeAvailable) setProblemSolveMode('block');
                   }}
                   style={{
                     display: 'inline-flex',
@@ -7179,17 +7206,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     padding: '4px 11px',
                     borderRadius: '6px',
                     border: 'none',
-                    cursor: isNonPythonJudge ? 'not-allowed' : 'pointer',
-                    opacity: isNonPythonJudge ? 0.4 : 1,
+                    cursor: !isBlockModeAvailable ? 'not-allowed' : 'pointer',
+                    opacity: !isBlockModeAvailable ? 0.4 : 1,
                     background:
-                      !isNonPythonJudge && problemSolveMode === 'block'
+                      isBlockModeAvailable && problemSolveMode === 'block'
                         ? 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)'
                         : 'transparent',
-                    color: !isNonPythonJudge && problemSolveMode === 'block' ? '#ffffff' : '#94a3b8',
+                    color: isBlockModeAvailable && problemSolveMode === 'block' ? '#ffffff' : '#94a3b8',
                     fontWeight: 800,
                     fontSize: '0.78rem',
                     boxShadow:
-                      !isNonPythonJudge && problemSolveMode === 'block'
+                      isBlockModeAvailable && problemSolveMode === 'block'
                         ? '0 2px 8px rgba(37, 99, 235, 0.45)'
                         : 'none',
                     transition: 'all 0.15s ease',
@@ -7211,14 +7238,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     border: 'none',
                     cursor: 'pointer',
                     background:
-                      isNonPythonJudge || problemSolveMode === 'typing'
+                      !isBlockModeAvailable || problemSolveMode === 'typing'
                         ? 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)'
                         : 'transparent',
-                    color: isNonPythonJudge || problemSolveMode === 'typing' ? '#ffffff' : '#94a3b8',
+                    color: !isBlockModeAvailable || problemSolveMode === 'typing' ? '#ffffff' : '#94a3b8',
                     fontWeight: 800,
                     fontSize: '0.78rem',
                     boxShadow:
-                      isNonPythonJudge || problemSolveMode === 'typing'
+                      !isBlockModeAvailable || problemSolveMode === 'typing'
                         ? '0 2px 8px rgba(37, 99, 235, 0.45)'
                         : 'none',
                     transition: 'all 0.15s ease',
