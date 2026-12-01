@@ -2179,12 +2179,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   }, []);
   const { user, isLoading: isAuthLoading } = useAuth();
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
+  const [tourPreviewMode, setTourPreviewMode] = useState<'block' | 'typing' | null>(null);
   const tourStorageKey = user?.id
     ? `typingcode_tour_seen_v3_${user.id}`
     : 'typingcode_tour_seen_v3_guest';
   const onboardingCheckedKeyRef = useRef<string | null>(null);
   const pendingTourAfterConceptRef = useRef<boolean>(false);
   const [willChainTourAfterConcept, setWillChainTourAfterConcept] = useState<boolean>(false);
+
+  const handleTourStepChange = useCallback((stepIdx: number) => {
+    setTourPreviewMode(stepIdx === 1 ? 'block' : stepIdx === 2 ? 'typing' : null);
+  }, []);
 
   const rawLang = params.language || 'python_basic';
   const langKey = (rawLang.startsWith('python') || rawLang.startsWith('py-') || rawLang.startsWith('py_')) ? 'python' : rawLang;
@@ -2306,50 +2311,41 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // States
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(initialStep);
 
-  // Unified first-visit onboarding sequence:
+  // Always-on level entry animation sequence (ignores first-visit localStorage):
   // Level 1: (1) print() Concept Animation -> (2) Full-screen Animated Screen Guide
-  // Other levels with a registered concept: Concept Animation once
+  // Other levels with a registered concept: Concept Animation on entry
   useEffect(() => {
     if (typeof window === 'undefined' || problemStudio) return;
     if (isAuthLoading || currentStepIndex !== 0) return;
 
-    const runKey = `${tourStorageKey}:${conceptStorageKey || 'none'}:${levelNum}`;
+    const runKey = `${langKey}:${levelNum}`;
     if (onboardingCheckedKeyRef.current === runKey) return;
 
-    try {
-      const needConcept = Boolean(
-        activeConcept && conceptStorageKey && localStorage.getItem(conceptStorageKey) !== 'true'
-      );
-      const needTour = levelNum === 1 && localStorage.getItem(tourStorageKey) !== 'true';
+    const needConcept = Boolean(activeConcept);
+    const needTour = levelNum === 1;
 
-      if (needConcept) {
-        const timer = setTimeout(() => {
-          onboardingCheckedKeyRef.current = runKey;
-          if (needTour) {
-            pendingTourAfterConceptRef.current = true;
-            setWillChainTourAfterConcept(true);
-          }
-          setIsConceptOpen(true);
-          if (conceptStorageKey) {
-            try {
-              localStorage.setItem(conceptStorageKey, 'true');
-            } catch { }
-          }
-        }, 350);
-        return () => clearTimeout(timer);
-      }
+    if (needConcept) {
+      const timer = setTimeout(() => {
+        onboardingCheckedKeyRef.current = runKey;
+        if (needTour) {
+          pendingTourAfterConceptRef.current = true;
+          setWillChainTourAfterConcept(true);
+        }
+        setIsConceptOpen(true);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
 
-      if (needTour) {
-        const timer = setTimeout(() => {
-          onboardingCheckedKeyRef.current = runKey;
-          setIsTourOpen(true);
-        }, 350);
-        return () => clearTimeout(timer);
-      }
+    if (needTour) {
+      const timer = setTimeout(() => {
+        onboardingCheckedKeyRef.current = runKey;
+        setIsTourOpen(true);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
 
-      onboardingCheckedKeyRef.current = runKey;
-    } catch { }
-  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, conceptStorageKey, levelNum, tourStorageKey]);
+    onboardingCheckedKeyRef.current = runKey;
+  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, langKey, levelNum]);
 
   const [hearts, setHearts] = useState<number>(5);
   const penalizedStepsRef = useRef<Set<number>>(new Set());
@@ -2735,13 +2731,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   }, [isSuccess, isErrorShown, hasInputExample]);
   const [problemSolveMode, setProblemSolveMode] = useState<'block' | 'typing'>('typing');
   const isQuiz = currentQuestion.type === 'quiz' || currentQuestion.kind === 'predict_output';
-  const mode: 'block' | 'typing' = problemStudio
-    ? !isBlockModeAvailable
-      ? 'typing'
-      : problemSolveMode
-    : currentQuestion.type === 'typing' || isQuiz
-      ? 'typing'
-      : 'block';
+  const mode: 'block' | 'typing' =
+    isTourOpen && tourPreviewMode
+      ? tourPreviewMode
+      : problemStudio
+        ? !isBlockModeAvailable
+          ? 'typing'
+          : problemSolveMode
+        : currentQuestion.type === 'typing' || isQuiz
+          ? 'typing'
+          : 'block';
   const progressPercent = Math.round(((currentStepIndex + 1) / totalQuestions) * 100);
 
   // Free-standing stacks on the canvas (each renders as one positioned column)
@@ -8016,14 +8015,22 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                  ============================================================ */
               <TypingStage
                 question={
-                  problemStudio
-                    ? { ...currentQuestion, targetCode: '', templateCode: '' }
-                    : currentQuestion
+                  isTourOpen && tourPreviewMode === 'typing'
+                    ? {
+                        ...currentQuestion,
+                        type: 'typing',
+                        kind: 'standard',
+                        templateCode: '',
+                        targetCode: currentQuestion.targetCode || 'print("Hello")',
+                      }
+                    : problemStudio
+                      ? { ...currentQuestion, targetCode: '', templateCode: '' }
+                      : currentQuestion
                 }
                 initialCode={problemStudio?.initialCode}
                 hideVirtualKeyboard={Boolean(problemStudio)}
                 fileName={problemStudio ? getJudgeFileName(judgeLang) : 'main.py'}
-                onCodeChange={handleUserCodeChange}
+                onCodeChange={isTourOpen && tourPreviewMode === 'typing' ? () => {} : handleUserCodeChange}
                 onSubmit={handleExecuteManual}
                 onJudgeSubmit={problemStudio ? handleJudgeSubmit : undefined}
                 isSuccess={isSuccess}
@@ -9589,7 +9596,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         isOpen={isTourOpen}
         onClose={() => {
           setIsTourOpen(false);
+          setTourPreviewMode(null);
         }}
+        onStepChange={handleTourStepChange}
         language={language}
         storageKey={tourStorageKey}
       />

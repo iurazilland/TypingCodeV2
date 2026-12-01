@@ -8,7 +8,6 @@ import {
   Volume2,
   VolumeX,
   ArrowRight,
-  X,
   Box,
   Keyboard,
   Target,
@@ -21,6 +20,7 @@ interface SpotlightTourProps {
   onClose: () => void;
   language: 'ko' | 'en';
   storageKey?: string;
+  onStepChange?: (stepIndex: number) => void;
 }
 
 interface GuideRects {
@@ -58,6 +58,7 @@ export default function SpotlightTour({
   onClose,
   language,
   storageKey = 'typingcode_tour_seen_v3_guest',
+  onStepChange,
 }: SpotlightTourProps) {
   const isEn = language === 'en';
   const sfx = useMemo(() => createMotionSfx(true), []);
@@ -200,8 +201,14 @@ export default function SpotlightTour({
     return () => window.cancelAnimationFrame(rafId);
   }, [isOpen, sfx]);
 
-  // Step transition SFX
+  // Notify parent when active guide step changes so live canvas can switch Block <-> Typing mode
   const { index: stepIndex, localMs } = getStepInfo(elapsedMs);
+  useEffect(() => {
+    if (!isOpen) return;
+    onStepChange?.(stepIndex);
+  }, [isOpen, stepIndex, onStepChange]);
+
+  // Step transition SFX
   useEffect(() => {
     if (!isOpen) return;
     if (lastSoundStepRef.current === stepIndex) return;
@@ -232,11 +239,11 @@ export default function SpotlightTour({
     }
   }, [isOpen, stepIndex, stepCycleKey, sfx]);
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts (Space to pause/replay; Enter finishes only after animation completes)
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Enter' && finishedRef.current) {
         e.preventDefault();
         e.stopPropagation();
         handleFinish();
@@ -381,19 +388,6 @@ export default function SpotlightTour({
     setStepCycleKey((k) => k + 1);
   };
 
-  const handleJumpStep = (idx: number) => {
-    let start = 0;
-    for (let i = 0; i < idx; i++) start += STEP_DURS[i];
-    elapsedRef.current = start + 15;
-    finishedRef.current = false;
-    playingRef.current = true;
-    lastSoundStepRef.current = -1;
-    setIsFinished(false);
-    setPlaying(true);
-    setElapsedMs(elapsedRef.current);
-    setStepCycleKey((k) => k + 1);
-  };
-
   const handleToggleSfx = () => {
     const next = !sfxEnabled;
     setSfxEnabled(next);
@@ -496,7 +490,7 @@ export default function SpotlightTour({
         </div>
       )}
 
-      {/* 4. Top-Right Minimal Floating Header (Guide Badge + SFX + Close) */}
+      {/* 4. Top-Right Minimal Floating Header (SFX Toggle only — no skip) */}
       <div
         style={{
           position: 'fixed',
@@ -528,27 +522,6 @@ export default function SpotlightTour({
         >
           {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
           <span>{sfxEnabled ? (isEn ? 'SFX ON' : '효과음 ON') : isEn ? 'Sound Off' : '소리 꺼짐'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleFinish}
-          aria-label={isEn ? 'Close guide' : '가이드 닫기'}
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '999px',
-            background: 'rgba(15, 23, 42, 0.88)',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
-            color: '#ffffff',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
-          <X size={16} />
         </button>
       </div>
 
@@ -839,42 +812,30 @@ export default function SpotlightTour({
             for (let i = 0; i < idx; i++) start += STEP_DURS[i];
             const pct = Math.max(0, Math.min(1, (elapsedMs - start) / dur)) * 100;
             return (
-              <button
+              <div
                 key={idx}
-                type="button"
-                onClick={() => handleJumpStep(idx)}
-                aria-label={`Guide step ${idx + 1}`}
                 style={{
-                  padding: '2px 0',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
+                  height: '6px',
+                  borderRadius: '999px',
+                  background: 'rgba(255, 255, 255, 0.14)',
+                  overflow: 'hidden',
                 }}
               >
                 <div
                   style={{
-                    height: '6px',
+                    height: '100%',
+                    width: `${pct}%`,
                     borderRadius: '999px',
-                    background: 'rgba(255, 255, 255, 0.14)',
-                    overflow: 'hidden',
+                    background: STEP_ACCENTS[idx],
                   }}
-                >
-                  <div
-                    style={{
-                      height: '100%',
-                      width: `${pct}%`,
-                      borderRadius: '999px',
-                      background: STEP_ACCENTS[idx],
-                    }}
-                  />
-                </div>
-              </button>
+                />
+              </div>
             );
           })}
         </div>
 
         {/* Bottom Controls Row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', minHeight: '42px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
@@ -917,29 +878,6 @@ export default function SpotlightTour({
               <RotateCcw size={13} />
               <span>{isEn ? 'Replay' : '처음부터'}</span>
             </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginLeft: '2px' }}>
-              {[0, 1, 2, 3].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleJumpStep(idx)}
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '7px',
-                    border: 'none',
-                    background: stepIndex === idx ? STEP_ACCENTS[idx] : 'rgba(255, 255, 255, 0.08)',
-                    color: stepIndex === idx ? '#0f172a' : '#94a3b8',
-                    fontSize: '0.72rem',
-                    fontWeight: 900,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-            </div>
           </div>
 
           {isFinished ? (
@@ -965,24 +903,16 @@ export default function SpotlightTour({
               <ArrowRight size={16} className="cm-arrow-nudge" />
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={handleFinish}
+            <span
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '7px 12px',
-                borderRadius: '9px',
-                background: 'transparent',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                color: '#94a3b8',
-                fontSize: '0.76rem',
+                fontSize: '0.74rem',
                 fontWeight: 700,
-                cursor: 'pointer',
+                color: '#64748b',
+                fontFamily: 'var(--font-mono)',
               }}
             >
-              <span>{isEn ? 'Skip' : '건너뛰기'}</span>
-            </button>
+              {stepIndex + 1} / {STEP_DURS.length}
+            </span>
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, RotateCcw, Volume2, VolumeX, X, ArrowRight } from 'lucide-react';
+import { Play, Pause, RotateCcw, Volume2, VolumeX, ArrowRight } from 'lucide-react';
 import { createMotionSfx } from './concepts/motionSfx';
 import { PrintConceptScene } from './concepts/PrintConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
@@ -137,11 +137,11 @@ export function ConceptMotionModal({
     return () => window.cancelAnimationFrame(rafId);
   }, [isOpen, concept, totalMs, getSceneIndex, sfx]);
 
-  // Keyboard shortcuts while modal is open (Escape to close, Space to toggle play/replay)
+  // Keyboard shortcuts while modal is open (Space to toggle play/replay; Enter closes only after finish)
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Enter' && finishedRef.current) {
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -201,19 +201,6 @@ export function ConceptMotionModal({
     setSceneCycleKey((k) => k + 1);
   };
 
-  const handleJumpScene = (idx: number) => {
-    let start = 0;
-    for (let i = 0; i < idx; i++) start += durations[i];
-    elapsedRef.current = start + 15;
-    prevSceneIdxRef.current = idx;
-    finishedRef.current = false;
-    playingRef.current = true;
-    setIsFinished(false);
-    setPlaying(true);
-    setElapsedMs(elapsedRef.current);
-    setSceneCycleKey((k) => k + 1);
-  };
-
   const handleToggleSfx = () => {
     const next = !sfxEnabled;
     setSfxEnabled(next);
@@ -231,9 +218,6 @@ export function ConceptMotionModal({
       role="dialog"
       aria-modal="true"
       aria-label={isEn ? concept.titleEn : concept.titleKo}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
       style={{
         position: 'fixed',
         inset: 0,
@@ -367,30 +351,9 @@ export function ConceptMotionModal({
                       ? 'SFX ON'
                       : '효과음 ON'
                     : isEn
-                      ? 'Sound On'
-                      : '소리 켜기'}
+                      ? 'Sound Off'
+                      : '소리 꺼짐'}
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={isEn ? 'Close' : '닫기'}
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '999px',
-                  background: 'rgba(15, 23, 42, 0.76)',
-                  color: '#ffffff',
-                  border: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  backdropFilter: 'blur(6px)',
-                }}
-              >
-                <X size={16} />
               </button>
             </div>
           </div>
@@ -469,7 +432,7 @@ export function ConceptMotionModal({
             />
           )}
 
-          {/* Bottom Slim 4-Segment Clickable Progress Bar */}
+          {/* Bottom Slim 4-Segment Progress Bar */}
           <div
             style={{
               position: 'absolute',
@@ -481,6 +444,7 @@ export function ConceptMotionModal({
               gridTemplateColumns: 'repeat(4, 1fr)',
               gap: '6px',
               padding: '0 12px 10px',
+              pointerEvents: 'none',
             }}
           >
             {durations.map((dur, idx) => {
@@ -488,36 +452,24 @@ export function ConceptMotionModal({
               for (let i = 0; i < idx; i++) start += durations[i];
               const pct = Math.max(0, Math.min(1, (elapsedMs - start) / dur)) * 100;
               return (
-                <button
+                <div
                   key={idx}
-                  type="button"
-                  onClick={() => handleJumpScene(idx)}
-                  aria-label={`Scene ${idx + 1}`}
                   style={{
-                    padding: '6px 0 0',
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
+                    height: '6px',
+                    borderRadius: '999px',
+                    background: 'rgba(15, 23, 42, 0.2)',
+                    overflow: 'hidden',
                   }}
                 >
                   <div
                     style={{
-                      height: '6px',
+                      height: '100%',
+                      width: `${pct}%`,
                       borderRadius: '999px',
-                      background: 'rgba(15, 23, 42, 0.2)',
-                      overflow: 'hidden',
+                      background: '#ffffff',
                     }}
-                  >
-                    <div
-                      style={{
-                        height: '100%',
-                        width: `${pct}%`,
-                        borderRadius: '999px',
-                        background: '#ffffff',
-                      }}
-                    />
-                  </div>
-                </button>
+                  />
+                </div>
               );
             })}
           </div>
@@ -533,6 +485,7 @@ export function ConceptMotionModal({
             padding: '12px 16px',
             background: '#0f172a',
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            minHeight: '60px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -577,29 +530,6 @@ export function ConceptMotionModal({
               <RotateCcw size={13} />
               <span>{isEn ? 'Replay' : '처음부터'}</span>
             </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginLeft: '4px' }}>
-              {[0, 1, 2, 3].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleJumpScene(idx)}
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '7px',
-                    border: 'none',
-                    background: sceneIndex === idx ? '#0d9488' : 'rgba(255, 255, 255, 0.08)',
-                    color: sceneIndex === idx ? '#ffffff' : '#94a3b8',
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-            </div>
           </div>
 
           {isFinished ? (
@@ -626,25 +556,16 @@ export function ConceptMotionModal({
               <ArrowRight size={16} className="cm-arrow-nudge" />
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onClose}
+            <span
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                padding: '7px 12px',
-                borderRadius: '9px',
-                background: 'transparent',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                color: '#94a3b8',
-                fontSize: '0.76rem',
+                fontSize: '0.74rem',
                 fontWeight: 700,
-                cursor: 'pointer',
+                color: '#64748b',
+                fontFamily: 'var(--font-mono)',
               }}
             >
-              <span>{isEn ? 'Skip' : '건너뛰기'}</span>
-            </button>
+              {sceneIndex + 1} / {durations.length}
+            </span>
           )}
         </div>
       </div>
