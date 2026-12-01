@@ -3839,7 +3839,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       setRuntimeMemory({});
       setHighlightedMemoryKeys(new Set());
       setIsSuccess(false);
-      setIsErrorShown(true);
+      if (!problemStudio) {
+        setIsErrorShown(true);
+      }
       return;
     }
 
@@ -3958,8 +3960,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         if (debugAbortRef.current) return;
 
         lastExecutedCodeRef.current = codeToRun;
-        const expectedOut = (currentQuestion.testCases?.[0]?.expectedOutput || currentQuestion.expectedOutput || '').trim();
         setTerminalOutput(displayOut);
+
+        // Problem Studio: [Run] only executes code without judging pass/fail; [Submit] judges all test cases
+        if (problemStudio) {
+          return;
+        }
+
+        const expectedOut = (currentQuestion.testCases?.[0]?.expectedOutput || currentQuestion.expectedOutput || '').trim();
 
         let passed = checkSubmissionPass(
           codeToRun,
@@ -4007,8 +4015,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       } catch (err: any) {
         setTerminalOutput(err?.message || '실행 중 오류가 발생했습니다.');
         setIsSuccess(false);
-        setIsErrorShown(true);
-        penalizeHeartOnError();
+        if (!problemStudio) {
+          setIsErrorShown(true);
+          penalizeHeartOnError();
+        }
       } finally {
         cancelPendingTerminalInput();
         setIsExecuting(false);
@@ -4161,6 +4171,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
         if (!debugAbortRef.current) {
           lastExecutedCodeRef.current = codeToRun;
+
+          // Problem Studio: [Run] (Debug) only executes & traces without judging pass/fail; [Submit] judges all test cases
+          if (problemStudio) {
+            return;
+          }
+
           const expectedOut = (currentQuestion.testCases?.[0]?.expectedOutput || currentQuestion.expectedOutput || '').trim();
 
           // Pause after execution completes so the user can inspect output and memory before success modal
@@ -4212,8 +4228,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         if (!debugAbortRef.current) {
           setTerminalOutput(err?.message || '디버깅 실행 중 오류가 발생했습니다.');
           setIsSuccess(false);
-          setIsErrorShown(true);
-          penalizeHeartOnError();
+          if (!problemStudio) {
+            setIsErrorShown(true);
+            penalizeHeartOnError();
+          }
         }
       } finally {
         cancelPendingTerminalInput();
@@ -7682,7 +7700,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               <div style={{ color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>$</span>
                 <span style={{ color: '#e2e8f0' }}>{execMode === 'debug' ? 'python -m pdb main.py' : 'python main.py'}</span>
-                {isSuccess && (!hasInputExample || showVerdictBadge) && (
+                {isSuccess && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -7704,7 +7722,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>{isEn ? 'Passed' : '정답'}</span>
                   </span>
                 )}
-                {isErrorShown && (!hasInputExample || showVerdictBadge) && (
+                {isErrorShown && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -7726,90 +7744,152 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>{isEn ? 'Failed' : '오답'}</span>
                   </span>
                 )}
-                {hasInputExample && !showVerdictBadge && (
-                  <span
-                    style={{
-                      marginLeft: 'auto',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      fontSize: '0.9rem',
-                      fontWeight: 800,
-                      color: '#38bdf8',
-                      background: 'rgba(56, 189, 248, 0.2)',
-                      padding: '4px 12px',
-                      borderRadius: '6px',
-                      border: '1.5px solid rgba(56, 189, 248, 0.55)',
-                      boxShadow: '0 0 14px rgba(56, 189, 248, 0.28)',
-                    }}
-                  >
-                    <span>{isEn ? 'Input Example:' : '입력 예제:'}</span>
-                    <span
-                      style={{
-                        color: '#ffffff',
-                        fontSize: '0.96rem',
-                        fontWeight: 900,
-                        background: 'rgba(15, 23, 42, 0.65)',
-                        padding: '1px 8px',
-                        borderRadius: '4px',
-                        border: '1px solid rgba(56, 189, 248, 0.35)',
-                      }}
-                    >
-                      {(currentQuestion.testCases?.[0]?.input || '').replace(/\r?\n/g, ' ↵ ')}
-                    </span>
-                  </span>
-                )}
               </div>
 
               {(() => {
                 const isPredictQuiz =
                   currentQuestion.type === 'quiz' ||
                   currentQuestion.kind === 'predict_output';
-                const expectedPreview =
-                  !isPredictQuiz && !problemStudio
-                    ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
-                    : '';
+                const sampleInputPreview = !isPredictQuiz
+                  ? currentQuestion.testCases?.[0]?.input ?? ''
+                  : '';
+                const expectedPreview = !isPredictQuiz
+                  ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
+                  : '';
+                const hasSampleIo = Boolean(sampleInputPreview || expectedPreview);
 
-                if (!isWaitingForInput) {
-                  if (!terminalOutput) {
-                    return expectedPreview ? (
+                const renderSampleIoBox = (marginTop: string = '10px') => {
+                  if (!hasSampleIo) return null;
+                  if (sampleInputPreview) {
+                    return (
                       <div
                         style={{
-                          margin: '10px 0 0 0',
-                          padding: '8px 11px',
-                          borderRadius: '8px',
-                          border: '1px dashed rgba(148, 163, 184, 0.26)',
-                          background: 'rgba(15, 23, 42, 0.35)',
+                          marginTop,
+                          display: 'grid',
+                          gridTemplateColumns: '1fr 1fr',
+                          gap: '8px',
                         }}
                       >
                         <div
                           style={{
-                            fontSize: '0.68rem',
-                            fontWeight: 800,
-                            color: 'rgba(148, 163, 184, 0.68)',
-                            marginBottom: '4px',
-                            letterSpacing: '0.02em',
-                            userSelect: 'none',
+                            padding: '8px 11px',
+                            borderRadius: '8px',
+                            border: '1px dashed rgba(56, 189, 248, 0.34)',
+                            background: 'rgba(15, 23, 42, 0.42)',
+                            minWidth: 0,
                           }}
                         >
-                          {isEn ? 'Expected Output' : '출력 예제'}
+                          <div
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 800,
+                              color: '#38bdf8',
+                              marginBottom: '4px',
+                              letterSpacing: '0.02em',
+                              userSelect: 'none',
+                            }}
+                          >
+                            {isEn ? 'Input Example' : '입력 예제'}
+                          </div>
+                          <pre
+                            style={{
+                              margin: 0,
+                              padding: 0,
+                              fontFamily: 'inherit',
+                              fontSize: '0.84rem',
+                              color: 'rgba(226, 232, 240, 0.82)',
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              lineHeight: 1.55,
+                            }}
+                          >
+                            {sampleInputPreview}
+                          </pre>
                         </div>
-                        <pre
+
+                        <div
                           style={{
-                            margin: 0,
-                            padding: 0,
-                            fontFamily: 'inherit',
-                            fontSize: '0.86rem',
-                            color: 'rgba(226, 232, 240, 0.5)',
-                            whiteSpace: 'pre-wrap',
-                            wordBreak: 'break-word',
-                            lineHeight: 1.55,
+                            padding: '8px 11px',
+                            borderRadius: '8px',
+                            border: '1px dashed rgba(148, 163, 184, 0.28)',
+                            background: 'rgba(15, 23, 42, 0.42)',
+                            minWidth: 0,
                           }}
                         >
-                          {expectedPreview}
-                        </pre>
+                          <div
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 800,
+                              color: 'rgba(148, 163, 184, 0.8)',
+                              marginBottom: '4px',
+                              letterSpacing: '0.02em',
+                              userSelect: 'none',
+                            }}
+                          >
+                            {isEn ? 'Expected Output' : '출력 예제'}
+                          </div>
+                          <pre
+                            style={{
+                              margin: 0,
+                              padding: 0,
+                              fontFamily: 'inherit',
+                              fontSize: '0.84rem',
+                              color: 'rgba(226, 232, 240, 0.62)',
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              lineHeight: 1.55,
+                            }}
+                          >
+                            {expectedPreview}
+                          </pre>
+                        </div>
                       </div>
-                    ) : null;
+                    );
+                  }
+
+                  return (
+                    <div
+                      style={{
+                        marginTop,
+                        padding: '8px 11px',
+                        borderRadius: '8px',
+                        border: '1px dashed rgba(148, 163, 184, 0.28)',
+                        background: 'rgba(15, 23, 42, 0.38)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 800,
+                          color: 'rgba(148, 163, 184, 0.72)',
+                          marginBottom: '4px',
+                          letterSpacing: '0.02em',
+                          userSelect: 'none',
+                        }}
+                      >
+                        {isEn ? 'Expected Output' : '출력 예제'}
+                      </div>
+                      <pre
+                        style={{
+                          margin: 0,
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.86rem',
+                          color: 'rgba(226, 232, 240, 0.56)',
+                          whiteSpace: 'pre-wrap',
+                          wordBreak: 'break-word',
+                          lineHeight: 1.55,
+                        }}
+                      >
+                        {expectedPreview}
+                      </pre>
+                    </div>
+                  );
+                };
+
+                if (!isWaitingForInput) {
+                  if (!terminalOutput) {
+                    return renderSampleIoBox('10px');
                   }
 
                   return (
@@ -7828,43 +7908,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       >
                         {terminalOutput}
                       </pre>
-                      {isErrorShown && expectedPreview && (
-                        <div
-                          style={{
-                            marginTop: '10px',
-                            padding: '7px 11px',
-                            borderRadius: '8px',
-                            border: '1px dashed rgba(148, 163, 184, 0.28)',
-                            background: 'rgba(15, 23, 42, 0.4)',
-                          }}
-                        >
-                          <div
-                            style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 800,
-                              color: '#94a3b8',
-                              marginBottom: '3px',
-                              userSelect: 'none',
-                            }}
-                          >
-                            {isEn ? 'Expected Output' : '출력 예제'}
-                          </div>
-                          <pre
-                            style={{
-                              margin: 0,
-                              padding: 0,
-                              fontFamily: 'inherit',
-                              fontSize: '0.84rem',
-                              color: 'rgba(226, 232, 240, 0.62)',
-                              whiteSpace: 'pre-wrap',
-                              wordBreak: 'break-word',
-                              lineHeight: 1.5,
-                            }}
-                          >
-                            {expectedPreview}
-                          </pre>
-                        </div>
-                      )}
+                      {(isErrorShown || problemStudio) && renderSampleIoBox('10px')}
                     </div>
                   );
                 }
@@ -7952,6 +7996,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         />
                       </div>
                     </div>
+                    {renderSampleIoBox('12px')}
                   </div>
                 );
               })()}
