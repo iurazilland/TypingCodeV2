@@ -8021,7 +8021,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         type: 'typing',
                         kind: 'standard',
                         templateCode: '',
-                        targetCode: currentQuestion.targetCode || 'print("Hello")',
+                        targetCode: 'print(10)',
                       }
                     : problemStudio
                       ? { ...currentQuestion, targetCode: '', templateCode: '' }

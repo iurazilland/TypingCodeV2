@@ -346,17 +346,17 @@ export default function SpotlightTour({
   }
 
   // Animated progressive text for Block Mode (Step 1) & Typing Mode (Step 2)
-  const blockTextFull = '"Hello"';
+  const blockTextFull = '10';
   const blockChars =
     stepIndex === 1
-      ? Math.max(0, Math.min(blockTextFull.length, Math.floor((localMs - 550) / 180)))
+      ? Math.max(0, Math.min(blockTextFull.length, Math.floor((localMs - 700) / 360)))
       : blockTextFull.length;
   const blockTyped = blockTextFull.slice(0, blockChars);
 
-  const typingTextFull = 'print("Hello")';
+  const typingTextFull = 'print(10)';
   const typingChars =
     stepIndex === 2
-      ? Math.max(0, Math.min(typingTextFull.length, Math.floor((localMs - 450) / 140)))
+      ? Math.max(0, Math.min(typingTextFull.length, Math.floor((localMs - 480) / 180)))
       : typingTextFull.length;
   const typingTyped = typingTextFull.slice(0, typingChars);
 
@@ -772,7 +772,7 @@ export default function SpotlightTour({
                     transition: 'color 0.25s ease',
                   }}
                 >
-                  {runClicked ? 'Hello ✓' : '$ _'}
+                  {runClicked ? '10 ✓' : '$ _'}
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1' }}>
