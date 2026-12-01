@@ -2180,6 +2180,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const { user, isLoading: isAuthLoading } = useAuth();
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
   const [tourPreviewMode, setTourPreviewMode] = useState<'block' | 'typing' | null>(null);
+  const [tourRunTriggered, setTourRunTriggered] = useState<boolean>(false);
   const tourStorageKey = user?.id
     ? `typingcode_tour_seen_v3_${user.id}`
     : 'typingcode_tour_seen_v3_guest';
@@ -2188,7 +2189,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [willChainTourAfterConcept, setWillChainTourAfterConcept] = useState<boolean>(false);
 
   const handleTourStepChange = useCallback((stepIdx: number) => {
-    setTourPreviewMode(stepIdx === 1 ? 'block' : stepIdx === 2 ? 'typing' : null);
+    setTourPreviewMode(stepIdx === 2 ? 'typing' : 'block');
+  }, []);
+  const handleTourRunTriggerChange = useCallback((triggered: boolean) => {
+    setTourRunTriggered(triggered);
   }, []);
 
   const rawLang = params.language || 'python_basic';
@@ -2744,7 +2748,29 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const progressPercent = Math.round(((currentStepIndex + 1) / totalQuestions) * 100);
 
   // Free-standing stacks on the canvas (each renders as one positioned column)
-  const rootStacks = useMemo(() => buildRootStacks(canvasBlocks), [canvasBlocks]);
+  const tourDemoBlocks = useMemo<CanvasBlock[]>(() => {
+    const base = createInitialCanvasBlocks(
+      {
+        id: -1,
+        step: 1,
+        type: 'block',
+        kind: 'standard',
+        prompt_ko: '10을 출력해 보세요.',
+        prompt_en: 'Print 10.',
+        hint_ko: '',
+        hint_en: '',
+        targetCode: 'print(10)',
+        templateCode: '',
+        expectedOutput: '10',
+      },
+      ['print']
+    );
+    return base.map((blk) =>
+      blk.type === 'print' ? { ...blk, content: '10' } : blk
+    );
+  }, []);
+  const displayBlocks = isTourOpen && mode === 'block' ? tourDemoBlocks : canvasBlocks;
+  const rootStacks = useMemo(() => buildRootStacks(displayBlocks), [displayBlocks]);
 
   // Record the user's current studying track and level when entering this level
   useEffect(() => {
@@ -6292,7 +6318,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       ? 'python -m pdb main.py'
                       : 'python main.py'}
                 </span>
-                {isSuccess && (!hasInputExample || showVerdictBadge) && (
+                {((isTourOpen && tourRunTriggered) || (!isTourOpen && isSuccess && (!hasInputExample || showVerdictBadge))) && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -6314,7 +6340,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>{isEn ? 'Passed' : '정답'}</span>
                   </span>
                 )}
-                {isErrorShown && (!hasInputExample || showVerdictBadge) && (
+                {!isTourOpen && isErrorShown && (!hasInputExample || showVerdictBadge) && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -6336,7 +6362,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     <span>{isEn ? 'Failed' : '오답'}</span>
                   </span>
                 )}
-                {!problemStudio && hasInputExample && !showVerdictBadge && (
+                {!isTourOpen && !problemStudio && hasInputExample && !showVerdictBadge && (
                   <span
                     style={{
                       marginLeft: 'auto',
@@ -6372,6 +6398,65 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
 
               {(() => {
+                if (isTourOpen) {
+                  if (tourRunTriggered) {
+                    return (
+                      <div style={{ margin: '8px 0 0 0' }}>
+                        <pre
+                          className="cm-zoom-ring"
+                          style={{
+                            margin: 0,
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '0.96rem',
+                            fontWeight: 800,
+                            color: '#f8fafc',
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          10
+                        </pre>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div
+                      style={{
+                        marginTop: '10px',
+                        padding: '8px 11px',
+                        borderRadius: '8px',
+                        border: '1px dashed rgba(148, 163, 184, 0.28)',
+                        background: 'rgba(15, 23, 42, 0.42)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 800,
+                          color: 'rgba(148, 163, 184, 0.8)',
+                          marginBottom: '4px',
+                          letterSpacing: '0.02em',
+                          userSelect: 'none',
+                        }}
+                      >
+                        {isEn ? 'Expected Output' : '출력 예제'}
+                      </div>
+                      <pre
+                        style={{
+                          margin: 0,
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.86rem',
+                          color: 'rgba(226, 232, 240, 0.56)',
+                          lineHeight: 1.55,
+                        }}
+                      >
+                        10
+                      </pre>
+                    </div>
+                  );
+                }
+
                 const isPredictQuiz =
                   currentQuestion.type === 'quiz' ||
                   currentQuestion.kind === 'predict_output';
@@ -7404,7 +7489,15 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               <span
                 id="tour-mission-prompt"
                 className="prompt-anti-scrape"
-                data-prompt={isEn ? (currentQuestion.prompt_en || currentQuestion.prompt_ko) : currentQuestion.prompt_ko}
+                data-prompt={
+                  isTourOpen
+                    ? isEn
+                      ? 'Print 10.'
+                      : '10을 출력해 보세요.'
+                    : isEn
+                      ? currentQuestion.prompt_en || currentQuestion.prompt_ko
+                      : currentQuestion.prompt_ko
+                }
                 style={{
                   fontSize: '1.18rem',
                   fontFamily: 'var(--font-prompt)',
@@ -7667,7 +7760,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       key={chain[0].id}
                       chain={chain}
                       isDragging={draggingBlockId === chain[0].id}
-                      canvasBlocks={canvasBlocks}
+                      canvasBlocks={displayBlocks}
                       snap={activeSnapTarget}
                       marker={dragMarker}
                       activeInputHelp={activeInputHelp}
@@ -9597,8 +9690,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         onClose={() => {
           setIsTourOpen(false);
           setTourPreviewMode(null);
+          setTourRunTriggered(false);
         }}
         onStepChange={handleTourStepChange}
+        onRunTriggerChange={handleTourRunTriggerChange}
         language={language}
         storageKey={tourStorageKey}
       />

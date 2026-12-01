@@ -21,6 +21,7 @@ interface SpotlightTourProps {
   language: 'ko' | 'en';
   storageKey?: string;
   onStepChange?: (stepIndex: number) => void;
+  onRunTriggerChange?: (triggered: boolean) => void;
 }
 
 interface GuideRects {
@@ -59,6 +60,7 @@ export default function SpotlightTour({
   language,
   storageKey = 'typingcode_tour_seen_v3_guest',
   onStepChange,
+  onRunTriggerChange,
 }: SpotlightTourProps) {
   const isEn = language === 'en';
   const sfx = useMemo(() => createMotionSfx(true), []);
@@ -201,12 +203,19 @@ export default function SpotlightTour({
     return () => window.cancelAnimationFrame(rafId);
   }, [isOpen, sfx]);
 
-  // Notify parent when active guide step changes so live canvas can switch Block <-> Typing mode
+  // Notify parent when active guide step or Run trigger state changes
   const { index: stepIndex, localMs } = getStepInfo(elapsedMs);
+  const runClicked = stepIndex === 3 && localMs >= 850;
+
   useEffect(() => {
     if (!isOpen) return;
     onStepChange?.(stepIndex);
   }, [isOpen, stepIndex, onStepChange]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    onRunTriggerChange?.(runClicked);
+  }, [isOpen, runClicked, onRunTriggerChange]);
 
   // Step transition SFX
   useEffect(() => {
@@ -359,8 +368,6 @@ export default function SpotlightTour({
       ? Math.max(0, Math.min(typingTextFull.length, Math.floor((localMs - 480) / 180)))
       : typingTextFull.length;
   const typingTyped = typingTextFull.slice(0, typingChars);
-
-  const runClicked = stepIndex === 3 && localMs >= 850;
 
   const mascotImgSrc =
     stepIndex === 3 || (stepIndex === 1 && blockChars >= blockTextFull.length) || (stepIndex === 2 && typingChars >= typingTextFull.length)
@@ -723,20 +730,21 @@ export default function SpotlightTour({
             </>
           )}
 
-          {/* Step 3: Click Run Button & Check Output */}
+          {/* Step 3: Click Run Button or Ctrl + Enter Shortcut */}
           {stepIndex === 3 && (
             <>
               <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                 <PlayCircle size={16} color="#34d399" />
                 <span style={{ fontSize: '0.92rem', fontWeight: 900, color: '#ffffff' }}>
-                  {isEn ? 'Press Run & Check Output!' : '▶ 실행 버튼 클릭!'}
+                  {isEn ? 'Run Code & Shortcut!' : '▶ 실행 & 단축키!'}
                 </span>
               </div>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '10px',
+                  gap: '8px',
+                  flexWrap: 'wrap',
                 }}
               >
                 <span
@@ -744,12 +752,12 @@ export default function SpotlightTour({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    padding: '5px 11px',
+                    padding: '5px 10px',
                     borderRadius: '8px',
                     background: runClicked ? '#10b981' : 'rgba(16, 185, 129, 0.25)',
                     border: '1.5px solid #34d399',
                     color: '#ffffff',
-                    fontSize: '0.8rem',
+                    fontSize: '0.78rem',
                     fontWeight: 900,
                     transform: runClicked ? 'scale(0.95)' : 'scale(1)',
                     transition: 'all 0.2s ease',
@@ -758,27 +766,47 @@ export default function SpotlightTour({
                   <Play size={12} fill="currentColor" />
                   <span>{isEn ? 'Run' : '실행'}</span>
                 </span>
-                <span style={{ color: '#64748b', fontWeight: 900 }}>→</span>
-                <span
-                  style={{
-                    padding: '5px 11px',
-                    borderRadius: '8px',
-                    background: '#0b1220',
-                    border: '1px solid rgba(52, 211, 153, 0.45)',
-                    color: runClicked ? '#34d399' : '#64748b',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.84rem',
-                    fontWeight: 900,
-                    transition: 'color 0.25s ease',
-                  }}
-                >
-                  {runClicked ? '10 ✓' : '$ _'}
+                <span style={{ color: '#64748b', fontSize: '0.74rem', fontWeight: 800 }}>
+                  {isEn ? 'or' : '또는'}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <kbd
+                    style={{
+                      padding: '4px 8px',
+                      borderRadius: '7px',
+                      background: '#1e293b',
+                      border: '1.5px solid #38bdf8',
+                      boxShadow: '0 2px 0 #0f172a',
+                      color: '#7dd3fc',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.76rem',
+                      fontWeight: 900,
+                    }}
+                  >
+                    Ctrl
+                  </kbd>
+                  <span style={{ color: '#94a3b8', fontWeight: 900, fontSize: '0.76rem' }}>+</span>
+                  <kbd
+                    style={{
+                      padding: '4px 8px',
+                      borderRadius: '7px',
+                      background: '#1e293b',
+                      border: '1.5px solid #38bdf8',
+                      boxShadow: '0 2px 0 #0f172a',
+                      color: '#7dd3fc',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.76rem',
+                      fontWeight: 900,
+                    }}
+                  >
+                    Enter
+                  </kbd>
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1' }}>
                 {isEn
-                  ? 'See your output right inside the terminal!'
-                  : '실행을 누르면 터미널에 결과가 바로 떠요!'}
+                  ? 'Press Ctrl + Enter anytime to run and see output in the terminal!'
+                  : 'Ctrl + Enter 단축키로도 바로 실행할 수 있어요!'}
               </p>
             </>
           )}
