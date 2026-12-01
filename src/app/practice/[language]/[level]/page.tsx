@@ -4047,10 +4047,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     const cases = problemStudio.problem.testCases;
     const activeBlocks = mode !== 'typing' ? getOrderedCanvasBlocks(canvasBlocks) : [];
-    const verdictLines: string[] = new Array(cases.length);
+    const caseResults: Array<{
+      idx: number;
+      label: string;
+      input: string;
+      expected: string;
+      actual: string;
+      stderr: string;
+      passed: boolean;
+    }> = new Array(cases.length);
     let passedCount = 0;
-    let firstActualOut = '';
-    let firstStderr = '';
     const langLabel = getJudgeLanguageLabel(judgeLang);
 
     setIsExecuting(true);
@@ -4066,12 +4072,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       const expected = cases[idx].output.trim();
       const passed = success && actual === expected;
 
-      if (idx === 0) {
-        firstActualOut = actual;
-      }
-      if (!passed && !firstStderr && stderr) {
-        firstStderr = stderr;
-      }
       if (passed) {
         passedCount++;
       }
@@ -4084,14 +4084,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           : isEn
             ? `Case #${idx + 1} (Hidden ${idx})`
             : `테스트케이스 #${idx + 1} (히든 ${idx})`;
-      const status = passed
-        ? isEn
-          ? '✅ PASS'
-          : '✅ 통과'
-        : isEn
-          ? '❌ FAIL'
-          : '❌ 실패';
-      verdictLines[idx] = `${label}: ${status}`;
+
+      caseResults[idx] = {
+        idx,
+        label,
+        input: cases[idx].input,
+        expected,
+        actual,
+        stderr,
+        passed,
+      };
     };
 
     try {
@@ -4139,12 +4141,55 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }
 
       const allPassed = passedCount === cases.length;
+      const firstFail = caseResults.find((r) => !r.passed);
+      const formatValue = (val: string) => {
+        if (!val) return isEn ? '(empty)' : '(출력 없음)';
+        return val.length > 300 ? `${val.slice(0, 300)}...` : val;
+      };
+
+      const verdictLines = caseResults.map((r) => {
+        const status = r.passed
+          ? isEn
+            ? '✅ PASS'
+            : '✅ 통과'
+          : r.stderr
+            ? isEn
+              ? '⚠️ Error'
+              : '⚠️ 에러'
+            : isEn
+              ? '❌ Wrong Answer'
+              : '❌ 오답';
+        return `${r.label}: ${status}`;
+      });
+
+      const firstFailBlock = firstFail
+        ? [
+            '',
+            isEn
+              ? `❌ First Failed Case: ${firstFail.label}`
+              : `❌ 첫 번째 실패: ${firstFail.label}`,
+            isEn ? `[Input]\n${firstFail.input || '(none)'}` : `[입력]\n${firstFail.input || '(없음)'}`,
+            firstFail.stderr
+              ? isEn
+                ? `[Error]\n${formatValue(firstFail.stderr)}`
+                : `[에러]\n${formatValue(firstFail.stderr)}`
+              : isEn
+                ? `[Your Output]\n${formatValue(firstFail.actual)}`
+                : `[내 출력]\n${formatValue(firstFail.actual)}`,
+            isEn
+              ? `[Expected]\n${formatValue(firstFail.expected)}`
+              : `[기대 출력]\n${formatValue(firstFail.expected)}`,
+            '',
+          ].join('\n')
+        : '';
+
+      const firstActualOut = caseResults[0]?.actual || '';
       const summaryOut = [
-        firstActualOut ? `${firstActualOut}\n` : '',
-        firstStderr ? `${firstStderr}\n` : '',
+        allPassed && firstActualOut ? `${firstActualOut}\n` : '',
         isEn
           ? `─── Judge Result (${passedCount}/${cases.length} PASS) ───`
           : `─── 채점 결과 (${passedCount}/${cases.length} 통과) ───`,
+        firstFailBlock,
         ...verdictLines,
       ]
         .filter(Boolean)
