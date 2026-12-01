@@ -8,7 +8,7 @@ let cachedCodingProblems: JudgeProblem[] | null = null;
 const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
-const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v1';
+const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
 const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v1_';
 
 export function clearContentDbCache(): void {
@@ -17,6 +17,7 @@ export function clearContentDbCache(): void {
   inflightCurriculumRequests.clear();
   if (typeof window !== 'undefined') {
     try {
+      localStorage.removeItem('tc_coding_problems_cache_v1');
       localStorage.removeItem(STORAGE_PROBLEMS_KEY);
       for (let lv = 1; lv <= 113; lv++) {
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
@@ -37,7 +38,7 @@ export function getCachedCodingProblemsSync(): JudgeProblem[] {
       if (raw) {
         const parsed = JSON.parse(raw) as JudgeProblem[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          cachedCodingProblems = parsed;
+          // Return stale cache for instant paint WITHOUT marking in-memory session cache as fresh
           return parsed;
         }
       }
@@ -66,7 +67,7 @@ export function getCachedCurriculumRoundSync(
       if (raw) {
         const parsed = JSON.parse(raw) as PracticeRound;
         if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-          cachedCurriculumRounds.set(cacheKey, parsed);
+          // Return stale cache for instant paint WITHOUT skipping background Supabase revalidation
           return parsed;
         }
       }
@@ -260,6 +261,7 @@ export async function fetchCodingProblemsFromDb(forceRefresh = false): Promise<J
     cachedCodingProblems = mapped;
     if (typeof window !== 'undefined') {
       try {
+        localStorage.removeItem('tc_coding_problems_cache_v1');
         localStorage.setItem(STORAGE_PROBLEMS_KEY, JSON.stringify(mapped));
       } catch {
         // Ignore quota errors

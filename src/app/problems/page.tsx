@@ -97,6 +97,7 @@ export default function ProblemsPage() {
       if (!mounted) return;
       const list = dbProblems.length > 0 ? dbProblems : PROBLEMS_BANK;
       setProblemsList(list);
+      setActiveProblem((prev) => (prev ? list.find((p) => p.id === prev.id) || prev : prev));
       if (ids.length > 0) {
         setSolvedIds(new Set(ids));
       }
