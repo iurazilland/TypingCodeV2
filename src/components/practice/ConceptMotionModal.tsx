@@ -123,6 +123,8 @@ export function ConceptMotionModal({
     setIsFinished(false);
     setSceneCycleKey((k) => k + 1);
     setSceneMeta({ bgColor: '#FFF7E0' });
+    setDiagKey(0);
+    setIrisState({ key: 0, color: '#FFF7E0' });
   }, [isOpen, concept]);
 
   // 60fps requestAnimationFrame timeline loop (single playthrough, stops at end & reveals Practice CTA)
@@ -181,6 +183,8 @@ export function ConceptMotionModal({
           setPlaying(true);
           setElapsedMs(0);
           setSceneCycleKey((k) => k + 1);
+          setDiagKey(0);
+          setIrisState({ key: 0, color: '#FFF7E0' });
         } else {
           playingRef.current = !playingRef.current;
           setPlaying(playingRef.current);
@@ -226,6 +230,8 @@ export function ConceptMotionModal({
     setPlaying(true);
     setElapsedMs(0);
     setSceneCycleKey((k) => k + 1);
+    setDiagKey(0);
+    setIrisState({ key: 0, color: '#FFF7E0' });
   };
 
   const handleToggleSfx = () => {
