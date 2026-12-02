@@ -452,7 +452,7 @@ export function VariableConceptScene({
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isEn ? '= puts numbers & text into named boxes!' : '= 는 숫자와 글자를 이름 상자에 담아요!'}
+          {isEn ? 'Variables store numbers & text in named boxes!' : '변수는 숫자와 글자를 이름 상자에 담아요!'}
         </div>
       </div>
     );
