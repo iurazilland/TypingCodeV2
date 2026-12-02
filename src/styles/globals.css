@@ -914,9 +914,9 @@ body.blk-dragging * {
   100% { transform: translateY(0) rotate(var(--r2, 0deg)) scale(1); opacity: 1; }
 }
 @keyframes cmDiagWipe {
-  0%   { transform: translate(-130%, 24%) rotate(-28deg); opacity: 1; }
-  85%  { opacity: 1; }
-  100% { transform: translate(130%, -24%) rotate(-28deg); opacity: 0; }
+  0%   { transform: rotate(-32deg) translateY(-500px); opacity: 1; }
+  88%  { opacity: 1; }
+  100% { transform: rotate(-32deg) translateY(500px); opacity: 0; }
 }
 @keyframes cmIrisPop {
   0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.92; }
@@ -973,7 +973,7 @@ body.blk-dragging * {
 }
 
 .cm-tile-drop { animation: cmTileDrop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.cm-diag-wipe { animation: cmDiagWipe 0.36s cubic-bezier(0.25, 0.85, 0.35, 1) forwards; }
+.cm-diag-wipe { animation: cmDiagWipe 0.56s cubic-bezier(0.32, 0, 0.25, 1) forwards; }
 .cm-iris-anim { animation: cmIrisPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .cm-burst-anim { animation: cmBurstScale 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .cm-bubble-pop { animation: cmBubblePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
