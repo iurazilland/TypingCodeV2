@@ -39,7 +39,8 @@ const TYPED_BINARY_ROWS = [
     typeTag: 'str',
     tagBg: '#db2777',
     bits: '01000001',
-    revealMs: 420,
+    tagMs: 650,
+    bitsMs: 1050,
   },
   {
     raw: '3.5',
@@ -47,7 +48,8 @@ const TYPED_BINARY_ROWS = [
     typeTag: 'float',
     tagBg: '#d97706',
     bits: '01000110',
-    revealMs: 1450,
+    tagMs: 1650,
+    bitsMs: 2050,
   },
 ];
 
@@ -102,11 +104,14 @@ export function TypeConceptScene({
   const sc1BitsShown = sceneIndex === 1 && sceneLocalMs < 600 ? 0 : litBits;
   const sc1Done = sceneIndex === 1 && sc1BitsShown === BINARY_TEN.length && sceneLocalMs >= 1680;
 
-  // Scene 2: Row 1 ("A" -> str -> 01000001) at 420ms, Row 2 (3.5 -> float -> 01000110) at 1450ms
-  const revealedRows =
+  // Scene 2: Stamp type tag first (`str` / `float`), then binary saves right after
+  const sc2Step =
     sceneIndex === 2
-      ? TYPED_BINARY_ROWS.filter((r) => sceneLocalMs >= r.revealMs).length
-      : TYPED_BINARY_ROWS.length;
+      ? (sceneLocalMs >= 650 ? 1 : 0) +
+        (sceneLocalMs >= 1050 ? 1 : 0) +
+        (sceneLocalMs >= 1650 ? 1 : 0) +
+        (sceneLocalMs >= 2050 ? 1 : 0)
+      : 4;
 
   useEffect(() => {
     const key = `${sceneIndex}:${sceneCycleKey}`;
@@ -169,10 +174,10 @@ export function TypeConceptScene({
   }, [sceneIndex, sc1BitsShown, sc1Done, sfx, onSceneMetaChange]);
 
   useEffect(() => {
-    if (sceneIndex === 2 && revealedRows > rowStepRef.current) {
-      rowStepRef.current = revealedRows;
-      sfx.pop(520 + revealedRows * 90);
-      if (revealedRows === TYPED_BINARY_ROWS.length) {
+    if (sceneIndex === 2 && sc2Step > rowStepRef.current) {
+      rowStepRef.current = sc2Step;
+      sfx.pop(500 + sc2Step * 55);
+      if (sc2Step === 4) {
         onSceneMetaChange({
           bgColor: '#88C136',
           mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
@@ -180,7 +185,7 @@ export function TypeConceptScene({
         sfx.ding([523, 659]);
       }
     }
-  }, [sceneIndex, revealedRows, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc2Step, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "T Y P E"
   if (sceneIndex === 0) {
@@ -357,7 +362,6 @@ export function TypeConceptScene({
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
               {BINARY_TEN.map((bit, idx) => {
                 const shown = idx < sc1BitsShown;
-                const isOne = bit === '1';
                 return (
                   <div
                     key={idx}
@@ -365,15 +369,9 @@ export function TypeConceptScene({
                     style={{
                       height: '58px',
                       borderRadius: '12px',
-                      background: shown
-                        ? isOne
-                          ? 'rgba(16, 185, 129, 0.22)'
-                          : 'rgba(148, 163, 184, 0.14)'
-                        : 'rgba(255, 255, 255, 0.05)',
+                      background: shown ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.04)',
                       border: shown
-                        ? isOne
-                          ? '2px solid #34d399'
-                          : '2px solid #475569'
+                        ? '2px solid rgba(255, 255, 255, 0.35)'
                         : '2px dashed rgba(255, 255, 255, 0.16)',
                       display: 'flex',
                       alignItems: 'center',
@@ -381,7 +379,7 @@ export function TypeConceptScene({
                       fontFamily: 'var(--font-mono)',
                       fontSize: '1.85rem',
                       fontWeight: 900,
-                      color: shown ? (isOne ? '#34d399' : '#cbd5e1') : 'transparent',
+                      color: shown ? '#ffffff' : 'transparent',
                     }}
                   >
                     {bit}
@@ -411,7 +409,7 @@ export function TypeConceptScene({
     );
   }
 
-  // Scene 2: Text & Decimals are assigned a type, then stored in binary
+  // Scene 2: To store text & decimals in binary, set their type first, then store as 0/1
   if (sceneIndex === 2) {
     return (
       <div
@@ -428,18 +426,17 @@ export function TypeConceptScene({
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
-          {TYPED_BINARY_ROWS.map((row, idx) => {
-            const visible = idx < revealedRows;
+          {TYPED_BINARY_ROWS.map((row) => {
+            const tagShown = sceneLocalMs >= row.tagMs;
+            const bitsShown = sceneLocalMs >= row.bitsMs;
             return (
               <div
                 key={row.typeTag}
-                className={visible ? 'cm-card-rise' : undefined}
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '104px 24px 92px 24px 1fr',
                   gap: '8px',
                   alignItems: 'center',
-                  opacity: visible ? 1 : 0,
                 }}
               >
                 {/* Raw Value */}
@@ -461,35 +458,73 @@ export function TypeConceptScene({
                   {row.raw}
                 </div>
 
-                <span style={{ textAlign: 'center', color: '#ffffff', fontSize: '1.4rem', fontWeight: 900 }}>
-                  →
-                </span>
-
-                {/* Type Tag */}
-                <div
+                <span
                   style={{
-                    height: '44px',
-                    background: row.tagBg,
-                    border: '2.5px solid #ffffff',
-                    borderRadius: '999px',
-                    boxShadow: '0 8px 18px rgba(15, 23, 42, 0.22)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '1.12rem',
+                    textAlign: 'center',
+                    color: tagShown ? '#ffffff' : 'rgba(255,255,255,0.45)',
+                    fontSize: '1.4rem',
                     fontWeight: 900,
-                    color: '#ffffff',
+                    transition: 'color 0.2s ease',
                   }}
                 >
-                  {row.typeTag}
-                </div>
-
-                <span style={{ textAlign: 'center', color: '#ffffff', fontSize: '1.4rem', fontWeight: 900 }}>
                   →
                 </span>
 
-                {/* Binary Storage Cell */}
+                {/* Type Tag Slot (? -> str / float) */}
+                {tagShown ? (
+                  <div
+                    key={`${row.typeTag}-tag`}
+                    className="cm-zoom-ring"
+                    style={{
+                      height: '44px',
+                      background: row.tagBg,
+                      border: '2.5px solid #ffffff',
+                      borderRadius: '999px',
+                      boxShadow: '0 8px 18px rgba(15, 23, 42, 0.22)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '1.12rem',
+                      fontWeight: 900,
+                      color: '#ffffff',
+                    }}
+                  >
+                    {row.typeTag}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      height: '44px',
+                      background: 'rgba(15, 23, 42, 0.22)',
+                      border: '2.5px dashed rgba(255, 255, 255, 0.65)',
+                      borderRadius: '999px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '1.12rem',
+                      fontWeight: 900,
+                      color: 'rgba(255, 255, 255, 0.85)',
+                    }}
+                  >
+                    type?
+                  </div>
+                )}
+
+                <span
+                  style={{
+                    textAlign: 'center',
+                    color: bitsShown ? '#ffffff' : 'rgba(255,255,255,0.45)',
+                    fontSize: '1.4rem',
+                    fontWeight: 900,
+                    transition: 'color 0.2s ease',
+                  }}
+                >
+                  →
+                </span>
+
+                {/* Binary Storage Cell (uniform clean white bits) */}
                 <div
                   style={{
                     height: '62px',
@@ -500,19 +535,20 @@ export function TypeConceptScene({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '3px',
                     padding: '0 12px',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '1.22rem',
                     fontWeight: 900,
-                    letterSpacing: '0.08em',
+                    letterSpacing: '0.1em',
                   }}
                 >
-                  {row.bits.split('').map((b, bi) => (
-                    <span key={bi} style={{ color: b === '1' ? '#34d399' : '#94a3b8' }}>
-                      {b}
+                  {bitsShown ? (
+                    <span key={`${row.typeTag}-bits`} className="cm-zoom-ring" style={{ color: '#f8fafc' }}>
+                      {row.bits}
                     </span>
-                  ))}
+                  ) : (
+                    <span style={{ color: '#475569' }}>••••••••</span>
+                  )}
                 </div>
               </div>
             );
@@ -527,12 +563,14 @@ export function TypeConceptScene({
             alignItems: 'center',
             color: '#ffffff',
             fontWeight: 900,
-            fontSize: '1.3rem',
+            fontSize: '1.26rem',
             letterSpacing: '-0.02em',
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isEn ? 'Text & decimals set a type, then save as binary!' : '문자와 소수는 type을 정해 2진수로 저장해요!'}
+          {isEn
+            ? 'Text & floats set a type to be saved in binary!'
+            : '문자와 실수는 2진수로 저장하기 위해 type을 정해요!'}
         </div>
       </div>
     );
