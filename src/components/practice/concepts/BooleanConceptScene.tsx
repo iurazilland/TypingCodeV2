@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { MotionSfxPlayer } from './motionSfx';
 import type { ConceptSceneState } from './registry';
+import { StorageBox } from './VariableConceptScene';
 
 interface BooleanConceptSceneProps {
   sceneIndex: number;
@@ -462,7 +463,10 @@ export function BooleanConceptScene({
     );
   }
 
-  // Scene 3: True & False can also be stored in variables!
+  // Scene 3: True & False stored inside open-flap variable boxes!
+  const box1Filled = sceneIndex === 3 && sceneLocalMs >= 320;
+  const box2Filled = sceneIndex === 3 && sceneLocalMs >= 680;
+
   return (
     <div
       key={`bool-sc3-${sceneCycleKey}`}
@@ -478,45 +482,36 @@ export function BooleanConceptScene({
       }}
     >
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%' }}>
-        {/* Variable storing True */}
+        {/* Variable box storing True */}
         <div
           className="cm-card-rise"
           style={{
-            height: '154px',
-            boxSizing: 'border-box',
-            background: '#ffffff',
+            background: 'rgba(255, 255, 255, 0.94)',
             borderRadius: '20px',
-            padding: '18px 16px',
+            padding: '12px 16px 14px',
             boxShadow: '0 14px 28px rgba(15, 23, 42, 0.18)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: '14px',
-            animationDelay: '0.16s',
+            gap: '8px',
+            animationDelay: '0.14s',
           }}
         >
-          {/* Visual ON switch */}
-          <div
-            style={{
-              width: '66px',
-              height: '34px',
-              borderRadius: '999px',
-              background: '#10b981',
-              padding: '4px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              boxShadow: 'inset 0 2px 6px rgba(15, 23, 42, 0.18)',
-            }}
-          >
-            <div style={{ width: '26px', height: '26px', borderRadius: '999px', background: '#ffffff' }} />
-          </div>
+          <StorageBox
+            label="is_open"
+            value="True"
+            filled={box1Filled}
+            compact
+            bodyColor="#10B981"
+            flapColor="#34D399"
+            innerColor="#065F46"
+            valBg="#059669"
+          />
 
           <div
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.16rem',
+              fontSize: '1.1rem',
               fontWeight: 900,
               whiteSpace: 'nowrap',
             }}
@@ -527,45 +522,36 @@ export function BooleanConceptScene({
           </div>
         </div>
 
-        {/* Variable storing False */}
+        {/* Variable box storing False */}
         <div
           className="cm-card-rise"
           style={{
-            height: '154px',
-            boxSizing: 'border-box',
-            background: '#ffffff',
+            background: 'rgba(255, 255, 255, 0.94)',
             borderRadius: '20px',
-            padding: '18px 16px',
+            padding: '12px 16px 14px',
             boxShadow: '0 14px 28px rgba(15, 23, 42, 0.18)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: '14px',
-            animationDelay: '0.38s',
+            gap: '8px',
+            animationDelay: '0.34s',
           }}
         >
-          {/* Visual OFF switch */}
-          <div
-            style={{
-              width: '66px',
-              height: '34px',
-              borderRadius: '999px',
-              background: '#cbd5e1',
-              padding: '4px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              boxShadow: 'inset 0 2px 6px rgba(15, 23, 42, 0.16)',
-            }}
-          >
-            <div style={{ width: '26px', height: '26px', borderRadius: '999px', background: '#ffffff' }} />
-          </div>
+          <StorageBox
+            label="is_done"
+            value="False"
+            filled={box2Filled}
+            compact
+            bodyColor="#EF4444"
+            flapColor="#F87171"
+            innerColor="#7F1D1D"
+            valBg="#DC2626"
+          />
 
           <div
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.16rem',
+              fontSize: '1.1rem',
               fontWeight: 900,
               whiteSpace: 'nowrap',
             }}

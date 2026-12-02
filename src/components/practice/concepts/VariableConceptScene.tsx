@@ -34,7 +34,7 @@ const LINE2_CODE = 'name = "Py"';
 const USE_CODE = 'print(hp)';
 
 /** Open-flap 2.5D vector storage box with front name tag and drop-in value token */
-function StorageBox({
+export function StorageBox({
   label,
   value,
   filled,
@@ -119,14 +119,14 @@ function StorageBox({
         {/* Subtle top rim highlight */}
         <line x1="18" y1="32" x2="106" y2="32" stroke="rgba(255,255,255,0.45)" strokeWidth="2.5" strokeLinecap="round" />
         {/* Front white name-tag sticker */}
-        <rect x="28" y="44" width="68" height="26" rx="7" fill="#ffffff" />
+        <rect x="20" y="44" width="84" height="26" rx="7" fill="#ffffff" />
         <text
           x="62"
           y="61"
           textAnchor="middle"
           fill="#0f172a"
           fontFamily="monospace"
-          fontSize="14"
+          fontSize={label.length > 5 ? '12' : '14'}
           fontWeight="900"
         >
           {label}
