@@ -26,7 +26,9 @@ import {
   Square,
   AlertCircle,
   Compass,
-  Clapperboard
+  Clapperboard,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/AuthContext';
@@ -34,6 +36,7 @@ import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import SpotlightTour from '@/components/practice/SpotlightTour';
 import { ConceptMotionModal } from '@/components/practice/ConceptMotionModal';
 import { getConceptForLevel } from '@/components/practice/concepts/registry';
+import { createMotionSfx } from '@/components/practice/concepts/motionSfx';
 import { getPracticeRound } from '@/lib/practiceData';
 import {
   fetchCurriculumRoundFromDb,
@@ -2570,6 +2573,36 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [isHeartShaking, setIsHeartShaking] = useState<boolean>(false);
   const [runtimeMemory, setRuntimeMemory] = useState<Record<string, any>>({});
 
+  // Practice answer feedback SFX (correct / wrong / level clear), persisted in localStorage
+  const practiceSfx = useMemo(() => createMotionSfx(true), []);
+  const [practiceSfxEnabled, setPracticeSfxEnabled] = useState<boolean>(true);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('tc_practice_sfx');
+      const initial = saved !== '0';
+      setPracticeSfxEnabled(initial);
+      practiceSfx.setEnabled(initial);
+    } catch {
+      // ignore storage restrictions
+    }
+    return () => {
+      practiceSfx.dispose();
+    };
+  }, [practiceSfx]);
+
+  const handleTogglePracticeSfx = () => {
+    const next = !practiceSfxEnabled;
+    setPracticeSfxEnabled(next);
+    practiceSfx.setEnabled(next);
+    try {
+      window.localStorage.setItem('tc_practice_sfx', next ? '1' : '0');
+    } catch {
+      // ignore storage restrictions
+    }
+    if (next) practiceSfx.pop(660);
+  };
+
   useEffect(() => {
     if (!wrongAnswerModal) return;
     const onKey = (e: KeyboardEvent) => {
@@ -3777,10 +3810,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   };
 
   // Manual Code Execution (Normal Run or Progressive Step Debugging)
+  const triggerErrorFeedback = () => {
+    setIsErrorShown(true);
+    practiceSfx.wrong();
+  };
+
   const markStepSolved = (solvedIdx: number) => {
+    const isLevelClear = !problemStudio && solvedIdx >= totalQuestions - 1;
     setIsSuccess(true);
     setIsErrorShown(false);
     setSessionMaxStep((prev) => Math.max(prev, solvedIdx + 1));
+    practiceSfx.correct(isLevelClear);
 
     if (problemStudio) {
       problemStudio.onSolved(
@@ -3854,7 +3894,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         markStepSolved(stepIdxAtRun);
       } else {
         setTerminalOutput('');
-        setIsErrorShown(true);
+        triggerErrorFeedback();
         setWrongAnswerModal({
           kind: 'quiz',
           title: isEn ? 'Incorrect Choice' : '오답입니다',
@@ -3877,7 +3917,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       setHighlightedMemoryKeys(new Set());
       setIsSuccess(false);
       if (!problemStudio) {
-        setIsErrorShown(true);
+        triggerErrorFeedback();
         setWrongAnswerModal({
           kind: 'empty',
           title: isEn ? 'No Code to Run' : '코드가 비어 있습니다',
@@ -4066,7 +4106,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             expected: guidedIn,
           });
           setIsSuccess(false);
-          setIsErrorShown(true);
+          triggerErrorFeedback();
           return;
         }
 
@@ -4075,7 +4115,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           setIsErrorShown(false);
         } else {
           setIsSuccess(false);
-          setIsErrorShown(true);
+          triggerErrorFeedback();
           if (!isErr) {
             if (expectedOut && actualOut.trim() === expectedOut) {
               setWrongAnswerModal({
@@ -4104,7 +4144,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         setTerminalErrorText(err?.message || '실행 중 오류가 발생했습니다.');
         setIsSuccess(false);
         if (!problemStudio) {
-          setIsErrorShown(true);
+          triggerErrorFeedback();
           penalizeHeartOnError();
         }
       } finally {
@@ -4307,7 +4347,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 expected: guidedIn,
               });
               setIsSuccess(false);
-              setIsErrorShown(true);
+              triggerErrorFeedback();
               return;
             }
 
@@ -4316,7 +4356,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               setIsErrorShown(false);
             } else {
               setIsSuccess(false);
-              setIsErrorShown(true);
+              triggerErrorFeedback();
               if (!isErr) {
                 if (expectedOut && actualOut.trim() === expectedOut) {
                   setWrongAnswerModal({
@@ -4348,7 +4388,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           setTerminalErrorText(err?.message || '디버깅 실행 중 오류가 발생했습니다.');
           setIsSuccess(false);
           if (!problemStudio) {
-            setIsErrorShown(true);
+            triggerErrorFeedback();
             penalizeHeartOnError();
           }
         }
@@ -4377,7 +4417,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           : '⚠️ 제출할 풀이 코드를 먼저 작성해주세요.'
       );
       setIsSuccess(false);
-      setIsErrorShown(true);
+      triggerErrorFeedback();
       return;
     }
 
@@ -4538,12 +4578,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         setIsErrorShown(false);
       } else {
         setIsSuccess(false);
-        setIsErrorShown(true);
+        triggerErrorFeedback();
       }
     } catch (err: any) {
       setTerminalOutput(err?.message || (isEn ? 'Judge execution failed.' : '채점 실행 중 오류가 발생했습니다.'));
       setIsSuccess(false);
-      setIsErrorShown(true);
+      triggerErrorFeedback();
     } finally {
       setIsExecuting(false);
     }
@@ -5794,6 +5834,39 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
         {/* Right: Concept Guide, Level Step Navigator & UI Guide Button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Practice SFX Mute / Unmute Toggle */}
+          <button
+            type="button"
+            onClick={handleTogglePracticeSfx}
+            title={
+              practiceSfxEnabled
+                ? isEn
+                  ? 'Sound Effects ON (click to mute)'
+                  : '정답/오답 효과음 ON (클릭하여 끄기)'
+                : isEn
+                  ? 'Sound Effects OFF (click to enable)'
+                  : '정답/오답 효과음 OFF (클릭하여 켜기)'
+            }
+            aria-label={isEn ? 'Toggle sound effects' : '효과음 켜기/끄기'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: practiceSfxEnabled ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.45)',
+              border: practiceSfxEnabled
+                ? '1px solid rgba(148, 163, 184, 0.32)'
+                : '1px solid rgba(148, 163, 184, 0.18)',
+              color: practiceSfxEnabled ? '#e2e8f0' : '#64748b',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            {practiceSfxEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
+
           {/* Concept Animation Button (shown on levels with a registered concept) */}
           {!problemStudio && activeConcept && (
             <button

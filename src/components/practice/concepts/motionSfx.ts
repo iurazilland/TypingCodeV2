@@ -8,6 +8,8 @@ export interface MotionSfxPlayer {
   whoosh: () => void;
   ding: (notes?: number[]) => void;
   boing: () => void;
+  correct: (isLevelClear?: boolean) => void;
+  wrong: () => void;
   dispose: () => void;
 }
 
@@ -118,6 +120,52 @@ export function createMotionSfx(defaultEnabled = true): MotionSfxPlayer {
       gain.connect(c.destination);
       osc.start(t);
       osc.stop(t + 0.24);
+    },
+    correct(isLevelClear = false) {
+      if (!enabled) return;
+      const c = ensure();
+      if (!c) return;
+      const notes = isLevelClear
+        ? [523.25, 659.25, 783.99, 1046.5]
+        : [523.25, 659.25, 783.99];
+      const spacing = isLevelClear ? 0.085 : 0.072;
+      notes.forEach((freq, i) => {
+        const t = c.currentTime + i * spacing;
+        const isLast = i === notes.length - 1;
+        const dur = isLast ? (isLevelClear ? 0.42 : 0.28) : 0.19;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(isLast ? 0.14 : 0.11, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      });
+    },
+    wrong() {
+      if (!enabled) return;
+      const c = ensure();
+      if (!c) return;
+      const notes = [311.13, 233.08];
+      notes.forEach((freq, i) => {
+        const t = c.currentTime + i * 0.11;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.92, t + 0.14);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.18);
+      });
     },
     dispose() {
       if (ctx) {
