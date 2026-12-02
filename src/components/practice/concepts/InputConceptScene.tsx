@@ -604,7 +604,7 @@ export function InputConceptScene({
           animationDelay: '0.6s',
         }}
       >
-        {isEn ? 'Input is always text!' : '입력값은 항상 문자열!'}
+        {isEn ? 'Input is always saved as a string (text)!' : '입력값은 항상 문자열(글자)로 저장돼요!'}
       </div>
     </div>
   );
