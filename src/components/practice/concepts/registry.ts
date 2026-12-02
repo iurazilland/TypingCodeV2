@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print';
+  id: 'print' | 'sep_end';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -29,6 +29,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 3.6s alone(?) + 3.6s wrap print(✓) + 4.0s text & number(★) = 13.2s
     sceneDurations: [2000, 3600, 3600, 4000],
   },
+  sep_end: {
+    id: 'sep_end',
+    titleKo: 'sep / end 옵션',
+    titleEn: 'sep & end Options',
+    badge: 'sep / end',
+    // 2.0s title + 3.8s sep typing + 3.8s end typing + 3.8s summary = 13.4s
+    sceneDurations: [2000, 3800, 3800, 3800],
+  },
 };
 
 /**
@@ -36,8 +44,9 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
  * Easily extended as more grammar concept animations are authored.
  */
 export function getConceptForLevel(langKey: string, levelNum: number): ConceptConfig | null {
-  if (langKey === 'python' && levelNum === 1) {
-    return CONCEPT_REGISTRY.print;
+  if (langKey === 'python') {
+    if (levelNum === 1) return CONCEPT_REGISTRY.print;
+    if (levelNum === 9) return CONCEPT_REGISTRY.sep_end;
   }
   return null;
 }

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Play, Pause, RotateCcw, Volume2, VolumeX, ArrowRight } from 'lucide-react';
 import { createMotionSfx } from './concepts/motionSfx';
 import { PrintConceptScene } from './concepts/PrintConceptScene';
+import { PrintOptionsConceptScene } from './concepts/PrintOptionsConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
 
 interface ConceptMotionModalProps {
@@ -381,13 +382,20 @@ export function ConceptMotionModal({
                     marginRight: '-14px',
                     marginTop: '-56px',
                     zIndex: 26,
-                    width: '36px',
+                    minWidth: '36px',
                     height: '36px',
+                    padding: '0 6px',
                     borderRadius: '999px',
                     background: sceneMeta.mascot.badgeBg || '#4BB4E6',
                     color: '#ffffff',
+                    fontFamily: sceneMeta.mascot.badge.length > 1 ? 'var(--font-mono)' : undefined,
                     fontWeight: 900,
-                    fontSize: '1.05rem',
+                    fontSize:
+                      sceneMeta.mascot.badge.length > 2
+                        ? '0.68rem'
+                        : sceneMeta.mascot.badge.length > 1
+                          ? '0.78rem'
+                          : '1.05rem',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -427,6 +435,16 @@ export function ConceptMotionModal({
           {/* Active Concept Scene */}
           {concept.id === 'print' && (
             <PrintConceptScene
+              sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
+              sceneCycleKey={sceneCycleKey}
+              isEn={isEn}
+              sfx={sfx}
+              onSceneMetaChange={handleSceneMetaChange}
+            />
+          )}
+          {concept.id === 'sep_end' && (
+            <PrintOptionsConceptScene
               sceneIndex={sceneIndex}
               sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}
