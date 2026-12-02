@@ -458,7 +458,7 @@ export function VariableConceptScene({
     );
   }
 
-  // Scene 2: Calling the box name inside print(hp) pulls 100 out into the Terminal!
+  // Scene 2: Calling the variable inside print(hp) prints 100 in the Terminal (Code + Terminal only)
   if (sceneIndex === 2) {
     const typedUse = USE_CODE.slice(0, useChars);
     const typingUse = useChars < USE_CODE.length;
@@ -480,8 +480,8 @@ export function VariableConceptScene({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '198px 116px 26px 158px',
-            gap: '10px',
+            gridTemplateColumns: '248px 34px 214px',
+            gap: '14px',
             alignItems: 'center',
             width: '100%',
           }}
@@ -489,8 +489,8 @@ export function VariableConceptScene({
           {/* Left Code Card */}
           <div
             style={{
-              width: '198px',
-              height: '108px',
+              width: '248px',
+              height: '116px',
               boxSizing: 'border-box',
               background: '#ffffff',
               borderRadius: '18px',
@@ -500,42 +500,28 @@ export function VariableConceptScene({
               flexDirection: 'column',
               alignItems: 'flex-start',
               justifyContent: 'center',
-              padding: '0 18px',
-              gap: '6px',
+              padding: '0 24px',
+              gap: '8px',
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.22rem',
+              fontSize: '1.38rem',
               fontWeight: 900,
               whiteSpace: 'nowrap',
             }}
           >
             <div>{renderAssignTokens(LINE1_CODE)}</div>
-            <div style={{ display: 'flex', alignItems: 'center', minHeight: '26px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', minHeight: '28px' }}>
               {renderPrintTokens(typedUse)}
               {typingUse && (
-                <span style={{ display: 'inline-block', width: '2.5px', height: '20px', background: '#2563eb', marginLeft: '2px' }} />
+                <span style={{ display: 'inline-block', width: '2.5px', height: '22px', background: '#2563eb', marginLeft: '2px' }} />
               )}
             </div>
-          </div>
-
-          {/* Middle: Visual Storage Box (hp = 100) */}
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <StorageBox
-              label="hp"
-              value="100"
-              filled
-              compact
-              bodyColor="#F59E0B"
-              flapColor="#FBBF24"
-              innerColor="#92400E"
-              valBg="#059669"
-            />
           </div>
 
           <span
             style={{
               textAlign: 'center',
               color: isPrinted ? '#ffffff' : 'rgba(255,255,255,0.45)',
-              fontSize: '1.7rem',
+              fontSize: '1.9rem',
               fontWeight: 900,
               transition: 'color 0.25s ease',
             }}
@@ -546,23 +532,23 @@ export function VariableConceptScene({
           {/* Right: Terminal printing 100 ✓ */}
           <div
             style={{
-              width: '158px',
-              height: '108px',
+              width: '214px',
+              height: '116px',
               boxSizing: 'border-box',
               background: '#0f172a',
               borderRadius: '18px',
               border: '4px solid #ffffff',
-              padding: '12px 14px',
+              padding: '14px 18px',
               boxShadow: '0 14px 30px rgba(15, 23, 42, 0.26)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', gap: '5px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#f87171' }} />
-              <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#fbbf24' }} />
-              <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#34d399' }} />
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#f87171' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#fbbf24' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#34d399' }} />
             </div>
 
             {isPrinted ? (
@@ -571,7 +557,7 @@ export function VariableConceptScene({
                 className="cm-zoom-ring"
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '1.6rem',
+                  fontSize: '1.75rem',
                   fontWeight: 900,
                   color: '#34d399',
                   display: 'flex',
@@ -582,12 +568,12 @@ export function VariableConceptScene({
                 <span>100</span>
                 <span
                   style={{
-                    width: '26px',
-                    height: '26px',
+                    width: '28px',
+                    height: '28px',
                     borderRadius: '999px',
                     background: '#88C136',
                     color: '#ffffff',
-                    fontSize: '0.95rem',
+                    fontSize: '1rem',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -600,7 +586,7 @@ export function VariableConceptScene({
               <div
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '1.35rem',
+                  fontSize: '1.45rem',
                   fontWeight: 800,
                   color: '#64748b',
                 }}
@@ -624,7 +610,7 @@ export function VariableConceptScene({
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isEn ? 'Call the box name to print its value!' : '이름을 부르면 상자 속 값이 나와요!'}
+          {isEn ? 'Call the variable name to print its value!' : '변수 이름을 넣으면 담긴 값이 출력돼요!'}
         </div>
       </div>
     );
