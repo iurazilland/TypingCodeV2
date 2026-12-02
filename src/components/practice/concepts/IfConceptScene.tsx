@@ -13,39 +13,41 @@ interface IfConceptSceneProps {
   onSceneMetaChange: (meta: ConceptSceneState) => void;
 }
 
-const IF_TILES = [
-  { ch: 'I', bg: '#5BB7DF', r0: '-22deg', r1: '6deg', r2: '-4deg', offsetY: 0, delay: 0.04 },
-  { ch: 'F', bg: '#8BC34A', r0: '20deg', r1: '-6deg', r2: '4deg', offsetY: -12, delay: 0.12 },
+const TITLE_TILES = [
+  { ch: 'I', bg: '#5BB7DF', r0: '-22deg', r1: '6deg', r2: '-4deg', offsetY: 0, delay: 0.06 },
+  { ch: 'F', bg: '#8BC34A', r0: '20deg', r1: '-6deg', r2: '4deg', offsetY: -12, delay: 0.18 },
 ];
 
-const ELIF_TILES = [
-  { ch: 'E', bg: '#F4C427', r0: '-18deg', r1: '5deg', r2: '-3deg', offsetY: 6, delay: 0.24 },
-  { ch: 'L', bg: '#EF765E', r0: '22deg', r1: '-5deg', r2: '5deg', offsetY: -10, delay: 0.32 },
-  { ch: 'I', bg: '#8B5CF6', r0: '-20deg', r1: '5deg', r2: '-4deg', offsetY: 4, delay: 0.40 },
-  { ch: 'F', bg: '#5BB7DF', r0: '18deg', r1: '-6deg', r2: '4deg', offsetY: -8, delay: 0.48 },
-];
-
-/** Crisp font-independent space bar glyph (␣) */
+/** Crisp font-independent space bar glyph (␣) aligned firmly to the bottom text baseline */
 function SpaceGlyph({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const w = size === 'sm' ? 9 : 11;
+  const w = size === 'sm' ? 9 : 12;
   const h = size === 'sm' ? 5 : 6;
+  const boxH = size === 'sm' ? 16 : 24;
   return (
     <span
       aria-hidden="true"
       style={{
-        display: 'inline-block',
-        width: `${w}px`,
-        height: `${h}px`,
-        borderBottom: '2.5px solid #2563eb',
-        borderLeft: '2px solid #2563eb',
-        borderRight: '2px solid #2563eb',
-        borderBottomLeftRadius: '2px',
-        borderBottomRightRadius: '2px',
+        display: 'inline-flex',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        height: `${boxH}px`,
+        paddingBottom: '2px',
         margin: '0 2px',
-        verticalAlign: 'baseline',
-        transform: 'translateY(-1px)',
       }}
-    />
+    >
+      <span
+        style={{
+          display: 'block',
+          width: `${w}px`,
+          height: `${h}px`,
+          borderBottom: '2.5px solid #2563eb',
+          borderLeft: '2px solid #2563eb',
+          borderRight: '2px solid #2563eb',
+          borderBottomLeftRadius: '2px',
+          borderBottomRightRadius: '2px',
+        }}
+      />
+    </span>
   );
 }
 
@@ -71,7 +73,7 @@ export function IfConceptScene({
   const bodySettled = (sceneIndex === 1 || sceneIndex === 2) && sceneLocalMs >= 1450;
 
   // Scene 3 (Syntax typing focus):
-  // 700ms: types `:` at end of `if score >= 80`
+  // 700ms: types `:` at end of `if True`
   // 1250..1850ms: types 4 space symbols (`␣␣␣␣`, 200ms each) pushing `print("Pass")` right
   const sc3ColonTyped = sceneIndex === 3 && sceneLocalMs >= 700;
   const sc3SpacesTyped =
@@ -94,7 +96,7 @@ export function IfConceptScene({
 
     if (sceneIndex === 0) {
       onSceneMetaChange({ bgColor: '#FFF7E0' });
-      [...IF_TILES, ...ELIF_TILES].forEach((tile, i) => sfx.pop(440 + i * 55, tile.delay));
+      TITLE_TILES.forEach((tile, i) => sfx.pop(480 + i * 110, tile.delay));
     } else if (sceneIndex === 1) {
       onSceneMetaChange({
         bgColor: '#2F74D0',
@@ -166,37 +168,8 @@ export function IfConceptScene({
     }
   }, [sceneIndex, condChecked, bodySettled, sc3ColonTyped, sc3SpacesTyped, sc3Done, sfx, onSceneMetaChange]);
 
-  // Scene 0: Kinetic Title "I F  ·  E L I F"
+  // Scene 0: Kinetic Title "I F"
   if (sceneIndex === 0) {
-    const renderTile = (tile: (typeof IF_TILES)[number], key: string) => (
-      <div
-        key={key}
-        className="cm-tile-drop"
-        style={
-          {
-            width: '62px',
-            height: '62px',
-            borderRadius: '17px',
-            background: tile.bg,
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '2.1rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 10px 22px rgba(15, 23, 42, 0.16)',
-            marginTop: `${tile.offsetY}px`,
-            animationDelay: `${tile.delay}s`,
-            '--r0': tile.r0,
-            '--r1': tile.r1,
-            '--r2': tile.r2,
-          } as React.CSSProperties
-        }
-      >
-        {tile.ch}
-      </div>
-    );
-
     return (
       <div
         key={`if-sc0-${sceneCycleKey}`}
@@ -225,22 +198,43 @@ export function IfConceptScene({
           </g>
         </svg>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '26px', zIndex: 2 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {IF_TILES.map((tile, i) => renderTile(tile, `if-${i}`))}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {ELIF_TILES.map((tile, i) => renderTile(tile, `elif-${i}`))}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', zIndex: 2 }}>
+          {TITLE_TILES.map((tile) => (
+            <div
+              key={tile.ch}
+              className="cm-tile-drop"
+              style={
+                {
+                  width: '90px',
+                  height: '90px',
+                  borderRadius: '22px',
+                  background: tile.bg,
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  fontSize: '3.1rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 12px 24px rgba(15, 23, 42, 0.16)',
+                  marginTop: `${tile.offsetY}px`,
+                  animationDelay: `${tile.delay}s`,
+                  '--r0': tile.r0,
+                  '--r1': tile.r1,
+                  '--r2': tile.r2,
+                } as React.CSSProperties
+              }
+            >
+              {tile.ch}
+            </div>
+          ))}
         </div>
       </div>
     );
   }
 
-  // Scene 1 (True -> Run) & Scene 2 (False -> Skip) on pixel-locked identical grid
+  // Scene 1 (`if True:` -> Run) & Scene 2 (`if False:` -> Skip) on pixel-locked identical grid
   if (sceneIndex === 1 || sceneIndex === 2) {
     const isTrueCase = sceneIndex === 1;
-    const scoreVal = isTrueCase ? '90' : '50';
 
     return (
       <div
@@ -269,7 +263,7 @@ export function IfConceptScene({
           <div
             style={{
               width: '264px',
-              height: '132px',
+              height: '124px',
               boxSizing: 'border-box',
               background: '#ffffff',
               borderRadius: '18px',
@@ -279,28 +273,21 @@ export function IfConceptScene({
               flexDirection: 'column',
               alignItems: 'stretch',
               justifyContent: 'center',
-              padding: '0 16px',
-              gap: '6px',
+              padding: '0 18px',
+              gap: '8px',
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.08rem',
+              fontSize: '1.22rem',
               fontWeight: 900,
               whiteSpace: 'pre',
             }}
           >
-            {/* Line 1: score = 90 / 50 */}
-            <div style={{ padding: '2px 6px' }}>
-              <span style={{ color: '#1e293b' }}>score </span>
-              <span style={{ color: '#2563eb' }}>= </span>
-              <span style={{ color: '#059669' }}>{scoreVal}</span>
-            </div>
-
-            {/* Line 2: if score >= 80: + True/False badge */}
+            {/* Line 1: if True: / if False: */}
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '3px 6px',
+                padding: '4px 8px',
                 borderRadius: '8px',
                 background: condChecked
                   ? isTrueCase
@@ -312,9 +299,9 @@ export function IfConceptScene({
             >
               <span>
                 <span style={{ color: '#7c3aed' }}>if </span>
-                <span style={{ color: '#1e293b' }}>score </span>
-                <span style={{ color: '#2563eb' }}>&gt;= </span>
-                <span style={{ color: '#059669' }}>80</span>
+                <span style={{ color: isTrueCase ? '#059669' : '#ef4444' }}>
+                  {isTrueCase ? 'True' : 'False'}
+                </span>
                 <span style={{ color: '#d97706' }}>:</span>
               </span>
 
@@ -323,26 +310,30 @@ export function IfConceptScene({
                   key={`cond-${sceneIndex}`}
                   className="cm-zoom-ring"
                   style={{
-                    padding: '1px 7px',
+                    width: '24px',
+                    height: '24px',
                     borderRadius: '999px',
                     background: isTrueCase ? '#10b981' : '#ef4444',
                     color: '#ffffff',
-                    fontSize: '0.72rem',
+                    fontSize: '0.82rem',
                     fontWeight: 900,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  {isTrueCase ? 'True' : 'False'}
+                  {isTrueCase ? 'O' : 'X'}
                 </span>
               )}
             </div>
 
-            {/* Line 3:     print("Pass") */}
+            {/* Line 2:     print("Pass") */}
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '3px 6px',
+                padding: '4px 8px',
                 borderRadius: '8px',
                 background: bodySettled && isTrueCase ? '#dcfce7' : 'transparent',
                 opacity: bodySettled && !isTrueCase ? 0.35 : 1,
@@ -351,7 +342,7 @@ export function IfConceptScene({
               }}
             >
               <span>
-                <span style={{ color: '#94a3b8' }}>    </span>
+                <span>    </span>
                 <span style={{ color: '#2563eb' }}>print(</span>
                 <span style={{ color: '#db2777' }}>&quot;Pass&quot;</span>
                 <span style={{ color: '#2563eb' }}>)</span>
@@ -361,7 +352,7 @@ export function IfConceptScene({
                 <span
                   className="cm-zoom-ring"
                   style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.72rem',
                     fontWeight: 900,
                     color: '#ef4444',
                     textDecoration: 'none',
@@ -389,7 +380,7 @@ export function IfConceptScene({
           <div
             style={{
               width: '200px',
-              height: '132px',
+              height: '124px',
               boxSizing: 'border-box',
               background: '#0f172a',
               borderRadius: '18px',
@@ -493,7 +484,7 @@ export function IfConceptScene({
     );
   }
 
-  // Scene 3: Clean typing focus for `:` (text color only) and 4-space indentation (`␣␣␣␣`)
+  // Scene 3: Clean typing focus for `:` (text color only) and bottom-aligned 4-space indentation (`␣␣␣␣`)
   const caretOnColon = !sc3ColonTyped;
   const caretOnIndent = sc3ColonTyped && sc3SpacesTyped < 4;
 
@@ -525,17 +516,15 @@ export function IfConceptScene({
           flexDirection: 'column',
           gap: '12px',
           fontFamily: 'var(--font-mono)',
-          fontSize: '1.46rem',
+          fontSize: '1.52rem',
           fontWeight: 900,
           whiteSpace: 'pre',
         }}
       >
-        {/* Line 1: if score >= 80: */}
+        {/* Line 1: if True: */}
         <div style={{ display: 'flex', alignItems: 'center', minHeight: '32px' }}>
           <span style={{ color: '#7c3aed' }}>if </span>
-          <span style={{ color: '#1e293b' }}>score </span>
-          <span style={{ color: '#2563eb' }}>&gt;= </span>
-          <span style={{ color: '#059669' }}>80</span>
+          <span style={{ color: '#059669' }}>True</span>
           {sc3ColonTyped && (
             <span
               key="typed-colon"
@@ -561,7 +550,7 @@ export function IfConceptScene({
         {/* Line 2: ␣␣␣␣print("Pass") */}
         <div style={{ display: 'flex', alignItems: 'center', minHeight: '32px' }}>
           {Array.from({ length: sc3SpacesTyped }).map((_, i) => (
-            <span key={`sp-${i}`} className="cm-zoom-ring" style={{ display: 'inline-flex', alignItems: 'center' }}>
+            <span key={`sp-${i}`} className="cm-zoom-ring" style={{ display: 'inline-flex', alignItems: 'flex-end' }}>
               <SpaceGlyph size="md" />
             </span>
           ))}
@@ -627,7 +616,7 @@ export function IfConceptScene({
             animationDelay: '0.35s',
           }}
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'flex-end' }}>
             <SpaceGlyph size="sm" />
             <SpaceGlyph size="sm" />
             <SpaceGlyph size="sm" />
