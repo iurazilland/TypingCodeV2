@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable' | 'input';
+  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -53,6 +53,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 3.6s terminal typing + 3.6s typing & output + 3.6s str summary = 12.8s
     sceneDurations: [2000, 3600, 3600, 3600],
   },
+  data_type: {
+    id: 'data_type',
+    titleKo: '자료형과 형변환',
+    titleEn: 'Data Types & Casting',
+    badge: 'type / int / float',
+    // 2.0s title + 3.8s 3 types + 3.8s TypeError -> int() -> 15 + 3.8s 3-fn summary = 13.4s
+    sceneDurations: [2000, 3800, 3800, 3800],
+  },
 };
 
 /**
@@ -65,6 +73,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
     if (levelNum === 9) return CONCEPT_REGISTRY.sep_end;
     if (levelNum === 11) return CONCEPT_REGISTRY.variable;
     if (levelNum === 15) return CONCEPT_REGISTRY.input;
+    if (levelNum === 17) return CONCEPT_REGISTRY.data_type;
   }
   return null;
 }
