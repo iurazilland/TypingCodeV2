@@ -52,6 +52,24 @@ export function ConceptMotionModal({
   const finishedRef = useRef(false);
   const lastTsRef = useRef(0);
   const prevSceneIdxRef = useRef(-1);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageScale, setStageScale] = useState(1);
+
+  // Proportionally scale the 720x405 virtual canvas to fill the enlarged responsive 16:9 stage
+  useEffect(() => {
+    if (!isOpen) return;
+    const el = stageRef.current;
+    if (!el) return;
+    const updateScale = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) setStageScale(w / 720);
+    };
+    updateScale();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isOpen, concept]);
 
   const durations = useMemo(
     () => concept?.sceneDurations ?? ([2000, 3600, 3600, 4000] as [number, number, number, number]),
@@ -240,18 +258,18 @@ export function ConceptMotionModal({
     >
       <div
         style={{
-          width: '100%',
-          maxWidth: '720px',
-          borderRadius: '20px',
+          width: 'min(1000px, calc(100vw - 40px), calc((100vh - 116px) * 16 / 9))',
+          borderRadius: '22px',
           overflow: 'hidden',
           border: '1px solid rgba(255, 255, 255, 0.16)',
           background: '#0f172a',
-          boxShadow: '0 28px 70px rgba(0, 0, 0, 0.55)',
+          boxShadow: '0 32px 80px rgba(0, 0, 0, 0.58)',
           userSelect: 'none',
         }}
       >
-        {/* 16:9 Full-Bleed Kinetic Motion Stage */}
+        {/* 16:9 Full-Bleed Kinetic Motion Stage (proportionally scales 720x405 design space) */}
         <div
+          ref={stageRef}
           onClick={handleStageClick}
           style={{
             position: 'relative',
@@ -263,6 +281,17 @@ export function ConceptMotionModal({
             cursor: 'pointer',
           }}
         >
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '720px',
+              height: '405px',
+              transform: `scale(${stageScale})`,
+              transformOrigin: 'top left',
+            }}
+          >
           {/* Diagonal Stripe Wipe Overlay */}
           {diagKey > 0 && (
             <div
@@ -539,6 +568,7 @@ export function ConceptMotionModal({
               );
             })}
           </div>
+          </div>
         </div>
 
         {/* Bottom Control Strip */}
@@ -548,10 +578,10 @@ export function ConceptMotionModal({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            padding: '12px 16px',
+            padding: '14px 20px',
             background: '#0f172a',
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-            minHeight: '60px',
+            minHeight: '64px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -561,18 +591,18 @@ export function ConceptMotionModal({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
-                padding: '7px 12px',
+                gap: '6px',
+                padding: '8px 14px',
                 borderRadius: '10px',
                 background: 'rgba(255, 255, 255, 0.08)',
                 border: '1px solid rgba(255, 255, 255, 0.12)',
                 color: '#e2e8f0',
-                fontSize: '0.78rem',
+                fontSize: '0.84rem',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
-              {playing ? <Pause size={13} /> : <Play size={13} />}
+              {playing ? <Pause size={14} /> : <Play size={14} />}
               <span>{playing ? (isEn ? 'Pause' : '일시정지') : isEn ? 'Play' : '재생'}</span>
             </button>
 
@@ -582,18 +612,18 @@ export function ConceptMotionModal({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
-                padding: '7px 11px',
+                gap: '6px',
+                padding: '8px 13px',
                 borderRadius: '10px',
                 background: 'rgba(255, 255, 255, 0.06)',
                 border: '1px solid rgba(255, 255, 255, 0.1)',
                 color: '#cbd5e1',
-                fontSize: '0.78rem',
+                fontSize: '0.84rem',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
-              <RotateCcw size={13} />
+              <RotateCcw size={14} />
               <span>{isEn ? 'Replay' : '처음부터'}</span>
             </button>
           </div>
@@ -606,25 +636,25 @@ export function ConceptMotionModal({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '7px',
-                padding: '9px 20px',
+                gap: '8px',
+                padding: '10px 24px',
                 borderRadius: '12px',
                 background: 'linear-gradient(135deg, #10b981 0%, #0d9488 52%, #0284c7 100%)',
                 border: '1.5px solid rgba(167, 243, 208, 0.75)',
                 color: '#ffffff',
-                fontSize: '0.88rem',
+                fontSize: '0.94rem',
                 fontWeight: 900,
                 letterSpacing: '-0.01em',
                 cursor: 'pointer',
               }}
             >
               <span>{isEn ? (finishLabelEn || 'Start Practice') : (finishLabelKo || '연습하기')}</span>
-              <ArrowRight size={16} className="cm-arrow-nudge" />
+              <ArrowRight size={17} className="cm-arrow-nudge" />
             </button>
           ) : (
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 color: '#64748b',
                 fontFamily: 'var(--font-mono)',

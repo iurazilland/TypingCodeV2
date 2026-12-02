@@ -7,6 +7,7 @@ import {
   Play, 
   Lock, 
   ChevronRight,
+  Clapperboard,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
@@ -16,6 +17,7 @@ import { getCourseSections, LevelSection } from '@/lib/curriculumSections';
 import { getClearedLevelsLocal, PROGRESS_SYNCED_EVENT } from '@/lib/progressSync';
 import { prefetchCurriculumRound } from '@/lib/contentDb';
 import { useIsLocalServer } from '@/lib/localServer';
+import { getConceptForLevel } from '@/components/practice/concepts/registry';
 
 interface StageSelectPageProps {
   params: {
@@ -499,6 +501,29 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                         >
                           {isEn ? level.title_en : level.title_ko}
                         </span>
+
+                        {/* Concept Animation Indicator */}
+                        {matchedModule.id === 'py-basic' &&
+                          Boolean(getConceptForLevel('python', level.levelNumber)) && (
+                            <span
+                              title={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
+                              aria-label={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '24px',
+                                height: '24px',
+                                borderRadius: '7px',
+                                background: isLocked ? '#f1f5f9' : '#f0fdfa',
+                                color: isLocked ? '#94a3b8' : '#0d9488',
+                                border: isLocked ? '1px solid #e2e8f0' : '1px solid #99f6e4',
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Clapperboard size={14} />
+                            </span>
+                          )}
                       </div>
 
                       {/* Right Action */}
