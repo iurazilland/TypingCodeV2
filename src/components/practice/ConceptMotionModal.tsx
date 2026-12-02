@@ -5,6 +5,7 @@ import { Play, Pause, RotateCcw, Volume2, VolumeX, ArrowRight } from 'lucide-rea
 import { createMotionSfx } from './concepts/motionSfx';
 import { PrintConceptScene } from './concepts/PrintConceptScene';
 import { PrintOptionsConceptScene } from './concepts/PrintOptionsConceptScene';
+import { VariableConceptScene } from './concepts/VariableConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
 
 interface ConceptMotionModalProps {
@@ -445,6 +446,16 @@ export function ConceptMotionModal({
           )}
           {concept.id === 'sep_end' && (
             <PrintOptionsConceptScene
+              sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
+              sceneCycleKey={sceneCycleKey}
+              isEn={isEn}
+              sfx={sfx}
+              onSceneMetaChange={handleSceneMetaChange}
+            />
+          )}
+          {concept.id === 'variable' && (
+            <VariableConceptScene
               sceneIndex={sceneIndex}
               sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}

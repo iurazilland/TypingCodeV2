@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end';
+  id: 'print' | 'sep_end' | 'variable';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -37,6 +37,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 3.8s sep typing + 3.8s end typing + 3.8s summary = 13.4s
     sceneDurations: [2000, 3800, 3800, 3800],
   },
+  variable: {
+    id: 'variable',
+    titleKo: '변수 할당과 사용',
+    titleEn: 'Variables & Assignment',
+    badge: 'x = 10',
+    // 2.0s title + 3.8s store into box + 3.8s use in print() + 3.8s summary = 13.4s
+    sceneDurations: [2000, 3800, 3800, 3800],
+  },
 };
 
 /**
@@ -47,6 +55,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
   if (langKey === 'python') {
     if (levelNum === 1) return CONCEPT_REGISTRY.print;
     if (levelNum === 9) return CONCEPT_REGISTRY.sep_end;
+    if (levelNum === 11) return CONCEPT_REGISTRY.variable;
   }
   return null;
 }
