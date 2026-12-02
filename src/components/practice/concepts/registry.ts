@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type';
+  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -61,6 +61,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 3.8s number -> binary + 5.2s str/float -> type -> binary + 3.8s giant int/str/float = 14.8s
     sceneDurations: [2000, 3800, 5200, 3800],
   },
+  boolean: {
+    id: 'boolean',
+    titleKo: '불리언 (True / False)',
+    titleEn: 'Booleans (True / False)',
+    badge: 'True / False',
+    // 2.0s title + 3.8s True/False cards + 4.4s == comparison -> True/False + 4.0s store in variables = 14.2s
+    sceneDurations: [2000, 3800, 4400, 4000],
+  },
 };
 
 /**
@@ -74,6 +82,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
     if (levelNum === 11) return CONCEPT_REGISTRY.variable;
     if (levelNum === 15) return CONCEPT_REGISTRY.input;
     if (levelNum === 17) return CONCEPT_REGISTRY.data_type;
+    if (levelNum === 21) return CONCEPT_REGISTRY.boolean;
   }
   return null;
 }
