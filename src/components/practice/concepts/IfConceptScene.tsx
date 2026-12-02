@@ -18,11 +18,11 @@ const TITLE_TILES = [
   { ch: 'F', bg: '#8BC34A', r0: '20deg', r1: '-6deg', r2: '4deg', offsetY: -12, delay: 0.18 },
 ];
 
-/** Crisp font-independent space bar glyph (␣) aligned firmly to the bottom text baseline */
+/** Crisp font-independent space bar glyph (␣) aligned flush with the bottom of the text line */
 function SpaceGlyph({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const w = size === 'sm' ? 9 : 12;
   const h = size === 'sm' ? 5 : 6;
-  const boxH = size === 'sm' ? 16 : 24;
+  const boxH = size === 'sm' ? 18 : 28;
   return (
     <span
       aria-hidden="true"
@@ -31,8 +31,8 @@ function SpaceGlyph({ size = 'md' }: { size?: 'sm' | 'md' }) {
         alignItems: 'flex-end',
         justifyContent: 'center',
         height: `${boxH}px`,
-        paddingBottom: '2px',
         margin: '0 2px',
+        transform: size === 'sm' ? 'translateY(3px)' : 'translateY(4px)',
       }}
     >
       <span
