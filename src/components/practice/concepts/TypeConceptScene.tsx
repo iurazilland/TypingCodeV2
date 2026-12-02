@@ -28,10 +28,57 @@ const TITLE_TILES: Array<{
   { ch: 'E', bg: '#8BC34A', r0: '22deg', r1: '-5deg', r2: '5deg', offsetY: -12, delay: 0.31 },
 ];
 
-const TYPE_CARDS = [
-  { value: '10', typeName: 'int', ko: '정수', en: 'Integer', accent: '#059669', badgeBg: '#d1fae5' },
-  { value: '3.14', typeName: 'float', ko: '실수', en: 'Float', accent: '#d97706', badgeBg: '#fef3c7' },
-  { value: '"10"', typeName: 'str', ko: '문자열', en: 'String', accent: '#db2777', badgeBg: '#fce7f3' },
+// 10 in binary = 1010
+const BINARY_TEN = ['1', '0', '1', '0'];
+
+// Exact 8-bit ASCII 'A' (65) = 01000001; 8-bit FP8 3.5 = 01000110
+const TYPED_BINARY_ROWS = [
+  {
+    raw: '"A"',
+    rawColor: '#db2777',
+    typeTag: 'str',
+    tagBg: '#db2777',
+    bits: '01000001',
+    revealMs: 420,
+  },
+  {
+    raw: '3.5',
+    rawColor: '#d97706',
+    typeTag: 'float',
+    tagBg: '#d97706',
+    bits: '01000110',
+    revealMs: 1450,
+  },
+];
+
+const BIG_TYPES = [
+  {
+    typeName: 'int',
+    ko: '정수',
+    en: 'Integer',
+    sample: '10',
+    color: '#059669',
+    softBg: '#d1fae5',
+    delay: '0.14s',
+  },
+  {
+    typeName: 'str',
+    ko: '문자',
+    en: 'String',
+    sample: '"A"',
+    color: '#db2777',
+    softBg: '#fce7f3',
+    delay: '0.32s',
+  },
+  {
+    typeName: 'float',
+    ko: '실수',
+    en: 'Float',
+    sample: '3.5',
+    color: '#d97706',
+    softBg: '#fef3c7',
+    delay: '0.50s',
+  },
 ];
 
 export function TypeConceptScene({
@@ -43,32 +90,31 @@ export function TypeConceptScene({
   onSceneMetaChange,
 }: TypeConceptSceneProps) {
   const lastFiredKeyRef = useRef<string>('');
-  const revealedCountRef = useRef<number>(0);
-  const castDoneRef = useRef<boolean>(false);
-  const resolvedRef = useRef<boolean>(false);
+  const bitStepRef = useRef<number>(0);
+  const binDoneRef = useRef<boolean>(false);
+  const rowStepRef = useRef<number>(0);
 
-  // Scene 1: 3 type cards pop in at 350ms, 1000ms, 1650ms
-  const revealedTypes =
+  // Scene 1: 4 bits of `10` -> `1 0 1 0` light up one by one (600..1500ms, 260ms/bit)
+  const litBits =
     sceneIndex === 1
-      ? (sceneLocalMs >= 350 ? 1 : 0) +
-        (sceneLocalMs >= 1000 ? 1 : 0) +
-        (sceneLocalMs >= 1650 ? 1 : 0)
-      : 3;
+      ? Math.max(0, Math.min(BINARY_TEN.length, Math.floor((sceneLocalMs - 600) / 260) + 1))
+      : BINARY_TEN.length;
+  const sc1BitsShown = sceneIndex === 1 && sceneLocalMs < 600 ? 0 : litBits;
+  const sc1Done = sceneIndex === 1 && sc1BitsShown === BINARY_TEN.length && sceneLocalMs >= 1680;
 
-  // Scene 2:
-  // 0..1250ms: `a = "10"` / `print(a + 5)` -> Terminal shows `TypeError`
-  // 1300..1750ms: wraps `"10"` into `int("10")`
-  // 1950ms+: Terminal outputs `15 ✓`
-  const isWrapped = sceneIndex === 2 && sceneLocalMs >= 1350;
-  const isResolved = sceneIndex === 2 && sceneLocalMs >= 1900;
+  // Scene 2: Row 1 ("A" -> str -> 01000001) at 420ms, Row 2 (3.5 -> float -> 01000110) at 1450ms
+  const revealedRows =
+    sceneIndex === 2
+      ? TYPED_BINARY_ROWS.filter((r) => sceneLocalMs >= r.revealMs).length
+      : TYPED_BINARY_ROWS.length;
 
   useEffect(() => {
     const key = `${sceneIndex}:${sceneCycleKey}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
-    revealedCountRef.current = 0;
-    castDoneRef.current = false;
-    resolvedRef.current = false;
+    bitStepRef.current = 0;
+    binDoneRef.current = false;
+    rowStepRef.current = 0;
 
     if (sceneIndex === 0) {
       onSceneMetaChange({ bgColor: '#FFF7E0' });
@@ -77,15 +123,15 @@ export function TypeConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: 'T', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: '01', badgeBg: '#F4C427' },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'tired', badge: '!', badgeBg: '#EF4444' },
+        mascot: { mood: 'neutral', badge: 'T', badgeBg: '#2F74D0' },
       });
-      sfx.boing();
+      sfx.pop(520, 0.05);
     } else {
       onSceneMetaChange({
         bgColor: '#5EC2F2',
@@ -94,10 +140,10 @@ export function TypeConceptScene({
         mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
       });
       sfx.whoosh();
-      const t1 = window.setTimeout(() => sfx.pop(520), 220);
-      const t2 = window.setTimeout(() => sfx.pop(620), 420);
-      const t3 = window.setTimeout(() => sfx.pop(720), 620);
-      const t4 = window.setTimeout(() => sfx.ding([523, 659, 784]), 840);
+      const t1 = window.setTimeout(() => sfx.pop(520), 200);
+      const t2 = window.setTimeout(() => sfx.pop(620), 380);
+      const t3 = window.setTimeout(() => sfx.pop(720), 560);
+      const t4 = window.setTimeout(() => sfx.ding([523, 659, 784]), 780);
       return () => {
         window.clearTimeout(t1);
         window.clearTimeout(t2);
@@ -108,32 +154,33 @@ export function TypeConceptScene({
   }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
 
   useEffect(() => {
-    if (sceneIndex === 1 && revealedTypes > revealedCountRef.current) {
-      revealedCountRef.current = revealedTypes;
-      sfx.pop(480 + revealedTypes * 80);
-      if (revealedTypes === 3) {
-        onSceneMetaChange({
-          bgColor: '#2F74D0',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
-        });
-      }
+    if (sceneIndex === 1 && sc1BitsShown > bitStepRef.current) {
+      bitStepRef.current = sc1BitsShown;
+      sfx.pop(490 + sc1BitsShown * 55);
     }
-  }, [sceneIndex, revealedTypes, sfx, onSceneMetaChange]);
-
-  useEffect(() => {
-    if (sceneIndex === 2 && isWrapped && !castDoneRef.current) {
-      castDoneRef.current = true;
-      sfx.pop(640);
-    }
-    if (sceneIndex === 2 && isResolved && !resolvedRef.current) {
-      resolvedRef.current = true;
+    if (sceneIndex === 1 && sc1Done && !binDoneRef.current) {
+      binDoneRef.current = true;
       onSceneMetaChange({
-        bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+        bgColor: '#2F74D0',
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
       });
       sfx.ding([523, 659]);
     }
-  }, [sceneIndex, isWrapped, isResolved, onSceneMetaChange, sfx]);
+  }, [sceneIndex, sc1BitsShown, sc1Done, sfx, onSceneMetaChange]);
+
+  useEffect(() => {
+    if (sceneIndex === 2 && revealedRows > rowStepRef.current) {
+      rowStepRef.current = revealedRows;
+      sfx.pop(520 + revealedRows * 90);
+      if (revealedRows === TYPED_BINARY_ROWS.length) {
+        onSceneMetaChange({
+          bgColor: '#88C136',
+          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+        });
+        sfx.ding([523, 659]);
+      }
+    }
+  }, [sceneIndex, revealedRows, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "T Y P E"
   if (sceneIndex === 0) {
@@ -199,7 +246,7 @@ export function TypeConceptScene({
     );
   }
 
-  // Scene 1: 3 Core Data Types (`int`, `float`, `str`)
+  // Scene 1: Numbers are converted into binary (0 & 1) to store (`10 -> 1 0 1 0`)
   if (sceneIndex === 1) {
     return (
       <div
@@ -218,62 +265,254 @@ export function TypeConceptScene({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: '154px 36px 294px',
             gap: '14px',
+            alignItems: 'center',
             width: '100%',
           }}
         >
-          {TYPE_CARDS.map((card, idx) => {
-            const visible = idx < revealedTypes;
+          {/* Left: Decimal number card */}
+          <div
+            style={{
+              width: '154px',
+              height: '122px',
+              boxSizing: 'border-box',
+              background: '#ffffff',
+              borderRadius: '20px',
+              boxShadow: '0 12px 28px rgba(15, 23, 42, 0.22)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '4px',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '2.65rem',
+                fontWeight: 900,
+                color: '#059669',
+                lineHeight: 1,
+              }}
+            >
+              10
+            </span>
+            <span
+              style={{
+                fontSize: '0.8rem',
+                fontWeight: 800,
+                color: '#64748b',
+              }}
+            >
+              {isEn ? 'Number' : '숫자'}
+            </span>
+          </div>
+
+          <span
+            style={{
+              textAlign: 'center',
+              color: '#ffffff',
+              fontSize: '1.9rem',
+              fontWeight: 900,
+            }}
+          >
+            →
+          </span>
+
+          {/* Right: Binary Memory Block (0 / 1 cells) */}
+          <div
+            style={{
+              width: '294px',
+              height: '122px',
+              boxSizing: 'border-box',
+              background: '#0f172a',
+              borderRadius: '20px',
+              border: '4px solid #ffffff',
+              padding: '14px 18px',
+              boxShadow: '0 14px 30px rgba(15, 23, 42, 0.28)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                fontSize: '0.72rem',
+                fontWeight: 900,
+                letterSpacing: '0.06em',
+                color: '#94a3b8',
+                fontFamily: 'var(--font-mono)',
+              }}
+            >
+              <span>{isEn ? 'BINARY MEMORY' : '2진수 저장'}</span>
+              <span style={{ color: sc1Done ? '#34d399' : '#64748b' }}>
+                {sc1Done ? 'SAVED ✓' : '0 / 1'}
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+              {BINARY_TEN.map((bit, idx) => {
+                const shown = idx < sc1BitsShown;
+                const isOne = bit === '1';
+                return (
+                  <div
+                    key={idx}
+                    className={shown ? 'cm-zoom-ring' : undefined}
+                    style={{
+                      height: '58px',
+                      borderRadius: '12px',
+                      background: shown
+                        ? isOne
+                          ? 'rgba(16, 185, 129, 0.22)'
+                          : 'rgba(148, 163, 184, 0.14)'
+                        : 'rgba(255, 255, 255, 0.05)',
+                      border: shown
+                        ? isOne
+                          ? '2px solid #34d399'
+                          : '2px solid #475569'
+                        : '2px dashed rgba(255, 255, 255, 0.16)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '1.85rem',
+                      fontWeight: 900,
+                      color: shown ? (isOne ? '#34d399' : '#cbd5e1') : 'transparent',
+                    }}
+                  >
+                    {bit}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="cm-card-rise"
+          style={{
+            height: '32px',
+            display: 'flex',
+            alignItems: 'center',
+            color: '#ffffff',
+            fontWeight: 900,
+            fontSize: '1.34rem',
+            letterSpacing: '-0.02em',
+            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
+          }}
+        >
+          {isEn ? 'Numbers are saved as binary (0 and 1)!' : '컴퓨터는 숫자를 2진수(0과 1)로 저장해요!'}
+        </div>
+      </div>
+    );
+  }
+
+  // Scene 2: Text & Decimals are assigned a type, then stored in binary
+  if (sceneIndex === 2) {
+    return (
+      <div
+        key={`type-sc2-${sceneCycleKey}`}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          padding: '0 132px 0 34px',
+          gap: '16px',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
+          {TYPED_BINARY_ROWS.map((row, idx) => {
+            const visible = idx < revealedRows;
             return (
               <div
-                key={card.typeName}
-                className={visible ? 'cm-tile-drop' : undefined}
+                key={row.typeTag}
+                className={visible ? 'cm-card-rise' : undefined}
                 style={{
-                  height: '132px',
-                  boxSizing: 'border-box',
-                  background: '#ffffff',
-                  borderRadius: '18px',
-                  boxShadow: '0 12px 26px rgba(15, 23, 42, 0.22)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  display: 'grid',
+                  gridTemplateColumns: '104px 24px 92px 24px 1fr',
                   gap: '8px',
+                  alignItems: 'center',
                   opacity: visible ? 1 : 0,
                 }}
               >
+                {/* Raw Value */}
                 <div
                   style={{
+                    height: '62px',
+                    background: '#ffffff',
+                    borderRadius: '15px',
+                    boxShadow: '0 10px 22px rgba(15, 23, 42, 0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '1.65rem',
+                    fontSize: '1.55rem',
                     fontWeight: 900,
-                    color: '#0f172a',
+                    color: row.rawColor,
                   }}
                 >
-                  {card.value}
+                  {row.raw}
                 </div>
+
+                <span style={{ textAlign: 'center', color: '#ffffff', fontSize: '1.4rem', fontWeight: 900 }}>
+                  →
+                </span>
+
+                {/* Type Tag */}
                 <div
                   style={{
-                    padding: '3px 12px',
+                    height: '44px',
+                    background: row.tagBg,
+                    border: '2.5px solid #ffffff',
                     borderRadius: '999px',
-                    background: card.badgeBg,
-                    color: card.accent,
+                    boxShadow: '0 8px 18px rgba(15, 23, 42, 0.22)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '1rem',
+                    fontSize: '1.12rem',
                     fontWeight: 900,
+                    color: '#ffffff',
                   }}
                 >
-                  {card.typeName}
+                  {row.typeTag}
                 </div>
+
+                <span style={{ textAlign: 'center', color: '#ffffff', fontSize: '1.4rem', fontWeight: 900 }}>
+                  →
+                </span>
+
+                {/* Binary Storage Cell */}
                 <div
                   style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 800,
-                    color: '#64748b',
+                    height: '62px',
+                    background: '#0f172a',
+                    borderRadius: '15px',
+                    border: '3px solid #ffffff',
+                    boxShadow: '0 10px 24px rgba(15, 23, 42, 0.25)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '3px',
+                    padding: '0 12px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '1.22rem',
+                    fontWeight: 900,
+                    letterSpacing: '0.08em',
                   }}
                 >
-                  {isEn ? card.en : card.ko}
+                  {row.bits.split('').map((b, bi) => (
+                    <span key={bi} style={{ color: b === '1' ? '#34d399' : '#94a3b8' }}>
+                      {b}
+                    </span>
+                  ))}
                 </div>
               </div>
             );
@@ -288,206 +527,18 @@ export function TypeConceptScene({
             alignItems: 'center',
             color: '#ffffff',
             fontWeight: 900,
-            fontSize: '1.34rem',
+            fontSize: '1.3rem',
             letterSpacing: '-0.02em',
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isEn ? 'Every value has its own data type!' : '값마다 정해진 자료형이 있어요!'}
+          {isEn ? 'Text & decimals set a type, then save as binary!' : '문자와 소수는 type을 정해 2진수로 저장해요!'}
         </div>
       </div>
     );
   }
 
-  // Scene 2: Why Casting Matters (`a = "10"` -> `TypeError` -> `a = int("10")` -> `15 ✓`)
-  if (sceneIndex === 2) {
-    return (
-      <div
-        key={`type-sc2-${sceneCycleKey}`}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
-        }}
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '252px 32px 212px',
-            gap: '14px',
-            alignItems: 'center',
-            width: '100%',
-          }}
-        >
-          {/* Left Code Card */}
-          <div
-            style={{
-              width: '252px',
-              height: '118px',
-              boxSizing: 'border-box',
-              background: '#ffffff',
-              borderRadius: '18px',
-              border: isResolved ? '3.5px dashed #2F74D0' : '3.5px solid #ffffff',
-              boxShadow: '0 12px 28px rgba(15, 23, 42, 0.22)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              justifyContent: 'center',
-              padding: '0 22px',
-              gap: '8px',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '1.3rem',
-              fontWeight: 900,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <div>
-              <span style={{ color: '#1e293b' }}>a </span>
-              <span style={{ color: '#2563eb' }}>= </span>
-              {isWrapped && (
-                <span className="cm-zoom-ring" style={{ display: 'inline-block', color: '#7c3aed' }}>
-                  int(
-                </span>
-              )}
-              <span style={{ color: '#db2777' }}>&quot;10&quot;</span>
-              {isWrapped && (
-                <span className="cm-zoom-ring" style={{ display: 'inline-block', color: '#7c3aed' }}>
-                  )
-                </span>
-              )}
-            </div>
-            <div>
-              <span style={{ color: '#2563eb' }}>print(</span>
-              <span style={{ color: '#1e293b' }}>a + </span>
-              <span style={{ color: '#059669' }}>5</span>
-              <span style={{ color: '#2563eb' }}>)</span>
-            </div>
-          </div>
-
-          <span
-            style={{
-              textAlign: 'center',
-              color: '#ffffff',
-              fontSize: '1.9rem',
-              fontWeight: 900,
-            }}
-          >
-            →
-          </span>
-
-          {/* Right Terminal */}
-          <div
-            style={{
-              width: '212px',
-              height: '118px',
-              boxSizing: 'border-box',
-              background: '#0f172a',
-              borderRadius: '18px',
-              border: '4px solid #ffffff',
-              padding: '14px 18px',
-              boxShadow: '0 14px 30px rgba(15, 23, 42, 0.26)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#f87171' }} />
-              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#fbbf24' }} />
-              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#34d399' }} />
-            </div>
-
-            {isResolved ? (
-              <div
-                key="cast-ok"
-                className="cm-zoom-ring"
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '1.75rem',
-                  fontWeight: 900,
-                  color: '#34d399',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span>15</span>
-                <span
-                  style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '999px',
-                    background: '#88C136',
-                    color: '#ffffff',
-                    fontSize: '1rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  ✓
-                </span>
-              </div>
-            ) : (
-              <div
-                key="cast-err"
-                className="cm-confused-shake"
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '1.22rem',
-                  fontWeight: 900,
-                  color: '#f87171',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span>TypeError</span>
-                <span
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '999px',
-                    background: '#ef4444',
-                    color: '#ffffff',
-                    fontSize: '0.9rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  ✕
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Use int() to turn text into a number!' : 'int()로 글자를 숫자로 바꿔 계산해요!'}
-        </div>
-      </div>
-    );
-  }
-
-  // Scene 3: 3-Card Summary (`type()`, `int()`, `float()`)
+  // Scene 3: Bold Giant Type Cards (`int` 정수, `str` 문자, `float` 실수)
   return (
     <div
       key={`type-sc3-${sceneCycleKey}`}
@@ -502,32 +553,62 @@ export function TypeConceptScene({
         gap: '16px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', width: '100%' }}>
-        {[
-          { code: 'type(10)', out: 'int', color: '#2563eb', delay: '0.14s' },
-          { code: 'int("10")', out: '10', color: '#059669', delay: '0.32s' },
-          { code: 'float("3.5")', out: '3.5', color: '#d97706', delay: '0.50s' },
-        ].map((item) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', width: '100%' }}>
+        {BIG_TYPES.map((item) => (
           <div
-            key={item.code}
+            key={item.typeName}
             className="cm-card-rise"
             style={{
-              background: 'rgba(255, 255, 255, 0.95)',
-              borderRadius: '16px',
-              padding: '16px 10px',
-              boxShadow: '0 12px 26px rgba(15, 23, 42, 0.16)',
+              height: '164px',
+              boxSizing: 'border-box',
+              background: '#ffffff',
+              borderRadius: '20px',
+              padding: '16px 12px',
+              boxShadow: '0 14px 28px rgba(15, 23, 42, 0.18)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '8px',
-              fontFamily: 'var(--font-mono)',
-              fontWeight: 900,
               animationDelay: item.delay,
             }}
           >
-            <span style={{ fontSize: '0.92rem', color: '#334155', whiteSpace: 'nowrap' }}>{item.code}</span>
-            <span style={{ fontSize: '0.9rem', color: '#94a3b8' }}>↓</span>
-            <span style={{ fontSize: '1.25rem', color: item.color }}>{item.out}</span>
+            <span
+              style={{
+                padding: '4px 12px',
+                borderRadius: '999px',
+                background: item.softBg,
+                color: item.color,
+                fontSize: '0.96rem',
+                fontWeight: 900,
+              }}
+            >
+              {isEn ? item.en : item.ko}
+            </span>
+
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: item.typeName === 'float' ? '2.15rem' : '2.45rem',
+                fontWeight: 900,
+                color: item.color,
+                lineHeight: 1.05,
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {item.typeName}
+            </span>
+
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.95rem',
+                fontWeight: 800,
+                color: '#64748b',
+              }}
+            >
+              {item.sample}
+            </span>
           </div>
         ))}
       </div>
@@ -537,13 +618,13 @@ export function TypeConceptScene({
         style={{
           color: '#ffffff',
           fontWeight: 900,
-          fontSize: '1.32rem',
+          fontSize: '1.34rem',
           letterSpacing: '-0.02em',
           textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           animationDelay: '0.62s',
         }}
       >
-        {isEn ? 'type() check · int() integer · float() float!' : 'type() 확인 · int() 정수 · float() 실수!'}
+        {isEn ? 'Integer int · String str · Float float!' : '정수 int · 문자 str · 실수 float!'}
       </div>
     </div>
   );

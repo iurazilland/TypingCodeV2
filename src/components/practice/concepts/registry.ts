@@ -57,8 +57,8 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     id: 'data_type',
     titleKo: '자료형과 형변환',
     titleEn: 'Data Types & Casting',
-    badge: 'type / int / float',
-    // 2.0s title + 3.8s 3 types + 3.8s TypeError -> int() -> 15 + 3.8s 3-fn summary = 13.4s
+    badge: 'int / str / float',
+    // 2.0s title + 3.8s number -> binary + 3.8s str/float -> type -> binary + 3.8s giant int/str/float = 13.4s
     sceneDurations: [2000, 3800, 3800, 3800],
   },
 };
