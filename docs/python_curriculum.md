@@ -302,7 +302,7 @@
   - `Step 12~13 (한 줄 완성)`: 변수가 특정 구간(`1 <= lv <= 10`)에 속하는지 판별하는 한 줄 작성
   - `Step 14~15 (코드 독해)**: 경계값(`20 < 20` vs `20 <= 20`) 및 연쇄 비교·거듭제곱 결합 결과 추론
 
-### **Lv 23. `bool()` 형변환과 참·거짓(Truthy / Falsy) 판별** (`unlockedBlocks: ['comment', 'print', 'variable', 'input', 'type']`)
+### **Lv 23. `bool()` 형변환과 참·거짓(True, False) 판별** (`unlockedBlocks: ['comment', 'print', 'variable', 'input', 'type']`)
 - **전반부 4쌍 (Steps 1~8, 단일 빈칸)**:
   - `Pair 1 (1~2)`: 숫자의 `bool()` 변환 — `0`과 `0.0`만 `False`, 나머지 모든 숫자(`1`, `-5`)는 `True`
   - `Pair 2 (3~4)`: 문자열의 `bool()` 변환 — 빈 문자열 `""`만 `False`, 공백 `" "`이나 `"0"`은 `True`

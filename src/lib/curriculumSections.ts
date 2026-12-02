@@ -173,8 +173,8 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
       },
       {
         levelNumber: 23,
-        title_ko: 'bool() 형변환과 참·거짓(Truthy / Falsy) 판별',
-        title_en: 'bool() Casting & Truthy / Falsy Evaluation',
+        title_ko: 'bool() 형변환과 참·거짓(True, False) 판별',
+        title_en: 'bool() Casting & True, False Evaluation',
         syntaxTags: ['bool(x)', '0, "" vs 1, "py"'],
       },
       {

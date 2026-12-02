@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable';
+  id: 'print' | 'sep_end' | 'variable' | 'input';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -45,6 +45,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 3.8s store into box + 3.8s use in print() + 3.8s summary = 13.4s
     sceneDurations: [2000, 3800, 3800, 3800],
   },
+  input: {
+    id: 'input',
+    titleKo: 'input() 사용자 입력',
+    titleEn: 'User Input with input()',
+    badge: 'input()',
+    // 2.0s title + 4.0s keyboard -> box + 3.8s print(name) -> terminal + 3.8s str summary = 13.6s
+    sceneDurations: [2000, 4000, 3800, 3800],
+  },
 };
 
 /**
@@ -56,6 +64,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
     if (levelNum === 1) return CONCEPT_REGISTRY.print;
     if (levelNum === 9) return CONCEPT_REGISTRY.sep_end;
     if (levelNum === 11) return CONCEPT_REGISTRY.variable;
+    if (levelNum === 15) return CONCEPT_REGISTRY.input;
   }
   return null;
 }

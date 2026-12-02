@@ -6,6 +6,7 @@ import { createMotionSfx } from './concepts/motionSfx';
 import { PrintConceptScene } from './concepts/PrintConceptScene';
 import { PrintOptionsConceptScene } from './concepts/PrintOptionsConceptScene';
 import { VariableConceptScene } from './concepts/VariableConceptScene';
+import { InputConceptScene } from './concepts/InputConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
 
 interface ConceptMotionModalProps {
@@ -456,6 +457,16 @@ export function ConceptMotionModal({
           )}
           {concept.id === 'variable' && (
             <VariableConceptScene
+              sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
+              sceneCycleKey={sceneCycleKey}
+              isEn={isEn}
+              sfx={sfx}
+              onSceneMetaChange={handleSceneMetaChange}
+            />
+          )}
+          {concept.id === 'input' && (
+            <InputConceptScene
               sceneIndex={sceneIndex}
               sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}
