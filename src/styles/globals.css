@@ -918,6 +918,10 @@ body.blk-dragging * {
   30%  { transform: translateY(-10px) rotate(var(--r1, 4deg)) scale(1.08); opacity: 1; }
   100% { transform: translateY(28px) rotate(var(--r0, -18deg)) scale(0.2); opacity: 0; }
 }
+@keyframes cmCircleReveal {
+  0%   { clip-path: circle(0% at 50% 50%); }
+  100% { clip-path: circle(88% at 50% 50%); }
+}
 @keyframes cmIrisPop {
   0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.92; }
   65%  { opacity: 0.55; }
@@ -986,6 +990,9 @@ body.blk-dragging * {
   opacity: 0;
   transition: opacity 0.18s ease;
 }
+.cm-circle-reveal {
+  animation: cmCircleReveal 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .cm-iris-anim { animation: cmIrisPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .cm-burst-anim { animation: cmBurstScale 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .cm-bubble-pop { animation: cmBubblePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
@@ -1004,6 +1011,7 @@ body.blk-dragging * {
 @media (prefers-reduced-motion: reduce) {
   .cm-tile-drop,
   .cm-title-out .cm-tile-drop,
+  .cm-circle-reveal,
   .cm-iris-anim,
   .cm-burst-anim,
   .cm-bubble-pop,

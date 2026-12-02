@@ -277,8 +277,11 @@ export function ConceptMotionModal({
             width: '100%',
             aspectRatio: '16 / 9',
             overflow: 'hidden',
-            backgroundColor: sceneMeta.bgColor,
-            transition: 'background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+            backgroundColor: sceneIndex === 1 && sceneLocalMs < 520 ? '#FFF7E0' : sceneMeta.bgColor,
+            transition:
+              sceneIndex === 1
+                ? 'none'
+                : 'background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
             cursor: 'pointer',
           }}
         >
@@ -374,6 +377,19 @@ export function ConceptMotionModal({
             </div>
           </div>
 
+          {/* Scene Canvas Layer (blooms radially from center on Slide 1 -> Slide 2) */}
+          <div
+            className={sceneIndex === 1 ? 'cm-circle-reveal' : undefined}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundColor: sceneMeta.bgColor,
+              transition:
+                sceneIndex === 1
+                  ? 'none'
+                  : 'background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
           {/* Top-Right Circular 3D Mascot Reaction Bubble */}
           {sceneMeta.mascot && (
             <div
@@ -519,6 +535,7 @@ export function ConceptMotionModal({
               onSceneMetaChange={handleSceneMetaChange}
             />
           )}
+          </div>
           </div>
 
           {/* Bottom Slim 4-Segment Progress Bar */}
