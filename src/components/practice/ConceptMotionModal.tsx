@@ -277,7 +277,7 @@ export function ConceptMotionModal({
             width: '100%',
             aspectRatio: '16 / 9',
             overflow: 'hidden',
-            backgroundColor: sceneIndex === 1 && sceneLocalMs < 520 ? '#FFF7E0' : sceneMeta.bgColor,
+            backgroundColor: sceneIndex === 1 && sceneLocalMs < 740 ? '#FFF7E0' : sceneMeta.bgColor,
             transition:
               sceneIndex === 1
                 ? 'none'
