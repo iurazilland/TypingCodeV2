@@ -50,8 +50,8 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     titleKo: 'input() 사용자 입력',
     titleEn: 'User Input with input()',
     badge: 'input()',
-    // 2.0s title + 4.0s keyboard -> box + 3.8s print(name) -> terminal + 3.8s str summary = 13.6s
-    sceneDurations: [2000, 4000, 3800, 3800],
+    // 2.0s title + 3.6s terminal typing + 3.6s typing & output + 3.6s str summary = 12.8s
+    sceneDurations: [2000, 3600, 3600, 3600],
   },
 };
 
