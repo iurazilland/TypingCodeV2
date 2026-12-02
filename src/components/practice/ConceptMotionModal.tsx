@@ -42,7 +42,6 @@ export function ConceptMotionModal({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [sceneCycleKey, setSceneCycleKey] = useState(0);
   const [sceneMeta, setSceneMeta] = useState<ConceptSceneState>({ bgColor: '#FFF7E0' });
-  const [diagKey, setDiagKey] = useState(0);
   const [irisState, setIrisState] = useState<{ key: number; color: string }>({
     key: 0,
     color: '#FFF7E0',
@@ -123,7 +122,6 @@ export function ConceptMotionModal({
     setIsFinished(false);
     setSceneCycleKey((k) => k + 1);
     setSceneMeta({ bgColor: '#FFF7E0' });
-    setDiagKey(0);
     setIrisState({ key: 0, color: '#FFF7E0' });
   }, [isOpen, concept]);
 
@@ -183,7 +181,6 @@ export function ConceptMotionModal({
           setPlaying(true);
           setElapsedMs(0);
           setSceneCycleKey((k) => k + 1);
-          setDiagKey(0);
           setIrisState({ key: 0, color: '#FFF7E0' });
         } else {
           playingRef.current = !playingRef.current;
@@ -197,9 +194,7 @@ export function ConceptMotionModal({
 
   const handleSceneMetaChange = useCallback((meta: ConceptSceneState) => {
     setSceneMeta(meta);
-    if (meta.transition === 'diag') {
-      setDiagKey((k) => k + 1);
-    } else if (meta.transition === 'iris') {
+    if (meta.transition === 'iris') {
       setIrisState((prev) => ({ key: prev.key + 1, color: meta.irisColor || '#FFF7E0' }));
     }
   }, []);
@@ -230,7 +225,6 @@ export function ConceptMotionModal({
     setPlaying(true);
     setElapsedMs(0);
     setSceneCycleKey((k) => k + 1);
-    setDiagKey(0);
     setIrisState({ key: 0, color: '#FFF7E0' });
   };
 
@@ -299,28 +293,6 @@ export function ConceptMotionModal({
               transformOrigin: 'top left',
             }}
           >
-          {/* Diagonal Stripe Wipe Overlay */}
-          {diagKey > 0 && (
-            <div
-              key={`diag-${diagKey}`}
-              className="cm-diag-wipe"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 30,
-                pointerEvents: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                gap: '14px',
-              }}
-            >
-              <div style={{ height: '64px', width: '140%', marginLeft: '-20%', background: '#8CC63F', borderRadius: '999px' }} />
-              <div style={{ height: '74px', width: '140%', marginLeft: '-20%', background: '#FFF7E0', borderRadius: '999px' }} />
-              <div style={{ height: '64px', width: '140%', marginLeft: '-20%', background: '#58B9F2', borderRadius: '999px' }} />
-            </div>
-          )}
-
           {/* Central Iris Circle Wipe Overlay */}
           {irisState.key > 0 && (
             <div
@@ -472,7 +444,11 @@ export function ConceptMotionModal({
             </div>
           )}
 
-          {/* Active Concept Scene */}
+          {/* Active Concept Scene (Slide 1 tiles pop away one-by-one right before Slide 2) */}
+          <div
+            className={sceneIndex === 0 && sceneLocalMs >= durations[0] - 460 ? 'cm-title-out' : undefined}
+            style={{ position: 'absolute', inset: 0 }}
+          >
           {concept.id === 'print' && (
             <PrintConceptScene
               sceneIndex={sceneIndex}
@@ -543,6 +519,7 @@ export function ConceptMotionModal({
               onSceneMetaChange={handleSceneMetaChange}
             />
           )}
+          </div>
 
           {/* Bottom Slim 4-Segment Progress Bar */}
           <div
