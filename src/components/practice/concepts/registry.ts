@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean';
+  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean' | 'if_stmt';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -69,6 +69,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 3.8s True/False cards + 4.4s == comparison -> True/False + 4.0s store in variables = 14.2s
     sceneDurations: [2000, 3800, 4400, 4000],
   },
+  if_stmt: {
+    id: 'if_stmt',
+    titleKo: 'if 조건문과 들여쓰기',
+    titleEn: 'if Statements & Indentation',
+    badge: 'if :',
+    // 2.0s title + 4.0s True runs + 4.0s False skips + 4.4s colon & 4-space indent = 14.4s
+    sceneDurations: [2000, 4000, 4000, 4400],
+  },
 };
 
 /**
@@ -83,6 +91,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
     if (levelNum === 15) return CONCEPT_REGISTRY.input;
     if (levelNum === 17) return CONCEPT_REGISTRY.data_type;
     if (levelNum === 21) return CONCEPT_REGISTRY.boolean;
+    if (levelNum === 26) return CONCEPT_REGISTRY.if_stmt;
   }
   return null;
 }
