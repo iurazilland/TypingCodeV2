@@ -31,7 +31,7 @@ const TITLE_TILES: Array<{
 ];
 
 const SEP_TYPED = ', sep="-"';
-const END_TYPED = ', end=" "';
+const END_TYPED = ', end="!"';
 
 export function PrintOptionsConceptScene({
   sceneIndex,
@@ -432,7 +432,9 @@ export function PrintOptionsConceptScene({
                   justifyContent: 'space-between',
                 }}
               >
-                <span>Hi Py</span>
+                <span>
+                  Hi<span style={{ color: '#fbbf24' }}>!</span>Py
+                </span>
                 <span
                   style={{
                     width: '26px',
