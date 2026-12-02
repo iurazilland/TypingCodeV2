@@ -589,10 +589,11 @@ export function ConceptMotionModal({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            padding: '14px 20px',
+            padding: '0 20px',
             background: '#0f172a',
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-            minHeight: '64px',
+            height: '64px',
+            boxSizing: 'border-box',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -647,20 +648,23 @@ export function ConceptMotionModal({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '10px 24px',
-                borderRadius: '12px',
+                gap: '7px',
+                height: '38px',
+                padding: '0 20px',
+                boxSizing: 'border-box',
+                borderRadius: '11px',
                 background: 'linear-gradient(135deg, #10b981 0%, #0d9488 52%, #0284c7 100%)',
                 border: '1.5px solid rgba(167, 243, 208, 0.75)',
                 color: '#ffffff',
-                fontSize: '0.94rem',
+                fontSize: '0.88rem',
                 fontWeight: 900,
+                lineHeight: 1,
                 letterSpacing: '-0.01em',
                 cursor: 'pointer',
               }}
             >
               <span>{isEn ? (finishLabelEn || 'Start Practice') : (finishLabelKo || '연습하기')}</span>
-              <ArrowRight size={17} className="cm-arrow-nudge" />
+              <ArrowRight size={16} className="cm-arrow-nudge" />
             </button>
           ) : (
             <span
