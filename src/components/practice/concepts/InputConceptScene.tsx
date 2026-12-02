@@ -524,7 +524,7 @@ export function InputConceptScene({
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isEn ? 'Print what you typed!' : '입력한 값이 그대로 출력돼요!'}
+          {isEn ? 'Use your input with a variable!' : '입력값을 변수로 사용할 수 있어요!'}
         </div>
       </div>
     );
