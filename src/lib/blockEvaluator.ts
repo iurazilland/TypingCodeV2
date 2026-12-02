@@ -2467,6 +2467,11 @@ export function evaluateBlocksWithTrace(
         if (fnName === 'input') {
           return readInputLine(fnArgs[0]);
         }
+        if (fnName === 'print') {
+          const text = fnArgs.map((a: any) => formatPythonValue(a)).join(' ');
+          appendStdout(`${text}\n`);
+          return null;
+        }
         if (fnName === 'range') {
           if (fnArgs.length === 0) throw new Error('TypeError: range expected at least 1 argument, got 0');
           let start = 0, stop = 0, step = 1;
@@ -2499,7 +2504,12 @@ export function evaluateBlocksWithTrace(
           if (fnArgs.length < 1) throw new Error('TypeError: sum() takes at least 1 positional argument');
           const list = toIterableArray(fnArgs[0]);
           const init = fnArgs.length >= 2 ? Number(fnArgs[1]) : 0;
-          return list.reduce((acc: number, cur: any) => acc + Number(cur), init);
+          return list.reduce((acc: number, cur: any) => {
+            if (typeof cur === 'string') {
+              throw new Error("TypeError: unsupported operand type(s) for +: 'int' and 'str'");
+            }
+            return acc + Number(cur);
+          }, init);
         }
         if (fnName === 'list') {
           return fnArgs.length === 0 ? [] : [...toIterableArray(fnArgs[0])];
