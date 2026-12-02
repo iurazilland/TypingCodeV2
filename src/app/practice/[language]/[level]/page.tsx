@@ -6382,9 +6382,18 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               background: '#131c2e',
               lineHeight: 1.6,
             }}>
-              <div style={{ color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div
+                style={{
+                  color: '#10b981',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  height: '28px',
+                  minHeight: '28px',
+                }}
+              >
                 <span>$</span>
-                <span style={{ color: '#e2e8f0' }}>
+                <span style={{ color: '#e2e8f0', whiteSpace: 'nowrap' }}>
                   {problemStudio
                     ? getJudgeRunCommand(judgeLang, execMode === 'debug')
                     : execMode === 'debug'
@@ -6398,15 +6407,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px',
+                      height: '26px',
+                      boxSizing: 'border-box',
                       fontSize: '0.74rem',
                       fontWeight: 800,
+                      lineHeight: 1,
                       color: '#34d399',
                       background: 'rgba(16, 185, 129, 0.18)',
-                      padding: '2px 9px',
+                      padding: '0 9px',
                       borderRadius: '5px',
                       border: '1px solid rgba(16, 185, 129, 0.4)',
                       boxShadow: '0 0 12px rgba(16, 185, 129, 0.3)',
                       animation: 'slideUp 0.2s ease',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     <CheckCircle2 size={13} color="#10b981" />
@@ -6420,15 +6433,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px',
+                      height: '26px',
+                      boxSizing: 'border-box',
                       fontSize: '0.74rem',
                       fontWeight: 800,
+                      lineHeight: 1,
                       color: '#f87171',
                       background: 'rgba(239, 68, 68, 0.18)',
-                      padding: '2px 9px',
+                      padding: '0 9px',
                       borderRadius: '5px',
                       border: '1px solid rgba(239, 68, 68, 0.4)',
                       boxShadow: '0 0 12px rgba(239, 68, 68, 0.3)',
                       animation: 'slideUp 0.2s ease',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     <AlertCircle size={13} color="#ef4444" />
@@ -6441,27 +6458,36 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       marginLeft: 'auto',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '7px',
-                      fontSize: '0.9rem',
+                      gap: '5px',
+                      height: '26px',
+                      boxSizing: 'border-box',
+                      fontSize: '0.74rem',
                       fontWeight: 800,
+                      lineHeight: 1,
                       color: '#38bdf8',
-                      background: 'rgba(56, 189, 248, 0.2)',
-                      padding: '4px 12px',
-                      borderRadius: '6px',
-                      border: '1.5px solid rgba(56, 189, 248, 0.55)',
-                      boxShadow: '0 0 14px rgba(56, 189, 248, 0.28)',
+                      background: 'rgba(56, 189, 248, 0.18)',
+                      padding: '0 8px',
+                      borderRadius: '5px',
+                      border: '1px solid rgba(56, 189, 248, 0.5)',
+                      boxShadow: '0 0 10px rgba(56, 189, 248, 0.22)',
+                      whiteSpace: 'nowrap',
+                      maxWidth: '62%',
+                      overflow: 'hidden',
                     }}
                   >
-                    <span>{isEn ? 'Input Example:' : '입력 예제:'}</span>
+                    <span>{isEn ? 'Input:' : '입력 예제:'}</span>
                     <span
                       style={{
                         color: '#ffffff',
-                        fontSize: '0.96rem',
-                        fontWeight: 900,
+                        fontSize: '0.76rem',
+                        fontWeight: 800,
+                        lineHeight: 1.2,
                         background: 'rgba(15, 23, 42, 0.65)',
-                        padding: '1px 8px',
+                        padding: '1px 6px',
                         borderRadius: '4px',
                         border: '1px solid rgba(56, 189, 248, 0.35)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                       }}
                     >
                       {(currentQuestion.testCases?.[0]?.input || '').replace(/\r?\n/g, ' ↵ ')}
