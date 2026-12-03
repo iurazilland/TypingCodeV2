@@ -19,11 +19,53 @@ const TITLE_TILES = [
   { ch: 'R', bg: '#8BC34A', r0: '-18deg', r1: '5deg', r2: '-3deg', offsetY: 6, delay: 0.27 },
 ];
 
-const RANGE_ITEMS = [
-  { num: '0', ko: '1번째', en: '1st', bg: '#2563EB', delay: '0.16s' },
-  { num: '1', ko: '2번째', en: '2nd', bg: '#059669', delay: '0.34s' },
-  { num: '2', ko: '3번째', en: '3rd', bg: '#D97706', delay: '0.52s' },
+const MANUAL_LINES = [
+  'print("Hello", 0)',
+  'print("Hello", 1)',
+  'print("Hello", 2)',
+  'print("Hello", 3)',
+  'print("Hello", 4)',
 ];
+const LINE_LEN = MANUAL_LINES[0].length; // 17 chars each
+const TOTAL_MANUAL_CHARS = LINE_LEN * MANUAL_LINES.length; // 85 chars
+
+const RANGE_VALS = [0, 1, 2, 3, 4];
+// Centers of 5 equal columns in a 360px SVG viewBox
+const SLOT_X = [36, 108, 180, 252, 324];
+
+function renderManualPrintLine(text: string) {
+  if (!text) return null;
+  const openIdx = text.indexOf('(');
+  if (openIdx === -1) return <span style={{ color: '#2563eb' }}>{text}</span>;
+  const commaIdx = text.indexOf(',');
+  const closeIdx = text.indexOf(')');
+
+  const fnPart = text.slice(0, openIdx + 1);
+  if (commaIdx === -1) {
+    const strPart = closeIdx === -1 ? text.slice(openIdx + 1) : text.slice(openIdx + 1, closeIdx);
+    const tail = closeIdx === -1 ? '' : text.slice(closeIdx);
+    return (
+      <>
+        <span style={{ color: '#2563eb' }}>{fnPart}</span>
+        <span style={{ color: '#db2777' }}>{strPart}</span>
+        <span style={{ color: '#2563eb' }}>{tail}</span>
+      </>
+    );
+  }
+  const strPart = text.slice(openIdx + 1, commaIdx);
+  const comma = ',';
+  const numPart = closeIdx === -1 ? text.slice(commaIdx + 1) : text.slice(commaIdx + 1, closeIdx);
+  const tail = closeIdx === -1 ? '' : text.slice(closeIdx);
+  return (
+    <>
+      <span style={{ color: '#2563eb' }}>{fnPart}</span>
+      <span style={{ color: '#db2777' }}>{strPart}</span>
+      <span style={{ color: '#64748b' }}>{comma}</span>
+      <span style={{ color: '#059669' }}>{numPart}</span>
+      <span style={{ color: '#2563eb' }}>{tail}</span>
+    </>
+  );
+}
 
 export function ForConceptScene({
   sceneIndex,
@@ -34,31 +76,42 @@ export function ForConceptScene({
   onSceneMetaChange,
 }: ForConceptSceneProps) {
   const lastFiredKeyRef = useRef<string>('');
-  const sc1StepRef = useRef<number>(0);
+  const sc1LineRef = useRef<number>(0);
+  const sc1TiredRef = useRef<boolean>(false);
   const sc2StepRef = useRef<number>(0);
+  const sc3StepRef = useRef<number>(-1);
 
-  // Scene 1: 3 repetitions of `print("Hi")` at 850ms, 1650ms, 2450ms
-  const sc1Count =
+  // Scene 1: Rapidly types all 5 lines `print("Hello", 0..4)` (500..3220ms, 32ms/char)
+  const sc1Chars =
     sceneIndex === 1
-      ? (sceneLocalMs >= 850 ? 1 : 0) +
-        (sceneLocalMs >= 1650 ? 1 : 0) +
-        (sceneLocalMs >= 2450 ? 1 : 0)
-      : 3;
+      ? Math.max(0, Math.min(TOTAL_MANUAL_CHARS, Math.floor((sceneLocalMs - 500) / 32)))
+      : TOTAL_MANUAL_CHARS;
+  const sc1CompletedLines = Math.floor(sc1Chars / LINE_LEN);
 
-  // Scene 2: `i` counts 0 -> 1 -> 2 at 700ms, 1600ms, 2500ms
+  // Scene 2: Clean 2-line `for i in range(5):` runs 5 iterations (600, 1150, 1700, 2250, 2800ms)
   const sc2Count =
     sceneIndex === 2
-      ? (sceneLocalMs >= 700 ? 1 : 0) +
-        (sceneLocalMs >= 1600 ? 1 : 0) +
-        (sceneLocalMs >= 2500 ? 1 : 0)
-      : 3;
+      ? sceneLocalMs < 600
+        ? 0
+        : Math.min(5, Math.floor((sceneLocalMs - 600) / 550) + 1)
+      : 5;
+
+  // Scene 3: `range(5)` lights up [0, 1, 2, 3, 4] one by one (550, 1250, 1950, 2650, 3350ms) and sends each to `i`
+  const sc3ActiveIdx =
+    sceneIndex === 3
+      ? sceneLocalMs < 550
+        ? -1
+        : Math.min(4, Math.floor((sceneLocalMs - 550) / 700))
+      : 4;
 
   useEffect(() => {
     const key = `${sceneIndex}:${sceneCycleKey}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
-    sc1StepRef.current = 0;
+    sc1LineRef.current = 0;
+    sc1TiredRef.current = false;
     sc2StepRef.current = 0;
+    sc3StepRef.current = -1;
 
     if (sceneIndex === 0) {
       onSceneMetaChange({ bgColor: '#FFF7E0' });
@@ -66,13 +119,13 @@ export function ForConceptScene({
     } else if (sceneIndex === 1) {
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'neutral', badge: 'x3', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'x5', badgeBg: '#F4C427' },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral', badge: 'i', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: 'for', badgeBg: '#2F74D0' },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -80,51 +133,62 @@ export function ForConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: 'i', badgeBg: '#F4C427' },
       });
       sfx.whoosh();
-      const t1 = window.setTimeout(() => sfx.pop(520), 220);
-      const t2 = window.setTimeout(() => sfx.pop(620), 400);
-      const t3 = window.setTimeout(() => sfx.pop(720), 580);
-      const t4 = window.setTimeout(() => sfx.ding([523, 659, 784]), 800);
-      return () => {
-        window.clearTimeout(t1);
-        window.clearTimeout(t2);
-        window.clearTimeout(t3);
-        window.clearTimeout(t4);
-      };
     }
   }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
 
+  // Scene 1 SFX & tired mascot reaction as tedious lines pile up
   useEffect(() => {
-    if (sceneIndex === 1 && sc1Count > sc1StepRef.current) {
-      sc1StepRef.current = sc1Count;
-      if (sc1Count === 3) {
-        onSceneMetaChange({
-          bgColor: '#2F74D0',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
-        });
-        sfx.ding([523, 659]);
-      } else {
-        sfx.pop(500 + sc1Count * 75);
-      }
+    if (sceneIndex !== 1) return;
+    if (sc1CompletedLines > sc1LineRef.current) {
+      sc1LineRef.current = sc1CompletedLines;
+      sfx.pop(430 + sc1CompletedLines * 25);
     }
-  }, [sceneIndex, sc1Count, sfx, onSceneMetaChange]);
+    if (sc1CompletedLines >= 3 && !sc1TiredRef.current) {
+      sc1TiredRef.current = true;
+      onSceneMetaChange({
+        bgColor: '#2F74D0',
+        mascot: { mood: 'tired', badge: '...', badgeBg: '#EF765E' },
+      });
+      sfx.boing();
+    }
+  }, [sceneIndex, sc1CompletedLines, sfx, onSceneMetaChange]);
 
+  // Scene 2 SFX & happy mascot on 5th iteration
   useEffect(() => {
-    if (sceneIndex === 2 && sc2Count > sc2StepRef.current) {
+    if (sceneIndex !== 2) return;
+    if (sc2Count > sc2StepRef.current) {
       sc2StepRef.current = sc2Count;
-      if (sc2Count === 3) {
+      if (sc2Count === 5) {
         onSceneMetaChange({
           bgColor: '#88C136',
           mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
         });
-        sfx.ding([523, 659]);
+        sfx.ding([523, 659, 784]);
       } else {
-        sfx.pop(500 + sc2Count * 75);
+        sfx.pop(480 + sc2Count * 55);
       }
     }
   }, [sceneIndex, sc2Count, sfx, onSceneMetaChange]);
+
+  // Scene 3 SFX as each slot [0..4] lights up and feeds into `i`
+  useEffect(() => {
+    if (sceneIndex !== 3) return;
+    if (sc3ActiveIdx > sc3StepRef.current) {
+      sc3StepRef.current = sc3ActiveIdx;
+      if (sc3ActiveIdx === 4) {
+        onSceneMetaChange({
+          bgColor: '#5EC2F2',
+          mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        });
+        sfx.ding([523, 659, 784]);
+      } else {
+        sfx.pop(480 + sc3ActiveIdx * 60);
+      }
+    }
+  }, [sceneIndex, sc3ActiveIdx, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "F O R"
   if (sceneIndex === 0) {
@@ -190,18 +254,13 @@ export function ForConceptScene({
     );
   }
 
-  // Scene 1 (`print("Hi")` x3) & Scene 2 (`print(i)` -> 0, 1, 2) on pixel-locked identical grid
-  if (sceneIndex === 1 || sceneIndex === 2) {
-    const isCountScene = sceneIndex === 2;
-    const stepCount = isCountScene ? sc2Count : sc1Count;
-    const isDone = stepCount === 3;
-    const outputs = isCountScene
-      ? ['0', '1', '2'].slice(0, stepCount)
-      : ['Hi', 'Hi', 'Hi'].slice(0, stepCount);
+  // Scene 1: Typing 5 repetitive lines `print("Hello", 0)` .. `print("Hello", 4)`
+  if (sceneIndex === 1) {
+    const activeTypingLine = sc1Chars < TOTAL_MANUAL_CHARS ? Math.floor(sc1Chars / LINE_LEN) : -1;
 
     return (
       <div
-        key={`for-sc${sceneIndex}-${sceneCycleKey}`}
+        key={`for-sc1-${sceneCycleKey}`}
         style={{
           position: 'absolute',
           inset: 0,
@@ -210,23 +269,23 @@ export function ForConceptScene({
           alignItems: 'flex-start',
           justifyContent: 'center',
           padding: '0 132px 0 34px',
-          gap: '18px',
+          gap: '16px',
         }}
       >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '266px 32px 198px',
+            gridTemplateColumns: '268px 30px 198px',
             gap: '12px',
             alignItems: 'center',
             width: '100%',
           }}
         >
-          {/* Left Code Card */}
+          {/* Left Code Card: 5 repetitive print lines typed live */}
           <div
             style={{
-              width: '266px',
-              height: '136px',
+              width: '268px',
+              height: '164px',
               boxSizing: 'border-box',
               background: '#ffffff',
               borderRadius: '18px',
@@ -234,25 +293,177 @@ export function ForConceptScene({
               boxShadow: '0 12px 28px rgba(15, 23, 42, 0.22)',
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'stretch',
+              alignItems: 'flex-start',
               justifyContent: 'center',
-              padding: '0 16px',
-              gap: '10px',
+              padding: '0 18px',
+              gap: '4px',
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.12rem',
+              fontSize: '0.96rem',
               fontWeight: 900,
               whiteSpace: 'pre',
             }}
           >
-            {/* Line 1: for i in range(3): + live loop pill */}
+            {MANUAL_LINES.map((fullLine, idx) => {
+              const lineStart = idx * LINE_LEN;
+              const visibleCount = Math.max(0, Math.min(LINE_LEN, sc1Chars - lineStart));
+              const slice = fullLine.slice(0, visibleCount);
+              const showCaret = idx === activeTypingLine;
+              return (
+                <div key={idx} style={{ display: 'flex', alignItems: 'center', minHeight: '24px' }}>
+                  {renderManualPrintLine(slice)}
+                  {showCaret && (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: '2.5px',
+                        height: '16px',
+                        background: '#2563eb',
+                        marginLeft: '1px',
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <span
+            style={{
+              textAlign: 'center',
+              color: sc1CompletedLines > 0 ? '#ffffff' : 'rgba(255,255,255,0.45)',
+              fontSize: '1.85rem',
+              fontWeight: 900,
+              transition: 'color 0.2s ease',
+            }}
+          >
+            →
+          </span>
+
+          {/* Right Terminal: 5 output lines */}
+          <div
+            style={{
+              width: '198px',
+              height: '164px',
+              boxSizing: 'border-box',
+              background: '#0f172a',
+              borderRadius: '18px',
+              border: '4px solid #ffffff',
+              padding: '10px 16px',
+              boxShadow: '0 14px 30px rgba(15, 23, 42, 0.26)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#f87171' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#fbbf24' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '999px', background: '#34d399' }} />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+                gap: '1px',
+                minHeight: '116px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.96rem',
+                fontWeight: 900,
+                lineHeight: 1.38,
+              }}
+            >
+              {sc1CompletedLines === 0 ? (
+                <span style={{ color: '#64748b', marginTop: '32px' }}>$ _</span>
+              ) : (
+                RANGE_VALS.slice(0, sc1CompletedLines).map((n) => (
+                  <div key={n} className="cm-zoom-ring" style={{ color: '#e2e8f0' }}>
+                    Hello {n}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="cm-card-rise"
+          style={{
+            height: '32px',
+            display: 'flex',
+            alignItems: 'center',
+            color: '#ffffff',
+            fontWeight: 900,
+            fontSize: '1.32rem',
+            letterSpacing: '-0.02em',
+            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
+          }}
+        >
+          {isEn ? 'Do we really have to write 5 lines?' : '같은 코드를 5줄이나 반복해서 써야 할까요?'}
+        </div>
+      </div>
+    );
+  }
+
+  // Scene 2: Clean 2-line `for i in range(5):` doing the exact same work!
+  if (sceneIndex === 2) {
+    const isDone = sc2Count === 5;
+
+    return (
+      <div
+        key={`for-sc2-${sceneCycleKey}`}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          padding: '0 132px 0 34px',
+          gap: '16px',
+        }}
+      >
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '268px 30px 198px',
+            gap: '12px',
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
+          {/* Left Code Card: Clean 2-line for loop */}
+          <div
+            style={{
+              width: '268px',
+              height: '164px',
+              boxSizing: 'border-box',
+              background: '#ffffff',
+              borderRadius: '18px',
+              border: isDone ? '3.5px dashed #2F74D0' : '3.5px solid #ffffff',
+              boxShadow: '0 12px 28px rgba(15, 23, 42, 0.22)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              justifyContent: 'center',
+              padding: '0 16px',
+              gap: '12px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.06rem',
+              fontWeight: 900,
+              whiteSpace: 'pre',
+            }}
+          >
+            {/* Line 1: for i in range(5): + live i pill */}
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '4px 6px',
+                padding: '5px 6px',
                 borderRadius: '8px',
-                background: stepCount > 0 ? '#eff6ff' : 'transparent',
+                background: sc2Count > 0 ? '#eff6ff' : 'transparent',
                 transition: 'background 0.2s ease',
               }}
             >
@@ -261,46 +472,43 @@ export function ForConceptScene({
                 <span style={{ color: '#d97706' }}>i </span>
                 <span style={{ color: '#7c3aed' }}>in </span>
                 <span style={{ color: '#2563eb' }}>range(</span>
-                <span style={{ color: '#059669' }}>3</span>
+                <span style={{ color: '#059669' }}>5</span>
                 <span style={{ color: '#2563eb' }}>)</span>
                 <span style={{ color: '#d97706' }}>:</span>
               </span>
 
-              {stepCount > 0 && (
+              {sc2Count > 0 && (
                 <span
-                  key={`loop-pill-${sceneIndex}-${stepCount}`}
+                  key={`sc2-i-${sc2Count}`}
                   className="cm-zoom-ring"
                   style={{
                     padding: '1px 7px',
                     borderRadius: '999px',
-                    background: isCountScene ? '#d97706' : '#2563eb',
+                    background: '#d97706',
                     color: '#ffffff',
                     fontSize: '0.72rem',
                     fontWeight: 900,
                   }}
                 >
-                  {isCountScene ? `i=${stepCount - 1}` : `${stepCount}/3`}
+                  i={sc2Count - 1}
                 </span>
               )}
             </div>
 
-            {/* Line 2:     print("Hi") /     print(i) */}
+            {/* Line 2:     print("Hello", i) */}
             <div
-              key={`body-pulse-${sceneIndex}-${stepCount}`}
               style={{
-                padding: '4px 6px',
+                padding: '5px 6px',
                 borderRadius: '8px',
-                background: stepCount > 0 ? '#dcfce7' : 'transparent',
+                background: sc2Count > 0 ? '#dcfce7' : 'transparent',
                 transition: 'background 0.2s ease',
               }}
             >
               <span>    </span>
               <span style={{ color: '#2563eb' }}>print(</span>
-              {isCountScene ? (
-                <span style={{ color: '#d97706' }}>i</span>
-              ) : (
-                <span style={{ color: '#db2777' }}>&quot;Hi&quot;</span>
-              )}
+              <span style={{ color: '#db2777' }}>&quot;Hello&quot;</span>
+              <span style={{ color: '#64748b' }}>, </span>
+              <span style={{ color: '#d97706' }}>i</span>
               <span style={{ color: '#2563eb' }}>)</span>
             </div>
           </div>
@@ -308,20 +516,20 @@ export function ForConceptScene({
           <span
             style={{
               textAlign: 'center',
-              color: stepCount > 0 ? '#ffffff' : 'rgba(255,255,255,0.45)',
+              color: sc2Count > 0 ? '#ffffff' : 'rgba(255,255,255,0.45)',
               fontSize: '1.85rem',
               fontWeight: 900,
-              transition: 'color 0.25s ease',
+              transition: 'color 0.2s ease',
             }}
           >
             →
           </span>
 
-          {/* Right Terminal showing 3 stacked outputs */}
+          {/* Right Terminal: Same 5 outputs in emerald! */}
           <div
             style={{
               width: '198px',
-              height: '136px',
+              height: '164px',
               boxSizing: 'border-box',
               background: '#0f172a',
               borderRadius: '18px',
@@ -365,24 +573,20 @@ export function ForConceptScene({
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-start',
-                gap: '2px',
-                minHeight: '82px',
+                gap: '1px',
+                minHeight: '116px',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '1.18rem',
+                fontSize: '0.96rem',
                 fontWeight: 900,
-                lineHeight: 1.35,
+                lineHeight: 1.38,
               }}
             >
-              {outputs.length === 0 ? (
-                <span style={{ color: '#64748b', marginTop: '20px' }}>$ _</span>
+              {sc2Count === 0 ? (
+                <span style={{ color: '#64748b', marginTop: '32px' }}>$ _</span>
               ) : (
-                outputs.map((line, idx) => (
-                  <div
-                    key={`${sceneIndex}-out-${idx}`}
-                    className="cm-zoom-ring"
-                    style={{ color: isCountScene ? '#fbbf24' : '#34d399' }}
-                  >
-                    {line}
+                RANGE_VALS.slice(0, sc2Count).map((n) => (
+                  <div key={n} className="cm-zoom-ring" style={{ color: '#34d399' }}>
+                    Hello {n}
                   </div>
                 ))
               )}
@@ -403,19 +607,16 @@ export function ForConceptScene({
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isCountScene
-            ? isEn
-              ? 'i starts at 0 and counts up one by one!'
-              : 'i에는 0부터 1씩 커지며 차례로 들어가요!'
-            : isEn
-              ? 'range(3) repeats the code inside 3 times!'
-              : 'range(3)은 안쪽 코드를 3번 반복해요!'}
+          {isEn ? 'With a for loop, just 2 lines do it all!' : 'for문이면 단 2줄로 똑같이 실행돼요!'}
         </div>
       </div>
     );
   }
 
-  // Scene 3: Visual Summary — `range(3)` produces `0, 1, 2` (3 numbers starting from 0)
+  // Scene 3: `range(5)` -> `[0, 1, 2, 3, 4]` lighting up one by one with a dynamic arrow into `i`
+  const hasActive = sc3ActiveIdx >= 0;
+  const activeX = hasActive ? SLOT_X[sc3ActiveIdx] : 180;
+
   return (
     <div
       key={`for-sc3-${sceneCycleKey}`}
@@ -427,7 +628,7 @@ export function ForConceptScene({
         alignItems: 'flex-start',
         justifyContent: 'center',
         padding: '0 132px 0 34px',
-        gap: '16px',
+        gap: '14px',
       }}
     >
       <div
@@ -437,58 +638,168 @@ export function ForConceptScene({
           boxSizing: 'border-box',
           background: '#ffffff',
           borderRadius: '22px',
-          padding: '20px 24px',
+          padding: '16px 22px 18px',
           boxShadow: '0 14px 30px rgba(15, 23, 42, 0.18)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '14px',
+          gap: '4px',
         }}
       >
+        {/* Top label: range(5) -> [0, 1, 2, 3, 4] */}
         <div
           style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
             fontFamily: 'var(--font-mono)',
-            fontSize: '1.5rem',
+            fontSize: '1.12rem',
             fontWeight: 900,
-            color: '#2563eb',
+            marginBottom: '6px',
           }}
         >
-          range(<span style={{ color: '#059669' }}>3</span>)
+          <span style={{ color: '#2563eb' }}>
+            range(<span style={{ color: '#059669' }}>5</span>)
+          </span>
+          <span style={{ color: '#94a3b8' }}>→</span>
+          <span style={{ color: '#64748b' }}>[0, 1, 2, 3, 4]</span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', width: '100%' }}>
-          {RANGE_ITEMS.map((item) => (
-            <div
-              key={item.num}
-              className="cm-tile-drop"
-              style={{
-                borderRadius: '16px',
-                background: '#f8fafc',
-                border: '2px solid #e2e8f0',
-                padding: '12px 10px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '4px',
-                animationDelay: item.delay,
-              }}
+        {/* 5 Number Tiles inside [ ... ] lighting up one by one */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+            width: '100%',
+          }}
+        >
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '2rem', fontWeight: 900, color: '#94a3b8' }}>
+            [
+          </span>
+
+          <div
+            style={{
+              width: '360px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, 1fr)',
+              gap: '10px',
+              alignItems: 'center',
+            }}
+          >
+            {RANGE_VALS.map((num, idx) => {
+              const isActive = idx === sc3ActiveIdx;
+              const isPassed = idx < sc3ActiveIdx;
+              return (
+                <div
+                  key={num}
+                  style={{
+                    height: '52px',
+                    borderRadius: '14px',
+                    background: isActive
+                      ? '#F59E0B'
+                      : isPassed
+                        ? '#FEF3C7'
+                        : '#f1f5f9',
+                    border: isActive
+                      ? '3px solid #D97706'
+                      : isPassed
+                        ? '2px solid #FBBF24'
+                        : '2px solid #e2e8f0',
+                    boxShadow: isActive
+                      ? '0 0 18px rgba(245, 158, 11, 0.58), 0 6px 14px rgba(15, 23, 42, 0.16)'
+                      : 'none',
+                    transform: isActive ? 'scale(1.12)' : 'scale(1)',
+                    transition: 'all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '1.55rem',
+                    fontWeight: 900,
+                    color: isActive ? '#ffffff' : isPassed ? '#B45309' : '#64748b',
+                  }}
+                >
+                  {num}
+                </div>
+              );
+            })}
+          </div>
+
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '2rem', fontWeight: 900, color: '#94a3b8' }}>
+            ]
+          </span>
+        </div>
+
+        {/* Dynamic Curved Arrow pointing from the currently lit tile straight into `i` */}
+        <svg width="360" height="44" viewBox="0 0 360 44" style={{ overflow: 'visible' }}>
+          <defs>
+            <marker
+              id="for-arrow-head"
+              markerWidth="8"
+              markerHeight="8"
+              refX="6"
+              refY="4"
+              orient="auto"
             >
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '2.1rem',
-                  fontWeight: 900,
-                  color: item.bg,
-                  lineHeight: 1.05,
-                }}
-              >
-                {item.num}
-              </span>
-              <span style={{ fontSize: '0.84rem', fontWeight: 900, color: '#64748b' }}>
-                {isEn ? item.en : item.ko}
-              </span>
-            </div>
-          ))}
+              <polygon points="0 0, 8 4, 0 8" fill={hasActive ? '#D97706' : '#cbd5e1'} />
+            </marker>
+          </defs>
+          {hasActive ? (
+            <path
+              key={`arrow-${sc3ActiveIdx}`}
+              d={`M ${activeX} 2 C ${activeX} 24, 180 16, 180 38`}
+              fill="none"
+              stroke="#D97706"
+              strokeWidth="4"
+              strokeLinecap="round"
+              markerEnd="url(#for-arrow-head)"
+            />
+          ) : (
+            <line
+              x1="180"
+              y1="4"
+              x2="180"
+              y2="36"
+              stroke="#cbd5e1"
+              strokeWidth="3.5"
+              strokeDasharray="5 5"
+              markerEnd="url(#for-arrow-head)"
+            />
+          )}
+        </svg>
+
+        {/* Bottom `i` Variable Receiver Pill */}
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '7px 20px',
+            borderRadius: '14px',
+            background: '#0f172a',
+            border: '3px solid #F59E0B',
+            boxShadow: '0 8px 18px rgba(15, 23, 42, 0.2)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '1.38rem',
+            fontWeight: 900,
+          }}
+        >
+          <span style={{ color: '#fbbf24' }}>i</span>
+          <span style={{ color: '#94a3b8' }}>=</span>
+          <span
+            key={`i-val-${sc3ActiveIdx}`}
+            className={hasActive ? 'cm-zoom-ring' : undefined}
+            style={{
+              display: 'inline-block',
+              minWidth: '22px',
+              textAlign: 'center',
+              color: hasActive ? '#34d399' : '#64748b',
+            }}
+          >
+            {hasActive ? RANGE_VALS[sc3ActiveIdx] : '?'}
+          </span>
         </div>
       </div>
 
@@ -497,13 +808,15 @@ export function ForConceptScene({
         style={{
           color: '#ffffff',
           fontWeight: 900,
-          fontSize: '1.34rem',
+          fontSize: '1.3rem',
           letterSpacing: '-0.02em',
           textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.58s',
+          animationDelay: '0.35s',
         }}
       >
-        {isEn ? 'range(3) makes 3 numbers from 0: 0, 1, 2!' : 'range(3)은 0부터 3개(0, 1, 2)를 만들어요!'}
+        {isEn
+          ? 'range(5) makes 0–4 and sends each one to i!'
+          : 'range(5)는 0~4를 만들어 하나씩 i로 넘겨줘요!'}
       </div>
     </div>
   );
