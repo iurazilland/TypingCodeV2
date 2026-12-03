@@ -947,7 +947,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       );
     }
 
-    if (type === 'break' || type === 'continue') {
+    if (type === 'break' || type === 'continue' || type === 'pass') {
       return <span>{type}</span>;
     }
 

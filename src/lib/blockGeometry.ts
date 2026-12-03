@@ -41,6 +41,7 @@ export type BlockType =
   | 'while'
   | 'break'
   | 'continue'
+  | 'pass'
   // 논리 (조건) 및 예외 처리
   | 'if'
   | 'elif'
@@ -183,6 +184,7 @@ export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: 
   while: { bg: '#0d9488', shadow: '#0f766e', border: '#2dd4bf' },
   break: { bg: '#0f766e', shadow: '#115e59', border: '#14b8a6' },
   continue: { bg: '#0f766e', shadow: '#115e59', border: '#14b8a6' },
+  pass: { bg: '#b45309', shadow: '#92400e', border: '#fbbf24' },
 
   // 3. 제어 - 조건 (앰버 골드 통일)
   if: { bg: '#d97706', shadow: '#b45309', border: '#fbbf24' },

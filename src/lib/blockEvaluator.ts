@@ -3547,6 +3547,8 @@ export function evaluateBlocksWithTrace(
         } else if (blk.type === 'continue') {
           recordStep(blk);
           return 'continue';
+        } else if (blk.type === 'pass') {
+          recordStep(blk);
         } else if (blk.type === 'for_range' || blk.type === 'for_in') {
           const rawLoopVar = (blk.varName ?? '').trim();
           if (!rawLoopVar) throw new Error('SyntaxError: invalid syntax');
@@ -3903,7 +3905,7 @@ export function parsePythonCodeToBlocks(code: string): any[] {
       }
 
       if (trimmed === 'pass') {
-        list.push({ id: `py-line-${lineIndex}`, type: 'comment', content: 'pass', lineIndex });
+        list.push({ id: `py-line-${lineIndex}`, type: 'pass', lineIndex });
         continue;
       }
       if (trimmed === 'break') {

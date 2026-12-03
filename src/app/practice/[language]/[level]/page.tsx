@@ -138,6 +138,7 @@ type BlockType =
   | 'while'
   | 'break'
   | 'continue'
+  | 'pass'
   // 논리 (조건) 및 예외 처리
   | 'if'
   | 'elif'
@@ -869,6 +870,12 @@ function createInitialCanvasBlocks(
 
         if (trimmed === 'continue' && isPaletteAllowed('continue')) {
           suiteBlocks.push({ id: nextId('continue'), type: 'continue', x: 40, y: 66 });
+          i++;
+          continue;
+        }
+
+        if (trimmed === 'pass' && isPaletteAllowed('pass')) {
+          suiteBlocks.push({ id: nextId('pass'), type: 'pass', x: 40, y: 66 });
           i++;
           continue;
         }
@@ -2291,7 +2298,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       questions: [q],
       unlockedBlocks: [
         'print', 'input', 'range', 'map', 'sorted', 'type', 'math', 'iter', 'method', 'open', 'def', 'class',
-        'if', 'for_range', 'for_in', 'while', 'break', 'continue', 'try', 'raise', 'variable', 'comment'
+        'if', 'for_range', 'for_in', 'while', 'break', 'continue', 'pass', 'try', 'raise', 'variable', 'comment'
       ],
     };
   }, [problemStudio]);
@@ -2322,10 +2329,15 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const unlockedBlocks = useMemo<string[]>(() => {
     // An explicit [] (typing-only finale levels) means no blocks, not "all blocks"
     if (round.unlockedBlocks) {
-      if (round.unlockedBlocks.length > 0 && levelNum >= 11 && !round.unlockedBlocks.includes('comment')) {
-        return ['comment', ...round.unlockedBlocks];
+      if (round.unlockedBlocks.length === 0) return round.unlockedBlocks;
+      const list = [...round.unlockedBlocks];
+      if (levelNum >= 11 && !list.includes('comment')) {
+        list.unshift('comment');
       }
-      return round.unlockedBlocks;
+      if (levelNum >= 29 && !list.includes('pass')) {
+        list.push('pass');
+      }
+      return list;
     }
     // Default smart fallback based on level number if not explicitly defined:
     if (levelNum === 1 || levelNum === 2) {
@@ -2334,14 +2346,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     // Legacy fallback: show all blocks
     return [
       'print', 'input', 'range', 'map', 'sorted', 'type', 'math', 'iter', 'method', 'open', 'def', 'class',
-      'if', 'for_range', 'for_in', 'while', 'break', 'continue', 'try', 'raise', 'variable', 'comment'
+      'if', 'for_range', 'for_in', 'while', 'break', 'continue', 'pass', 'try', 'raise', 'variable', 'comment'
     ];
   }, [round.unlockedBlocks, levelNum]);
 
   const isBlockUnlocked = (key: string) => unlockedBlocks.includes(key);
   const hasFunctionBlocks = ['print', 'input', 'range', 'map', 'sorted', 'type', 'math', 'iter', 'method', 'open'].some(k => isBlockUnlocked(k));
   const hasClassFuncBlocks = isBlockUnlocked('def') || isBlockUnlocked('class');
-  const hasControlBlocks = ['if', 'for_range', 'for_in', 'while', 'break', 'continue', 'try', 'raise'].some(k => isBlockUnlocked(k));
+  const hasControlBlocks = ['if', 'for_range', 'for_in', 'while', 'break', 'continue', 'pass', 'try', 'raise'].some(k => isBlockUnlocked(k));
   const hasVariableBlocks = isBlockUnlocked('variable');
   const hasCommentBlocks = isBlockUnlocked('comment');
 
@@ -3158,6 +3170,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         out.push(`${indentStr}break`);
       } else if (blk.type === 'continue') {
         out.push(`${indentStr}continue`);
+      } else if (blk.type === 'pass') {
+        out.push(`${indentStr}pass`);
       } else if (blk.type === 'comment') {
         const content = (blk.content || '').trim();
         out.push(`${indentStr}# ${content}`);
@@ -7395,6 +7409,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     { id: 'tb-continue', type: 'continue', x: 0, y: 0 },
                     'continue',
                     'continue 다음 반복 진행 블록'
+                  )}
+
+                {isBlockUnlocked('pass') &&
+                  renderToolboxItem(
+                    { id: 'tb-pass', type: 'pass', x: 0, y: 0 },
+                    'pass',
+                    'pass 빈 블록 유지(아무 동작 없이 통과) 블록'
                   )}
 
                 {isBlockUnlocked('try') &&
