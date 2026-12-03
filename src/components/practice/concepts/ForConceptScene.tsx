@@ -613,9 +613,11 @@ export function ForConceptScene({
     );
   }
 
-  // Scene 3: `range(5)` -> `[0, 1, 2, 3, 4]` lighting up one by one with a dynamic arrow into `i`
+  // Scene 3: `range(5)` -> `[0, 1, 2, 3, 4]` lighting up one by one -> arrow into `i` -> triggers 5 loop runs!
   const hasActive = sc3ActiveIdx >= 0;
-  const activeX = hasActive ? SLOT_X[sc3ActiveIdx] : 180;
+  const activeX = hasActive ? SLOT_X[sc3ActiveIdx] : 56;
+  const activeVal = hasActive ? RANGE_VALS[sc3ActiveIdx] : null;
+  const runNum = hasActive ? sc3ActiveIdx + 1 : 0;
 
   return (
     <div
@@ -695,7 +697,7 @@ export function ForConceptScene({
                 <div
                   key={num}
                   style={{
-                    height: '52px',
+                    height: '50px',
                     borderRadius: '14px',
                     background: isActive
                       ? '#F59E0B'
@@ -716,7 +718,7 @@ export function ForConceptScene({
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '1.55rem',
+                    fontSize: '1.52rem',
                     fontWeight: 900,
                     color: isActive ? '#ffffff' : isPassed ? '#B45309' : '#64748b',
                   }}
@@ -732,8 +734,8 @@ export function ForConceptScene({
           </span>
         </div>
 
-        {/* Dynamic Curved Arrow pointing from the currently lit tile straight into `i` */}
-        <svg width="360" height="44" viewBox="0 0 360 44" style={{ overflow: 'visible' }}>
+        {/* Dynamic Curved Arrow pointing from the lit tile straight into the `i` box on the left */}
+        <svg width="360" height="40" viewBox="0 0 360 40" style={{ overflow: 'visible' }}>
           <defs>
             <marker
               id="for-arrow-head"
@@ -749,7 +751,7 @@ export function ForConceptScene({
           {hasActive ? (
             <path
               key={`arrow-${sc3ActiveIdx}`}
-              d={`M ${activeX} 2 C ${activeX} 24, 180 16, 180 38`}
+              d={`M ${activeX} 2 C ${activeX} 22, 56 14, 56 34`}
               fill="none"
               stroke="#D97706"
               strokeWidth="4"
@@ -758,10 +760,10 @@ export function ForConceptScene({
             />
           ) : (
             <line
-              x1="180"
+              x1="56"
               y1="4"
-              x2="180"
-              y2="36"
+              x2="56"
+              y2="32"
               stroke="#cbd5e1"
               strokeWidth="3.5"
               strokeDasharray="5 5"
@@ -770,36 +772,106 @@ export function ForConceptScene({
           )}
         </svg>
 
-        {/* Bottom `i` Variable Receiver Pill */}
+        {/* Bottom Flow Row: `i = [val]` -> `print("Hello", val)` + Live 5-Repeat Counter (`1/5` .. `5/5 ✓`) */}
         <div
           style={{
-            display: 'inline-flex',
+            width: '360px',
+            display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            padding: '7px 20px',
-            borderRadius: '14px',
-            background: '#0f172a',
-            border: '3px solid #F59E0B',
-            boxShadow: '0 8px 18px rgba(15, 23, 42, 0.2)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '1.38rem',
-            fontWeight: 900,
+            justifyContent: 'space-between',
+            gap: '8px',
           }}
         >
-          <span style={{ color: '#fbbf24' }}>i</span>
-          <span style={{ color: '#94a3b8' }}>=</span>
-          <span
-            key={`i-val-${sc3ActiveIdx}`}
-            className={hasActive ? 'cm-zoom-ring' : undefined}
+          {/* Left: `i` receiver pill */}
+          <div
             style={{
-              display: 'inline-block',
-              minWidth: '22px',
-              textAlign: 'center',
-              color: hasActive ? '#34d399' : '#64748b',
+              width: '112px',
+              height: '46px',
+              boxSizing: 'border-box',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              borderRadius: '13px',
+              background: '#0f172a',
+              border: '3px solid #F59E0B',
+              boxShadow: '0 6px 14px rgba(15, 23, 42, 0.18)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.22rem',
+              fontWeight: 900,
+              flexShrink: 0,
             }}
           >
-            {hasActive ? RANGE_VALS[sc3ActiveIdx] : '?'}
+            <span style={{ color: '#fbbf24' }}>i</span>
+            <span style={{ color: '#94a3b8' }}>=</span>
+            <span
+              key={`i-val-${sc3ActiveIdx}`}
+              className={hasActive ? 'cm-zoom-ring' : undefined}
+              style={{
+                display: 'inline-block',
+                minWidth: '16px',
+                textAlign: 'center',
+                color: hasActive ? '#34d399' : '#64748b',
+              }}
+            >
+              {hasActive ? activeVal : '?'}
+            </span>
+          </div>
+
+          <span style={{ color: hasActive ? '#059669' : '#cbd5e1', fontSize: '1.35rem', fontWeight: 900 }}>
+            →
           </span>
+
+          {/* Right: Loop Body Execution + 5x Repeat Counter */}
+          <div
+            key={`run-card-${sc3ActiveIdx}`}
+            className={hasActive ? 'cm-zoom-ring' : undefined}
+            style={{
+              flex: 1,
+              height: '46px',
+              boxSizing: 'border-box',
+              padding: '0 12px',
+              borderRadius: '13px',
+              background: hasActive ? '#ecfdf5' : '#f8fafc',
+              border: hasActive ? '2.5px solid #10b981' : '2px dashed #cbd5e1',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '6px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.94rem',
+                fontWeight: 900,
+                color: hasActive ? '#065f46' : '#94a3b8',
+              }}
+            >
+              {hasActive ? `Hello ${activeVal}` : 'print(...)'}
+            </span>
+
+            <span
+              style={{
+                padding: '3px 9px',
+                borderRadius: '999px',
+                background: runNum === 5 ? '#059669' : hasActive ? '#10b981' : '#e2e8f0',
+                color: hasActive ? '#ffffff' : '#64748b',
+                fontSize: '0.78rem',
+                fontWeight: 900,
+                fontFamily: 'var(--font-mono)',
+              }}
+            >
+              {isEn
+                ? runNum === 5
+                  ? '5/5 ✓'
+                  : `↻ ${runNum}/5`
+                : runNum === 5
+                  ? '5회 반복 ✓'
+                  : `↻ ${runNum}/5회`}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -808,15 +880,15 @@ export function ForConceptScene({
         style={{
           color: '#ffffff',
           fontWeight: 900,
-          fontSize: '1.3rem',
+          fontSize: '1.26rem',
           letterSpacing: '-0.02em',
           textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           animationDelay: '0.35s',
         }}
       >
         {isEn
-          ? 'range(5) makes 0–4 and sends each one to i!'
-          : 'range(5)는 0~4를 만들어 하나씩 i로 넘겨줘요!'}
+          ? 'range(5) passes 0–4 to i, repeating 5 times!'
+          : 'range(5)가 0~4를 하나씩 i에 넘기며 5번 반복해요!'}
       </div>
     </div>
   );
