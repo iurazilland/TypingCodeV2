@@ -461,10 +461,41 @@ function splitTopLevelArgs(str: string): string[] {
 }
 
 /**
+ * Copies each block's target slot values into its editable input fields (local dev convenience only).
+ */
+function prefillCanvasBlockForDev(blk: CanvasBlock): CanvasBlock {
+  return {
+    ...blk,
+    varName: blk.targetVarName !== undefined ? blk.targetVarName : blk.varName,
+    content: blk.targetContent !== undefined ? blk.targetContent : blk.content,
+    items: blk.targetItems !== undefined ? [...blk.targetItems] : blk.items,
+    dictPairs:
+      blk.targetDictPairs !== undefined
+        ? blk.targetDictPairs.map((p) => ({ ...p }))
+        : blk.dictPairs,
+    sepVal: blk.targetSepVal !== undefined ? blk.targetSepVal : blk.sepVal,
+    endVal: blk.targetEndVal !== undefined ? blk.targetEndVal : blk.endVal,
+    argBlock: blk.argBlock ? prefillCanvasBlockForDev(blk.argBlock) : undefined,
+    innerBlocks: blk.innerBlocks ? blk.innerBlocks.map(prefillCanvasBlockForDev) : undefined,
+    branches: blk.branches
+      ? blk.branches.map((br) => ({
+          ...br,
+          condition: br.targetCondition !== undefined ? br.targetCondition : br.condition,
+          innerBlocks: br.innerBlocks.map(prefillCanvasBlockForDev),
+        }))
+      : undefined,
+  };
+}
+
+/**
  * Builds the initial canvas block stack (Start block + pre-placed skeleton blocks) for Block Mode questions.
  * Uses explicit question.initialBlocks if specified, otherwise derives clean empty-slot blocks from question.targetCode.
  */
-function createInitialCanvasBlocks(question?: PracticeQuestion, unlockedList?: string[]): CanvasBlock[] {
+function createInitialCanvasBlocks(
+  question?: PracticeQuestion,
+  unlockedList?: string[],
+  prefillForDev = false
+): CanvasBlock[] {
   const startBlock: CanvasBlock = {
     ...createDefaultStartBlock(),
     zIndex: 30,
@@ -1334,7 +1365,8 @@ function createInitialCanvasBlocks(question?: PracticeQuestion, unlockedList?: s
   }
   const stackBlocks = derived.filter((b) => !b.attachedToBlockId);
   if (stackBlocks.length === 0) {
-    return [startBlock, ...derived];
+    const emptyRes = [startBlock, ...derived];
+    return prefillForDev ? emptyRes.map(prefillCanvasBlockForDev) : emptyRes;
   }
 
   startBlock.nextBlockId = stackBlocks[0].id;
@@ -1343,7 +1375,8 @@ function createInitialCanvasBlocks(question?: PracticeQuestion, unlockedList?: s
     stackBlocks[i].nextBlockId = i + 1 < stackBlocks.length ? stackBlocks[i + 1].id : undefined;
   }
 
-  return [startBlock, ...derived];
+  const finalBlocks = [startBlock, ...derived];
+  return prefillForDev ? finalBlocks.map(prefillCanvasBlockForDev) : finalBlocks;
 }
 
 function extractPresetToolboxItems(blocks: CanvasBlock[]): {
@@ -2686,7 +2719,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   // Drag and Drop Canvas Blocks: Starts with Start Block + pre-placed skeleton blocks for Block Mode
   const [canvasBlocks, setCanvasBlocks] = useState<CanvasBlock[]>(() =>
-    createInitialCanvasBlocks(round.questions[initialStep] || round.questions[0], unlockedBlocks)
+    createInitialCanvasBlocks(
+      round.questions[initialStep] || round.questions[0],
+      unlockedBlocks,
+      isLocalServer && !problemStudio
+    )
   );
 
   // Custom Variables in Toolbox (pre-populated from example blocks in the current problem)
@@ -2811,6 +2848,24 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     void saveCurrentLearningPosition(langKey, levelNum);
   }, [langKey, levelNum, problemStudio]);
 
+  // Local dev mode only: pre-fill typing questions (fix_bug stays in buggy template state for direct inspection)
+  const getDevTypingPrefill = useCallback(
+    (q?: PracticeQuestion): string | undefined => {
+      if (!isLocalServer || problemStudio || !q) return undefined;
+      if (q.type === 'quiz' || q.kind === 'predict_output') return undefined;
+      if (q.kind === 'fix_bug') {
+        return (q.templateCode || q.targetCode || '').replace(/\r\n/g, '\n');
+      }
+      return (q.targetCode || '').replace(/\r\n/g, '\n');
+    },
+    [isLocalServer, problemStudio]
+  );
+
+  const devTypingInitialCode = useMemo(() => {
+    if (isTourOpen && tourPreviewMode === 'typing') return undefined;
+    return getDevTypingPrefill(currentQuestion);
+  }, [isTourOpen, tourPreviewMode, getDevTypingPrefill, currentQuestion]);
+
   // Reset/sync on step change: Always start with the Start Block on canvas
   useEffect(() => {
     debugAbortRef.current = true;
@@ -2819,12 +2874,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setIsExecuting(false);
     lastExecutedCodeRef.current = '';
     setActiveInputHelp(null);
-    const nextInitialBlocks = createInitialCanvasBlocks(currentQuestion, unlockedBlocks);
+    const nextInitialBlocks = createInitialCanvasBlocks(
+      currentQuestion,
+      unlockedBlocks,
+      isLocalServer && !problemStudio
+    );
     setCanvasBlocks(nextInitialBlocks);
     const presetToolbox = extractPresetToolboxItems(nextInitialBlocks);
     setCustomVariables(presetToolbox.vars);
     setCustomCallBlocks(presetToolbox.calls);
-    setUserCode('');
+    setUserCode(getDevTypingPrefill(currentQuestion) ?? '');
     setSelectedChoiceIndex(null);
     setTerminalOutput('');
     setTerminalErrorText('');
@@ -2853,7 +2912,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }, 40);
       return () => clearTimeout(focusTimer);
     }
-  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, mode]);
+  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, currentQuestion.templateCode, mode, isLocalServer, problemStudio, getDevTypingPrefill]);
 
   // Prevent default browser context menu globally across the practice studio
   useEffect(() => {
@@ -4665,8 +4724,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     penalizedStepsRef.current.clear();
     setCurrentStepIndex(0);
     setIsGameOver(false);
-    setCanvasBlocks(createInitialCanvasBlocks(round.questions[0]));
-    setUserCode('');
+    setCanvasBlocks(
+      createInitialCanvasBlocks(round.questions[0], unlockedBlocks, isLocalServer && !problemStudio)
+    );
+    setUserCode(getDevTypingPrefill(round.questions[0]) ?? '');
     setSelectedChoiceIndex(null);
     setTerminalOutput('');
     setTerminalErrorText('');
@@ -8218,7 +8279,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       ? { ...currentQuestion, targetCode: '', templateCode: '' }
                       : currentQuestion
                 }
-                initialCode={problemStudio?.initialCode}
+                initialCode={problemStudio ? problemStudio.initialCode : devTypingInitialCode}
                 hideVirtualKeyboard={Boolean(problemStudio)}
                 fileName={problemStudio ? getJudgeFileName(judgeLang) : 'main.py'}
                 onCodeChange={isTourOpen && tourPreviewMode === 'typing' ? () => {} : handleUserCodeChange}
