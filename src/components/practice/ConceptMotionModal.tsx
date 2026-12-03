@@ -10,6 +10,7 @@ import { InputConceptScene } from './concepts/InputConceptScene';
 import { TypeConceptScene } from './concepts/TypeConceptScene';
 import { BooleanConceptScene } from './concepts/BooleanConceptScene';
 import { IfConceptScene } from './concepts/IfConceptScene';
+import { ForConceptScene } from './concepts/ForConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
 
 interface ConceptMotionModalProps {
@@ -527,6 +528,16 @@ export function ConceptMotionModal({
           )}
           {concept.id === 'if_stmt' && (
             <IfConceptScene
+              sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
+              sceneCycleKey={sceneCycleKey}
+              isEn={isEn}
+              sfx={sfx}
+              onSceneMetaChange={handleSceneMetaChange}
+            />
+          )}
+          {concept.id === 'for_loop' && (
+            <ForConceptScene
               sceneIndex={sceneIndex}
               sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}
