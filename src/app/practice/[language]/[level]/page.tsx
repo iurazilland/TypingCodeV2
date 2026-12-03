@@ -6432,17 +6432,26 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
             </div>
 
-            <div style={{
-              flex: '1 1 auto',
-              padding: '14px 16px',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.86rem',
-              color: '#f8fafc',
-              overflowY: 'auto',
-              minHeight: 0,
-              background: '#131c2e',
-              lineHeight: 1.6,
-            }}>
+            <div
+              onClick={() => {
+                if (!isWaitingForTerminalInput) return;
+                const sel = window.getSelection?.();
+                if (sel && sel.toString().length > 0) return;
+                terminalInputElRef.current?.focus();
+              }}
+              style={{
+                flex: '1 1 auto',
+                padding: '14px 16px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.86rem',
+                color: '#f8fafc',
+                overflowY: 'auto',
+                minHeight: 0,
+                background: '#131c2e',
+                lineHeight: 1.6,
+                cursor: isWaitingForTerminalInput ? 'text' : undefined,
+              }}
+            >
               <div
                 style={{
                   color: '#10b981',
