@@ -7415,7 +7415,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   renderToolboxItem(
                     { id: 'tb-pass', type: 'pass', x: 0, y: 0 },
                     'pass',
-                    'pass 빈 블록 유지(아무 동작 없이 통과) 블록'
+                    'pass 아무 동작 없이 통과 블록'
                   )}
 
                 {isBlockUnlocked('try') &&

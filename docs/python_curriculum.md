@@ -374,7 +374,7 @@
   - `Step 12~13 (한 줄 완성)`: 중간 구간을 검사하는 `elif ...:` 한 줄 완성
   - `Step 14~15 (코드 독해)**: `if-elif-else` 체인 뒤 별도의 독립 `if`가 이어질 때 누적 변수(`fee`) 값 추론
 
-### **Lv 29. 중첩 `if`문(Nested `if`)과 빈 블록 `pass`** (`unlockedBlocks: ['comment', 'print', 'variable', 'input', 'type', 'if']`)
+### **Lv 29. 중첩 `if`문(Nested `if`)과 `pass` 키워드** (`unlockedBlocks: ['comment', 'print', 'variable', 'input', 'type', 'if', 'pass']`)
 - **전반부 4쌍 (Steps 1~8, 단일 빈칸)**:
   - `Pair 1 (1~2)`: `if` 블록 안에 또 다른 `if`(8칸 들여쓰기)를 넣는 중첩 조건문 기초
   - `Pair 2 (3~4)`: 바깥 `if - else`와 안쪽 `if - else`로 2단계 세부 조건(예: 회원 여부 ➔ 구매 금액) 판별하기

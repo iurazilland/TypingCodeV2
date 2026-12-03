@@ -209,7 +209,7 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
       },
       {
         levelNumber: 29,
-        title_ko: '중첩 if문(Nested if)과 빈 블록 pass',
+        title_ko: '중첩 if문(Nested if)과 pass 키워드',
         title_en: 'Nested if Statements & pass Keyword',
         syntaxTags: ['중첩 if문', 'pass'],
       },
