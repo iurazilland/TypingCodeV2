@@ -5907,41 +5907,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         </div>
 
 
-        {/* Right: Concept Guide, Level Step Navigator & UI Guide Button */}
+        {/* Right: Concept Guide, UI Guide, SFX Toggle & Level Step Navigator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* Practice SFX Mute / Unmute Toggle */}
-          <button
-            type="button"
-            onClick={handleTogglePracticeSfx}
-            title={
-              practiceSfxEnabled
-                ? isEn
-                  ? 'Sound Effects ON (click to mute)'
-                  : '정답/오답 효과음 ON (클릭하여 끄기)'
-                : isEn
-                  ? 'Sound Effects OFF (click to enable)'
-                  : '정답/오답 효과음 OFF (클릭하여 켜기)'
-            }
-            aria-label={isEn ? 'Toggle sound effects' : '효과음 켜기/끄기'}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              background: practiceSfxEnabled ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.45)',
-              border: practiceSfxEnabled
-                ? '1px solid rgba(148, 163, 184, 0.32)'
-                : '1px solid rgba(148, 163, 184, 0.18)',
-              color: practiceSfxEnabled ? '#e2e8f0' : '#64748b',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            {practiceSfxEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          </button>
-
           {/* Concept Animation Button (shown on levels with a registered concept) */}
           {!problemStudio && activeConcept && (
             <button
@@ -6011,6 +5978,39 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           >
             <Compass size={14} color="#38bdf8" />
             <span>{isEn ? 'UI Guide' : '화면 가이드'}</span>
+          </button>
+
+          {/* Practice SFX Mute / Unmute Toggle (placed immediately left of Step Navigator) */}
+          <button
+            type="button"
+            onClick={handleTogglePracticeSfx}
+            title={
+              practiceSfxEnabled
+                ? isEn
+                  ? 'Sound Effects ON (click to mute)'
+                  : '정답/오답 효과음 ON (클릭하여 끄기)'
+                : isEn
+                  ? 'Sound Effects OFF (click to enable)'
+                  : '정답/오답 효과음 OFF (클릭하여 켜기)'
+            }
+            aria-label={isEn ? 'Toggle sound effects' : '효과음 켜기/끄기'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: practiceSfxEnabled ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.45)',
+              border: practiceSfxEnabled
+                ? '1px solid rgba(148, 163, 184, 0.32)'
+                : '1px solid rgba(148, 163, 184, 0.18)',
+              color: practiceSfxEnabled ? '#e2e8f0' : '#64748b',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            {practiceSfxEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
           </button>
 
           {problemStudio ? (
