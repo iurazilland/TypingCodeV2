@@ -80,20 +80,20 @@ export default function HomePage() {
     if (demoPhase === 'typing') {
       if (typedLen < currentDemo.code.length) {
         const nextChar = currentDemo.code[typedLen];
-        const delay = nextChar === '\n' ? 220 : nextChar === ' ' ? 48 : 72;
+        const delay = nextChar === '\n' ? 130 : nextChar === ' ' ? 28 : 44;
         timerId = window.setTimeout(() => {
           setTypedLen((prev) => prev + 1);
         }, delay);
       } else {
         timerId = window.setTimeout(() => {
           setDemoPhase('pressing');
-        }, 420);
+        }, 260);
       }
     } else if (demoPhase === 'pressing') {
       timerId = window.setTimeout(() => {
         setVisibleOutputCount(1);
         setDemoPhase('output');
-      }, 280);
+      }, 220);
     } else if (demoPhase === 'output') {
       if (visibleOutputCount < currentDemo.output.length) {
         timerId = window.setTimeout(() => {
