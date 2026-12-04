@@ -744,16 +744,15 @@ function RankingPageContent() {
                           </div>
                         </div>
 
-                        {/* Bottom Row: Display Name (ID) + Achievement Badge */}
+                        {/* Bottom Row: Display Name (ID) + Achievement Badge (Always 2 Lines) */}
                         <div
                           style={{
                             borderTop: '1px solid #f1f5f9',
                             paddingTop: '10px',
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '8px',
-                            flexWrap: 'wrap',
+                            flexDirection: 'column',
+                            alignItems: 'flex-start',
+                            gap: '5px',
                             minWidth: 0,
                           }}
                         >
@@ -762,10 +761,11 @@ function RankingPageContent() {
                               fontSize: medal.nameSize,
                               fontWeight: 800,
                               color: '#0f172a',
+                              maxWidth: '100%',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
-                              minWidth: 0,
+                              lineHeight: 1.25,
                             }}
                           >
                             {entry.display_name}
