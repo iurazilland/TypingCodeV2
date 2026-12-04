@@ -34,3 +34,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# third-party installed agent skills (restorable via CLI / skills-lock.json)
+/.agent/
+/.agents/skills/design-taste-frontend/
+
