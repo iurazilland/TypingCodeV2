@@ -89,7 +89,6 @@ export default function Footer() {
             { href: '/languages', ko: '언어학습', en: 'Learn' },
             { href: '/code-typing', ko: '코드타자', en: 'Code Typing' },
             { href: '/problems', ko: '문제풀이', en: 'Problems' },
-            { href: '/compiler', ko: '컴파일러', en: 'Compiler' },
             { href: '/ranking', ko: '리더보드', en: 'Leaderboard' },
             { href: '/pricing', ko: '요금제', en: 'Pricing' },
           ].map((item, idx) => (

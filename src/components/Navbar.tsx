@@ -8,7 +8,6 @@ import {
   BookOpen,
   CheckSquare,
   ChevronDown,
-  Code2,
   Flame,
   GraduationCap,
   Keyboard,
@@ -110,12 +109,6 @@ export default function Navbar() {
       href: '/problems',
       icon: CheckSquare,
       isActive: pathname.startsWith('/problems'),
-    },
-    {
-      label: t.nav.compiler,
-      href: '/compiler',
-      icon: Code2,
-      isActive: pathname.startsWith('/compiler'),
     },
     {
       label: t.nav.ranking,
