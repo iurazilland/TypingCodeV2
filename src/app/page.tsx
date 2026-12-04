@@ -113,7 +113,6 @@ export default function HomePage() {
   }, [demoPhase, typedLen, visibleOutputCount, currentDemo]);
 
   const demoLines = useMemo(() => currentDemo.code.split('\n'), [currentDemo.code]);
-  const isTypingDone = typedLen >= currentDemo.code.length;
   const isRunSuccess = demoPhase === 'output';
 
   // Row 1: Beginner modules (Right to Left)
@@ -353,12 +352,11 @@ export default function HomePage() {
               style={{
                 background: '#0e121a',
                 borderRadius: '14px',
-                border: demoPhase === 'typing' ? '1.5px solid #06b6d4' : '1.5px solid #1e293b',
+                border: '1.5px solid #1e293b',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 minHeight: '146px',
-                transition: 'border-color 0.2s ease',
               }}
             >
               <div
@@ -383,14 +381,14 @@ export default function HomePage() {
                     gap: '5px',
                     padding: '5px 13px',
                     borderRadius: '8px',
-                    background: isTypingDone ? '#10b981' : '#06b6d4',
+                    background: demoPhase === 'pressing' ? '#059669' : '#10b981',
                     color: '#ffffff',
                     fontSize: '0.78rem',
                     fontWeight: 800,
                     fontFamily: 'var(--font-sans)',
                     userSelect: 'none',
                     transform: demoPhase === 'pressing' ? 'scale(0.92)' : 'scale(1)',
-                    transition: 'background-color 0.16s ease, transform 0.14s ease',
+                    transition: 'background-color 0.14s ease, transform 0.14s ease',
                   }}
                 >
                   <Play size={11} fill="#ffffff" />
@@ -453,7 +451,7 @@ export default function HomePage() {
                                 key={colIdx}
                                 style={{
                                   position: 'relative',
-                                  color: isTyped ? '#22d3ee' : '#475569',
+                                  color: isTyped ? '#ffffff' : '#475569',
                                 }}
                               >
                                 {isCaretHere && (
@@ -464,7 +462,7 @@ export default function HomePage() {
                                       top: '1px',
                                       bottom: '1px',
                                       width: '2px',
-                                      background: '#06b6d4',
+                                      background: '#ffffff',
                                       animation: 'ideCursorBlink 1s infinite',
                                     }}
                                   />
@@ -479,7 +477,7 @@ export default function HomePage() {
                                 display: 'inline-block',
                                 width: '2px',
                                 height: '1.05em',
-                                background: isRunSuccess ? '#10b981' : '#06b6d4',
+                                background: isRunSuccess ? '#10b981' : '#ffffff',
                                 verticalAlign: 'text-bottom',
                                 marginLeft: '1px',
                                 animation: 'ideCursorBlink 1s infinite',
