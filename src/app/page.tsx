@@ -1127,10 +1127,8 @@ export default function HomePage() {
             padding: '52px 48px',
             borderRadius: '28px',
             backgroundColor: '#ecfeff',
-            backgroundImage: 'radial-gradient(#bae6fd 1.25px, transparent 1.25px)',
-            backgroundSize: '22px 22px',
-            border: '1.5px solid #67e8f9',
-            boxShadow: '0 16px 40px -18px rgba(6, 182, 212, 0.25)',
+            border: '1.5px solid #a5f3fc',
+            boxShadow: '0 16px 40px -18px rgba(6, 182, 212, 0.2)',
           }}
         >
           {/* Left: Bold Offer + Primary & Secondary Pills */}
