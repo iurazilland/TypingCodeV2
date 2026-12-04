@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, BookOpen, Flame, RefreshCw, Trophy, Zap } from 'lucide-react';
+import { ArrowRight, BookOpen, Crown, Flame, RefreshCw, Trophy, Zap } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/AuthContext';
 import { createClient } from '@/lib/supabase/client';
@@ -36,24 +36,57 @@ const SPEED_FILTER_TABS: ReadonlyArray<{
 const MEDAL_STYLES = [
   {
     rank: 1,
+    podiumClass: 'ranking-podium-1',
     bg: '#fef08a',
-    border: '#facc15',
+    border: '#eab308',
+    cardBorder: '2px solid #facc15',
+    barColor: '#facc15',
+    barHeight: '6px',
     text: '#a16207',
     scoreColor: '#06b6d4',
+    minHeight: '206px',
+    padding: '22px 20px 18px',
+    avatarSize: 56,
+    nameSize: '1.06rem',
+    scoreSize: '1.62rem',
+    subSize: '0.8rem',
+    shadow: '0 12px 28px -10px rgba(234, 179, 8, 0.26)',
   },
   {
     rank: 2,
+    podiumClass: 'ranking-podium-2',
     bg: '#f1f5f9',
-    border: '#cbd5e1',
+    border: '#94a3b8',
+    cardBorder: '1.5px solid #cbd5e1',
+    barColor: '#94a3b8',
+    barHeight: '5px',
     text: '#475569',
     scoreColor: '#0f172a',
+    minHeight: '172px',
+    padding: '17px 17px 15px',
+    avatarSize: 46,
+    nameSize: '0.96rem',
+    scoreSize: '1.36rem',
+    subSize: '0.76rem',
+    shadow: '0 6px 16px -8px rgba(15, 23, 42, 0.08)',
   },
   {
     rank: 3,
+    podiumClass: 'ranking-podium-3',
     bg: '#ffedd5',
-    border: '#fdba74',
+    border: '#fb923c',
+    cardBorder: '1.5px solid #fdba74',
+    barColor: '#fb923c',
+    barHeight: '4px',
     text: '#c2410c',
     scoreColor: '#0f172a',
+    minHeight: '148px',
+    padding: '14px 15px 13px',
+    avatarSize: 40,
+    nameSize: '0.9rem',
+    scoreSize: '1.2rem',
+    subSize: '0.74rem',
+    shadow: '0 4px 12px -8px rgba(194, 65, 12, 0.12)',
   },
 ] as const;
 
@@ -550,7 +583,7 @@ function RankingPageContent() {
         <div className="ranking-b-layout">
           {/* LEFT MAIN COLUMN: Top 3 Champions Row + Full Ranked Table */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
-            {/* Top 3 Champions Horizontal 3-Card Row */}
+            {/* Top 3 Champions Graduated Podium (Desktop: 2 - 1 - 3, Mobile: 1 - 2 - 3) */}
             {!isLoading && displayList.length > 0 && (
               <div className="ranking-top3-grid">
                 {topThree.map((entry, idx) => {
@@ -559,16 +592,17 @@ function RankingPageContent() {
                     return (
                       <div
                         key={`empty-top-${medal.rank}`}
+                        className={medal.podiumClass}
                         style={{
                           background: '#ffffff',
                           border: '1px dashed #cbd5e1',
                           borderRadius: '18px',
-                          padding: '22px 18px',
+                          padding: '20px 16px',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          minHeight: '146px',
+                          minHeight: medal.minHeight,
                           color: '#94a3b8',
                           fontSize: '0.86rem',
                           fontWeight: 700,
@@ -591,120 +625,159 @@ function RankingPageContent() {
                   return (
                     <div
                       key={`${entry.id}-${medal.rank}-${speedLangFilter}`}
+                      className={medal.podiumClass}
                       style={{
                         background: isMe ? '#f0fbfe' : '#ffffff',
-                        border: isMe ? '1.5px solid #67e8f9' : '1px solid #e2e8f0',
+                        border: isMe ? '2px solid #06b6d4' : medal.cardBorder,
                         borderRadius: '18px',
-                        padding: '18px 18px 20px',
-                        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+                        boxShadow: medal.shadow,
+                        minHeight: medal.minHeight,
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
-                        gap: '14px',
+                        overflow: 'hidden',
                         minWidth: 0,
                       }}
                     >
-                      {/* Top Cluster: Medal + Avatar + Name/Tag */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          padding: medal.padding,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          gap: medal.rank === 1 ? '16px' : '12px',
+                          flex: 1,
+                          minWidth: 0,
+                        }}
+                      >
+                        {/* Rank Pill Row */}
                         <div
                           style={{
-                            width: '34px',
-                            height: '34px',
-                            borderRadius: '9999px',
-                            background: medal.bg,
-                            border: `1.5px solid ${medal.border}`,
-                            color: medal.text,
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '0.82rem',
-                            fontWeight: 800,
-                            flexShrink: 0,
+                            justifyContent: 'space-between',
+                            gap: '8px',
                           }}
                         >
-                          #{medal.rank}
-                        </div>
-
-                        <UserAvatar
-                          avatarUrl={entry.avatar_url}
-                          avatarPreset={entry.avatar_preset}
-                          size={44}
-                          alt={entry.display_name}
-                        />
-
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div
+                          <span
                             style={{
-                              display: 'flex',
+                              display: 'inline-flex',
                               alignItems: 'center',
-                              gap: '6px',
-                              minWidth: 0,
+                              gap: '5px',
+                              padding: medal.rank === 1 ? '4px 11px' : '3px 9px',
+                              borderRadius: '9999px',
+                              background: medal.bg,
+                              border: `1px solid ${medal.border}`,
+                              color: medal.text,
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: medal.rank === 1 ? '0.8rem' : '0.74rem',
+                              fontWeight: 800,
                             }}
                           >
-                            <span
+                            {medal.rank === 1 && <Crown size={13} />}
+                            <span>{isKo ? `${medal.rank}위` : `#${medal.rank}`}</span>
+                          </span>
+
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              background: langPill.bg,
+                              border: `1px solid ${langPill.border}`,
+                              color: langPill.color,
+                              maxWidth: '130px',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {activeTab === 'speed' ? langLabel : repBadge.label}
+                          </span>
+                        </div>
+
+                        {/* Player Identity Row */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+                          <UserAvatar
+                            avatarUrl={entry.avatar_url}
+                            avatarPreset={entry.avatar_preset}
+                            size={medal.avatarSize}
+                            borderColor={medal.border}
+                            alt={entry.display_name}
+                          />
+
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div
                               style={{
-                                fontSize: '0.95rem',
-                                fontWeight: 800,
-                                color: '#0f172a',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                minWidth: 0,
                               }}
                             >
-                              {entry.display_name}
-                            </span>
-                            {isMe && (
                               <span
                                 style={{
-                                  fontSize: '0.64rem',
-                                  padding: '1px 6px',
-                                  borderRadius: '9999px',
-                                  background: '#06b6d4',
-                                  color: '#ffffff',
+                                  fontSize: medal.nameSize,
                                   fontWeight: 800,
-                                  flexShrink: 0,
+                                  color: '#0f172a',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
                                 }}
                               >
-                                YOU
+                                {entry.display_name}
                               </span>
-                            )}
-                          </div>
+                              {isMe && (
+                                <span
+                                  style={{
+                                    fontSize: '0.64rem',
+                                    padding: '1px 6px',
+                                    borderRadius: '9999px',
+                                    background: '#06b6d4',
+                                    color: '#ffffff',
+                                    fontWeight: 800,
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  YOU
+                                </span>
+                              )}
+                            </div>
 
-                          <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span
+                            <div
                               style={{
-                                display: 'inline-block',
-                                fontSize: '0.7rem',
-                                fontWeight: 700,
-                                padding: '2px 8px',
-                                borderRadius: '9999px',
-                                background: langPill.bg,
-                                border: `1px solid ${langPill.border}`,
-                                color: langPill.color,
-                                maxWidth: '100%',
+                                marginTop: '3px',
+                                fontSize: medal.subSize,
+                                fontWeight: 600,
+                                color: '#64748b',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
                               }}
                             >
-                              {activeTab === 'speed' ? langLabel : repBadge.label}
-                            </span>
+                              {activeTab === 'learning'
+                                ? isKo
+                                  ? `Lv. ${entry.cleared_levels_count} · ${entry.current_streak}일 · ${entry.solved_problems_count}문제`
+                                  : `Lv. ${entry.cleared_levels_count} · ${entry.current_streak}d · ${entry.solved_problems_count} solved`
+                                : isKo
+                                ? `정확도 ${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`
+                                : `${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Score + Sub-Metrics */}
-                      <div>
+                        {/* Score Value */}
                         <div
                           style={{
                             fontFamily: 'var(--font-mono)',
                             fontVariantNumeric: 'tabular-nums',
-                            fontSize: '1.38rem',
+                            fontSize: medal.scoreSize,
                             fontWeight: 800,
                             color: medal.scoreColor,
                             letterSpacing: '-0.02em',
-                            lineHeight: 1.15,
+                            lineHeight: 1.1,
                           }}
                         >
                           {activeTab === 'learning' ? (
@@ -723,27 +796,16 @@ function RankingPageContent() {
                             </>
                           )}
                         </div>
-
-                        <div
-                          style={{
-                            marginTop: '6px',
-                            fontSize: '0.78rem',
-                            fontWeight: 600,
-                            color: '#64748b',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {activeTab === 'learning'
-                            ? isKo
-                              ? `Lv. ${entry.cleared_levels_count} · ${entry.current_streak}일 연속 · ${entry.solved_problems_count}문제`
-                              : `Lv. ${entry.cleared_levels_count} · ${entry.current_streak}d streak · ${entry.solved_problems_count} solved`
-                            : isKo
-                            ? `정확도 ${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`
-                            : `${Number(speedEntry.display_accuracy || 0).toFixed(1)}% accuracy · ${speedEntry.display_language}`}
-                        </div>
                       </div>
+
+                      {/* Subtle Podium Plinth Accent Strip */}
+                      <div
+                        style={{
+                          height: medal.barHeight,
+                          width: '100%',
+                          background: isMe ? '#06b6d4' : medal.barColor,
+                        }}
+                      />
                     </div>
                   );
                 })}

@@ -1046,8 +1046,21 @@ button {
 
 .ranking-top3-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr);
   gap: 14px;
+  align-items: end;
+}
+
+.ranking-podium-2 {
+  order: 1;
+}
+
+.ranking-podium-1 {
+  order: 2;
+}
+
+.ranking-podium-3 {
+  order: 3;
 }
 
 .ranking-sticky-rail {
@@ -1133,6 +1146,16 @@ button {
 @media (max-width: 720px) {
   .ranking-top3-grid {
     grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .ranking-podium-1 {
+    order: 1;
+  }
+  .ranking-podium-2 {
+    order: 2;
+  }
+  .ranking-podium-3 {
+    order: 3;
   }
   .typing-zen-shell {
     height: auto;
