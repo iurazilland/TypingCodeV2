@@ -891,6 +891,30 @@ button {
   margin: 0 auto;
 }
 
+.compc-hero-ide-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.compc-hero-terminal-pane {
+  background: #090c12;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 18px 16px;
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 680px) {
+  .compc-hero-ide-split {
+    grid-template-columns: 1fr;
+  }
+  .compc-hero-terminal-pane {
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
 .compc-bridge-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

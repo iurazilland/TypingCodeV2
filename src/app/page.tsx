@@ -280,10 +280,10 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* Interactive Guided Copy-Typing Mini Studio (Editor + Always-Visible Terminal + Mascot) */}
+        {/* Interactive Guided Copy-Typing Mini Studio (Left Editor | Right Terminal) */}
         <div
           style={{
-            maxWidth: '680px',
+            maxWidth: '840px',
             margin: '0 auto',
             background: '#ffffff',
             border: isEditorFocused ? '1.5px solid #06b6d4' : '1.5px solid #e2e8f0',
@@ -332,8 +332,8 @@ export default function HomePage() {
                       ? 'Great! Your first Python line ran.'
                       : '완벽해요! 첫 파이썬 코드가 실행됐습니다.'
                     : isEn
-                      ? 'Click below and type the ghost code, then press Enter.'
-                      : '아래 에디터를 클릭해 흐린 코드를 그대로 따라 치고 Enter를 눌러보세요.'}
+                      ? 'Click the editor on the left, type the code, and press Enter.'
+                      : '왼쪽 에디터를 클릭해 흐린 코드를 따라 치고 Enter를 눌러보세요.'}
                 </div>
                 <div
                   style={{
@@ -391,151 +391,165 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Dark Guided Typing Editor + Always-Visible Terminal Split */}
+          {/* Left: Dark Guided Typing Editor | Right: Always-Visible Terminal */}
           <div
+            className="compc-hero-ide-split"
             style={{
               background: '#0e121a',
               borderRadius: '14px',
               overflow: 'hidden',
               border: '1px solid #1e293b',
+              minHeight: '118px',
             }}
           >
-            {/* Ghost Overlay Typing Line */}
+            {/* Left Pane: Code Editor */}
             <div
               onClick={() => heroInputRef.current?.focus()}
               style={{
-                position: 'relative',
-                padding: '18px 18px',
+                padding: '14px 18px 18px',
                 cursor: 'text',
                 display: 'flex',
-                alignItems: 'center',
-                gap: '14px',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '1.04rem',
-                lineHeight: 1.5,
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
               }}
             >
-              <span style={{ color: '#475569', fontSize: '0.84rem', userSelect: 'none' }}>1</span>
+              <div
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  color: '#64748b',
+                  marginBottom: '12px',
+                  height: '20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                main.py
+              </div>
 
-              {/* Visual Ghost + Live Typed Character Layer */}
               <div
                 style={{
                   position: 'relative',
-                  flex: 1,
-                  minHeight: '1.5em',
-                  whiteSpace: 'pre',
-                  overflowX: 'auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '14px',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '1.02rem',
+                  lineHeight: 1.5,
                 }}
               >
-                {/* Hidden Native Input Capturing Real Keystrokes */}
-                <input
-                  ref={heroInputRef}
-                  type="text"
-                  value={heroTyped}
-                  onFocus={() => setIsEditorFocused(true)}
-                  onBlur={() => setIsEditorFocused(false)}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setHeroTyped(next);
-                    if (runState !== 'idle') setRunState('idle');
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      runHeroCode();
-                    }
-                  }}
-                  aria-label={isEn ? 'Type Python code here' : '여기에 파이썬 코드 따라 치기'}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    opacity: 0,
-                    cursor: 'text',
-                    zIndex: 2,
-                  }}
-                />
+                <span style={{ color: '#475569', fontSize: '0.84rem', userSelect: 'none' }}>1</span>
 
-                {/* Rendered Ghost + Typed Chars */}
-                <div style={{ pointerEvents: 'none', fontWeight: 600 }}>
-                  {HERO_TARGET.split('').map((targetChar, idx) => {
-                    const isTyped = idx < heroTyped.length;
-                    const typedChar = heroTyped[idx];
-                    const isCorrect = isTyped && typedChar === targetChar;
-                    const isCaretHere = isEditorFocused && idx === heroTyped.length;
-                    return (
-                      <span
-                        key={idx}
-                        style={{
-                          position: 'relative',
-                          color: !isTyped
-                            ? '#475569'
-                            : isCorrect
-                              ? '#22d3ee'
-                              : '#f87171',
-                          background: isTyped && !isCorrect ? 'rgba(239, 68, 68, 0.22)' : 'transparent',
-                          borderRadius: '3px',
-                        }}
-                      >
-                        {isCaretHere && (
-                          <span
-                            style={{
-                              position: 'absolute',
-                              left: '-1px',
-                              top: '1px',
-                              bottom: '1px',
-                              width: '2px',
-                              background: '#06b6d4',
-                              animation: 'ideCursorBlink 1s infinite',
-                            }}
-                          />
-                        )}
-                        {isTyped ? typedChar : targetChar}
+                <div
+                  style={{
+                    position: 'relative',
+                    flex: 1,
+                    minHeight: '1.5em',
+                    whiteSpace: 'pre',
+                    overflowX: 'auto',
+                  }}
+                >
+                  <input
+                    ref={heroInputRef}
+                    type="text"
+                    value={heroTyped}
+                    onFocus={() => setIsEditorFocused(true)}
+                    onBlur={() => setIsEditorFocused(false)}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setHeroTyped(next);
+                      if (runState !== 'idle') setRunState('idle');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        runHeroCode();
+                      }
+                    }}
+                    aria-label={isEn ? 'Type Python code here' : '여기에 파이썬 코드 따라 치기'}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      opacity: 0,
+                      cursor: 'text',
+                      zIndex: 2,
+                    }}
+                  />
+
+                  <div style={{ pointerEvents: 'none', fontWeight: 600 }}>
+                    {HERO_TARGET.split('').map((targetChar, idx) => {
+                      const isTyped = idx < heroTyped.length;
+                      const typedChar = heroTyped[idx];
+                      const isCorrect = isTyped && typedChar === targetChar;
+                      const isCaretHere = isEditorFocused && idx === heroTyped.length;
+                      return (
+                        <span
+                          key={idx}
+                          style={{
+                            position: 'relative',
+                            color: !isTyped
+                              ? '#475569'
+                              : isCorrect
+                                ? '#22d3ee'
+                                : '#f87171',
+                            background: isTyped && !isCorrect ? 'rgba(239, 68, 68, 0.22)' : 'transparent',
+                            borderRadius: '3px',
+                          }}
+                        >
+                          {isCaretHere && (
+                            <span
+                              style={{
+                                position: 'absolute',
+                                left: '-1px',
+                                top: '1px',
+                                bottom: '1px',
+                                width: '2px',
+                                background: '#06b6d4',
+                                animation: 'ideCursorBlink 1s infinite',
+                              }}
+                            />
+                          )}
+                          {isTyped ? typedChar : targetChar}
+                        </span>
+                      );
+                    })}
+                    {heroTyped.length > HERO_TARGET.length && (
+                      <span style={{ color: '#e2e8f0' }}>
+                        {heroTyped.slice(HERO_TARGET.length)}
                       </span>
-                    );
-                  })}
-                  {/* Extra characters if user typed beyond target length */}
-                  {heroTyped.length > HERO_TARGET.length && (
-                    <span style={{ color: '#e2e8f0' }}>
-                      {heroTyped.slice(HERO_TARGET.length)}
-                    </span>
-                  )}
-                  {isEditorFocused && heroTyped.length >= HERO_TARGET.length && (
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        width: '2px',
-                        height: '1.05em',
-                        background: '#10b981',
-                        verticalAlign: 'text-bottom',
-                        marginLeft: '1px',
-                        animation: 'ideCursorBlink 1s infinite',
-                      }}
-                    />
-                  )}
+                    )}
+                    {isEditorFocused && heroTyped.length >= HERO_TARGET.length && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          width: '2px',
+                          height: '1.05em',
+                          background: '#10b981',
+                          verticalAlign: 'text-bottom',
+                          marginLeft: '1px',
+                          animation: 'ideCursorBlink 1s infinite',
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Always-Visible Terminal Pane */}
-            <div
-              style={{
-                background: '#090c12',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-                padding: '12px 18px 14px',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
+            {/* Right Pane: Always-Visible Terminal */}
+            <div className="compc-hero-terminal-pane">
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: '8px',
+                  marginBottom: '12px',
                   height: '20px',
                 }}
               >
@@ -565,31 +579,30 @@ export default function HomePage() {
                     }}
                   >
                     <Check size={13} strokeWidth={3} />
-                    <span>{isEn ? 'Output Ready' : '실행 성공'}</span>
+                    <span>{isEn ? 'Passed' : '실행 성공'}</span>
                   </span>
                 )}
               </div>
 
               <div
                 style={{
-                  minHeight: '26px',
                   fontSize: '0.92rem',
                   fontWeight: 600,
+                  lineHeight: 1.5,
                   color:
                     runState === 'error'
                       ? '#f87171'
                       : runState === 'success'
                         ? '#f8fafc'
                         : '#475569',
+                  wordBreak: 'keep-all',
                 }}
               >
                 {terminalLines.length > 0 ? (
                   terminalLines.map((line, i) => <div key={i}>{line}</div>)
                 ) : (
                   <span>
-                    {isEn
-                      ? 'Output will appear here when you run your code...'
-                      : '코드를 따라 치고 실행하면 여기에 결과가 출력됩니다...'}
+                    {isEn ? 'Output appears here...' : '실행 결과가 여기에 출력됩니다...'}
                   </span>
                 )}
               </div>
