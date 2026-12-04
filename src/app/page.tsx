@@ -918,18 +918,6 @@ export default function HomePage() {
             <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>
               {isEn ? 'Beginner Foundation Track' : '초급 입문 트랙 · 13개 언어 기초 문법'}
             </span>
-            <span
-              style={{
-                fontSize: '0.76rem',
-                fontWeight: 700,
-                color: '#06b6d4',
-                background: '#ecfeff',
-                padding: '3px 10px',
-                borderRadius: '9999px',
-              }}
-            >
-              {isEn ? 'Free' : '기초 무료'}
-            </span>
           </div>
 
           <div className="curriculum-marquee-row">
