@@ -733,6 +733,12 @@ button {
   gap: 20px;
 }
 
+.mobbin-4card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
 .mobbin-block-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -864,7 +870,8 @@ button {
 
 @media (max-width: 860px) {
   .mobbin-showcase-grid,
-  .mobbin-compare-grid {
+  .mobbin-compare-grid,
+  .mobbin-4card-grid {
     grid-template-columns: 1fr;
   }
 }
