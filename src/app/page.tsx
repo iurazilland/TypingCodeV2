@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Terminal } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { CURRICULUM_TRACKS } from '@/lib/curriculum';
 import LanguageIcon from '@/components/LanguageIcon';
@@ -373,60 +373,119 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Clean Minimal Typewriter Bridge Statement */}
+      {/* ===================================================================
+          2.5. EDITORIAL TYPOGRAPHY STATEMENT (STANDALONE MOBBIN STYLE)
+          =================================================================== */}
+      <section
+        style={{
+          padding: '108px 24px 116px',
+          borderTop: '1px solid rgba(0, 0, 0, 0.07)',
+          background: '#ffffff',
+        }}
+      >
         <div
           style={{
-            maxWidth: '760px',
-            margin: '56px auto 0',
-            textAlign: 'center',
-            padding: '36px 28px',
-            borderRadius: '20px',
-            background: '#f7f7f8',
-            border: '1px solid rgba(0, 0, 0, 0.06)',
+            maxWidth: '820px',
+            margin: '0 auto',
+            textAlign: 'left',
           }}
         >
+          {/* Beat 1: Pure Black Bold Statement */}
           <p
             style={{
-              fontSize: 'clamp(1.2rem, 2.3vw, 1.55rem)',
-              fontWeight: 800,
+              fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)',
+              fontWeight: 700,
               color: '#111111',
-              letterSpacing: '-0.025em',
-              lineHeight: 1.45,
-              margin: '0 0 10px 0',
+              letterSpacing: '-0.032em',
+              lineHeight: 1.24,
+              margin: '0 0 32px 0',
               wordBreak: 'keep-all',
             }}
           >
-            <span style={{ display: 'block', color: '#525252', fontWeight: 700, marginBottom: '4px' }}>
-              {isEn ? 'No thick textbooks, no hard lectures.' : '두꺼운 코딩책도 어려운 강의도 없이,'}
-            </span>
-            <span style={{ display: 'inline-block', minHeight: '1.45em' }}>
+            {isEn ? (
+              <>
+                No thick textbooks.
+                <br />
+                No intimidating lectures.
+              </>
+            ) : (
+              <>
+                두꺼운 코딩책도,
+                <br />
+                어려운 강의도 필요 없습니다.
+              </>
+            )}
+          </p>
+
+          {/* Beat 2: Same Giant Scale in Neutral Gray */}
+          <p
+            style={{
+              fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)',
+              fontWeight: 700,
+              color: '#737373',
+              letterSpacing: '-0.032em',
+              lineHeight: 1.28,
+              margin: '0 0 52px 0',
+              wordBreak: 'keep-all',
+            }}
+          >
+            {isEn ? (
+              <>
+                Every beginner hits that wall.
+                <br />
+                Watching tutorials alone never bridges
+                <br />
+                the gap from blocks to real code.
+              </>
+            ) : (
+              <>
+                블록코딩과 실전 코딩 사이의 간극,
+                <br />
+                눈으로만 봐서는 좁혀지지 않습니다.
+                <br />
+                타이핑만으로 자연스럽게 채워보세요.
+              </>
+            )}
+          </p>
+
+          {/* Beat 3: Icon + Giant Live Typewriter Line with Blinking Caret */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '14px',
+              fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)',
+              fontWeight: 700,
+              color: '#111111',
+              letterSpacing: '-0.032em',
+              lineHeight: 1.25,
+              minHeight: '2.6em',
+              wordBreak: 'keep-all',
+            }}
+          >
+            <Terminal
+              size={34}
+              strokeWidth={2.3}
+              color="#111111"
+              style={{ flexShrink: 0, marginTop: '0.16em' }}
+            />
+            <span>
               {typewriterText || '\u00A0'}
               <span
                 style={{
                   display: 'inline-block',
-                  width: '2.5px',
-                  height: '1.05em',
+                  width: '3px',
+                  height: '0.96em',
                   background: '#111111',
-                  marginLeft: '5px',
+                  marginLeft: '4px',
                   verticalAlign: 'text-bottom',
                   animation: 'blink 0.9s infinite',
                 }}
               />
             </span>
-          </p>
-          <p
-            style={{
-              fontSize: '0.95rem',
-              color: '#525252',
-              margin: 0,
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'TypingCode bridges block coding and real text coding naturally through guided typing.'
-              : '블록코딩과 실전 코딩 사이의 간극을 단계별 타이핑으로 자연스럽게 이어줍니다.'}
-          </p>
+          </div>
         </div>
       </section>
 
