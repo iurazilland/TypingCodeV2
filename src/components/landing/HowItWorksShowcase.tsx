@@ -239,7 +239,8 @@ function CardMicroAnimation({
             <span
               style={{
                 display: 'inline-block',
-                minWidth: '34px',
+                width: '44px',
+                boxSizing: 'border-box',
                 padding: '1px 6px',
                 borderRadius: '5px',
                 background: solved ? 'rgba(16, 185, 129, 0.22)' : 'rgba(6, 182, 212, 0.22)',
@@ -306,39 +307,30 @@ function CardMicroAnimation({
 
       <div
         style={{
-          minHeight: '34px',
+          height: '52px',
           display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
           color: '#e2e8f0',
-          fontWeight: 700,
-          fontSize: '0.82rem',
+          fontWeight: 600,
+          fontSize: '0.78rem',
+          lineHeight: 1.4,
         }}
       >
         {outputs.length > 0 ? (
-          outputs.map((val) => (
-            <span
-              key={val}
-              style={{
-                padding: '2px 7px',
-                borderRadius: '5px',
-                background: 'rgba(6, 182, 212, 0.16)',
-                color: '#22d3ee',
-              }}
-            >
-              {val}
-            </span>
-          ))
+          outputs.map((val) => <div key={val}>{val}</div>)
         ) : (
-          <span
-            style={{
-              display: 'inline-block',
-              width: '7px',
-              height: '13px',
-              background: '#06b6d4',
-              animation: 'ideCursorBlink 0.9s infinite',
-            }}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', height: '1.4em' }}>
+            <span
+              style={{
+                display: 'inline-block',
+                width: '6px',
+                height: '12px',
+                background: '#06b6d4',
+                animation: 'ideCursorBlink 0.9s infinite',
+              }}
+            />
+          </div>
         )}
       </div>
     </div>
