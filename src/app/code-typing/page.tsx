@@ -26,27 +26,27 @@ import {
 import type { UserSpeedRecordRow } from '@/lib/supabase/types';
 
 // ============================================================================
-// Multi-Language VS Code Dark+ Line Tokenizer (Python / JS / C / Java / SQL)
-// Crisp high-contrast tokens tailored for #0e121a Obsidian Arena Editor
+// Multi-Language VS Code Light+ Line Tokenizer (Python / JS / C / Java / SQL)
+// Crisp high-contrast tokens tailored for #ffffff Light Zen Arena Editor
 // ============================================================================
-const VSCODE_DARK_PLUS = {
-  keyword: '#c084fc',
-  constant: '#38bdf8',
-  builtin: '#22d3ee',
-  string: '#86efac',
-  number: '#fbbf24',
-  comment: '#64748b',
-  bracket: '#60a5fa',
-  operator: '#cbd5e1',
-  identifier: '#f8fafc',
-  default: '#f8fafc',
-  error: '#fecaca',
+const VSCODE_LIGHT_PLUS = {
+  keyword: '#7c3aed',
+  constant: '#0284c7',
+  builtin: '#b45309',
+  string: '#c2410c',
+  number: '#059669',
+  comment: '#16a34a',
+  bracket: '#2563eb',
+  operator: '#334155',
+  identifier: '#0f172a',
+  default: '#0f172a',
+  error: '#dc2626',
 } as const;
 
 interface CodeToken {
   start: number;
   end: number;
-  type: keyof typeof VSCODE_DARK_PLUS;
+  type: keyof typeof VSCODE_LIGHT_PLUS;
 }
 
 const MULTI_KEYWORDS = new Set([
@@ -141,7 +141,7 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       }
 
       const upperWord = lang === 'sql' ? word.toUpperCase() : word;
-      let type: keyof typeof VSCODE_DARK_PLUS = 'identifier';
+      let type: keyof typeof VSCODE_LIGHT_PLUS = 'identifier';
       if (MULTI_KEYWORDS.has(word) || (lang === 'sql' && MULTI_KEYWORDS.has(upperWord))) {
         type = 'keyword';
       } else if (MULTI_CONSTANTS.has(word) || (lang === 'sql' && MULTI_CONSTANTS.has(upperWord))) {
@@ -973,16 +973,16 @@ export default function CodeTypingPage() {
           </div>
         </div>
 
-        {/* 3. Centerpiece Dark Obsidian Code Typing Editor */}
+        {/* 3. Centerpiece Light Code Typing Editor */}
         <section
           onClick={handleStageClick}
           style={{
             flex: '1 1 auto',
             minHeight: '210px',
-            background: '#0e121a',
-            border: isCompleted ? '1.5px solid #10b981' : '1px solid #1e293b',
+            background: '#ffffff',
+            border: isCompleted ? '1.5px solid #10b981' : '1px solid #e2e8f0',
             borderRadius: '18px',
-            boxShadow: '0 14px 34px -16px rgba(15, 23, 42, 0.28)',
+            boxShadow: '0 4px 20px -6px rgba(15, 23, 42, 0.06)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -1019,13 +1019,13 @@ export default function CodeTypingPage() {
             }}
           />
 
-          {/* Subtle Slim File Info Bar (No macOS dots) */}
+          {/* Subtle Slim File Info Bar */}
           <div
             style={{
-              height: '36px',
+              height: '38px',
               padding: '0 18px',
-              background: '#131823',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+              background: '#f8fafc',
+              borderBottom: '1px solid #e2e8f0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -1035,8 +1035,8 @@ export default function CodeTypingPage() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-              <Code2 size={13} color={isCompleted ? '#34d399' : '#22d3ee'} />
-              <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{currentSnippet.fileName}</span>
+              <Code2 size={13} color={isCompleted ? '#059669' : '#06b6d4'} />
+              <span style={{ color: '#0f172a', fontWeight: 700 }}>{currentSnippet.fileName}</span>
               <span
                 style={{
                   color: '#64748b',
@@ -1051,7 +1051,7 @@ export default function CodeTypingPage() {
                 · {isKo ? currentSnippet.titleKo : currentSnippet.titleEn}
               </span>
               {isCompleted && (
-                <span style={{ color: '#34d399', fontWeight: 800, marginLeft: '4px' }}>
+                <span style={{ color: '#059669', fontWeight: 800, marginLeft: '4px' }}>
                   {isKo ? '✓ 완주' : '✓ Done'}
                 </span>
               )}
@@ -1059,7 +1059,7 @@ export default function CodeTypingPage() {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#64748b', flexShrink: 0 }}>
               {!isFocused && !isCompleted && (
-                <span style={{ color: '#22d3ee', fontFamily: 'var(--font-sans)', fontWeight: 600 }}>
+                <span style={{ color: '#0891b2', fontFamily: 'var(--font-sans)', fontWeight: 600 }}>
                   {isKo ? '클릭하여 입력' : 'Click to focus'}
                 </span>
               )}
@@ -1069,20 +1069,20 @@ export default function CodeTypingPage() {
             </div>
           </div>
 
-          {/* 2-Layer Ghost + Typed Dark Syntax Surface */}
+          {/* 2-Layer Ghost + Typed Light Syntax Surface */}
           <div
             style={{
               flex: '1 1 auto',
               minHeight: 0,
               overflowY: 'auto',
               padding: '18px 0 22px',
-              background: '#0e121a',
+              background: '#ffffff',
               fontFamily: 'var(--font-mono), monospace',
               fontVariantLigatures: 'none',
               fontFeatureSettings: '"liga" 0, "calt" 0',
               fontSize: '1.16rem',
               lineHeight: 1.85,
-              color: '#f8fafc',
+              color: '#0f172a',
               position: 'relative',
             }}
           >
@@ -1090,7 +1090,7 @@ export default function CodeTypingPage() {
               const targetLineText = targetLines[lineIdx] || '';
               const userLineText = userLines[lineIdx] !== undefined ? userLines[lineIdx] : null;
               const isCursorOnThisLine = !isCompleted && cursorLine === lineIdx;
-              const rowBg = isCursorOnThisLine ? 'rgba(6, 182, 212, 0.08)' : 'transparent';
+              const rowBg = isCursorOnThisLine ? '#f0fbfe' : '#ffffff';
 
               return (
                 <div
@@ -1126,7 +1126,7 @@ export default function CodeTypingPage() {
                       justifyContent: 'flex-end',
                       paddingRight: '16px',
                       userSelect: 'none',
-                      color: isCursorOnThisLine ? '#22d3ee' : '#475569',
+                      color: isCursorOnThisLine ? '#0891b2' : '#94a3b8',
                       fontSize: '0.84rem',
                       fontWeight: isCursorOnThisLine ? 700 : 500,
                       cursor: 'pointer',
@@ -1159,7 +1159,7 @@ export default function CodeTypingPage() {
                         hiddenInputRef.current?.focus();
                       }}
                       style={{
-                        color: 'rgba(148, 163, 184, 0.4)',
+                        color: 'rgba(15, 23, 42, 0.28)',
                         userSelect: 'none',
                         whiteSpace: 'pre',
                         fontFamily: 'inherit',
@@ -1204,8 +1204,8 @@ export default function CodeTypingPage() {
                               (t) => colIdx >= t.start && colIdx < t.end
                             );
                             const syntaxColor = token
-                              ? VSCODE_DARK_PLUS[token.type] || VSCODE_DARK_PLUS.default
-                              : VSCODE_DARK_PLUS.default;
+                              ? VSCODE_LIGHT_PLUS[token.type] || VSCODE_LIGHT_PLUS.default
+                              : VSCODE_LIGHT_PLUS.default;
 
                             const targetChar = targetLineText[colIdx];
                             const isCharError =
@@ -1219,7 +1219,7 @@ export default function CodeTypingPage() {
                                       display: 'inline-block',
                                       width: '2px',
                                       height: '1.22em',
-                                      background: '#22d3ee',
+                                      background: '#06b6d4',
                                       animation: 'ideCursorBlink 1s step-end infinite',
                                       verticalAlign: 'middle',
                                       margin: '0 -1px',
@@ -1236,17 +1236,13 @@ export default function CodeTypingPage() {
                                   }}
                                   style={{
                                     display: 'inline-block',
-                                    color: isCharError ? VSCODE_DARK_PLUS.error : syntaxColor,
-                                    background: isCharError
-                                      ? 'rgba(239, 68, 68, 0.34)'
-                                      : isCursorOnThisLine
-                                      ? '#10212b'
-                                      : '#0e121a',
+                                    color: isCharError ? VSCODE_LIGHT_PLUS.error : syntaxColor,
+                                    background: isCharError ? '#fee2e2' : rowBg,
                                     fontWeight:
                                       token &&
                                       (token.type === 'keyword' || token.type === 'builtin')
-                                        ? 600
-                                        : 500,
+                                        ? 700
+                                        : 600,
                                     borderRadius: '2px',
                                     cursor: 'text',
                                   }}
@@ -1264,7 +1260,7 @@ export default function CodeTypingPage() {
                                 display: 'inline-block',
                                 width: '2px',
                                 height: '1.22em',
-                                background: '#22d3ee',
+                                background: '#06b6d4',
                                 animation: 'ideCursorBlink 1s step-end infinite',
                                 verticalAlign: 'middle',
                                 marginLeft: userLineText.length === 0 ? '0px' : '-1px',
@@ -1280,7 +1276,7 @@ export default function CodeTypingPage() {
                             userLineText.length >= targetLineText.length && (
                               <span
                                 style={{
-                                  color: '#22d3ee',
+                                  color: '#0891b2',
                                   fontSize: '0.84em',
                                   marginLeft: '5px',
                                   userSelect: 'none',
