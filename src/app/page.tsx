@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Play, Terminal } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -27,18 +27,43 @@ const parseCardTitle = (raw: string) => {
   return { main: raw.trim(), sub: '' };
 };
 
-const HERO_TARGET = 'print("Hello, Python!")';
+interface HeroDemoItem {
+  code: string;
+  output: string[];
+  titleKo: string;
+  titleEn: string;
+}
+
+const HERO_DEMOS: HeroDemoItem[] = [
+  {
+    code: 'print("Hello, Python!")',
+    output: ['Hello, Python!'],
+    titleKo: '한 줄씩 따라 치면 바로 실행됩니다.',
+    titleEn: 'Type a line and watch it run live.',
+  },
+  {
+    code: 'score = 100\nprint(score + 50)',
+    output: ['150'],
+    titleKo: '변수에 값을 담아 계산해 보세요.',
+    titleEn: 'Store values in variables and compute.',
+  },
+  {
+    code: 'for i in range(3):\n    print("Go!", i)',
+    output: ['Go! 0', 'Go! 1', 'Go! 2'],
+    titleKo: '반복문도 손으로 치며 자연스럽게 익혀요.',
+    titleEn: 'Master loops naturally by typing real code.',
+  },
+];
 
 export default function HomePage() {
   const { language } = useLanguage();
   const isEn = language === 'en';
 
-  // Hero guided copy-typing state (starts EMPTY so user actually types along)
-  const [heroTyped, setHeroTyped] = useState('');
-  const [isEditorFocused, setIsEditorFocused] = useState(false);
-  const [terminalLines, setTerminalLines] = useState<string[]>([]);
-  const [runState, setRunState] = useState<'idle' | 'success' | 'error'>('idle');
-  const heroInputRef = useRef<HTMLInputElement | null>(null);
+  // Auto-cycling hero showcase: typing -> run button press -> terminal output -> next demo
+  const [demoIdx, setDemoIdx] = useState(0);
+  const [typedLen, setTypedLen] = useState(0);
+  const [demoPhase, setDemoPhase] = useState<'typing' | 'pressing' | 'output'>('typing');
+  const [visibleOutputCount, setVisibleOutputCount] = useState(0);
 
   useEffect(() => {
     document.body.style.backgroundColor = '#ffffff';
@@ -47,34 +72,49 @@ export default function HomePage() {
     };
   }, []);
 
-  const isExactMatch = heroTyped === HERO_TARGET;
+  const currentDemo = HERO_DEMOS[demoIdx];
 
-  const runHeroCode = (overrideCode?: string) => {
-    const src = (overrideCode ?? heroTyped).trim();
-    if (!src) {
-      setTerminalLines([
-        isEn
-          ? 'Type print("Hello, Python!") above first.'
-          : '위 에디터에 print("Hello, Python!")을 따라 쳐보세요.',
-      ]);
-      setRunState('error');
-      heroInputRef.current?.focus();
-      return;
+  useEffect(() => {
+    let timerId: number;
+
+    if (demoPhase === 'typing') {
+      if (typedLen < currentDemo.code.length) {
+        const nextChar = currentDemo.code[typedLen];
+        const delay = nextChar === '\n' ? 220 : nextChar === ' ' ? 48 : 72;
+        timerId = window.setTimeout(() => {
+          setTypedLen((prev) => prev + 1);
+        }, delay);
+      } else {
+        timerId = window.setTimeout(() => {
+          setDemoPhase('pressing');
+        }, 420);
+      }
+    } else if (demoPhase === 'pressing') {
+      timerId = window.setTimeout(() => {
+        setVisibleOutputCount(1);
+        setDemoPhase('output');
+      }, 280);
+    } else if (demoPhase === 'output') {
+      if (visibleOutputCount < currentDemo.output.length) {
+        timerId = window.setTimeout(() => {
+          setVisibleOutputCount((prev) => prev + 1);
+        }, 160);
+      } else {
+        timerId = window.setTimeout(() => {
+          setDemoIdx((prev) => (prev + 1) % HERO_DEMOS.length);
+          setTypedLen(0);
+          setVisibleOutputCount(0);
+          setDemoPhase('typing');
+        }, 2300);
+      }
     }
 
-    const match = src.match(/^print\(\s*(["'])(.*)\1\s*\)$/);
-    if (match) {
-      setTerminalLines([match[2]]);
-      setRunState('success');
-    } else {
-      setTerminalLines([
-        isEn
-          ? 'SyntaxError: check quotes and parentheses — print("Hello, Python!")'
-          : 'SyntaxError: 따옴표와 괄호를 확인해 보세요 — print("Hello, Python!")',
-      ]);
-      setRunState('error');
-    }
-  };
+    return () => window.clearTimeout(timerId);
+  }, [demoPhase, typedLen, visibleOutputCount, currentDemo]);
+
+  const demoLines = useMemo(() => currentDemo.code.split('\n'), [currentDemo.code]);
+  const isTypingDone = typedLen >= currentDemo.code.length;
+  const isRunSuccess = demoPhase === 'output';
 
   // Row 1: Beginner modules (Right to Left)
   const BEGINNER_MODULES: MarqueeCardItem[] = useMemo(() => {
@@ -137,12 +177,7 @@ export default function HomePage() {
   const LINE_2_PREFIX = 'THEN '.split('');
   const LINE_2_ACCENT = 'CODE IT.'.split('');
 
-  const mascotSrc =
-    runState === 'success'
-      ? '/mascot/pc-happy.jpg'
-      : runState === 'error'
-        ? '/mascot/pc-tired.jpg'
-        : '/mascot/pc-neutral.jpg';
+  const mascotSrc = isRunSuccess ? '/mascot/pc-happy.jpg' : '/mascot/pc-neutral.jpg';
 
   return (
     <div
@@ -246,21 +281,21 @@ export default function HomePage() {
             : '한 글자씩 따라 치며 진짜 코드를 손으로 익혀보세요.'}
         </p>
 
-        {/* Interactive Guided Copy-Typing Mini Studio (50/50 Two Distinct Cards) */}
+        {/* Auto-Cycling Live Typing & Execution Preview Studio (50/50 Two Distinct Cards) */}
         <div
           style={{
             maxWidth: '720px',
             margin: '0 auto',
             background: '#ffffff',
-            border: isEditorFocused ? '1.5px solid #06b6d4' : '1.5px solid #e2e8f0',
+            border: isRunSuccess ? '1.5px solid #6ee7b7' : '1.5px solid #e2e8f0',
             borderRadius: '20px',
             padding: '18px',
             boxShadow: '0 14px 36px -14px rgba(15, 23, 42, 0.1)',
             textAlign: 'left',
-            transition: 'border-color 0.18s ease',
+            transition: 'border-color 0.22s ease',
           }}
         >
-          {/* Studio Top Guide Bar: Mascot + Prompt (Left) | Start Python Free CTA (Right) */}
+          {/* Studio Top Guide Bar: Mascot + Auto Demo Caption (Left) | Start Python Free CTA (Right) */}
           <div
             style={{
               display: 'flex',
@@ -286,20 +321,14 @@ export default function HomePage() {
               />
               <div
                 style={{
-                  fontSize: 'clamp(1.04rem, 1.6vw, 1.18rem)',
+                  fontSize: 'clamp(1.02rem, 1.55vw, 1.14rem)',
                   fontWeight: 800,
                   color: '#0f172a',
                   letterSpacing: '-0.02em',
                   wordBreak: 'keep-all',
                 }}
               >
-                {runState === 'success'
-                  ? isEn
-                    ? 'Great! Your first Python line ran.'
-                    : '완벽해요! 첫 파이썬 코드가 실행됐습니다.'
-                  : isEn
-                    ? 'Type the code and run it.'
-                    : '코드를 입력 후 실행해 보세요.'}
+                {isEn ? currentDemo.titleEn : currentDemo.titleKo}
               </div>
             </div>
 
@@ -319,19 +348,17 @@ export default function HomePage() {
 
           {/* Two Distinct 50:50 Cards: Left Code Editor Card | Right Terminal Output Card */}
           <div className="compc-hero-ide-split">
-            {/* Card 1: Code Editor */}
+            {/* Card 1: Auto-Typing Code Editor */}
             <div
-              onClick={() => heroInputRef.current?.focus()}
               style={{
                 background: '#0e121a',
                 borderRadius: '14px',
-                border: isEditorFocused ? '1.5px solid #06b6d4' : '1.5px solid #1e293b',
+                border: demoPhase === 'typing' ? '1.5px solid #06b6d4' : '1.5px solid #1e293b',
                 overflow: 'hidden',
-                cursor: 'text',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: '128px',
-                transition: 'border-color 0.16s ease',
+                minHeight: '146px',
+                transition: 'border-color 0.2s ease',
               }}
             >
               <div
@@ -349,165 +376,136 @@ export default function HomePage() {
                 <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#cbd5e1' }}>
                   main.py
                 </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    runHeroCode();
-                  }}
+                <div
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '5px',
                     padding: '5px 13px',
                     borderRadius: '8px',
-                    background: isExactMatch ? '#10b981' : '#06b6d4',
+                    background: isTypingDone ? '#10b981' : '#06b6d4',
                     color: '#ffffff',
                     fontSize: '0.78rem',
                     fontWeight: 800,
                     fontFamily: 'var(--font-sans)',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.15s ease',
+                    userSelect: 'none',
+                    transform: demoPhase === 'pressing' ? 'scale(0.92)' : 'scale(1)',
+                    transition: 'background-color 0.16s ease, transform 0.14s ease',
                   }}
                 >
                   <Play size={11} fill="#ffffff" />
                   <span>{isEn ? 'Run' : '실행'}</span>
-                </button>
+                </div>
               </div>
 
               <div
                 style={{
-                  position: 'relative',
-                  padding: '16px 15px',
+                  padding: '15px 15px',
                   display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
+                  flexDirection: 'column',
+                  gap: '4px',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '0.94rem',
-                  lineHeight: 1.5,
+                  fontSize: '0.92rem',
+                  lineHeight: 1.55,
                   flex: 1,
+                  userSelect: 'none',
                 }}
               >
-                <span style={{ color: '#475569', fontSize: '0.84rem', userSelect: 'none' }}>1</span>
+                {(() => {
+                  let runningOffset = 0;
+                  return demoLines.map((lineText, lineIdx) => {
+                    const lineStart = runningOffset;
+                    const lineEnd = lineStart + lineText.length;
+                    runningOffset = lineEnd + 1; // +1 for '\n'
 
-                <div
-                  style={{
-                    position: 'relative',
-                    flex: 1,
-                    minHeight: '1.5em',
-                    whiteSpace: 'pre',
-                    overflowX: 'auto',
-                  }}
-                >
-                  <input
-                    ref={heroInputRef}
-                    type="text"
-                    value={heroTyped}
-                    onFocus={() => setIsEditorFocused(true)}
-                    onBlur={() => setIsEditorFocused(false)}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setHeroTyped(next);
-                      if (runState !== 'idle') setRunState('idle');
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        runHeroCode();
-                      }
-                    }}
-                    aria-label={isEn ? 'Type Python code here' : '여기에 파이썬 코드 따라 치기'}
-                    spellCheck={false}
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: '100%',
-                      height: '100%',
-                      opacity: 0,
-                      cursor: 'text',
-                      zIndex: 2,
-                    }}
-                  />
+                    const isCaretAtLineEnd =
+                      typedLen === lineEnd &&
+                      (lineIdx === demoLines.length - 1 || currentDemo.code[lineEnd] === '\n');
 
-                  <div style={{ pointerEvents: 'none', fontWeight: 600 }}>
-                    {HERO_TARGET.split('').map((targetChar, idx) => {
-                      const isTyped = idx < heroTyped.length;
-                      const typedChar = heroTyped[idx];
-                      const isCorrect = isTyped && typedChar === targetChar;
-                      const isCaretHere = idx === heroTyped.length;
-                      return (
+                    return (
+                      <div
+                        key={`${demoIdx}-${lineIdx}`}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          whiteSpace: 'pre',
+                        }}
+                      >
                         <span
-                          key={idx}
                           style={{
-                            position: 'relative',
-                            color: !isTyped
-                              ? '#475569'
-                              : isCorrect
-                                ? '#22d3ee'
-                                : '#f87171',
-                            background: isTyped && !isCorrect ? 'rgba(239, 68, 68, 0.22)' : 'transparent',
-                            borderRadius: '3px',
+                            color: '#475569',
+                            fontSize: '0.82rem',
+                            width: '12px',
+                            textAlign: 'right',
+                            flexShrink: 0,
                           }}
                         >
-                          {isCaretHere && (
+                          {lineIdx + 1}
+                        </span>
+                        <div style={{ fontWeight: 600 }}>
+                          {lineText.split('').map((ch, colIdx) => {
+                            const globalIdx = lineStart + colIdx;
+                            const isTyped = globalIdx < typedLen;
+                            const isCaretHere = globalIdx === typedLen;
+                            return (
+                              <span
+                                key={colIdx}
+                                style={{
+                                  position: 'relative',
+                                  color: isTyped ? '#22d3ee' : '#475569',
+                                }}
+                              >
+                                {isCaretHere && (
+                                  <span
+                                    style={{
+                                      position: 'absolute',
+                                      left: '-1px',
+                                      top: '1px',
+                                      bottom: '1px',
+                                      width: '2px',
+                                      background: '#06b6d4',
+                                      animation: 'ideCursorBlink 1s infinite',
+                                    }}
+                                  />
+                                )}
+                                {ch}
+                              </span>
+                            );
+                          })}
+                          {isCaretAtLineEnd && (
                             <span
                               style={{
-                                position: 'absolute',
-                                left: '-1px',
-                                top: '1px',
-                                bottom: '1px',
+                                display: 'inline-block',
                                 width: '2px',
-                                background: '#06b6d4',
+                                height: '1.05em',
+                                background: isRunSuccess ? '#10b981' : '#06b6d4',
+                                verticalAlign: 'text-bottom',
+                                marginLeft: '1px',
                                 animation: 'ideCursorBlink 1s infinite',
                               }}
                             />
                           )}
-                          {isTyped ? typedChar : targetChar}
-                        </span>
-                      );
-                    })}
-                    {heroTyped.length > HERO_TARGET.length && (
-                      <span style={{ color: '#e2e8f0' }}>
-                        {heroTyped.slice(HERO_TARGET.length)}
-                      </span>
-                    )}
-                    {heroTyped.length >= HERO_TARGET.length && (
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          width: '2px',
-                          height: '1.05em',
-                          background: '#10b981',
-                          verticalAlign: 'text-bottom',
-                          marginLeft: '1px',
-                          animation: 'ideCursorBlink 1s infinite',
-                        }}
-                      />
-                    )}
-                  </div>
-                </div>
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             </div>
 
-            {/* Card 2: Terminal Output */}
+            {/* Card 2: Auto-Updating Terminal Output */}
             <div
               style={{
                 background: '#0b0f17',
                 borderRadius: '14px',
-                border:
-                  runState === 'success'
-                    ? '1.5px solid #10b981'
-                    : runState === 'error'
-                      ? '1.5px solid #ef4444'
-                      : '1.5px solid #1e293b',
+                border: isRunSuccess ? '1.5px solid #10b981' : '1.5px solid #1e293b',
                 overflow: 'hidden',
                 fontFamily: 'var(--font-mono)',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: '124px',
-                transition: 'border-color 0.16s ease',
+                minHeight: '146px',
+                transition: 'border-color 0.2s ease',
               }}
             >
               <div
@@ -535,7 +533,7 @@ export default function HomePage() {
                   <span>$ python main.py</span>
                 </span>
 
-                {runState === 'success' ? (
+                {isRunSuccess ? (
                   <span
                     style={{
                       display: 'inline-flex',
@@ -570,31 +568,34 @@ export default function HomePage() {
 
               <div
                 style={{
-                  padding: '16px 15px',
+                  padding: '15px 15px',
                   fontSize: '0.9rem',
                   fontWeight: 600,
-                  lineHeight: 1.5,
-                  color:
-                    runState === 'error'
-                      ? '#f87171'
-                      : runState === 'success'
-                        ? '#f8fafc'
-                        : '#475569',
+                  lineHeight: 1.55,
+                  color: isRunSuccess ? '#f8fafc' : '#475569',
                   wordBreak: 'keep-all',
                   flex: 1,
                   display: 'flex',
-                  alignItems: 'center',
+                  flexDirection: 'column',
+                  justifyContent: 'flex-start',
+                  gap: '2px',
                 }}
               >
-                {terminalLines.length > 0 ? (
-                  <div>
-                    {terminalLines.map((line, i) => (
-                      <div key={i}>{line}</div>
-                    ))}
-                  </div>
+                {isRunSuccess ? (
+                  currentDemo.output.slice(0, visibleOutputCount).map((line, i) => (
+                    <div key={`${demoIdx}-out-${i}`} style={{ color: '#f8fafc' }}>
+                      {line}
+                    </div>
+                  ))
                 ) : (
                   <span>
-                    {isEn ? 'Output appears here...' : '실행 결과가 여기에 출력됩니다...'}
+                    {demoPhase === 'pressing'
+                      ? isEn
+                        ? 'Running main.py...'
+                        : 'main.py 실행 중...'
+                      : isEn
+                        ? 'Output appears here...'
+                        : '실행 결과가 여기에 출력됩니다...'}
                   </span>
                 )}
               </div>
