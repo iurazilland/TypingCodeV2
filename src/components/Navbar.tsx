@@ -166,7 +166,7 @@ export default function Navbar() {
                       width: '34px',
                       height: '34px',
                       borderRadius: '10px',
-                      background: '#0891b2',
+                      background: '#06b6d4',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -197,7 +197,7 @@ export default function Navbar() {
                 whiteSpace: 'nowrap',
               }}
             >
-              Typing<span style={{ color: isHomeLanding ? '#0891b2' : '#0891b2' }}>Code</span>
+              Typing<span style={{ color: isHomeLanding ? '#06b6d4' : '#0891b2' }}>Code</span>
             </span>
           </Link>
         </div>
@@ -675,8 +675,8 @@ export default function Navbar() {
                       fontSize: '0.86rem',
                       fontWeight: 700,
                       borderRadius: '9999px',
-                      background: '#0891b2',
-                      border: '1px solid #0891b2',
+                      background: '#06b6d4',
+                      border: '1px solid #06b6d4',
                       color: '#ffffff',
                       boxShadow: 'none',
                       textDecoration: 'none',

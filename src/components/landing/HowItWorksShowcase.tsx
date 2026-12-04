@@ -160,14 +160,14 @@ function AnimatedStageContent({
               color: '#111111',
             }}
           >
-            for <span style={{ color: '#0891b2' }}>i</span> in range(5):
+            for <span style={{ color: '#06b6d4' }}>i</span> in range(5):
           </span>
           <span
             style={{
               fontFamily: 'var(--font-mono)',
               fontSize: '0.72rem',
               fontWeight: 700,
-              color: '#0891b2',
+              color: '#06b6d4',
               background: '#ecfeff',
               padding: '3px 9px',
               borderRadius: '9999px',
@@ -194,10 +194,10 @@ function AnimatedStageContent({
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.98rem',
                   fontWeight: 800,
-                  background: isActive ? '#0891b2' : isPast ? '#ecfeff' : '#f5f5f5',
-                  color: isActive ? '#ffffff' : isPast ? '#0e7490' : '#737373',
+                  background: isActive ? '#06b6d4' : isPast ? '#ecfeff' : '#f5f5f5',
+                  color: isActive ? '#ffffff' : isPast ? '#0891b2' : '#737373',
                   border: isActive
-                    ? '1.5px solid #0891b2'
+                    ? '1.5px solid #06b6d4'
                     : isPast
                       ? '1px solid #a5f3fc'
                       : '1px solid rgba(0,0,0,0.06)',
@@ -227,7 +227,7 @@ function AnimatedStageContent({
           }}
         >
           <span style={{ color: '#111111' }}>
-            i = <span style={{ color: '#0891b2' }}>{activeVal}</span>
+            i = <span style={{ color: '#06b6d4' }}>{activeVal}</span>
           </span>
           <span style={{ color: '#059669', fontWeight: 800 }}>→ Hello {activeVal}</span>
         </div>
@@ -483,7 +483,7 @@ function AnimatedStageContent({
               gap: '4px',
               padding: '2px 9px',
               borderRadius: '9999px',
-              background: step === 1 ? '#0891b2' : '#1e293b',
+              background: step === 1 ? '#06b6d4' : '#1e293b',
               color: '#ffffff',
               fontSize: '0.7rem',
               fontWeight: 700,

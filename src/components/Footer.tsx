@@ -49,7 +49,7 @@ export default function Footer() {
                   width: '28px',
                   height: '28px',
                   borderRadius: '8px',
-                  background: '#0891b2',
+                  background: '#06b6d4',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -75,7 +75,7 @@ export default function Footer() {
             letterSpacing: '-0.4px',
             color: '#0f172a',
           }}>
-            Typing<span style={{ color: '#0891b2' }}>Code</span>
+            Typing<span style={{ color: isHomeLanding ? '#06b6d4' : '#0891b2' }}>Code</span>
           </span>
         </Link>
 

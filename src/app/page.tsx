@@ -181,7 +181,7 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div style={{ color: '#0891b2', whiteSpace: 'nowrap' }}>
+          <div style={{ color: '#06b6d4', whiteSpace: 'nowrap' }}>
             {LINE_2_CHARS.map((char, idx) => (
               <span
                 key={idx}
@@ -468,7 +468,7 @@ export default function HomePage() {
             <Terminal
               size={34}
               strokeWidth={2.3}
-              color="#0891b2"
+              color="#06b6d4"
               style={{ flexShrink: 0, marginTop: '0.16em' }}
             />
             <span>
@@ -478,7 +478,7 @@ export default function HomePage() {
                   display: 'inline-block',
                   width: '3px',
                   height: '0.96em',
-                  background: '#0891b2',
+                  background: '#06b6d4',
                   marginLeft: '4px',
                   verticalAlign: 'text-bottom',
                   animation: 'blink 0.9s infinite',
@@ -603,7 +603,7 @@ export default function HomePage() {
               style={{
                 fontSize: '0.78rem',
                 fontWeight: 700,
-                color: '#0891b2',
+                color: '#06b6d4',
                 background: '#ecfeff',
                 padding: '4px 10px',
                 borderRadius: '9999px',
