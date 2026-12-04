@@ -1282,16 +1282,15 @@ export default function TypingStage({
                     ? 'linear-gradient(90deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.18) 55%, rgba(56, 189, 248, 0.04) 100%)'
                     : 'transparent',
                   borderLeft: isThisLineExecuting
-                    ? '4px solid #38bdf8'
+                    ? '3px solid #38bdf8'
                     : isCursorOnThisLine
                       ? '3px solid rgba(56, 189, 248, 0.4)'
                       : '3px solid transparent',
                   boxShadow: isThisLineExecuting
-                    ? 'inset 0 1px 0 rgba(56, 189, 248, 0.38), inset 0 -1px 0 rgba(56, 189, 248, 0.38), 0 0 18px rgba(56, 189, 248, 0.18)'
+                    ? 'inset 0 1px 0 rgba(56, 189, 248, 0.38), inset 0 -1px 0 rgba(56, 189, 248, 0.38)'
                     : 'none',
-                  opacity: isThisLineDimmed ? 0.28 : 1,
-                  filter: isThisLineDimmed ? 'brightness(0.55) saturate(0.4)' : 'none',
-                  transition: 'all 0.15s ease',
+                  opacity: isThisLineDimmed ? 0.34 : 1,
+                  transition: 'background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease',
                   minHeight: '38px',
                   cursor: 'text',
                 }}
@@ -1307,6 +1306,8 @@ export default function TypingStage({
                   style={{
                     width: '54px',
                     minWidth: '54px',
+                    flexShrink: 0,
+                    boxSizing: 'border-box',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'flex-end',
