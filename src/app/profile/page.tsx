@@ -189,7 +189,7 @@ export default function ProfilePage() {
 
   const checkNewUsername = async (): Promise<boolean> => {
     const clean = newUsername.trim().toLowerCase();
-    if (!/^[a-z0-9_]{4,10}$/.test(clean)) {
+    if (!/^[a-z0-9]{4,10}$/.test(clean)) {
       setUsernameStatus('invalid');
       return false;
     }
@@ -239,6 +239,16 @@ export default function ProfilePage() {
         text: isKo
           ? '닉네임은 최대 10자까지 입력할 수 있습니다.'
           : 'Nickname must be 10 characters or fewer.',
+      });
+      return;
+    }
+
+    if (!/^[가-힣a-zA-Z0-9]+$/.test(cleanName)) {
+      setStatusBanner({
+        type: 'error',
+        text: isKo
+          ? '닉네임은 특수기호나 공백 없이 한글, 영문, 숫자만 사용할 수 있습니다.'
+          : 'Nickname can only contain Korean/English letters and numbers (no symbols or spaces).',
       });
       return;
     }
@@ -817,11 +827,11 @@ export default function ProfilePage() {
                       <input
                         type="text"
                         maxLength={10}
-                        placeholder={isKo ? '영문 소문자, 숫자, _ (4~10자)' : '4-10 chars'}
+                        placeholder={isKo ? '영문 소문자, 숫자 (4~10자)' : '4-10 chars (a-z, 0-9)'}
                         value={newUsername}
                         onChange={(e) => {
                           setNewUsername(
-                            e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '')
+                            e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '')
                           );
                           setUsernameStatus('idle');
                         }}
@@ -884,9 +894,21 @@ export default function ProfilePage() {
                   type="text"
                   required
                   maxLength={10}
-                  placeholder={isKo ? '닉네임 (최대 10자)' : 'Nickname (max 10 chars)'}
+                  placeholder={isKo ? '닉네임 (한글·영문·숫자, 최대 10자)' : 'Nickname (letters/numbers, max 10)'}
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
+                  onChange={(e) => {
+                    const native = e.nativeEvent as InputEvent;
+                    if (native?.isComposing) {
+                      setDisplayName(e.target.value);
+                    } else {
+                      setDisplayName(e.target.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, ''));
+                    }
+                  }}
+                  onCompositionEnd={(e) => {
+                    setDisplayName(
+                      e.currentTarget.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, '').slice(0, 10)
+                    );
+                  }}
                   style={{
                     width: '100%',
                     padding: '11px 14px 11px 40px',

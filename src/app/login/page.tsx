@@ -160,7 +160,7 @@ function LoginPageContent() {
 
   const checkUsernameAvailability = async (rawValue?: string): Promise<boolean> => {
     const candidate = (rawValue ?? loginId).trim().toLowerCase();
-    if (!/^[a-z0-9_]{4,10}$/.test(candidate)) {
+    if (!/^[a-z0-9]{4,10}$/.test(candidate)) {
       setIdCheckStatus('invalid');
       return false;
     }
@@ -298,12 +298,12 @@ function LoginPageContent() {
     const cleanName = displayName.trim();
     const cleanEmail = signupEmail.trim().toLowerCase();
 
-    if (!/^[a-z0-9_]{4,10}$/.test(cleanId)) {
+    if (!/^[a-z0-9]{4,10}$/.test(cleanId)) {
       setIdCheckStatus('invalid');
       setErrorMessage(
         isKo
-          ? '로그인 ID는 영문 소문자, 숫자, 밑줄(_) 조합 4~10자로 입력해 주세요.'
-          : 'Login ID must be 4–10 lowercase letters, numbers, or underscores.'
+          ? '로그인 ID는 특수기호 없이 영문 소문자, 숫자 조합 4~10자로 입력해 주세요.'
+          : 'Login ID must be 4–10 lowercase letters or numbers (no special characters).'
       );
       return;
     }
@@ -320,6 +320,15 @@ function LoginPageContent() {
         isKo
           ? '닉네임은 최대 10자까지 입력할 수 있습니다.'
           : 'Nickname must be 10 characters or fewer.'
+      );
+      return;
+    }
+
+    if (!/^[가-힣a-zA-Z0-9]+$/.test(cleanName)) {
+      setErrorMessage(
+        isKo
+          ? '닉네임은 특수기호나 공백 없이 한글, 영문, 숫자만 사용할 수 있습니다.'
+          : 'Nickname can only contain Korean/English letters and numbers (no symbols or spaces).'
       );
       return;
     }
@@ -1424,10 +1433,10 @@ function LoginPageContent() {
                     required
                     maxLength={10}
                     autoComplete="username"
-                    placeholder={isKo ? '영문 소문자, 숫자, _ (4~10자)' : '4-10 chars (a-z, 0-9, _)'}
+                    placeholder={isKo ? '영문 소문자, 숫자 (4~10자)' : '4-10 chars (a-z, 0-9)'}
                     value={loginId}
                     onChange={(e) => {
-                      const next = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+                      const next = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '');
                       setLoginId(next);
                       setIdCheckStatus('idle');
                     }}
@@ -1478,8 +1487,8 @@ function LoginPageContent() {
               {idCheckStatus === 'invalid' && (
                 <div style={{ fontSize: '0.76rem', color: '#d97706', marginTop: '5px', fontWeight: 700 }}>
                   {isKo
-                    ? '영문 소문자, 숫자, _ 조합 4~10자로 입력해 주세요.'
-                    : 'Use 4–10 lowercase letters, numbers, or underscores.'}
+                    ? '특수기호 없이 영문 소문자, 숫자 4~10자로 입력해 주세요.'
+                    : 'Use 4–10 lowercase letters or numbers (no symbols).'}
                 </div>
               )}
             </div>
@@ -1506,9 +1515,21 @@ function LoginPageContent() {
                   type="text"
                   required
                   maxLength={10}
-                  placeholder={isKo ? '닉네임 (최대 10자)' : 'Nickname (max 10 chars)'}
+                  placeholder={isKo ? '닉네임 (한글·영문·숫자, 최대 10자)' : 'Nickname (letters/numbers, max 10)'}
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
+                  onChange={(e) => {
+                    const native = e.nativeEvent as InputEvent;
+                    if (native?.isComposing) {
+                      setDisplayName(e.target.value);
+                    } else {
+                      setDisplayName(e.target.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, ''));
+                    }
+                  }}
+                  onCompositionEnd={(e) => {
+                    setDisplayName(
+                      e.currentTarget.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, '').slice(0, 10)
+                    );
+                  }}
                   style={inputStyle}
                 />
               </div>
