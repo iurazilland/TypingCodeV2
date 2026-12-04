@@ -26,6 +26,13 @@ import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { generateAlphanumericInviteCode } from '@/lib/progressSync';
 import { AVATAR_PRESETS } from '@/lib/avatarPresets';
 import UserAvatar from '@/components/UserAvatar';
+import {
+  getNicknameWeight,
+  LOGIN_ID_CREATE_REGEX,
+  MAX_NICKNAME_WEIGHT,
+  NICKNAME_SUBMIT_REGEX,
+  sanitizeNicknameInput,
+} from '@/lib/nickname';
 import type { OrganizationType } from '@/lib/supabase/types';
 
 function localizeLoginCode(code: string, isKo: boolean): string {
@@ -160,7 +167,7 @@ function LoginPageContent() {
 
   const checkUsernameAvailability = async (rawValue?: string): Promise<boolean> => {
     const candidate = (rawValue ?? loginId).trim().toLowerCase();
-    if (!/^[a-z0-9]{4,10}$/.test(candidate)) {
+    if (!LOGIN_ID_CREATE_REGEX.test(candidate)) {
       setIdCheckStatus('invalid');
       return false;
     }
@@ -298,12 +305,12 @@ function LoginPageContent() {
     const cleanName = displayName.trim();
     const cleanEmail = signupEmail.trim().toLowerCase();
 
-    if (!/^[a-z0-9]{4,10}$/.test(cleanId)) {
+    if (!LOGIN_ID_CREATE_REGEX.test(cleanId)) {
       setIdCheckStatus('invalid');
       setErrorMessage(
         isKo
-          ? '로그인 ID는 특수기호 없이 영문 소문자, 숫자 조합 4~10자로 입력해 주세요.'
-          : 'Login ID must be 4–10 lowercase letters or numbers (no special characters).'
+          ? '로그인 ID는 특수기호 없이 영문 소문자, 숫자 조합 4~20자로 입력해 주세요.'
+          : 'Login ID must be 4–20 lowercase letters or numbers (no special characters).'
       );
       return;
     }
@@ -315,16 +322,16 @@ function LoginPageContent() {
       return;
     }
 
-    if (cleanName.length > 10) {
+    if (getNicknameWeight(cleanName) > MAX_NICKNAME_WEIGHT) {
       setErrorMessage(
         isKo
-          ? '닉네임은 최대 10자까지 입력할 수 있습니다.'
-          : 'Nickname must be 10 characters or fewer.'
+          ? '닉네임은 한글 최대 16자, 영문·숫자 최대 32자까지 입력할 수 있습니다.'
+          : 'Nickname must be up to 16 Korean chars or 32 English/number chars.'
       );
       return;
     }
 
-    if (!/^[가-힣a-zA-Z0-9]+$/.test(cleanName)) {
+    if (!NICKNAME_SUBMIT_REGEX.test(cleanName)) {
       setErrorMessage(
         isKo
           ? '닉네임은 특수기호나 공백 없이 한글, 영문, 숫자만 사용할 수 있습니다.'
@@ -1431,9 +1438,9 @@ function LoginPageContent() {
                   <input
                     type="text"
                     required
-                    maxLength={10}
+                    maxLength={20}
                     autoComplete="username"
-                    placeholder={isKo ? '영문 소문자, 숫자 (4~10자)' : '4-10 chars (a-z, 0-9)'}
+                    placeholder={isKo ? '영문 소문자, 숫자 (4~20자)' : '4-20 chars (a-z, 0-9)'}
                     value={loginId}
                     onChange={(e) => {
                       const next = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1487,8 +1494,8 @@ function LoginPageContent() {
               {idCheckStatus === 'invalid' && (
                 <div style={{ fontSize: '0.76rem', color: '#d97706', marginTop: '5px', fontWeight: 700 }}>
                   {isKo
-                    ? '특수기호 없이 영문 소문자, 숫자 4~10자로 입력해 주세요.'
-                    : 'Use 4–10 lowercase letters or numbers (no symbols).'}
+                    ? '특수기호 없이 영문 소문자, 숫자 4~20자로 입력해 주세요.'
+                    : 'Use 4–20 lowercase letters or numbers (no symbols).'}
                 </div>
               )}
             </div>
@@ -1514,21 +1521,19 @@ function LoginPageContent() {
                 <input
                   type="text"
                   required
-                  maxLength={10}
-                  placeholder={isKo ? '닉네임 (한글·영문·숫자, 최대 10자)' : 'Nickname (letters/numbers, max 10)'}
+                  maxLength={32}
+                  placeholder={isKo ? '닉네임 (한글 16자 / 영문 32자, 특수기호 불가)' : 'Nickname (max 32 EN / 16 KO chars)'}
                   value={displayName}
                   onChange={(e) => {
                     const native = e.nativeEvent as InputEvent;
                     if (native?.isComposing) {
                       setDisplayName(e.target.value);
                     } else {
-                      setDisplayName(e.target.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, ''));
+                      setDisplayName(sanitizeNicknameInput(e.target.value));
                     }
                   }}
                   onCompositionEnd={(e) => {
-                    setDisplayName(
-                      e.currentTarget.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, '').slice(0, 10)
-                    );
+                    setDisplayName(sanitizeNicknameInput(e.currentTarget.value));
                   }}
                   style={inputStyle}
                 />

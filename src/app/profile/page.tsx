@@ -39,6 +39,13 @@ import {
 } from '@/lib/badges';
 import { CURRICULUM_TRACKS } from '@/lib/curriculum';
 import { getClearedLevelsLocal } from '@/lib/progressSync';
+import {
+  getNicknameWeight,
+  LOGIN_ID_CREATE_REGEX,
+  MAX_NICKNAME_WEIGHT,
+  NICKNAME_SUBMIT_REGEX,
+  sanitizeNicknameInput,
+} from '@/lib/nickname';
 
 const PRIMARY_LANG_OPTIONS = [
   'Python',
@@ -189,7 +196,7 @@ export default function ProfilePage() {
 
   const checkNewUsername = async (): Promise<boolean> => {
     const clean = newUsername.trim().toLowerCase();
-    if (!/^[a-z0-9]{4,10}$/.test(clean)) {
+    if (!LOGIN_ID_CREATE_REGEX.test(clean)) {
       setUsernameStatus('invalid');
       return false;
     }
@@ -233,17 +240,17 @@ export default function ProfilePage() {
       return;
     }
 
-    if (cleanName.length > 10) {
+    if (getNicknameWeight(cleanName) > MAX_NICKNAME_WEIGHT) {
       setStatusBanner({
         type: 'error',
         text: isKo
-          ? '닉네임은 최대 10자까지 입력할 수 있습니다.'
-          : 'Nickname must be 10 characters or fewer.',
+          ? '닉네임은 한글 최대 16자, 영문·숫자 최대 32자까지 입력할 수 있습니다.'
+          : 'Nickname must be up to 16 Korean chars or 32 English/number chars.',
       });
       return;
     }
 
-    if (!/^[가-힣a-zA-Z0-9]+$/.test(cleanName)) {
+    if (!NICKNAME_SUBMIT_REGEX.test(cleanName)) {
       setStatusBanner({
         type: 'error',
         text: isKo
@@ -826,8 +833,8 @@ export default function ProfilePage() {
                       />
                       <input
                         type="text"
-                        maxLength={10}
-                        placeholder={isKo ? '영문 소문자, 숫자 (4~10자)' : '4-10 chars (a-z, 0-9)'}
+                        maxLength={20}
+                        placeholder={isKo ? '영문 소문자, 숫자 (4~20자)' : '4-20 chars (a-z, 0-9)'}
                         value={newUsername}
                         onChange={(e) => {
                           setNewUsername(
@@ -893,21 +900,19 @@ export default function ProfilePage() {
                 <input
                   type="text"
                   required
-                  maxLength={10}
-                  placeholder={isKo ? '닉네임 (한글·영문·숫자, 최대 10자)' : 'Nickname (letters/numbers, max 10)'}
+                  maxLength={32}
+                  placeholder={isKo ? '닉네임 (한글 16자 / 영문 32자, 특수기호 불가)' : 'Nickname (max 32 EN / 16 KO chars)'}
                   value={displayName}
                   onChange={(e) => {
                     const native = e.nativeEvent as InputEvent;
                     if (native?.isComposing) {
                       setDisplayName(e.target.value);
                     } else {
-                      setDisplayName(e.target.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, ''));
+                      setDisplayName(sanitizeNicknameInput(e.target.value));
                     }
                   }}
                   onCompositionEnd={(e) => {
-                    setDisplayName(
-                      e.currentTarget.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, '').slice(0, 10)
-                    );
+                    setDisplayName(sanitizeNicknameInput(e.currentTarget.value));
                   }}
                   style={{
                     width: '100%',
