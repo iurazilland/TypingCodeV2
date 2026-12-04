@@ -56,7 +56,7 @@ import {
   recordLevelCleared,
   saveCurrentLearningPosition,
 } from '@/lib/progressSync';
-import { useIsLocalServer } from '@/lib/localServer';
+import { isLocalHostname, useIsLocalServer } from '@/lib/localServer';
 import SectionFeedbackModal, {
   CompletedSectionInfo,
   findCompletedSectionForLevel,
@@ -2407,7 +2407,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [activeInputHelp, setActiveInputHelp] = useState<{ blockId: string; funcType: string } | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || problemStudio) return;
+    if (
+      typeof window === 'undefined' ||
+      problemStudio ||
+      isLocalServer ||
+      isLocalHostname(window.location.hostname)
+    ) {
+      return;
+    }
     const docEl = document.documentElement;
 
     const applyDomBlurSync = (blurred: boolean) => {
@@ -2569,7 +2576,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       window.removeEventListener('keydown', handleKeyDownBlur, true);
       window.removeEventListener('keyup', handleKeyUpBlur, true);
     };
-  }, []);
+  }, [problemStudio, isLocalServer]);
 
   const [isGameOver, setIsGameOver] = useState<boolean>(false);
   const [isLevelAlreadyCleared, setIsLevelAlreadyCleared] = useState<boolean>(false);
