@@ -391,52 +391,62 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Left: Dark Guided Typing Editor | Right: Always-Visible Terminal */}
-          <div
-            className="compc-hero-ide-split"
-            style={{
-              background: '#0e121a',
-              borderRadius: '14px',
-              overflow: 'hidden',
-              border: '1px solid #1e293b',
-              minHeight: '118px',
-            }}
-          >
-            {/* Left Pane: Code Editor */}
+          {/* Two Distinct Cards: Left Code Editor Card | Right Terminal Output Card */}
+          <div className="compc-hero-ide-split">
+            {/* Card 1: Code Editor */}
             <div
               onClick={() => heroInputRef.current?.focus()}
               style={{
-                padding: '14px 18px 18px',
+                background: '#0e121a',
+                borderRadius: '14px',
+                border: isEditorFocused ? '1.5px solid #06b6d4' : '1.5px solid #1e293b',
+                overflow: 'hidden',
                 cursor: 'text',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'flex-start',
+                minHeight: '124px',
+                transition: 'border-color 0.16s ease',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  color: '#64748b',
-                  marginBottom: '12px',
-                  height: '20px',
+                  background: '#141822',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+                  padding: '9px 16px',
                   display: 'flex',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontFamily: 'var(--font-mono)',
                 }}
               >
-                main.py
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1' }}>
+                  main.py
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    color: '#22d3ee',
+                    background: 'rgba(6, 182, 212, 0.14)',
+                    padding: '2px 8px',
+                    borderRadius: '9999px',
+                  }}
+                >
+                  {isEn ? 'Editor' : '코드 입력'}
+                </span>
               </div>
 
               <div
                 style={{
                   position: 'relative',
+                  padding: '18px 16px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '14px',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '1.02rem',
                   lineHeight: 1.5,
+                  flex: 1,
                 }}
               >
                 <span style={{ color: '#475569', fontSize: '0.84rem', userSelect: 'none' }}>1</span>
@@ -542,15 +552,33 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Pane: Always-Visible Terminal */}
-            <div className="compc-hero-terminal-pane">
+            {/* Card 2: Terminal Output */}
+            <div
+              style={{
+                background: '#0b0f17',
+                borderRadius: '14px',
+                border:
+                  runState === 'success'
+                    ? '1.5px solid #10b981'
+                    : runState === 'error'
+                      ? '1.5px solid #ef4444'
+                      : '1.5px solid #1e293b',
+                overflow: 'hidden',
+                fontFamily: 'var(--font-mono)',
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: '124px',
+                transition: 'border-color 0.16s ease',
+              }}
+            >
               <div
                 style={{
+                  background: '#131823',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+                  padding: '9px 16px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: '12px',
-                  height: '20px',
                 }}
               >
                 <span
@@ -560,33 +588,50 @@ export default function HomePage() {
                     gap: '6px',
                     fontSize: '0.74rem',
                     fontWeight: 700,
-                    color: '#64748b',
+                    color: '#94a3b8',
                   }}
                 >
                   <Terminal size={12} />
                   <span>$ python main.py</span>
                 </span>
 
-                {runState === 'success' && (
+                {runState === 'success' ? (
                   <span
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px',
-                      fontSize: '0.74rem',
+                      fontSize: '0.68rem',
                       fontWeight: 800,
                       color: '#34d399',
+                      background: 'rgba(16, 185, 129, 0.16)',
+                      padding: '2px 8px',
+                      borderRadius: '9999px',
                     }}
                   >
-                    <Check size={13} strokeWidth={3} />
+                    <Check size={11} strokeWidth={3} />
                     <span>{isEn ? 'Passed' : '실행 성공'}</span>
+                  </span>
+                ) : (
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      color: '#64748b',
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      padding: '2px 8px',
+                      borderRadius: '9999px',
+                    }}
+                  >
+                    {isEn ? 'Terminal' : '출력 결과'}
                   </span>
                 )}
               </div>
 
               <div
                 style={{
-                  fontSize: '0.92rem',
+                  padding: '18px 16px',
+                  fontSize: '0.94rem',
                   fontWeight: 600,
                   lineHeight: 1.5,
                   color:
@@ -596,10 +641,17 @@ export default function HomePage() {
                         ? '#f8fafc'
                         : '#475569',
                   wordBreak: 'keep-all',
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
                 }}
               >
                 {terminalLines.length > 0 ? (
-                  terminalLines.map((line, i) => <div key={i}>{line}</div>)
+                  <div>
+                    {terminalLines.map((line, i) => (
+                      <div key={i}>{line}</div>
+                    ))}
+                  </div>
                 ) : (
                   <span>
                     {isEn ? 'Output appears here...' : '실행 결과가 여기에 출력됩니다...'}
