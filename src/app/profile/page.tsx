@@ -189,7 +189,7 @@ export default function ProfilePage() {
 
   const checkNewUsername = async (): Promise<boolean> => {
     const clean = newUsername.trim().toLowerCase();
-    if (!/^[a-z0-9_]{4,20}$/.test(clean)) {
+    if (!/^[a-z0-9_]{4,10}$/.test(clean)) {
       setUsernameStatus('invalid');
       return false;
     }
@@ -229,6 +229,16 @@ export default function ProfilePage() {
       setStatusBanner({
         type: 'error',
         text: isKo ? '닉네임을 입력해 주세요.' : 'Please enter a nickname.',
+      });
+      return;
+    }
+
+    if (cleanName.length > 10) {
+      setStatusBanner({
+        type: 'error',
+        text: isKo
+          ? '닉네임은 최대 10자까지 입력할 수 있습니다.'
+          : 'Nickname must be 10 characters or fewer.',
       });
       return;
     }
@@ -806,8 +816,8 @@ export default function ProfilePage() {
                       />
                       <input
                         type="text"
-                        maxLength={20}
-                        placeholder={isKo ? '영문 소문자, 숫자, _ (4~20자)' : '4-20 chars'}
+                        maxLength={10}
+                        placeholder={isKo ? '영문 소문자, 숫자, _ (4~10자)' : '4-10 chars'}
                         value={newUsername}
                         onChange={(e) => {
                           setNewUsername(
@@ -873,7 +883,8 @@ export default function ProfilePage() {
                 <input
                   type="text"
                   required
-                  maxLength={24}
+                  maxLength={10}
+                  placeholder={isKo ? '닉네임 (최대 10자)' : 'Nickname (max 10 chars)'}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   style={{

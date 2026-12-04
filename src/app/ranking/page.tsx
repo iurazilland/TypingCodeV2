@@ -435,7 +435,7 @@ function RankingPageContent() {
     <div style={{ background: '#e2eff6', minHeight: 'calc(100vh - 70px)', color: '#0f172a' }}>
       <div
         style={{
-          maxWidth: '1240px',
+          maxWidth: '1340px',
           margin: '0 auto',
           padding: '32px 24px 88px',
         }}
@@ -1212,18 +1212,18 @@ function RankingPageContent() {
             </div>
           </div>
 
-          {/* RIGHT STICKY RAIL: My Standing Card + Next Rank Goal Card */}
+          {/* RIGHT STICKY RAIL: Slim My Standing Card + Next Rank Goal Card */}
           <aside className="ranking-sticky-rail">
             {/* Card 1: My Standing */}
             <div
               style={{
                 background: '#ecfeff',
                 border: '1.5px solid #a5f3fc',
-                borderRadius: '20px',
-                padding: '22px 20px',
+                borderRadius: '18px',
+                padding: '17px 15px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '16px',
+                gap: '13px',
               }}
             >
               <div
@@ -1233,27 +1233,27 @@ function RankingPageContent() {
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0f172a' }}>
+                <span style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0f172a' }}>
                   {isKo ? '내 순위' : 'My Standing'}
                 </span>
-                <Trophy size={16} color="#0891b2" />
+                <Trophy size={15} color="#0891b2" />
               </div>
 
               {user && profile ? (
                 <>
                   {/* Identity Row */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <UserAvatar
                       avatarUrl={profile.avatar_url}
                       avatarPreset={profile.avatar_preset}
-                      size={52}
+                      size={44}
                       alt={profile.display_name}
                     />
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                         <span
                           style={{
-                            fontSize: '0.98rem',
+                            fontSize: '0.9rem',
                             fontWeight: 800,
                             color: '#0f172a',
                             overflow: 'hidden',
@@ -1265,10 +1265,10 @@ function RankingPageContent() {
                         </span>
                         <span
                           style={{
-                            fontSize: '0.74rem',
+                            fontSize: '0.7rem',
                             fontWeight: 800,
                             fontFamily: 'var(--font-mono)',
-                            padding: '2px 8px',
+                            padding: '1px 7px',
                             borderRadius: '9999px',
                             background: myRankIndex >= 0 ? '#06b6d4' : '#e2e8f0',
                             color: myRankIndex >= 0 ? '#ffffff' : '#475569',
@@ -1290,15 +1290,19 @@ function RankingPageContent() {
                             }
                             style={{
                               display: 'inline-block',
-                              marginTop: '5px',
-                              fontSize: '0.73rem',
+                              marginTop: '4px',
+                              fontSize: '0.69rem',
                               fontWeight: 700,
-                              padding: '2px 9px',
+                              padding: '2px 8px',
                               borderRadius: '9999px',
                               background: '#ffffff',
                               border: '1px solid #cffafe',
                               color: myBadge.color,
                               textDecoration: 'none',
+                              maxWidth: '100%',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
                             }}
                           >
                             {myBadge.label}
@@ -1308,18 +1312,18 @@ function RankingPageContent() {
                     </div>
                   </div>
 
-                  {/* 2x2 White Stat Grid */}
+                  {/* 2x2 Compact White Stat Grid */}
                   {activeTab === 'learning' ? (
                     <div
                       style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr',
-                        gap: '10px',
+                        gap: '8px',
                       }}
                     >
                       {[
                         {
-                          label: isKo ? '완료 레벨' : 'Cleared Levels',
+                          label: isKo ? '완료 레벨' : 'Levels',
                           value: String(profile.cleared_levels_count),
                         },
                         {
@@ -1331,7 +1335,7 @@ function RankingPageContent() {
                           value: String(profile.solved_problems_count),
                         },
                         {
-                          label: isKo ? '활동 점수' : 'Total Points',
+                          label: isKo ? '활동 점수' : 'Points',
                           value: profile.activity_score.toLocaleString(),
                         },
                       ].map((stat) => (
@@ -1340,17 +1344,17 @@ function RankingPageContent() {
                           style={{
                             background: '#ffffff',
                             border: '1px solid #cffafe',
-                            borderRadius: '14px',
-                            padding: '12px 13px',
+                            borderRadius: '12px',
+                            padding: '9px 10px',
                           }}
                         >
-                          <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#64748b' }}>
+                          <div style={{ fontSize: '0.69rem', fontWeight: 600, color: '#64748b' }}>
                             {stat.label}
                           </div>
                           <div
                             style={{
-                              marginTop: '5px',
-                              fontSize: '1.22rem',
+                              marginTop: '3px',
+                              fontSize: '1.08rem',
                               fontWeight: 800,
                               color: '#0f172a',
                               fontFamily: 'var(--font-mono)',
@@ -1367,7 +1371,7 @@ function RankingPageContent() {
                       style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr',
-                        gap: '10px',
+                        gap: '8px',
                       }}
                     >
                       {[
@@ -1388,7 +1392,7 @@ function RankingPageContent() {
                             : '-',
                         },
                         {
-                          label: isKo ? '언어' : 'Language',
+                          label: isKo ? '언어' : 'Lang',
                           value: mySpeedEntry
                             ? mySpeedEntry.display_language
                             : formatSpeedLangLabel(
@@ -1407,17 +1411,17 @@ function RankingPageContent() {
                           style={{
                             background: '#ffffff',
                             border: '1px solid #cffafe',
-                            borderRadius: '14px',
-                            padding: '12px 13px',
+                            borderRadius: '12px',
+                            padding: '9px 10px',
                           }}
                         >
-                          <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#64748b' }}>
+                          <div style={{ fontSize: '0.69rem', fontWeight: 600, color: '#64748b' }}>
                             {stat.label}
                           </div>
                           <div
                             style={{
-                              marginTop: '5px',
-                              fontSize: '1.14rem',
+                              marginTop: '3px',
+                              fontSize: '1.02rem',
                               fontWeight: 800,
                               color: '#0f172a',
                               fontFamily: 'var(--font-mono)',
@@ -1447,7 +1451,7 @@ function RankingPageContent() {
                         ? '코드타자 도전하기'
                         : 'Practice Code Typing'}
                     </span>
-                    <ArrowRight size={15} />
+                    <ArrowRight size={14} />
                   </Link>
                 </>
               ) : (
@@ -1455,8 +1459,8 @@ function RankingPageContent() {
                   <p
                     style={{
                       margin: 0,
-                      fontSize: '0.86rem',
-                      lineHeight: 1.6,
+                      fontSize: '0.82rem',
+                      lineHeight: 1.55,
                       color: '#334155',
                       wordBreak: 'keep-all',
                     }}
@@ -1467,7 +1471,7 @@ function RankingPageContent() {
                   </p>
                   <Link href="/login?next=/ranking" className="ranking-cta-btn">
                     <span>{isKo ? '로그인하고 순위 보기' : 'Sign In to Track Rank'}</span>
-                    <ArrowRight size={15} />
+                    <ArrowRight size={14} />
                   </Link>
                 </>
               )}
@@ -1479,17 +1483,17 @@ function RankingPageContent() {
                 style={{
                   background: '#ffffff',
                   border: '1px solid #e2e8f0',
-                  borderRadius: '18px',
-                  padding: '18px 20px',
+                  borderRadius: '16px',
+                  padding: '15px 16px',
                   boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
                 }}
               >
                 <div
                   style={{
-                    fontSize: '0.88rem',
+                    fontSize: '0.84rem',
                     fontWeight: 800,
                     color: '#0f172a',
-                    marginBottom: '12px',
+                    marginBottom: '10px',
                   }}
                 >
                   {isKo ? '다음 순위 목표' : 'Next Rank'}
@@ -1497,11 +1501,11 @@ function RankingPageContent() {
 
                 <div
                   style={{
-                    height: '7px',
+                    height: '6px',
                     borderRadius: '9999px',
                     background: '#e2e8f0',
                     overflow: 'hidden',
-                    marginBottom: '10px',
+                    marginBottom: '8px',
                   }}
                 >
                   <div
@@ -1517,7 +1521,7 @@ function RankingPageContent() {
 
                 <div
                   style={{
-                    fontSize: '0.82rem',
+                    fontSize: '0.78rem',
                     fontWeight: 600,
                     color: '#475569',
                     fontFamily: 'var(--font-mono)',
