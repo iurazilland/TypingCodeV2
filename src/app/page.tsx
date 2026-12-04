@@ -367,27 +367,27 @@ export default function HomePage() {
           =================================================================== */}
       <section
         style={{
-          padding: '108px 24px 116px',
+          padding: '88px 24px 96px',
           borderTop: '1px solid rgba(0, 0, 0, 0.07)',
           background: '#ffffff',
         }}
       >
         <div
           style={{
-            maxWidth: '820px',
+            maxWidth: '660px',
             margin: '0 auto',
             textAlign: 'left',
           }}
         >
-          {/* Beat 1: Pure Black Bold Statement */}
+          {/* Beat 1: Calm Semibold Black Statement */}
           <p
             style={{
-              fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)',
-              fontWeight: 700,
+              fontSize: 'clamp(1.35rem, 2.3vw, 1.85rem)',
+              fontWeight: 600,
               color: '#111111',
-              letterSpacing: '-0.032em',
-              lineHeight: 1.24,
-              margin: '0 0 32px 0',
+              letterSpacing: '-0.025em',
+              lineHeight: 1.44,
+              margin: '0 0 26px 0',
               wordBreak: 'keep-all',
             }}
           >
@@ -406,15 +406,15 @@ export default function HomePage() {
             )}
           </p>
 
-          {/* Beat 2: Same Giant Scale in Neutral Gray */}
+          {/* Beat 2: Same Refined Scale in Soft Mid-Gray */}
           <p
             style={{
-              fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)',
-              fontWeight: 700,
-              color: '#737373',
-              letterSpacing: '-0.032em',
-              lineHeight: 1.28,
-              margin: '0 0 52px 0',
+              fontSize: 'clamp(1.35rem, 2.3vw, 1.85rem)',
+              fontWeight: 500,
+              color: '#86868b',
+              letterSpacing: '-0.025em',
+              lineHeight: 1.48,
+              margin: '0 0 42px 0',
               wordBreak: 'keep-all',
             }}
           >
@@ -437,36 +437,36 @@ export default function HomePage() {
             )}
           </p>
 
-          {/* Beat 3: Icon + Giant Live Typewriter Line with Blinking Caret */}
+          {/* Beat 3: Refined Icon + Single-Line Live Typewriter with Flush Caret */}
           <div
             style={{
               display: 'flex',
-              alignItems: 'flex-start',
-              gap: '14px',
-              fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)',
-              fontWeight: 700,
+              alignItems: 'center',
+              gap: '11px',
+              fontSize: 'clamp(1.3rem, 2.2vw, 1.75rem)',
+              fontWeight: 600,
               color: '#111111',
-              letterSpacing: '-0.032em',
-              lineHeight: 1.25,
-              minHeight: '2.6em',
+              letterSpacing: '-0.025em',
+              lineHeight: 1.4,
+              minHeight: '1.6em',
               wordBreak: 'keep-all',
             }}
           >
             <Terminal
-              size={34}
-              strokeWidth={2.3}
+              size={22}
+              strokeWidth={2.2}
               color="#06b6d4"
-              style={{ flexShrink: 0, marginTop: '0.16em' }}
+              style={{ flexShrink: 0 }}
             />
             <span>
               {typewriterText || '\u00A0'}
               <span
                 style={{
                   display: 'inline-block',
-                  width: '3px',
-                  height: '0.96em',
+                  width: '2px',
+                  height: '0.92em',
                   background: '#06b6d4',
-                  marginLeft: '4px',
+                  marginLeft: '2px',
                   verticalAlign: 'text-bottom',
                   animation: 'blink 0.9s infinite',
                 }}
