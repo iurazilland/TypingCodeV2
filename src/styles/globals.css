@@ -881,6 +881,35 @@ button {
 /* ==========================================================================
    Comp C: Bright Friendly EdTech Studio (Pure White + Pale Ice-Cyan Bands)
    ========================================================================== */
+.compc-screen-band {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 104px;
+  padding-bottom: 104px;
+  box-sizing: border-box;
+}
+
+.compc-screen-band-cta {
+  min-height: calc(74vh - 70px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 96px;
+  padding-bottom: 112px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .compc-screen-band,
+  .compc-screen-band-cta {
+    min-height: auto;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+}
+
 .compc-hero-try-wrap {
   display: flex;
   align-items: center;

@@ -159,14 +159,15 @@ export default function HomePage() {
           1. HERO: SLOGAN + GUIDED COPY-TYPING EDITOR & LIVE TERMINAL
           =================================================================== */}
       <section
+        className="compc-screen-band"
         style={{
           background: '#ffffff',
           textAlign: 'center',
-          maxWidth: '980px',
-          margin: '0 auto',
-          padding: '76px 24px 80px',
+          paddingLeft: '24px',
+          paddingRight: '24px',
         }}
       >
+        <div style={{ maxWidth: '980px', width: '100%', margin: '0 auto' }}>
         {/* Kinetic 2-Line Slogan */}
         <h1
           style={{
@@ -600,6 +601,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* ===================================================================
@@ -607,14 +609,16 @@ export default function HomePage() {
           =================================================================== */}
       <section
         id="why-typingcode"
+        className="compc-screen-band"
         style={{
           background: '#f0fbfe',
           borderTop: '1px solid #dcf4fa',
           borderBottom: '1px solid #dcf4fa',
-          padding: '80px 24px',
+          paddingLeft: '24px',
+          paddingRight: '24px',
         }}
       >
-        <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center' }}>
+        <div style={{ maxWidth: '1000px', width: '100%', margin: '0 auto', textAlign: 'center' }}>
           <h2
             style={{
               fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
@@ -831,27 +835,31 @@ export default function HomePage() {
           =================================================================== */}
       <section
         id="how-you-learn"
+        className="compc-screen-band"
         style={{
           background: '#ffffff',
-          padding: '84px 24px',
+          paddingLeft: '24px',
+          paddingRight: '24px',
         }}
       >
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <h2
-            style={{
-              fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
-              fontWeight: 800,
-              color: '#0f172a',
-              letterSpacing: '-0.03em',
-              margin: 0,
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn ? 'How You Learn' : 'TypingCode는 이렇게 학습합니다'}
-          </h2>
-        </div>
+        <div style={{ width: '100%' }}>
+          <div style={{ textAlign: 'center', marginBottom: '48px' }}>
+            <h2
+              style={{
+                fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
+                fontWeight: 800,
+                color: '#0f172a',
+                letterSpacing: '-0.03em',
+                margin: 0,
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn ? 'How You Learn' : 'TypingCode는 이렇게 학습합니다'}
+            </h2>
+          </div>
 
-        <HowItWorksShowcase isEn={isEn} />
+          <HowItWorksShowcase isEn={isEn} />
+        </div>
       </section>
 
       {/* ===================================================================
@@ -859,14 +867,17 @@ export default function HomePage() {
           =================================================================== */}
       <section
         id="curriculum"
+        className="compc-screen-band"
         style={{
           background: '#f7f9fc',
           borderTop: '1px solid #e2e8f0',
           borderBottom: '1px solid #e2e8f0',
-          padding: '80px 0',
-          scrollMarginTop: '80px',
+          paddingLeft: 0,
+          paddingRight: 0,
+          scrollMarginTop: '70px',
         }}
       >
+        <div style={{ width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: '44px', padding: '0 24px' }}>
           <h2
             style={{
@@ -1086,7 +1097,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: '40px' }}>
+        <div style={{ textAlign: 'center', marginTop: '44px' }}>
           <Link href="/languages" className="mobbin-pill-secondary">
             <span>
               {isEn
@@ -1096,6 +1107,7 @@ export default function HomePage() {
             <ArrowRight size={15} strokeWidth={2.4} />
           </Link>
         </div>
+        </div>
       </section>
 
       {/* ===================================================================
@@ -1103,16 +1115,19 @@ export default function HomePage() {
           =================================================================== */}
       <section
         id="free-starter"
+        className="compc-screen-band-cta"
         style={{
           background: '#ffffff',
-          padding: '72px 24px 92px',
+          paddingLeft: '24px',
+          paddingRight: '24px',
         }}
       >
         <div
           style={{
             maxWidth: '920px',
+            width: '100%',
             margin: '0 auto',
-            padding: '56px 28px',
+            padding: '60px 28px',
             borderRadius: '24px',
             background: '#ecfeff',
             border: '1.5px solid #a5f3fc',
