@@ -203,18 +203,7 @@ button {
   background: #d97706;
 }
 
-.tactile-btn-magent/* Browser Surface Theming */
-::selection {
-  background: rgba(17, 17, 17, 0.12);
-  color: #111111;
-}
-
-:focus-visible {
-  outline: 2px solid #111111;
-  outline-offset: 2px;
-}
-
-a {
+.tactile-btn-magenta {
   background: #ec4899;
   color: #ffffff;
   box-shadow: 0 4px 0 #be185d;
