@@ -925,6 +925,19 @@ export default function TypingStage({
         indent += '    ';
       }
 
+      // In guided practice, auto-dedent when the next guide line has less indentation
+      if (guideCode) {
+        const nextLineIdx = beforeCursor.split('\n').length;
+        const nextGuideLine = targetLines[nextLineIdx];
+        if (nextGuideLine !== undefined) {
+          const guideIndentMatch = nextGuideLine.match(/^(\s*)/);
+          const guideIndent = guideIndentMatch ? guideIndentMatch[1] : '';
+          if (guideIndent.length < indent.length) {
+            indent = guideIndent;
+          }
+        }
+      }
+
       const insertText = '\n' + indent;
       setTypedCode(beforeCursor + insertText + afterCursor);
       setCursorIndex(safeIdx + insertText.length);
@@ -1593,10 +1606,13 @@ export default function TypingStage({
                             ? (VSCODE_DARK_PLUS[token.type] || VSCODE_DARK_PLUS.default)
                             : VSCODE_DARK_PLUS.default;
 
+                          const targetCharAtCol = targetLineText[colIdx];
+                          const hideOpaqueBgForSpace =
+                            userChar === ' ' && Boolean(targetCharAtCol) && targetCharAtCol !== ' ';
+
                           let isCharError = false;
                           if (question.kind !== 'fix_bug') {
-                            const targetChar = targetLineText[colIdx];
-                            if (targetChar && userChar !== targetChar) {
+                            if (targetCharAtCol && userChar !== targetCharAtCol) {
                               isCharError = true;
                             }
                           }
@@ -1613,7 +1629,10 @@ export default function TypingStage({
                                 style={{
                                   display: 'inline-block',
                                   color: isCharError ? VSCODE_DARK_PLUS.error : syntaxColor,
-                                  background: isAnyLineExecuting ? 'transparent' : '#1b263b',
+                                  background:
+                                    isAnyLineExecuting || hideOpaqueBgForSpace
+                                      ? 'transparent'
+                                      : '#1b263b',
                                   filter: isThisLineExecuting ? 'brightness(1.35) saturate(1.25)' : 'none',
                                   textShadow: isThisLineExecuting
                                     ? '0 0 10px rgba(56, 189, 248, 0.7), 0 0 2px rgba(255, 255, 255, 0.4)'
