@@ -610,7 +610,9 @@ export function VariableConceptScene({
             textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
           }}
         >
-          {isEn ? 'Call the variable name to print its value!' : '변수 이름을 넣으면 담긴 값이 출력돼요!'}
+          {isEn
+            ? 'Use the variable name to access its stored value!'
+            : '변수 이름으로 담긴 값을 사용할 수 있어요!'}
         </div>
       </div>
     );
