@@ -436,7 +436,7 @@ export default function HomePage() {
                       const isTyped = idx < heroTyped.length;
                       const typedChar = heroTyped[idx];
                       const isCorrect = isTyped && typedChar === targetChar;
-                      const isCaretHere = isEditorFocused && idx === heroTyped.length;
+                      const isCaretHere = idx === heroTyped.length;
                       return (
                         <span
                           key={idx}
@@ -473,7 +473,7 @@ export default function HomePage() {
                         {heroTyped.slice(HERO_TARGET.length)}
                       </span>
                     )}
-                    {isEditorFocused && heroTyped.length >= HERO_TARGET.length && (
+                    {heroTyped.length >= HERO_TARGET.length && (
                       <span
                         style={{
                           display: 'inline-block',
