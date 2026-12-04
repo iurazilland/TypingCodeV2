@@ -130,20 +130,30 @@ export default function Navbar() {
       ? `/login?next=${encodeURIComponent(pathname)}`
       : '/login';
 
+  const isHomeLanding = pathname === '/';
+
   return (
     <>
       <header
         className={`navbar-header ${isLightPage ? 'navbar-header-home' : ''}`}
         style={
-          isLightPage
+          isHomeLanding
             ? {
-                background: 'rgba(226, 239, 246, 0.9)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                borderBottom: '1px solid #cbd5e1',
-                boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
+                background: 'rgba(255, 255, 255, 0.94)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                borderBottom: '1px solid rgba(0, 0, 0, 0.07)',
+                boxShadow: 'none',
               }
-            : undefined
+            : isLightPage
+              ? {
+                  background: 'rgba(226, 239, 246, 0.9)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  borderBottom: '1px solid #cbd5e1',
+                  boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
+                }
+              : undefined
         }
       >
         {/* Left Side: Brand Logo */}
@@ -634,23 +644,43 @@ export default function Navbar() {
               href={loginHref}
               className="tactile-btn login-btn"
               title={t.nav.login}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '8px 18px',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                borderRadius: '12px',
-                background: '#0891b2',
-                border: '1px solid #0891b2',
-                color: '#ffffff',
-                boxShadow: '0 4px 14px rgba(8, 145, 178, 0.35)',
-                textDecoration: 'none',
-                transition: 'all 0.15s ease',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
+              style={
+                isHomeLanding
+                  ? {
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '8px 18px',
+                      fontSize: '0.86rem',
+                      fontWeight: 700,
+                      borderRadius: '9999px',
+                      background: '#111111',
+                      border: '1px solid #111111',
+                      color: '#ffffff',
+                      boxShadow: 'none',
+                      textDecoration: 'none',
+                      transition: 'all 0.15s ease',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }
+                  : {
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '8px 18px',
+                      fontSize: '0.88rem',
+                      fontWeight: 700,
+                      borderRadius: '12px',
+                      background: '#0891b2',
+                      border: '1px solid #0891b2',
+                      color: '#ffffff',
+                      boxShadow: '0 4px 14px rgba(8, 145, 178, 0.35)',
+                      textDecoration: 'none',
+                      transition: 'all 0.15s ease',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }
+              }
             >
               <User size={15} style={{ flexShrink: 0 }} />
               <span className="login-btn-text">{t.nav.login}</span>

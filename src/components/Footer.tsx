@@ -19,15 +19,16 @@ export default function Footer() {
     return null;
   }
 
-  const linkColor = '#475569';
-  const copyrightColor = '#94a3b8';
-  const borderColor = '#cbd5e1';
-  const bgColor = '#e2eff6';
+  const isHomeLanding = pathname === '/';
+  const linkColor = isHomeLanding ? '#525252' : '#475569';
+  const copyrightColor = isHomeLanding ? '#737373' : '#94a3b8';
+  const borderColor = isHomeLanding ? 'rgba(0, 0, 0, 0.08)' : '#cbd5e1';
+  const bgColor = isHomeLanding ? '#ffffff' : '#e2eff6';
 
   return (
     <footer style={{
       background: bgColor,
-      borderTop: `1.5px solid ${borderColor}`,
+      borderTop: `1px solid ${borderColor}`,
       padding: '28px 24px',
       transition: 'background-color 0.2s ease, border-color 0.2s ease',
     }}>
