@@ -895,7 +895,14 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 28px;
+  gap: 24px;
+}
+
+.compc-compare-with-arrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
 }
 
 .compc-4col-grid {
@@ -952,7 +959,8 @@ button {
 }
 
 @media (max-width: 760px) {
-  .compc-bridge-inner {
+  .compc-bridge-inner,
+  .compc-compare-with-arrow {
     grid-template-columns: 1fr;
     justify-items: center;
     gap: 18px;
