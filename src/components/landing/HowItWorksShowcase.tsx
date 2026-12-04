@@ -118,41 +118,140 @@ function CardMicroAnimation({
   tick: number;
   isEn: boolean;
 }) {
-  // 1. Concept Motion: range(4) tiles lighting sequentially in bright cyan
+  // 1. Concept Motion: Variable Storage Box animation ("100" dropping into "score" box)
   if (id === 'concept') {
-    const active = tick % 4;
+    const phase = tick % 4; // 0: value ready above, 1: dropping in, 2-3: stored inside box
+    const isDropped = phase >= 1;
+    const isStored = phase >= 2;
     return (
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', fontWeight: 700, color: '#0891b2' }}>
-          range(4) → i = {active}
+      <div
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '16px',
+        }}
+      >
+        {/* Code expression */}
+        <div
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.8rem',
+            fontWeight: 800,
+            color: '#0f172a',
+            background: '#ffffff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '9px',
+            padding: '6px 10px',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          score = <span style={{ color: '#06b6d4' }}>100</span>
         </div>
-        <div style={{ display: 'flex', gap: '6px', width: '100%', justifyContent: 'center' }}>
-          {[0, 1, 2, 3].map((n) => {
-            const on = n === active;
-            return (
-              <span
-                key={n}
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '9px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.86rem',
-                  fontWeight: 800,
-                  background: on ? '#06b6d4' : '#ffffff',
-                  color: on ? '#ffffff' : '#64748b',
-                  border: on ? '1.5px solid #06b6d4' : '1px solid #e2e8f0',
-                  transform: on ? 'translateY(-3px)' : 'translateY(0)',
-                  transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-              >
-                {n}
-              </span>
-            );
-          })}
+
+        {/* Animated Open-Flap Variable Box */}
+        <div
+          style={{
+            position: 'relative',
+            width: '74px',
+            height: '80px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+          }}
+        >
+          {/* Dropping Value Pill */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '2px',
+              padding: '3px 9px',
+              borderRadius: '7px',
+              background: '#06b6d4',
+              color: '#ffffff',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.76rem',
+              fontWeight: 800,
+              transform: isDropped ? 'translateY(24px) scale(0.92)' : 'translateY(0px) scale(1)',
+              opacity: isStored ? 0 : 1,
+              transition: 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
+              zIndex: 1,
+            }}
+          >
+            100
+          </div>
+
+          {/* Open Box Flaps */}
+          <div style={{ display: 'flex', width: '68px', justifyContent: 'space-between', marginBottom: '-2px' }}>
+            <div
+              style={{
+                width: '28px',
+                height: '8px',
+                background: '#bae6fd',
+                border: '1.5px solid #06b6d4',
+                borderRadius: '3px',
+                transform: 'rotate(-16deg)',
+                transformOrigin: 'right bottom',
+              }}
+            />
+            <div
+              style={{
+                width: '28px',
+                height: '8px',
+                background: '#bae6fd',
+                border: '1.5px solid #06b6d4',
+                borderRadius: '3px',
+                transform: 'rotate(16deg)',
+                transformOrigin: 'left bottom',
+              }}
+            />
+          </div>
+
+          {/* Box Body with Variable Name & Stored Value */}
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 2,
+              width: '68px',
+              height: '44px',
+              borderRadius: '9px',
+              background: isStored ? '#ecfeff' : '#ffffff',
+              border: isStored ? '2px solid #06b6d4' : '1.5px solid #94a3b8',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '1px',
+              transition: 'background-color 0.22s ease, border-color 0.22s ease',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.62rem',
+                fontWeight: 700,
+                color: '#64748b',
+                lineHeight: 1,
+              }}
+            >
+              score
+            </span>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.82rem',
+                fontWeight: 900,
+                color: '#0891b2',
+                opacity: isStored ? 1 : 0.25,
+                transition: 'opacity 0.22s ease',
+                lineHeight: 1.2,
+              }}
+            >
+              {isStored ? '100' : '—'}
+            </span>
+          </div>
         </div>
       </div>
     );
@@ -239,9 +338,10 @@ function CardMicroAnimation({
             <span
               style={{
                 display: 'inline-block',
-                width: '44px',
+                width: '36px',
                 boxSizing: 'border-box',
-                padding: '1px 6px',
+                padding: '1px 5px',
+                textAlign: 'center',
                 borderRadius: '5px',
                 background: solved ? 'rgba(16, 185, 129, 0.22)' : 'rgba(6, 182, 212, 0.22)',
                 border: solved ? '1px solid #10b981' : '1px solid #06b6d4',
