@@ -616,11 +616,6 @@ function RankingPageContent() {
                   const isMe = Boolean(user && entry.id === user.id);
                   const repBadge = getRepresentativeBadge(entry, isKo);
                   const speedEntry = entry as SpeedLeaderEntry;
-                  const langLabel =
-                    activeTab === 'speed'
-                      ? speedEntry.display_language
-                      : formatSpeedLangLabel(entry.primary_language || 'python');
-                  const langPill = getLangPillStyle(langLabel);
 
                   return (
                     <div
@@ -645,20 +640,13 @@ function RankingPageContent() {
                           display: 'flex',
                           flexDirection: 'column',
                           justifyContent: 'space-between',
-                          gap: medal.rank === 1 ? '16px' : '12px',
+                          gap: medal.rank === 1 ? '14px' : '11px',
                           flex: 1,
                           minWidth: 0,
                         }}
                       >
                         {/* Rank Pill Row */}
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '8px',
-                          }}
-                        >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                           <span
                             style={{
                               display: 'inline-flex',
@@ -678,28 +666,25 @@ function RankingPageContent() {
                             <span>{isKo ? `${medal.rank}위` : `#${medal.rank}`}</span>
                           </span>
 
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              background: langPill.bg,
-                              border: `1px solid ${langPill.border}`,
-                              color: langPill.color,
-                              maxWidth: '130px',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {activeTab === 'speed' ? langLabel : repBadge.label}
-                          </span>
+                          {isMe && (
+                            <span
+                              style={{
+                                fontSize: '0.64rem',
+                                padding: '2px 7px',
+                                borderRadius: '9999px',
+                                background: '#06b6d4',
+                                color: '#ffffff',
+                                fontWeight: 800,
+                                flexShrink: 0,
+                              }}
+                            >
+                              YOU
+                            </span>
+                          )}
                         </div>
 
-                        {/* Player Identity Row */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+                        {/* Middle Row: Avatar Icon + Points & Remaining Stats */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                           <UserAvatar
                             avatarUrl={entry.avatar_url}
                             avatarPreset={entry.avatar_preset}
@@ -711,44 +696,35 @@ function RankingPageContent() {
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div
                               style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                minWidth: 0,
+                                fontFamily: 'var(--font-mono)',
+                                fontVariantNumeric: 'tabular-nums',
+                                fontSize: medal.scoreSize,
+                                fontWeight: 800,
+                                color: medal.scoreColor,
+                                letterSpacing: '-0.02em',
+                                lineHeight: 1.12,
                               }}
                             >
-                              <span
-                                style={{
-                                  fontSize: medal.nameSize,
-                                  fontWeight: 800,
-                                  color: '#0f172a',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {entry.display_name}
-                              </span>
-                              {isMe && (
-                                <span
-                                  style={{
-                                    fontSize: '0.64rem',
-                                    padding: '1px 6px',
-                                    borderRadius: '9999px',
-                                    background: '#06b6d4',
-                                    color: '#ffffff',
-                                    fontWeight: 800,
-                                    flexShrink: 0,
-                                  }}
-                                >
-                                  YOU
-                                </span>
+                              {activeTab === 'learning' ? (
+                                <>
+                                  {entry.activity_score.toLocaleString()}{' '}
+                                  <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#64748b' }}>
+                                    PT
+                                  </span>
+                                </>
+                              ) : (
+                                <>
+                                  {speedEntry.display_cpm}{' '}
+                                  <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#64748b' }}>
+                                    CPM
+                                  </span>
+                                </>
                               )}
                             </div>
 
                             <div
                               style={{
-                                marginTop: '3px',
+                                marginTop: '4px',
                                 fontSize: medal.subSize,
                                 fontWeight: 600,
                                 color: '#64748b',
@@ -768,33 +744,51 @@ function RankingPageContent() {
                           </div>
                         </div>
 
-                        {/* Score Value */}
+                        {/* Bottom Row: Display Name (ID) + Achievement Badge */}
                         <div
                           style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontVariantNumeric: 'tabular-nums',
-                            fontSize: medal.scoreSize,
-                            fontWeight: 800,
-                            color: medal.scoreColor,
-                            letterSpacing: '-0.02em',
-                            lineHeight: 1.1,
+                            borderTop: '1px solid #f1f5f9',
+                            paddingTop: '10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            flexWrap: 'wrap',
+                            minWidth: 0,
                           }}
                         >
-                          {activeTab === 'learning' ? (
-                            <>
-                              {entry.activity_score.toLocaleString()}{' '}
-                              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>
-                                PT
-                              </span>
-                            </>
-                          ) : (
-                            <>
-                              {speedEntry.display_cpm}{' '}
-                              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>
-                                CPM
-                              </span>
-                            </>
-                          )}
+                          <span
+                            style={{
+                              fontSize: medal.nameSize,
+                              fontWeight: 800,
+                              color: '#0f172a',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                              minWidth: 0,
+                            }}
+                          >
+                            {entry.display_name}
+                          </span>
+
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              background: `${repBadge.color}14`,
+                              border: `1px solid ${repBadge.color}38`,
+                              color: repBadge.color,
+                              maxWidth: '100%',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {repBadge.label}
+                          </span>
                         </div>
                       </div>
 
