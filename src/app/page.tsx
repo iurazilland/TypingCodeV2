@@ -468,7 +468,7 @@ export default function HomePage() {
             <Terminal
               size={34}
               strokeWidth={2.3}
-              color="#111111"
+              color="#0891b2"
               style={{ flexShrink: 0, marginTop: '0.16em' }}
             />
             <span>
@@ -478,7 +478,7 @@ export default function HomePage() {
                   display: 'inline-block',
                   width: '3px',
                   height: '0.96em',
-                  background: '#111111',
+                  background: '#0891b2',
                   marginLeft: '4px',
                   verticalAlign: 'text-bottom',
                   animation: 'blink 0.9s infinite',
@@ -599,7 +599,16 @@ export default function HomePage() {
             <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#111111' }}>
               {isEn ? 'Beginner Foundation Track' : '초급 입문 트랙 · 13개 언어 기초 문법'}
             </span>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#737373' }}>
+            <span
+              style={{
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                color: '#0891b2',
+                background: '#ecfeff',
+                padding: '4px 10px',
+                borderRadius: '9999px',
+              }}
+            >
               {isEn ? 'Free' : '기초 무료'}
             </span>
           </div>

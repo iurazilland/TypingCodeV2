@@ -194,12 +194,12 @@ function AnimatedStageContent({
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.98rem',
                   fontWeight: 800,
-                  background: isActive ? '#111111' : isPast ? '#f0fdfa' : '#f5f5f5',
+                  background: isActive ? '#0891b2' : isPast ? '#ecfeff' : '#f5f5f5',
                   color: isActive ? '#ffffff' : isPast ? '#0e7490' : '#737373',
                   border: isActive
-                    ? '1.5px solid #111111'
+                    ? '1.5px solid #0891b2'
                     : isPast
-                      ? '1px solid #99f6e4'
+                      ? '1px solid #a5f3fc'
                       : '1px solid rgba(0,0,0,0.06)',
                   transform: isActive ? 'translateY(-3px)' : 'translateY(0)',
                   transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',

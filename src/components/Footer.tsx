@@ -49,7 +49,7 @@ export default function Footer() {
                   width: '28px',
                   height: '28px',
                   borderRadius: '8px',
-                  background: '#111111',
+                  background: '#0891b2',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
