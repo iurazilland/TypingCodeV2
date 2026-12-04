@@ -258,7 +258,7 @@ export default function HomePage() {
               fontWeight: 800,
               color: '#111111',
               letterSpacing: '-0.03em',
-              margin: '0 0 12px 0',
+              margin: 0,
               wordBreak: 'keep-all',
             }}
           >
@@ -266,19 +266,6 @@ export default function HomePage() {
               ? 'Block coding is easy. Why is real coding so hard?'
               : '블록코딩은 쉬운데, 코딩은 왜 어려울까요?'}
           </h2>
-          <p
-            style={{
-              fontSize: '1rem',
-              color: '#525252',
-              lineHeight: 1.65,
-              margin: 0,
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'The sudden wall learners hit when moving from visual blocks to real text code.'
-              : '블록 맞추기에서 실제 텍스트 코드로 넘어가는 순간 마주치는 현실의 벽.'}
-          </p>
         </div>
 
         {/* Clean Mobbin 2-Column Editorial Frames */}
@@ -512,25 +499,12 @@ export default function HomePage() {
               fontWeight: 800,
               color: '#111111',
               letterSpacing: '-0.03em',
-              margin: '0 0 12px 0',
+              margin: 0,
               wordBreak: 'keep-all',
             }}
           >
             {isEn ? 'How you learn on TypingCode' : 'TypingCode는 이렇게 학습합니다'}
           </h2>
-          <p
-            style={{
-              fontSize: '1rem',
-              color: '#525252',
-              lineHeight: 1.65,
-              margin: 0,
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'Watch concepts move, connect blocks to Python, fill blanks, and execute code right in the browser.'
-              : '개념 이해부터 블록 전환, 빈칸·디버깅, 실시간 실행까지 한 흐름으로 이어집니다.'}
-          </p>
         </div>
 
         <HowItWorksShowcase isEn={isEn} />
@@ -561,7 +535,7 @@ export default function HomePage() {
               fontWeight: 800,
               color: '#111111',
               letterSpacing: '-0.03em',
-              margin: '0 0 12px 0',
+              margin: 0,
               wordBreak: 'keep-all',
             }}
           >
@@ -569,19 +543,6 @@ export default function HomePage() {
               ? 'Dual-Track Curriculum from Basics to Mastery'
               : '초급부터 실전 심화까지, 단계별 코딩 코스'}
           </h2>
-          <p
-            style={{
-              color: '#525252',
-              fontSize: '0.98rem',
-              lineHeight: 1.6,
-              margin: 0,
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'Hover any card to pause. Click to jump directly into interactive code typing practice.'
-              : '마우스를 올리면 흐름이 멈추고, 카드를 클릭하면 바로 실습 화면으로 이동합니다.'}
-          </p>
         </div>
 
         {/* Marquee Row 1: Beginner Line (Right to Left) */}
