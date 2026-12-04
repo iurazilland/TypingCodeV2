@@ -26,64 +26,64 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     titleKo: 'print() 출력',
     titleEn: 'print() Output',
     badge: 'print()',
-    // 2.0s title + 3.6s alone(?) + 3.6s wrap print(✓) + 4.0s text & number(★) = 13.2s
-    sceneDurations: [2000, 3600, 3600, 4000],
+    // 2.0s title + 4.8s alone(?) + 4.8s wrap print(✓) + 5.2s text & number(★) = 16.8s
+    sceneDurations: [2000, 4800, 4800, 5200],
   },
   sep_end: {
     id: 'sep_end',
     titleKo: 'sep / end 옵션',
     titleEn: 'sep & end Options',
     badge: 'sep / end',
-    // 2.0s title + 3.8s sep typing + 3.8s end typing + 3.8s summary = 13.4s
-    sceneDurations: [2000, 3800, 3800, 3800],
+    // 2.0s title + 5.0s sep typing + 5.0s end typing + 5.0s summary = 17.0s
+    sceneDurations: [2000, 5000, 5000, 5000],
   },
   variable: {
     id: 'variable',
     titleKo: '변수 할당과 사용',
     titleEn: 'Variables & Assignment',
     badge: 'x = 10',
-    // 2.0s title + 3.8s store into box + 3.8s use in print() + 3.8s summary = 13.4s
-    sceneDurations: [2000, 3800, 3800, 3800],
+    // 2.0s title + 5.0s store into box + 5.0s use in print() + 5.0s summary = 17.0s
+    sceneDurations: [2000, 5000, 5000, 5000],
   },
   input: {
     id: 'input',
     titleKo: 'input() 사용자 입력',
     titleEn: 'User Input with input()',
     badge: 'input()',
-    // 2.0s title + 3.6s terminal typing + 3.6s typing & output + 3.6s str summary = 12.8s
-    sceneDurations: [2000, 3600, 3600, 3600],
+    // 2.0s title + 4.8s terminal typing + 4.8s typing & output + 4.8s str summary = 16.4s
+    sceneDurations: [2000, 4800, 4800, 4800],
   },
   data_type: {
     id: 'data_type',
     titleKo: '자료형과 형변환',
     titleEn: 'Data Types & Casting',
     badge: 'int / str / float',
-    // 2.0s title + 3.8s number -> binary + 5.2s str/float -> type -> binary + 3.8s giant int/str/float = 14.8s
-    sceneDurations: [2000, 3800, 5200, 3800],
+    // 2.0s title + 5.0s number -> binary + 6.4s str/float -> type -> binary + 5.0s giant int/str/float = 18.4s
+    sceneDurations: [2000, 5000, 6400, 5000],
   },
   boolean: {
     id: 'boolean',
     titleKo: '불리언 (True / False)',
     titleEn: 'Booleans (True / False)',
     badge: 'True / False',
-    // 2.0s title + 3.8s True/False cards + 4.4s == comparison -> True/False + 4.0s store in variables = 14.2s
-    sceneDurations: [2000, 3800, 4400, 4000],
+    // 2.0s title + 5.0s True/False cards + 5.6s == comparison -> True/False + 5.2s store in variables = 17.8s
+    sceneDurations: [2000, 5000, 5600, 5200],
   },
   if_stmt: {
     id: 'if_stmt',
     titleKo: 'if 조건문과 들여쓰기',
     titleEn: 'if Statements & Indentation',
     badge: 'if :',
-    // 2.0s title + 4.0s True runs + 4.0s False skips + 4.4s colon & 4-space indent = 14.4s
-    sceneDurations: [2000, 4000, 4000, 4400],
+    // 2.0s title + 5.2s True runs + 5.2s False skips + 5.6s colon & 4-space indent = 18.0s
+    sceneDurations: [2000, 5200, 5200, 5600],
   },
   for_loop: {
     id: 'for_loop',
     titleKo: 'for 반복문과 range()',
     titleEn: 'for Loops & range()',
     badge: 'for / range()',
-    // 2.0s title + 5.4s 5-line manual typing + 4.4s 2-line for loop + 5.2s range(5) -> i arrow = 17.0s
-    sceneDurations: [2000, 5400, 4400, 5200],
+    // 2.0s title + 6.6s 5-line manual typing + 5.6s 2-line for loop + 6.4s range(5) -> i arrow = 20.6s
+    sceneDurations: [2000, 6600, 5600, 6400],
   },
 };
 

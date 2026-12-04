@@ -73,7 +73,7 @@ export function ConceptMotionModal({
   }, [isOpen, concept]);
 
   const durations = useMemo(
-    () => concept?.sceneDurations ?? ([2000, 3600, 3600, 4000] as [number, number, number, number]),
+    () => concept?.sceneDurations ?? ([2000, 4800, 4800, 5200] as [number, number, number, number]),
     [concept]
   );
   const totalMs = durations[0] + durations[1] + durations[2] + durations[3];

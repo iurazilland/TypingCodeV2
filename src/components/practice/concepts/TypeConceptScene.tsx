@@ -569,8 +569,8 @@ export function TypeConceptScene({
           }}
         >
           {isEn
-            ? 'Text & floats set a type to be saved in binary!'
-            : '문자와 실수는 2진수로 저장하기 위해 type을 정해요!'}
+            ? 'Text & floats also set a type to be saved in binary!'
+            : '문자와 실수도 2진수로 저장하기 위해 type을 정해요!'}
         </div>
       </div>
     );
