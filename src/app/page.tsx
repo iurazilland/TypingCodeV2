@@ -854,7 +854,15 @@ export default function HomePage() {
                 wordBreak: 'keep-all',
               }}
             >
-              {isEn ? 'How You Learn' : 'TypingCode는 이렇게 학습합니다'}
+              {isEn ? (
+                <>
+                  How You Learn on Typing<span style={{ color: '#06b6d4' }}>Code</span>
+                </>
+              ) : (
+                <>
+                  Typing<span style={{ color: '#06b6d4' }}>Code</span>는 이렇게 학습합니다
+                </>
+              )}
             </h2>
           </div>
 

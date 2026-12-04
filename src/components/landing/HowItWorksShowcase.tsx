@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Check, Flame, Play } from 'lucide-react';
+import { Check, Terminal } from 'lucide-react';
 
 interface HowItWorksShowcaseProps {
   isEn: boolean;
@@ -31,10 +31,10 @@ const CARDS = [
   },
   {
     id: 'run',
-    titleKo: '즉시 실행 · 출석',
-    titleEn: 'Instant Run & Streak',
-    descKo: '브라우저에서 바로 실행·채점하고 매일 연속 출석을 이어갑니다.',
-    descEn: 'Run code live in the browser and grow your daily streak.',
+    titleKo: '즉시 실행 · 채점',
+    titleEn: 'Instant Run & Grade',
+    descKo: '설치 없이 브라우저 터미널에서 바로 실행하고 정답을 확인합니다.',
+    descEn: 'Run code live in the browser terminal and verify results instantly.',
   },
 ] as const;
 
@@ -170,15 +170,16 @@ function CardMicroAnimation({
             gap: '6px',
             padding: '6px 12px',
             borderRadius: '9px',
-            background: '#f59e0b',
+            background: '#2563eb',
             color: '#ffffff',
-            fontSize: '0.74rem',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.76rem',
             fontWeight: 800,
             transform: phase === 0 ? 'scale(1.04)' : 'scale(1)',
             transition: 'transform 0.25s ease',
           }}
         >
-          <span>{isEn ? 'print' : '출력'}</span>
+          <span>print</span>
           <span
             style={{
               background: '#ffffff',
@@ -259,46 +260,87 @@ function CardMicroAnimation({
     );
   }
 
-  // 4. Instant Run & Daily Streak
-  const pulsing = tick % 2 === 1;
+  // 4. Instant Terminal Run & Pass Animation
+  const step = tick % 6; // 0: cmd, 1..3: outputs 0, 1, 2, 4..5: passed
+  const outputs = [0, 1, 2].slice(0, Math.min(3, Math.max(0, step)));
+  const passed = step >= 4;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-      <span
+    <div
+      style={{
+        width: '100%',
+        padding: '10px 12px',
+        borderRadius: '11px',
+        background: '#141822',
+        color: '#f8fafc',
+        fontFamily: 'var(--font-mono)',
+        fontSize: '0.74rem',
+        textAlign: 'left',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+        border: passed ? '1px solid #10b981' : '1px solid #1e293b',
+        transition: 'border-color 0.2s ease',
+      }}
+    >
+      <div
         style={{
-          display: 'inline-flex',
+          display: 'flex',
           alignItems: 'center',
-          gap: '6px',
-          padding: '9px 16px',
-          borderRadius: '9999px',
-          background: pulsing ? '#059669' : '#10b981',
-          color: '#ffffff',
+          justifyContent: 'space-between',
+          color: '#64748b',
+          fontSize: '0.68rem',
+          fontWeight: 700,
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <Terminal size={11} />
+          <span>$ python main.py</span>
+        </span>
+        {passed && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#34d399', fontWeight: 800 }}>
+            <Check size={11} strokeWidth={3} />
+            <span>{isEn ? 'Pass' : '정답'}</span>
+          </span>
+        )}
+      </div>
+
+      <div
+        style={{
+          minHeight: '34px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          color: '#e2e8f0',
+          fontWeight: 700,
           fontSize: '0.82rem',
-          fontWeight: 800,
-          transform: pulsing ? 'scale(1.04)' : 'scale(1)',
-          transition: 'all 0.25s ease',
         }}
       >
-        <Play size={12} fill="#ffffff" />
-        <span>{isEn ? 'Run' : '실행'}</span>
-      </span>
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '4px',
-          padding: '8px 12px',
-          borderRadius: '9999px',
-          background: '#fffbeb',
-          border: '1px solid #fde68a',
-          color: '#d97706',
-          fontSize: '0.8rem',
-          fontWeight: 800,
-          fontFamily: 'var(--font-mono)',
-        }}
-      >
-        <Flame size={14} fill="#f59e0b" color="#ea580c" />
-        <span>7{isEn ? 'd' : '일'}</span>
-      </span>
+        {outputs.length > 0 ? (
+          outputs.map((val) => (
+            <span
+              key={val}
+              style={{
+                padding: '2px 7px',
+                borderRadius: '5px',
+                background: 'rgba(6, 182, 212, 0.16)',
+                color: '#22d3ee',
+              }}
+            >
+              {val}
+            </span>
+          ))
+        ) : (
+          <span
+            style={{
+              display: 'inline-block',
+              width: '7px',
+              height: '13px',
+              background: '#06b6d4',
+              animation: 'ideCursorBlink 0.9s infinite',
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
