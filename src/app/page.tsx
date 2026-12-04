@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Terminal } from 'lucide-react';
+import { ArrowRight, Check, Play } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { CURRICULUM_TRACKS } from '@/lib/curriculum';
 import LanguageIcon from '@/components/LanguageIcon';
@@ -12,7 +12,6 @@ interface MarqueeCardItem {
   trackId: string;
   trackName: string;
   mainTitle: string;
-  subTitle: string;
   difficulty: '입문' | '중급' | '심화';
   difficultyLabel: string;
   totalLevels: number;
@@ -21,17 +20,24 @@ interface MarqueeCardItem {
 
 const parseCardTitle = (raw: string) => {
   const match = raw.match(/^(.*?)\s*\((.*?)\)$/);
-  if (match) {
-    return { main: match[1].trim(), sub: match[2].trim() };
-  }
-  return { main: raw.trim(), sub: '' };
+  if (match) return match[1].trim();
+  return raw.trim();
 };
+
+const HERO_SAMPLE = 'print("Hello!")';
 
 export default function HomePage() {
   const { language } = useLanguage();
   const isEn = language === 'en';
 
-  // Pure white Mobbin-style editorial canvas on landing page
+  // Hero 1-line interactive Python bar
+  const [heroCode, setHeroCode] = useState(HERO_SAMPLE);
+  const [heroOutput, setHeroOutput] = useState<string | null>(null);
+  const [heroError, setHeroError] = useState(false);
+
+  // Synced highlight tick for Section 2 Block -> Python Bridge
+  const [bridgeTick, setBridgeTick] = useState(0);
+
   useEffect(() => {
     document.body.style.backgroundColor = '#ffffff';
     return () => {
@@ -39,18 +45,39 @@ export default function HomePage() {
     };
   }, []);
 
-  // Beginner line modules (Line 1: Right to Left)
-  const BEGINNER_MODULES: MarqueeCardItem[] = React.useMemo(() => {
+  useEffect(() => {
+    const id = setInterval(() => {
+      setBridgeTick((prev) => (prev + 1) % 3);
+    }, 1400);
+    return () => clearInterval(id);
+  }, []);
+
+  const runHeroSample = () => {
+    const src = heroCode.trim();
+    const match = src.match(/^print\(\s*(["'])(.*)\1\s*\)$/);
+    if (match) {
+      setHeroOutput(match[2]);
+      setHeroError(false);
+    } else {
+      setHeroOutput(
+        isEn
+          ? 'Try print("Hello!") format'
+          : 'print("Hello!") 형식으로 입력해 보세요'
+      );
+      setHeroError(true);
+    }
+  };
+
+  // Row 1: Beginner modules (Right to Left)
+  const BEGINNER_MODULES: MarqueeCardItem[] = useMemo(() => {
     const list: MarqueeCardItem[] = [];
     CURRICULUM_TRACKS.forEach((track) => {
       track.modules.forEach((mod) => {
         if (mod.difficulty === '입문') {
-          const parsed = parseCardTitle(isEn ? mod.title_en : mod.title_ko);
           list.push({
             trackId: track.id,
             trackName: track.name.split(' (')[0],
-            mainTitle: parsed.main,
-            subTitle: parsed.sub,
+            mainTitle: parseCardTitle(isEn ? mod.title_en : mod.title_ko),
             difficulty: mod.difficulty,
             difficultyLabel: isEn ? 'Beginner' : '초급',
             totalLevels: mod.totalLevels,
@@ -64,24 +91,22 @@ export default function HomePage() {
     return list;
   }, [isEn]);
 
-  // Intermediate & Advanced line modules (Line 2: Left to Right)
-  const ADVANCED_MODULES: MarqueeCardItem[] = React.useMemo(() => {
+  // Row 2: Intermediate & Advanced modules (Left to Right)
+  const ADVANCED_MODULES: MarqueeCardItem[] = useMemo(() => {
     const list: MarqueeCardItem[] = [];
     CURRICULUM_TRACKS.forEach((track) => {
       track.modules.forEach((mod) => {
         if (mod.difficulty === '중급' || mod.difficulty === '심화') {
-          const parsed = parseCardTitle(isEn ? mod.title_en : mod.title_ko);
           list.push({
             trackId: track.id,
             trackName: track.name.split(' (')[0],
-            mainTitle: parsed.main,
-            subTitle: parsed.sub,
+            mainTitle: parseCardTitle(isEn ? mod.title_en : mod.title_ko),
             difficulty: mod.difficulty,
             difficultyLabel:
               mod.difficulty === '심화'
                 ? isEn
                   ? 'Adv'
-                  : '상급'
+                  : '심화'
                 : isEn
                   ? 'Int'
                   : '중급',
@@ -96,37 +121,15 @@ export default function HomePage() {
     return list;
   }, [isEn]);
 
-  // Typewriter live typing effect
-  const TYPEWRITER_TARGET = isEn
-    ? 'Just type along, and code becomes second nature.'
-    : '따라치다 보면 손이 먼저 코드를 기억합니다.';
-  const [typewriterText, setTypewriterText] = useState('');
-  const [typewriterIdx, setTypewriterIdx] = useState(0);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (typewriterIdx < TYPEWRITER_TARGET.length) {
-      timer = setTimeout(() => {
-        setTypewriterText(TYPEWRITER_TARGET.slice(0, typewriterIdx + 1));
-        setTypewriterIdx((prev) => prev + 1);
-      }, 75);
-    } else {
-      timer = setTimeout(() => {
-        setTypewriterIdx(0);
-        setTypewriterText('');
-      }, 3500);
-    }
-    return () => clearTimeout(timer);
-  }, [typewriterIdx, TYPEWRITER_TARGET]);
-
   const LINE_1_CHARS = 'JUST TYPE IT,'.split('');
-  const LINE_2_CHARS = 'THEN CODE IT.'.split('');
+  const LINE_2_PREFIX = 'THEN '.split('');
+  const LINE_2_ACCENT = 'CODE IT.'.split('');
 
   return (
     <div
       style={{
         background: '#ffffff',
-        color: '#111111',
+        color: '#0f172a',
         minHeight: '100vh',
         marginTop: '-70px',
         paddingTop: '70px',
@@ -134,41 +137,36 @@ export default function HomePage() {
       }}
     >
       {/* ===================================================================
-          1. HERO SECTION: ORIGINAL KINETIC WAVE SLOGAN ON PURE MOBBIN WHITE
+          1. HERO: PURE WHITE CENTERED SLOGAN + LIVE 1-LINE BAR & MASCOT
           =================================================================== */}
       <section
         style={{
+          background: '#ffffff',
           textAlign: 'center',
           maxWidth: '980px',
           margin: '0 auto',
-          padding: '108px 24px 96px',
-          minHeight: 'calc(76vh - 70px)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
+          padding: '88px 24px 80px',
         }}
       >
-        {/* Original 13x2 Monospace Geometric Kinetic Wave Slogan */}
+        {/* Kinetic 2-Line Slogan */}
         <h1
           style={{
             fontFamily: "var(--font-mono), 'JetBrains Mono', monospace",
-            fontSize: 'clamp(2.3rem, 5.8vw, 4.5rem)',
+            fontSize: 'clamp(2.2rem, 5.4vw, 4.15rem)',
             fontWeight: 800,
-            lineHeight: 1.15,
-            letterSpacing: '0.06em',
-            textAlign: 'center',
-            margin: '0 0 28px 0',
+            lineHeight: 1.14,
+            letterSpacing: '0.04em',
+            margin: '0 0 18px 0',
             userSelect: 'none',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
           }}
         >
-          <div style={{ color: '#111111', whiteSpace: 'nowrap' }}>
+          <div style={{ color: '#0f172a', whiteSpace: 'nowrap' }}>
             {LINE_1_CHARS.map((char, idx) => (
               <span
-                key={idx}
+                key={`l1-${idx}`}
                 style={{
                   display: 'inline-block',
                   animation:
@@ -181,15 +179,30 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div style={{ color: '#06b6d4', whiteSpace: 'nowrap' }}>
-            {LINE_2_CHARS.map((char, idx) => (
+          <div style={{ whiteSpace: 'nowrap' }}>
+            {LINE_2_PREFIX.map((char, idx) => (
               <span
-                key={idx}
+                key={`l2a-${idx}`}
                 style={{
                   display: 'inline-block',
+                  color: '#0f172a',
+                  animation:
+                    'kineticWaveCharLine1 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite',
+                  animationDelay: `${idx * 0.03}s`,
+                }}
+              >
+                {char === ' ' ? '\u00A0' : char}
+              </span>
+            ))}
+            {LINE_2_ACCENT.map((char, idx) => (
+              <span
+                key={`l2b-${idx}`}
+                style={{
+                  display: 'inline-block',
+                  color: '#06b6d4',
                   animation:
                     'kineticWaveCharLine2 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite',
-                  animationDelay: `${idx * 0.03}s`,
+                  animationDelay: `${(LINE_2_PREFIX.length + idx) * 0.03}s`,
                 }}
               >
                 {char === ' ' ? '\u00A0' : char}
@@ -200,20 +213,20 @@ export default function HomePage() {
 
         <p
           style={{
-            fontSize: 'clamp(1rem, 1.8vw, 1.14rem)',
-            color: '#525252',
-            lineHeight: 1.65,
-            maxWidth: '540px',
-            margin: '0 0 34px 0',
+            fontSize: 'clamp(0.98rem, 1.7vw, 1.1rem)',
+            color: '#475569',
+            lineHeight: 1.6,
+            margin: '0 auto 28px',
+            maxWidth: '520px',
             wordBreak: 'keep-all',
           }}
         >
           {isEn
-            ? 'Bridge block coding and real text programming—watch visual concepts, type step by step, and run live in your browser.'
-            : '블록코딩에서 실전 텍스트 코딩까지, 개념 모션과 단계별 타이핑으로 브라우저에서 바로 익히세요.'}
+            ? 'Learn real code one keystroke at a time.'
+            : '한 글자씩 따라 치며 진짜 코드를 손으로 익혀보세요.'}
         </p>
 
-        {/* Mobbin Minimal Pill Actions */}
+        {/* Primary Bright Cyan + Secondary White Pill Buttons */}
         <div
           style={{
             display: 'flex',
@@ -221,289 +234,371 @@ export default function HomePage() {
             justifyContent: 'center',
             gap: '12px',
             flexWrap: 'wrap',
+            marginBottom: '40px',
           }}
         >
           <Link href="/practice/python/1" className="mobbin-pill-primary">
-            <span>{isEn ? 'Start Python Free' : '무료로 시작하기'}</span>
+            <span>{isEn ? 'Start Python Free' : '파이썬 무료로 시작하기'}</span>
             <ArrowRight size={16} strokeWidth={2.4} />
           </Link>
           <Link href="/languages" className="mobbin-pill-secondary">
-            <span>{isEn ? 'Browse Languages' : '커리큘럼 둘러보기'}</span>
+            <span>{isEn ? 'Explore Curriculums' : '전체 커리큘럼 보기'}</span>
           </Link>
+        </div>
+
+        {/* Comp C Signature: Interactive 1-Line Code Bar + Cute 3D Computer Mascot */}
+        <div className="compc-hero-try-wrap">
+          <div
+            style={{
+              flex: 1,
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              background: '#ffffff',
+              border: '1.5px solid #e2e8f0',
+              borderRadius: '16px',
+              padding: '8px 8px 8px 18px',
+              boxShadow: '0 8px 24px -10px rgba(15, 23, 42, 0.08)',
+            }}
+          >
+            <input
+              type="text"
+              value={heroCode}
+              onChange={(e) => {
+                setHeroCode(e.target.value);
+                setHeroOutput(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  runHeroSample();
+                }
+              }}
+              aria-label={isEn ? 'Try typing Python code' : '파이썬 코드 직접 입력'}
+              spellCheck={false}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                border: 'none',
+                outline: 'none',
+                background: 'transparent',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.96rem',
+                fontWeight: 600,
+                color: '#0f172a',
+              }}
+            />
+            <button
+              type="button"
+              onClick={runHeroSample}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '9px 18px',
+                borderRadius: '11px',
+                background: '#10b981',
+                color: '#ffffff',
+                fontSize: '0.86rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                flexShrink: 0,
+                transition: 'background-color 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#059669';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#10b981';
+              }}
+            >
+              <Play size={12} fill="#ffffff" />
+              <span>{isEn ? 'Run' : '실행'}</span>
+            </button>
+          </div>
+
+          <img
+            src="/mascot/pc-happy.jpg"
+            alt="TypingCode Mascot"
+            style={{
+              width: '62px',
+              height: '62px',
+              borderRadius: '18px',
+              objectFit: 'cover',
+              border: '2px solid #cffafe',
+              boxShadow: '0 6px 16px -6px rgba(6, 182, 212, 0.28)',
+              flexShrink: 0,
+            }}
+          />
+        </div>
+
+        {/* Subtle Non-Shifting Output Line */}
+        <div
+          style={{
+            minHeight: '26px',
+            marginTop: '12px',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.84rem',
+            fontWeight: 700,
+            color: heroError ? '#dc2626' : '#059669',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+          }}
+        >
+          {heroOutput !== null && (
+            <>
+              {!heroError && <Check size={14} strokeWidth={3} />}
+              <span>{heroError ? heroOutput : `→ ${heroOutput}`}</span>
+            </>
+          )}
         </div>
       </section>
 
       {/* ===================================================================
-          2. THE PROBLEM: BLOCK CODING VS REAL CODING (MOBBIN EDITORIAL)
+          2. WHY TYPINGCODE: PALE ICE-CYAN BAND + UNIFIED BLOCK -> PYTHON CARD
           =================================================================== */}
       <section
         id="why-typingcode"
         style={{
-          maxWidth: '1120px',
-          margin: '0 auto',
-          padding: '88px 24px 96px',
-          borderTop: '1px solid rgba(0, 0, 0, 0.07)',
+          background: '#f0fbfe',
+          borderTop: '1px solid #dcf4fa',
+          borderBottom: '1px solid #dcf4fa',
+          padding: '76px 24px',
         }}
       >
-        <div
-          style={{
-            textAlign: 'center',
-            maxWidth: '680px',
-            margin: '0 auto 52px',
-          }}
-        >
+        <div style={{ maxWidth: '880px', margin: '0 auto', textAlign: 'center' }}>
           <h2
             style={{
-              fontSize: 'clamp(1.75rem, 3.4vw, 2.35rem)',
+              fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
               fontWeight: 800,
-              color: '#111111',
+              color: '#0f172a',
               letterSpacing: '-0.03em',
-              margin: 0,
+              margin: '0 0 36px 0',
               wordBreak: 'keep-all',
             }}
           >
-            {isEn
-              ? 'Block coding is easy. Why is real coding so hard?'
-              : '블록코딩은 쉬운데, 코딩은 왜 어려울까요?'}
+            {isEn ? 'From Blocks to Real Code' : '블록코딩에서 실전 코딩으로'}
           </h2>
-        </div>
 
-        {/* Clean Mobbin 2-Column Editorial Frames */}
-        <div className="mobbin-compare-grid" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          {/* Frame 1: Block Coding */}
+          {/* Single Unified Crisp White Bridge Card */}
           <div
             style={{
-              background: '#f7f7f8',
-              border: '1px solid rgba(0, 0, 0, 0.08)',
-              borderRadius: '20px',
-              overflow: 'hidden',
+              background: '#ffffff',
+              border: '1.5px solid #dbeafe',
+              borderRadius: '22px',
+              padding: '34px 36px',
+              boxShadow: '0 10px 28px -14px rgba(6, 182, 212, 0.16)',
+              marginBottom: '26px',
             }}
           >
-            <div style={{ width: '100%', height: '250px', overflow: 'hidden', background: '#f5f5f5' }}>
-              <img
-                src="/images/block_coding_fun.jpg"
-                alt={isEn ? 'Block coding is easy and fun' : '블록코딩은 쉽고 재밌습니다'}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            </div>
-            <div style={{ padding: '24px 26px 26px', background: '#ffffff' }}>
-              <h3
+            <div className="compc-bridge-inner">
+              {/* Left: Clean Visual Scratch-Like Block Stack */}
+              <div
                 style={{
-                  fontSize: '1.16rem',
-                  fontWeight: 800,
-                  color: '#111111',
-                  margin: '0 0 8px 0',
-                  letterSpacing: '-0.02em',
-                  wordBreak: 'keep-all',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  gap: '6px',
+                  margin: '0 auto',
+                  textAlign: 'left',
                 }}
               >
-                {isEn ? 'Block coding is easy and fun.' : '블록코딩은 쉽고 재밌습니다.'}
-              </h3>
-              <p
+                <div
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '14px 14px 6px 6px',
+                    background: '#f59e0b',
+                    color: '#ffffff',
+                    fontSize: '0.8rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  {isEn ? 'when start' : '시작할 때'}
+                </div>
+
+                <div
+                  style={{
+                    padding: '10px 14px 12px',
+                    borderRadius: '10px',
+                    background: '#fbbf24',
+                    color: '#ffffff',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    minWidth: '210px',
+                    outline: bridgeTick === 1 ? '2.5px solid #06b6d4' : '2.5px solid transparent',
+                    outlineOffset: '2px',
+                    transition: 'outline-color 0.25s ease',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800 }}>
+                    <span>{isEn ? 'repeat' : '반복하기'}</span>
+                    <span
+                      style={{
+                        background: '#ffffff',
+                        color: '#0f172a',
+                        padding: '1px 9px',
+                        borderRadius: '9999px',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.78rem',
+                      }}
+                    >
+                      3
+                    </span>
+                    {!isEn && <span>번</span>}
+                  </div>
+
+                  <div
+                    style={{
+                      marginLeft: '14px',
+                      padding: '8px 12px',
+                      borderRadius: '9px',
+                      background: '#6366f1',
+                      color: '#ffffff',
+                      fontSize: '0.8rem',
+                      fontWeight: 800,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      outline: bridgeTick === 2 ? '2.5px solid #22d3ee' : '2.5px solid transparent',
+                      outlineOffset: '2px',
+                      transition: 'outline-color 0.25s ease',
+                    }}
+                  >
+                    <span>{isEn ? 'print' : '출력'}</span>
+                    <span
+                      style={{
+                        background: '#ffffff',
+                        color: '#0f172a',
+                        padding: '1px 8px',
+                        borderRadius: '6px',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.76rem',
+                      }}
+                    >
+                      &quot;Hello!&quot;
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Center: Bright Cyan Connecting Arrow */}
+              <div
+                className="compc-bridge-arrow"
                 style={{
-                  fontSize: '0.92rem',
-                  color: '#525252',
-                  lineHeight: 1.65,
-                  margin: 0,
-                  wordBreak: 'keep-all',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#06b6d4',
                 }}
               >
-                {isEn
-                  ? 'Snap blocks together to learn logic intuitively and see immediate results without worrying about syntax typos.'
-                  : '마우스로 블록을 조립하며 논리와 흐름을 직관적으로 배웁니다. 문법 오타 걱정 없이 결과를 바로 확인할 수 있습니다.'}
-              </p>
+                <ArrowRight size={28} strokeWidth={2.6} />
+              </div>
+
+              {/* Right: Clean Dark Python Snippet (Synced Highlight, Zero Traffic-Light Clutter) */}
+              <div
+                style={{
+                  background: '#141822',
+                  borderRadius: '14px',
+                  padding: '20px 22px',
+                  textAlign: 'left',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.94rem',
+                  lineHeight: 1.85,
+                  color: '#f8fafc',
+                  width: '100%',
+                  maxWidth: '300px',
+                  margin: '0 auto',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '0.7rem',
+                    color: '#94a3b8',
+                    marginBottom: '8px',
+                    fontWeight: 700,
+                  }}
+                >
+                  Python
+                </div>
+                <div
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    background: bridgeTick === 1 ? 'rgba(6, 182, 212, 0.22)' : 'transparent',
+                    transition: 'background-color 0.25s ease',
+                  }}
+                >
+                  <span style={{ color: '#c084fc' }}>for</span> i <span style={{ color: '#c084fc' }}>in</span>{' '}
+                  <span style={{ color: '#38bdf8' }}>range</span>(3):
+                </div>
+                <div
+                  style={{
+                    padding: '3px 8px 3px 22px',
+                    borderRadius: '6px',
+                    background: bridgeTick === 2 ? 'rgba(99, 102, 241, 0.28)' : 'transparent',
+                    transition: 'background-color 0.25s ease',
+                  }}
+                >
+                  <span style={{ color: '#38bdf8' }}>print</span>(
+                  <span style={{ color: '#86efac' }}>&quot;Hello!&quot;</span>)
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Frame 2: Real Coding */}
-          <div
-            style={{
-              background: '#f7f7f8',
-              border: '1px solid rgba(0, 0, 0, 0.08)',
-              borderRadius: '20px',
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{ width: '100%', height: '250px', overflow: 'hidden', background: '#111318' }}>
-              <img
-                src="/images/real_coding_hard.jpg"
-                alt={isEn ? 'Real coding is complex and difficult' : '실전 코딩은 복잡하고 어렵습니다'}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            </div>
-            <div style={{ padding: '24px 26px 26px', background: '#ffffff' }}>
-              <h3
-                style={{
-                  fontSize: '1.16rem',
-                  fontWeight: 800,
-                  color: '#111111',
-                  margin: '0 0 8px 0',
-                  letterSpacing: '-0.02em',
-                  wordBreak: 'keep-all',
-                }}
-              >
-                {isEn ? 'Real coding is complex and difficult.' : '실전 코딩은 복잡하고 어렵습니다.'}
-              </h3>
-              <p
-                style={{
-                  fontSize: '0.92rem',
-                  color: '#525252',
-                  lineHeight: 1.65,
-                  margin: 0,
-                  wordBreak: 'keep-all',
-                }}
-              >
-                {isEn
-                  ? 'Stepping into a real text editor brings unfamiliar keywords and strict syntax—a single misplaced bracket stops execution.'
-                  : '실제 텍스트 에디터로 넘어오는 순간 낯선 영문 키워드와 엄격한 문법에 부딪혀, 사소한 오타 하나에도 실행이 멈춥니다.'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================
-          2.5. EDITORIAL TYPOGRAPHY STATEMENT (STANDALONE MOBBIN STYLE)
-          =================================================================== */}
-      <section
-        style={{
-          padding: '88px 24px 96px',
-          borderTop: '1px solid rgba(0, 0, 0, 0.07)',
-          background: '#ffffff',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '660px',
-            margin: '0 auto',
-            textAlign: 'left',
-          }}
-        >
-          {/* Beat 1: Calm Semibold Black Statement */}
           <p
             style={{
-              fontSize: 'clamp(1.35rem, 2.3vw, 1.85rem)',
-              fontWeight: 600,
-              color: '#111111',
-              letterSpacing: '-0.025em',
-              lineHeight: 1.44,
-              margin: '0 0 26px 0',
+              fontSize: '0.98rem',
+              color: '#475569',
+              lineHeight: 1.65,
+              maxWidth: '580px',
+              margin: '0 auto',
               wordBreak: 'keep-all',
             }}
           >
             {isEn ? (
               <>
-                No thick textbooks.
+                No thick textbooks or heavy lectures.
                 <br />
-                No intimidating lectures.
+                See how every block maps directly to real Python syntax and build muscle memory by typing.
               </>
             ) : (
               <>
-                두꺼운 코딩책도,
+                두꺼운 코딩책도, 어려운 강의도 필요 없습니다.
                 <br />
-                어려운 강의도 필요 없습니다.
+                익숙한 블록이 실제 코드로 바뀌는 흐름을 따라 치며 손으로 기억합니다.
               </>
             )}
           </p>
-
-          {/* Beat 2: Same Refined Scale in Soft Mid-Gray */}
-          <p
-            style={{
-              fontSize: 'clamp(1.35rem, 2.3vw, 1.85rem)',
-              fontWeight: 500,
-              color: '#86868b',
-              letterSpacing: '-0.025em',
-              lineHeight: 1.48,
-              margin: '0 0 42px 0',
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn ? (
-              <>
-                Every beginner hits that wall.
-                <br />
-                Watching tutorials alone never bridges
-                <br />
-                the gap from blocks to real code.
-              </>
-            ) : (
-              <>
-                블록코딩과 실전 코딩 사이의 간극,
-                <br />
-                눈으로만 봐서는 좁혀지지 않습니다.
-                <br />
-                타이핑만으로 자연스럽게 채워보세요.
-              </>
-            )}
-          </p>
-
-          {/* Beat 3: Refined Icon + Single-Line Live Typewriter with Flush Caret */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '11px',
-              fontSize: 'clamp(1.3rem, 2.2vw, 1.75rem)',
-              fontWeight: 600,
-              color: '#111111',
-              letterSpacing: '-0.025em',
-              lineHeight: 1.4,
-              minHeight: '1.6em',
-              wordBreak: 'keep-all',
-            }}
-          >
-            <Terminal
-              size={22}
-              strokeWidth={2.2}
-              color="#06b6d4"
-              style={{ flexShrink: 0 }}
-            />
-            <span>
-              {typewriterText || '\u00A0'}
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '2px',
-                  height: '0.92em',
-                  background: '#06b6d4',
-                  marginLeft: '2px',
-                  verticalAlign: 'text-bottom',
-                  animation: 'blink 0.9s infinite',
-                }}
-              />
-            </span>
-          </div>
         </div>
       </section>
 
       {/* ===================================================================
-          3. HOW YOU LEARN: LIVE ANIMATED LEARNING MODES (MOBBIN SHOWCASE)
+          3. HOW YOU LEARN: PURE WHITE BAND + 4 ANIMATED CARDS ROW
           =================================================================== */}
       <section
         id="how-you-learn"
         style={{
-          padding: '88px 24px 96px',
-          borderTop: '1px solid rgba(0, 0, 0, 0.07)',
+          background: '#ffffff',
+          padding: '84px 24px',
         }}
       >
-        <div
-          style={{
-            textAlign: 'center',
-            maxWidth: '660px',
-            margin: '0 auto 44px',
-          }}
-        >
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h2
             style={{
-              fontSize: 'clamp(1.75rem, 3.4vw, 2.35rem)',
+              fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
               fontWeight: 800,
-              color: '#111111',
+              color: '#0f172a',
               letterSpacing: '-0.03em',
               margin: 0,
               wordBreak: 'keep-all',
             }}
           >
-            {isEn ? 'How you learn on TypingCode' : 'TypingCode는 이렇게 학습합니다'}
+            {isEn ? 'How You Learn' : 'TypingCode는 이렇게 학습합니다'}
           </h2>
         </div>
 
@@ -511,255 +606,100 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          4. DUAL-TRACK LANGUAGE MARQUEE (ORIGINAL LEFT/RIGHT FLOW PRESERVED)
+          4. LANGUAGES: SOFT COOL-NEUTRAL BAND + DUAL-ROW FLOWING PILL MARQUEE
           =================================================================== */}
       <section
         id="curriculum"
         style={{
-          padding: '88px 0 96px',
-          borderTop: '1px solid rgba(0, 0, 0, 0.07)',
+          background: '#f7f9fc',
+          borderTop: '1px solid #e2e8f0',
+          borderBottom: '1px solid #e2e8f0',
+          padding: '80px 0',
           scrollMarginTop: '80px',
         }}
       >
-        <div
-          style={{
-            textAlign: 'center',
-            maxWidth: '720px',
-            margin: '0 auto 52px',
-            padding: '0 24px',
-          }}
-        >
+        <div style={{ textAlign: 'center', marginBottom: '40px', padding: '0 24px' }}>
           <h2
             style={{
-              fontSize: 'clamp(1.75rem, 3.4vw, 2.35rem)',
+              fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
               fontWeight: 800,
-              color: '#111111',
+              color: '#0f172a',
               letterSpacing: '-0.03em',
               margin: 0,
               wordBreak: 'keep-all',
             }}
           >
             {isEn
-              ? 'Dual-Track Curriculum from Basics to Mastery'
-              : '초급부터 실전 심화까지, 단계별 코딩 코스'}
+              ? `${CURRICULUM_TRACKS.length} Coding Languages`
+              : `${CURRICULUM_TRACKS.length}개 언어, 초급부터 심화까지`}
           </h2>
         </div>
 
-        {/* Marquee Row 1: Beginner Line (Right to Left) */}
-        <div style={{ marginBottom: '40px' }}>
-          <div
-            style={{
-              maxWidth: '1120px',
-              margin: '0 auto 14px',
-              padding: '0 24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#111111' }}>
-              {isEn ? 'Beginner Foundation Track' : '초급 입문 트랙 · 13개 언어 기초 문법'}
-            </span>
-            <span
-              style={{
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                color: '#06b6d4',
-                background: '#ecfeff',
-                padding: '4px 10px',
-                borderRadius: '9999px',
-              }}
-            >
-              {isEn ? 'Free' : '기초 무료'}
-            </span>
-          </div>
-
-          <div className="curriculum-marquee-row">
-            <div className="curriculum-marquee-track marquee-scroll-left">
-              {[...BEGINNER_MODULES, ...BEGINNER_MODULES].map((item, idx) => (
-                <Link
-                  key={`begin-${idx}`}
-                  href={item.practiceUrl}
-                  className="mobbin-marquee-card"
+        {/* Row 1: Beginner (Right to Left) */}
+        <div className="curriculum-marquee-row" style={{ marginBottom: '10px' }}>
+          <div className="curriculum-marquee-track marquee-scroll-left">
+            {[...BEGINNER_MODULES, ...BEGINNER_MODULES].map((item, idx) => (
+              <Link key={`b-${idx}`} href={item.practiceUrl} className="compc-lang-pill">
+                <LanguageIcon language={item.trackId} size={24} />
+                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>
+                  {item.trackName}
+                </span>
+                <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#64748b' }}>
+                  {item.mainTitle}
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    fontFamily: 'var(--font-mono)',
+                    color: '#0891b2',
+                    background: '#ecfeff',
+                    padding: '2px 8px',
+                    borderRadius: '9999px',
+                  }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
-                    <LanguageIcon language={item.trackId} size={36} />
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        color: '#737373',
-                        letterSpacing: '0.03em',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      {item.trackName}
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', width: '100%' }}>
-                    <div
-                      style={{
-                        fontSize: '0.86rem',
-                        fontWeight: 700,
-                        color: '#111111',
-                        lineHeight: 1.25,
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        maxWidth: '148px',
-                      }}
-                    >
-                      {item.mainTitle}
-                    </div>
-                    {item.subTitle && (
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          color: '#737373',
-                          lineHeight: 1.2,
-                          textAlign: 'center',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          maxWidth: '148px',
-                        }}
-                      >
-                        {item.subTitle}
-                      </div>
-                    )}
-                  </div>
-
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '3px 9px',
-                      borderRadius: '9999px',
-                      background: '#f5f5f5',
-                      color: '#404040',
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-mono), monospace',
-                    }}
-                  >
-                    <span>{item.difficultyLabel}</span>
-                    <span style={{ opacity: 0.45 }}>·</span>
-                    <span>{item.totalLevels}L</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+                  {item.difficultyLabel} · {item.totalLevels}L
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
 
-        {/* Marquee Row 2: Intermediate + Advanced Line (Left to Right) */}
-        <div>
-          <div
-            style={{
-              maxWidth: '1120px',
-              margin: '0 auto 14px',
-              padding: '0 24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#111111' }}>
-              {isEn
-                ? 'Intermediate & Advanced Practice Track'
-                : '중급 · 상급 실전 트랙 · 알고리즘 · OOP · 프레임워크'}
-            </span>
-          </div>
-
-          <div className="curriculum-marquee-row">
-            <div className="curriculum-marquee-track marquee-scroll-right">
-              {[...ADVANCED_MODULES, ...ADVANCED_MODULES].map((item, idx) => (
-                <Link
-                  key={`adv-${idx}`}
-                  href={item.practiceUrl}
-                  className="mobbin-marquee-card"
+        {/* Row 2: Intermediate & Advanced (Left to Right) */}
+        <div className="curriculum-marquee-row">
+          <div className="curriculum-marquee-track marquee-scroll-right">
+            {[...ADVANCED_MODULES, ...ADVANCED_MODULES].map((item, idx) => (
+              <Link key={`a-${idx}`} href={item.practiceUrl} className="compc-lang-pill">
+                <LanguageIcon language={item.trackId} size={24} />
+                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>
+                  {item.trackName}
+                </span>
+                <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#64748b' }}>
+                  {item.mainTitle}
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    fontFamily: 'var(--font-mono)',
+                    color: '#475569',
+                    background: '#f1f5f9',
+                    padding: '2px 8px',
+                    borderRadius: '9999px',
+                  }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
-                    <LanguageIcon language={item.trackId} size={36} />
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        color: '#737373',
-                        letterSpacing: '0.03em',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      {item.trackName}
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', width: '100%' }}>
-                    <div
-                      style={{
-                        fontSize: '0.86rem',
-                        fontWeight: 700,
-                        color: '#111111',
-                        lineHeight: 1.25,
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        maxWidth: '148px',
-                      }}
-                    >
-                      {item.mainTitle}
-                    </div>
-                    {item.subTitle && (
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          color: '#737373',
-                          lineHeight: 1.2,
-                          textAlign: 'center',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          maxWidth: '148px',
-                        }}
-                      >
-                        {item.subTitle}
-                      </div>
-                    )}
-                  </div>
-
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '3px 9px',
-                      borderRadius: '9999px',
-                      background: '#f5f5f5',
-                      color: '#404040',
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-mono), monospace',
-                    }}
-                  >
-                    <span>{item.difficultyLabel}</span>
-                    <span style={{ opacity: 0.45 }}>·</span>
-                    <span>{item.totalLevels}L</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+                  {item.difficultyLabel} · {item.totalLevels}L
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: '48px' }}>
+        <div style={{ textAlign: 'center', marginTop: '36px' }}>
           <Link href="/languages" className="mobbin-pill-secondary">
             <span>
               {isEn
-                ? `Explore all ${CURRICULUM_TRACKS.length} languages`
+                ? `Explore all ${CURRICULUM_TRACKS.length} curriculums`
                 : `전체 ${CURRICULUM_TRACKS.length}개 언어 커리큘럼 보기`}
             </span>
             <ArrowRight size={15} strokeWidth={2.4} />
@@ -768,72 +708,71 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          5. ULTRA-SIMPLE MOBBIN BOTTOM CTA
+          5. CLOSING CTA: SOFT CYAN-TINTED ROUNDED CARD ON PURE WHITE
           =================================================================== */}
       <section
         id="free-starter"
         style={{
-          padding: '56px 24px 96px',
+          background: '#ffffff',
+          padding: '72px 24px 92px',
         }}
       >
         <div
           style={{
-            maxWidth: '1080px',
+            maxWidth: '920px',
             margin: '0 auto',
-            padding: '76px 28px',
-            borderRadius: '28px',
-            background: '#f7f7f8',
-            border: '1px solid rgba(0, 0, 0, 0.06)',
+            padding: '56px 28px',
+            borderRadius: '24px',
+            background: '#ecfeff',
+            border: '1.5px solid #a5f3fc',
             textAlign: 'center',
           }}
         >
-          <div style={{ maxWidth: '580px', margin: '0 auto' }}>
-            <h2
-              style={{
-                fontSize: 'clamp(1.85rem, 3.6vw, 2.55rem)',
-                fontWeight: 800,
-                color: '#111111',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.2,
-                margin: '0 0 14px 0',
-                wordBreak: 'keep-all',
-              }}
-            >
-              {isEn
-                ? 'Start coding your first line today.'
-                : '지금 바로 첫 줄을 입력해 보세요.'}
-            </h2>
-            <p
-              style={{
-                fontSize: '1rem',
-                color: '#525252',
-                lineHeight: 1.6,
-                margin: '0 0 32px 0',
-                wordBreak: 'keep-all',
-              }}
-            >
-              {isEn
-                ? 'Every beginner track is free. No installation required.'
-                : '모든 언어의 기초 단계는 무료입니다. 설치 없이 브라우저에서 바로 시작하세요.'}
-            </p>
+          <h2
+            style={{
+              fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
+              fontWeight: 800,
+              color: '#0f172a',
+              letterSpacing: '-0.03em',
+              margin: '0 0 10px 0',
+              wordBreak: 'keep-all',
+            }}
+          >
+            {isEn
+              ? 'All beginner courses are free.'
+              : '모든 언어의 기초 단계는 무료입니다.'}
+          </h2>
+          <p
+            style={{
+              fontSize: '0.98rem',
+              color: '#475569',
+              lineHeight: 1.6,
+              margin: '0 auto 28px',
+              maxWidth: '540px',
+              wordBreak: 'keep-all',
+            }}
+          >
+            {isEn
+              ? 'Built for students, schools, and coding academies. Start right in your browser.'
+              : '초·중·고 입문자부터 코딩 학원·학교 수업까지, 설치 없이 브라우저에서 바로 시작하세요.'}
+          </p>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <Link href="/practice/python/1" className="mobbin-pill-primary">
-                <span>{isEn ? 'Get started free' : '무료로 시작하기'}</span>
-                <ArrowRight size={16} strokeWidth={2.4} />
-              </Link>
-              <Link href="/pricing" className="mobbin-pill-secondary">
-                <span>{isEn ? 'Pricing & Schools' : '요금제 · 기관 도입'}</span>
-              </Link>
-            </div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '12px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <Link href="/practice/python/1" className="mobbin-pill-primary">
+              <span>{isEn ? 'Join Free' : '무료 가입 · 시작하기'}</span>
+              <ArrowRight size={16} strokeWidth={2.4} />
+            </Link>
+            <Link href="/pricing" className="mobbin-pill-secondary">
+              <span>{isEn ? 'Pricing & Schools' : '요금제 · 기관 문의'}</span>
+            </Link>
           </div>
         </div>
       </section>
