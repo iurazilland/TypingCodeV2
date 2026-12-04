@@ -2796,7 +2796,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // Direct Typing Mode Code
   const [userCode, setUserCode] = useState<string>('');
   const [selectedChoiceIndex, setSelectedChoiceIndex] = useState<number | null>(null);
+  const [quizChoiceOrder, setQuizChoiceOrder] = useState<number[]>([]);
   const lastExecutedCodeRef = useRef<string>('');
+
+  const buildShuffledChoiceOrder = useCallback((count: number): number[] => {
+    const order = Array.from({ length: count }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  }, []);
 
   const totalQuestions = round.questions.length;
   const currentQuestion: PracticeQuestion = round.questions[currentStepIndex] || round.questions[0];
@@ -2897,6 +2907,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setCustomCallBlocks(presetToolbox.calls);
     setUserCode(getDevTypingPrefill(currentQuestion) ?? '');
     setSelectedChoiceIndex(null);
+    setQuizChoiceOrder(buildShuffledChoiceOrder((currentQuestion.choices || []).length));
     setTerminalOutput('');
     setTerminalErrorText('');
     setWrongAnswerModal(null);
@@ -2924,7 +2935,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }, 40);
       return () => clearTimeout(focusTimer);
     }
-  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, currentQuestion.templateCode, mode, isLocalServer, problemStudio, getDevTypingPrefill]);
+  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, currentQuestion.templateCode, currentQuestion.choices, mode, isLocalServer, problemStudio, getDevTypingPrefill, buildShuffledChoiceOrder]);
 
   // Prevent default browser context menu globally across the practice studio
   useEffect(() => {
@@ -4743,6 +4754,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     );
     setUserCode(getDevTypingPrefill(round.questions[0]) ?? '');
     setSelectedChoiceIndex(null);
+    setQuizChoiceOrder(buildShuffledChoiceOrder((round.questions[0]?.choices || []).length));
     setTerminalOutput('');
     setTerminalErrorText('');
     setWrongAnswerModal(null);
@@ -8168,16 +8180,20 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           gap: '10px',
                         }}
                       >
-                        {(currentQuestion.choices || []).map((choiceText, cIdx) => {
-                          const isSelected = selectedChoiceIndex === cIdx;
-                          const isCorrectDone = isSuccess && cIdx === (currentQuestion.correctChoiceIndex ?? 0);
+                        {(quizChoiceOrder.length === (currentQuestion.choices || []).length
+                          ? quizChoiceOrder
+                          : (currentQuestion.choices || []).map((_, i) => i)
+                        ).map((origIdx, displayIdx) => {
+                          const choiceText = (currentQuestion.choices || [])[origIdx];
+                          const isSelected = selectedChoiceIndex === origIdx;
+                          const isCorrectDone = isSuccess && origIdx === (currentQuestion.correctChoiceIndex ?? 0);
                           return (
                             <button
-                              key={cIdx}
+                              key={origIdx}
                               type="button"
                               onClick={() => {
                                 if (!isSuccess) {
-                                  setSelectedChoiceIndex(cIdx);
+                                  setSelectedChoiceIndex(origIdx);
                                   setIsErrorShown(false);
                                 }
                               }}
@@ -8224,7 +8240,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                                   color: isCorrectDone || isSelected ? '#0f172a' : '#cbd5e1',
                                 }}
                               >
-                                {cIdx + 1}
+                                {displayIdx + 1}
                               </span>
                               <pre
                                 style={{
