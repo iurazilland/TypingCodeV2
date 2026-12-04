@@ -123,77 +123,51 @@ export default function Navbar() {
       ? `/login?next=${encodeURIComponent(pathname)}`
       : '/login';
 
-  const isHomeLanding =
-    pathname === '/' ||
-    pathname.startsWith('/ranking') ||
-    pathname.startsWith('/code-typing');
-
   return (
     <>
       <header
-        className={`navbar-header ${isHomeLanding ? 'navbar-mobbin-home' : isLightPage ? 'navbar-header-home' : ''}`}
+        className={`navbar-header ${isLightPage ? 'navbar-header-home' : ''}`}
         style={
-          isHomeLanding
+          isLightPage
             ? {
-                background: 'rgba(255, 255, 255, 0.96)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                borderBottom: '1px solid rgba(0, 0, 0, 0.07)',
-                boxShadow: 'none',
+                background: 'rgba(226, 239, 246, 0.9)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+                borderBottom: '1px solid #cbd5e1',
+                boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
               }
-            : isLightPage
-              ? {
-                  background: 'rgba(226, 239, 246, 0.9)',
-                  backdropFilter: 'blur(16px)',
-                  WebkitBackdropFilter: 'blur(16px)',
-                  borderBottom: '1px solid #cbd5e1',
-                  boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
-                }
-              : undefined
+            : undefined
         }
       >
         {/* Left Side: Brand Logo */}
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
             <div
-              style={
-                isHomeLanding
-                  ? {
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '10px',
-                      background: '#06b6d4',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }
-                  : {
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '12px',
-                      background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 4px 14px rgba(6, 182, 212, 0.35)',
-                      fontSize: '20px',
-                      flexShrink: 0,
-                    }
-              }
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 14px rgba(6, 182, 212, 0.35)',
+                fontSize: '20px',
+                flexShrink: 0,
+              }}
             >
-              {isHomeLanding ? <Keyboard size={18} color="#ffffff" strokeWidth={2.2} /> : '⌨️'}
+              ⌨️
             </div>
             <span
               style={{
-                fontSize: isHomeLanding ? '1.22rem' : '1.35rem',
+                fontSize: '1.35rem',
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
-                color: isHomeLanding ? '#111111' : isLightPage ? '#0f172a' : '#f8fafc',
+                color: isLightPage ? '#0f172a' : '#f8fafc',
                 whiteSpace: 'nowrap',
               }}
             >
-              Typing<span style={{ color: isHomeLanding ? '#06b6d4' : '#0891b2' }}>Code</span>
+              Typing<span style={{ color: '#0891b2' }}>Code</span>
             </span>
           </Link>
         </div>
@@ -210,24 +184,16 @@ export default function Navbar() {
           }}
         >
           <div
-            style={
-              isHomeLanding
-                ? {
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }
-                : {
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    background: isLightPage ? '#f1f5f9' : 'rgba(255, 255, 255, 0.04)',
-                    border: isLightPage ? '1px solid #cbd5e1' : '1px solid rgba(255, 255, 255, 0.08)',
-                    padding: '5px 8px',
-                    borderRadius: '14px',
-                    boxShadow: isLightPage ? 'none' : 'inset 0 1px 3px rgba(0, 0, 0, 0.2)',
-                  }
-            }
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              background: isLightPage ? '#f1f5f9' : 'rgba(255, 255, 255, 0.04)',
+              border: isLightPage ? '1px solid #cbd5e1' : '1px solid rgba(255, 255, 255, 0.08)',
+              padding: '5px 8px',
+              borderRadius: '14px',
+              boxShadow: isLightPage ? 'none' : 'inset 0 1px 3px rgba(0, 0, 0, 0.2)',
+            }}
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -661,43 +627,23 @@ export default function Navbar() {
               href={loginHref}
               className="tactile-btn login-btn"
               title={t.nav.login}
-              style={
-                isHomeLanding
-                  ? {
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '8px 18px',
-                      fontSize: '0.86rem',
-                      fontWeight: 700,
-                      borderRadius: '9999px',
-                      background: '#06b6d4',
-                      border: '1px solid #06b6d4',
-                      color: '#ffffff',
-                      boxShadow: 'none',
-                      textDecoration: 'none',
-                      transition: 'all 0.15s ease',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }
-                  : {
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '8px 18px',
-                      fontSize: '0.88rem',
-                      fontWeight: 700,
-                      borderRadius: '12px',
-                      background: '#0891b2',
-                      border: '1px solid #0891b2',
-                      color: '#ffffff',
-                      boxShadow: '0 4px 14px rgba(8, 145, 178, 0.35)',
-                      textDecoration: 'none',
-                      transition: 'all 0.15s ease',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }
-              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '8px 18px',
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                borderRadius: '12px',
+                background: '#0891b2',
+                border: '1px solid #0891b2',
+                color: '#ffffff',
+                boxShadow: '0 4px 14px rgba(8, 145, 178, 0.35)',
+                textDecoration: 'none',
+                transition: 'all 0.15s ease',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
             >
               <User size={15} style={{ flexShrink: 0 }} />
               <span className="login-btn-text">{t.nav.login}</span>
