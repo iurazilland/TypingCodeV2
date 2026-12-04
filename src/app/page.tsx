@@ -76,14 +76,6 @@ export default function HomePage() {
     }
   };
 
-  const matchedCount = useMemo(() => {
-    let ok = 0;
-    for (let i = 0; i < Math.min(heroTyped.length, HERO_TARGET.length); i++) {
-      if (heroTyped[i] === HERO_TARGET[i]) ok++;
-    }
-    return ok;
-  }, [heroTyped]);
-
   // Row 1: Beginner modules (Right to Left)
   const BEGINNER_MODULES: MarqueeCardItem[] = useMemo(() => {
     const list: MarqueeCardItem[] = [];
@@ -267,13 +259,13 @@ export default function HomePage() {
             transition: 'border-color 0.18s ease',
           }}
         >
-          {/* Studio Top Guide Bar with 3D Mascot */}
+          {/* Studio Top Guide Bar: Mascot + Prompt (Left) | Start Python Free CTA (Right) */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '12px',
+              gap: '14px',
               marginBottom: '16px',
               flexWrap: 'wrap',
             }}
@@ -291,36 +283,37 @@ export default function HomePage() {
                   flexShrink: 0,
                 }}
               />
-              <div>
-                <div
-                  style={{
-                    fontSize: 'clamp(1.04rem, 1.6vw, 1.18rem)',
-                    fontWeight: 800,
-                    color: '#0f172a',
-                    letterSpacing: '-0.02em',
-                    wordBreak: 'keep-all',
-                  }}
-                >
-                  {runState === 'success'
-                    ? isEn
-                      ? 'Great! Your first Python line ran.'
-                      : '완벽해요! 첫 파이썬 코드가 실행됐습니다.'
-                    : isEn
-                      ? 'Type the code and run it.'
-                      : '코드를 입력 후 실행해 보세요.'}
-                </div>
-                <div
-                  style={{
-                    fontSize: '0.78rem',
-                    color: '#64748b',
-                    fontFamily: 'var(--font-mono)',
-                    marginTop: '2px',
-                  }}
-                >
-                  main.py · {Math.round((matchedCount / HERO_TARGET.length) * 100)}%
-                </div>
+              <div
+                style={{
+                  fontSize: 'clamp(1.04rem, 1.6vw, 1.18rem)',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  letterSpacing: '-0.02em',
+                  wordBreak: 'keep-all',
+                }}
+              >
+                {runState === 'success'
+                  ? isEn
+                    ? 'Great! Your first Python line ran.'
+                    : '완벽해요! 첫 파이썬 코드가 실행됐습니다.'
+                  : isEn
+                    ? 'Type the code and run it.'
+                    : '코드를 입력 후 실행해 보세요.'}
               </div>
             </div>
+
+            <Link
+              href="/practice/python/1"
+              className="mobbin-pill-primary"
+              style={{
+                padding: '10px 20px',
+                fontSize: '0.88rem',
+                flexShrink: 0,
+              }}
+            >
+              <span>{isEn ? 'Start Python Free' : '파이썬 무료로 시작하기'}</span>
+              <ArrowRight size={15} strokeWidth={2.5} />
+            </Link>
           </div>
 
           {/* Two Distinct 50:50 Cards: Left Code Editor Card | Right Terminal Output Card */}
@@ -606,14 +599,6 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Primary CTA Below Studio Card */}
-        <div style={{ marginTop: '34px', display: 'flex', justifyContent: 'center' }}>
-          <Link href="/practice/python/1" className="mobbin-pill-primary">
-            <span>{isEn ? 'Start Python Free' : '파이썬 무료로 시작하기'}</span>
-            <ArrowRight size={16} strokeWidth={2.4} />
-          </Link>
         </div>
       </section>
 
