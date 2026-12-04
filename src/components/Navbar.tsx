@@ -123,7 +123,10 @@ export default function Navbar() {
       ? `/login?next=${encodeURIComponent(pathname)}`
       : '/login';
 
-  const isHomeLanding = pathname === '/';
+  const isHomeLanding =
+    pathname === '/' ||
+    pathname.startsWith('/ranking') ||
+    pathname.startsWith('/code-typing');
 
   return (
     <>

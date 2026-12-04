@@ -7,12 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Code2,
-  Gauge,
   RotateCcw,
   Shuffle,
-  Sparkles,
-  Target,
-  Timer,
   Trophy,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -30,37 +26,35 @@ import {
 import type { UserSpeedRecordRow } from '@/lib/supabase/types';
 
 // ============================================================================
-// Multi-Language VS Code Light+ Line Tokenizer (Python / JS / C / Java / SQL)
-// Crisp high-contrast tokens tailored for #ffffff Light Editorial IDE paper
+// Multi-Language VS Code Dark+ Line Tokenizer (Python / JS / C / Java / SQL)
+// Crisp high-contrast tokens tailored for #0e121a Obsidian Arena Editor
 // ============================================================================
-const VSCODE_LIGHT_PLUS = {
-  keyword: '#7c3aed',
-  constant: '#0284c7',
-  builtin: '#b45309',
-  string: '#c2410c',
-  number: '#059669',
-  comment: '#16a34a',
-  bracket: '#2563eb',
-  operator: '#334155',
-  identifier: '#0f172a',
-  default: '#0f172a',
-  error: '#dc2626',
+const VSCODE_DARK_PLUS = {
+  keyword: '#c084fc',
+  constant: '#38bdf8',
+  builtin: '#22d3ee',
+  string: '#86efac',
+  number: '#fbbf24',
+  comment: '#64748b',
+  bracket: '#60a5fa',
+  operator: '#cbd5e1',
+  identifier: '#f8fafc',
+  default: '#f8fafc',
+  error: '#fecaca',
 } as const;
 
 interface CodeToken {
   start: number;
   end: number;
-  type: keyof typeof VSCODE_LIGHT_PLUS;
+  type: keyof typeof VSCODE_DARK_PLUS;
 }
 
 const MULTI_KEYWORDS = new Set([
-  // Python / JS / C / Java control & declaration keywords
   'def', 'return', 'if', 'elif', 'else', 'for', 'while', 'in', 'of', 'is', 'not', 'and', 'or',
   'import', 'from', 'as', 'class', 'try', 'catch', 'except', 'finally', 'throw', 'throws', 'raise',
   'break', 'continue', 'pass', 'lambda', 'with', 'const', 'let', 'var', 'function', 'async', 'await',
   'new', 'this', 'self', 'public', 'private', 'protected', 'static', 'final', 'void', 'struct',
   'switch', 'case', 'default', 'do', 'include',
-  // SQL keywords
   'SELECT', 'FROM', 'WHERE', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'ON', 'AS', 'GROUP', 'BY',
   'HAVING', 'ORDER', 'ASC', 'DESC', 'LIMIT', 'INSERT', 'INTO', 'VALUES', 'CREATE', 'TABLE',
   'PRIMARY', 'KEY', 'NOT', 'DEFAULT', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'AND', 'OR',
@@ -89,7 +83,6 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       continue;
     }
 
-    // Preprocessor directive in C (#include <stdio.h>)
     if (lang === 'c' && ch === '#') {
       let end = i + 1;
       while (end < line.length && /[a-zA-Z_]/.test(line[end])) end++;
@@ -98,7 +91,6 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       continue;
     }
 
-    // Comments: Python '#', JS/C/Java '//', SQL '--'
     if (
       (lang === 'python' && ch === '#') ||
       ((lang === 'javascript' || lang === 'c' || lang === 'java') && line.slice(i, i + 2) === '//') ||
@@ -108,7 +100,6 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       break;
     }
 
-    // C header <stdio.h>
     if (lang === 'c' && ch === '<' && line.includes('>', i + 1) && line.trimStart().startsWith('#include')) {
       const closeIdx = line.indexOf('>', i + 1) + 1;
       tokens.push({ start: i, end: closeIdx, type: 'string' });
@@ -116,7 +107,6 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       continue;
     }
 
-    // String literals: "...", '...', `...`
     if (ch === '"' || ch === "'" || ch === '`') {
       const quote = ch;
       const start = i;
@@ -133,7 +123,6 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       continue;
     }
 
-    // Numbers
     if (/\d/.test(ch)) {
       const start = i;
       while (i < line.length && /[\d.]/.test(line[i])) i++;
@@ -141,20 +130,18 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       continue;
     }
 
-    // Identifiers / Keywords / Builtins
     if (/[a-zA-Z_]/.test(ch)) {
       const start = i;
       while (i < line.length && /[a-zA-Z0-9_]/.test(line[i])) i++;
       const word = line.slice(start, i);
 
-      // Python f-string prefix
       if (lang === 'python' && word === 'f' && i < line.length && (line[i] === '"' || line[i] === "'")) {
         tokens.push({ start, end: start + 1, type: 'keyword' });
         continue;
       }
 
       const upperWord = lang === 'sql' ? word.toUpperCase() : word;
-      let type: keyof typeof VSCODE_LIGHT_PLUS = 'identifier';
+      let type: keyof typeof VSCODE_DARK_PLUS = 'identifier';
       if (MULTI_KEYWORDS.has(word) || (lang === 'sql' && MULTI_KEYWORDS.has(upperWord))) {
         type = 'keyword';
       } else if (MULTI_CONSTANTS.has(word) || (lang === 'sql' && MULTI_CONSTANTS.has(upperWord))) {
@@ -171,14 +158,12 @@ function tokenizeCodeLine(line: string, lang: SpeedCodingLanguage): CodeToken[] 
       continue;
     }
 
-    // Brackets
     if (/[()[\]{}]/.test(ch)) {
       tokens.push({ start: i, end: i + 1, type: 'bracket' });
       i++;
       continue;
     }
 
-    // Operators & punctuation
     if (/[:;=+\-*/%<>&|^~!,.?$]/.test(ch)) {
       const start = i;
       while (i < line.length && /[:;=+\-*/%<>&|^~!,.?$]/.test(line[i])) i++;
@@ -200,7 +185,7 @@ export default function CodeTypingPage() {
   const [selectedLang, setSelectedLang] = useState<'all' | SpeedCodingLanguage>('python');
   const [snippetIndex, setSnippetIndex] = useState<number>(0);
 
-  // 2-Layer Typing State (matching Practice Studio's TypingStage)
+  // 2-Layer Typing State
   const [typedCode, setTypedCode] = useState<string>('');
   const [cursorIndex, setCursorIndex] = useState<number>(0);
   const [autoIndentChars, setAutoIndentChars] = useState<number>(0);
@@ -215,16 +200,26 @@ export default function CodeTypingPage() {
   const activeLineRef = useRef<HTMLDivElement | null>(null);
   const completedLockRef = useRef<boolean>(false);
 
-  // IME composition tracking (identical to TypingStage)
+  // IME composition tracking
   const composingStartIndexRef = useRef<number | null>(null);
   const lastComposingLenRef = useRef<number>(0);
+
+  // Sync clean off-white canvas background on /code-typing
+  useEffect(() => {
+    const prevBg = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = '#f7f9fc';
+    return () => {
+      document.body.style.backgroundColor = prevBg;
+    };
+  }, []);
 
   const pool = useMemo(() => {
     if (selectedLang === 'all') return SPEED_CODING_SNIPPETS;
     return SPEED_CODING_SNIPPETS.filter((s) => s.language === selectedLang);
   }, [selectedLang]);
 
-  const currentSnippet = pool[snippetIndex % pool.length] || SPEED_CODING_SNIPPETS[0];
+  const safePoolIdx = snippetIndex % pool.length;
+  const currentSnippet = pool[safePoolIdx] || SPEED_CODING_SNIPPETS[0];
   const targetCode = useMemo(
     () => currentSnippet.code.replace(/\r\n/g, '\n'),
     [currentSnippet.code]
@@ -306,7 +301,7 @@ export default function CodeTypingPage() {
 
   // Next expected key for bottom VirtualKeyboard
   const nextChar = useMemo(() => {
-    if (isCompleted || !isFocused) return '';
+    if (isCompleted) return '';
     const tLine = targetLines[cursorLine];
     if (tLine === undefined) return '';
     if (cursorCol < tLine.length) {
@@ -317,7 +312,7 @@ export default function CodeTypingPage() {
       return 'Enter';
     }
     return '';
-  }, [isCompleted, isFocused, targetLines, cursorLine, cursorCol]);
+  }, [isCompleted, targetLines, cursorLine, cursorCol]);
 
   // Line-by-line accuracy, CPM, and progress calculation
   const computeMetrics = useCallback(
@@ -425,7 +420,6 @@ export default function CodeTypingPage() {
       setTypedCode(nextCode);
       setCursorIndex(nextCursor);
 
-      // Complete when every target line has reached its required character length
       if (activeStart) {
         const uLines = nextCode.split('\n');
         const allLinesFilled =
@@ -524,12 +518,12 @@ export default function CodeTypingPage() {
       resetTypingState();
       return;
     }
-    let next = snippetIndex;
-    while (next === snippetIndex) {
+    let next = safePoolIdx;
+    while (next === safePoolIdx) {
       next = Math.floor(Math.random() * pool.length);
     }
     setSnippetIndex(next);
-  }, [pool.length, resetTypingState, snippetIndex]);
+  }, [pool.length, resetTypingState, safePoolIdx]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.nativeEvent.isComposing || e.key === 'Process' || e.key === 'HangulMode') {
@@ -589,7 +583,6 @@ export default function CodeTypingPage() {
       return;
     }
 
-    // Tab -> 4 spaces
     if (e.key === 'Tab') {
       e.preventDefault();
       const safeIdx = Math.max(0, Math.min(cursorIndex, typedCode.length));
@@ -598,7 +591,6 @@ export default function CodeTypingPage() {
       return;
     }
 
-    // Enter -> newline + auto-skip empty separator lines + smart leading indentation
     if (e.key === 'Enter') {
       e.preventDefault();
       const safeIdx = Math.max(0, Math.min(cursorIndex, typedCode.length));
@@ -635,7 +627,6 @@ export default function CodeTypingPage() {
       return;
     }
 
-    // Backspace -> single char delete or smart 4-space leading indent dedent
     if (e.key === 'Backspace') {
       e.preventDefault();
       if (cursorIndex > 0) {
@@ -667,7 +658,6 @@ export default function CodeTypingPage() {
       return;
     }
 
-    // Delete -> delete char after cursor
     if (e.key === 'Delete') {
       e.preventDefault();
       if (cursorIndex < typedCode.length) {
@@ -680,7 +670,6 @@ export default function CodeTypingPage() {
       return;
     }
 
-    // Printable ASCII character
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       const safeIdx = Math.max(0, Math.min(cursorIndex, typedCode.length));
@@ -692,96 +681,11 @@ export default function CodeTypingPage() {
   const personalBest = bestRecords[currentSnippet.id];
 
   return (
-    <div className="code-typing-studio">
-      <style>{`
-        .code-typing-studio {
-          width: 100%;
-          height: calc(100vh - 70px);
-          display: grid;
-          grid-template-columns: 340px minmax(0, 1fr);
-          background: #e2eff6;
-          color: #0f172a;
-          overflow: hidden;
-        }
-        @media (max-width: 960px) {
-          .code-typing-studio {
-            height: auto;
-            min-height: calc(100vh - 70px);
-            grid-template-columns: 1fr;
-            overflow: visible;
-          }
-        }
-      `}</style>
-
-      {/* ====================================================================
-          LEFT PANEL (340px): Compact Language Selector, Live Stats & Playlist
-          ==================================================================== */}
-      <aside
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          background: '#f8fafc',
-          borderRight: '1.5px solid #cbd5e1',
-          overflow: 'hidden',
-        }}
-      >
-        {/* 1. Compact Studio Title & Ranking Shortcut */}
-        <div
-          style={{
-            height: '48px',
-            padding: '0 16px',
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.05rem' }}>⌨️</span>
-            <span style={{ fontSize: '0.98rem', fontWeight: 900, letterSpacing: '-0.3px', color: '#0f172a' }}>
-              {isKo ? '코드타자' : 'Code Typing'}
-            </span>
-          </div>
-
-          <Link
-            href="/ranking?tab=speed"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '5px 10px',
-              borderRadius: '8px',
-              background: '#fffbeb',
-              border: '1px solid #fcd34d',
-              color: '#d97706',
-              fontSize: '0.75rem',
-              fontWeight: 800,
-              textDecoration: 'none',
-            }}
-          >
-            <Trophy size={13} />
-            <span>{isKo ? '타수 랭킹' : 'Ranking'}</span>
-          </Link>
-        </div>
-
-        {/* 2. Language Filter Grid (Fixed 2px border -> zero click wobble) */}
-        <div
-          style={{
-            padding: '12px 14px',
-            borderBottom: '1px solid #e2e8f0',
-            flexShrink: 0,
-          }}
-        >
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '6px',
-            }}
-          >
+    <div className="typing-zen-shell">
+      <div className="typing-zen-inner">
+        {/* 1. Sleek Top Control Bar: Language Pills + Snippet Selector + Icon Controls + Ranking */}
+        <div className="typing-zen-controls">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             {SPEED_CODING_LANGUAGES.map((langTab) => {
               const active = selectedLang === langTab.id;
               return (
@@ -793,639 +697,574 @@ export default function CodeTypingPage() {
                     setSnippetIndex(0);
                   }}
                   style={{
-                    padding: '6px 6px',
-                    borderRadius: '9px',
-                    boxSizing: 'border-box',
-                    outline: 'none',
-                    border: active
-                      ? `2px solid ${langTab.color}`
-                      : '2px solid #cbd5e1',
-                    background: active ? `${langTab.color}16` : '#ffffff',
-                    color: active ? langTab.color : '#475569',
-                    fontSize: '0.76rem',
-                    fontWeight: active ? 800 : 600,
+                    padding: '7px 14px',
+                    borderRadius: '9999px',
+                    border: active ? '1px solid #06b6d4' : '1px solid #e2e8f0',
+                    background: active ? '#06b6d4' : '#ffffff',
+                    color: active ? '#ffffff' : '#475569',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
                     cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '4px',
                     whiteSpace: 'nowrap',
-                    transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                    transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
                   }}
                 >
-                  <span>{langTab.badge}</span>
-                  <span>{isKo ? langTab.labelKo : langTab.labelEn}</span>
+                  {isKo ? langTab.labelKo : langTab.labelEn}
                 </button>
               );
             })}
           </div>
-        </div>
 
-        {/* 3. Live 2x2 Speed & Accuracy Dashboard */}
-        <div
-          style={{
-            padding: '12px 14px',
-            borderBottom: '1px solid #e2e8f0',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '8px',
-            flexShrink: 0,
-          }}
-        >
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid rgba(2, 132, 199, 0.28)',
-              borderRadius: '12px',
-              padding: '10px 12px',
-              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.03)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#64748b', fontSize: '0.72rem', fontWeight: 700 }}>
-              <span>{isKo ? '타수' : 'Speed'}</span>
-              <Gauge size={13} color="#0284c7" />
-            </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0284c7', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {stats.cpm}
-              <span style={{ fontSize: '0.72rem', color: '#64748b', marginLeft: '3px' }}>CPM</span>
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid rgba(5, 150, 105, 0.28)',
-              borderRadius: '12px',
-              padding: '10px 12px',
-              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.03)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#64748b', fontSize: '0.72rem', fontWeight: 700 }}>
-              <span>{isKo ? '정확도' : 'Accuracy'}</span>
-              <Target size={13} color="#059669" />
-            </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#059669', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {stats.accuracy}
-              <span style={{ fontSize: '0.72rem', color: '#64748b', marginLeft: '2px' }}>%</span>
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid rgba(124, 58, 237, 0.26)',
-              borderRadius: '12px',
-              padding: '10px 12px',
-              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.03)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#64748b', fontSize: '0.72rem', fontWeight: 700 }}>
-              <span>{isKo ? '시간' : 'Time'}</span>
-              <Timer size={13} color="#7c3aed" />
-            </div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#7c3aed', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {elapsedSec.toFixed(1)}s
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid rgba(217, 119, 6, 0.3)',
-              borderRadius: '12px',
-              padding: '10px 12px',
-              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.03)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#64748b', fontSize: '0.72rem', fontWeight: 700 }}>
-              <span>{isKo ? '최고 기록' : 'Best'}</span>
-              <Trophy size={13} color="#d97706" />
-            </div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#d97706', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {personalBest ? `${personalBest.best_cpm}` : '-'}
-              {personalBest && (
-                <span style={{ fontSize: '0.7rem', color: '#64748b', marginLeft: '3px' }}>CPM</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 4. Current Snippet Summary & Rotation Controls */}
-        <div
-          style={{
-            padding: '12px 14px',
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+            {/* Compact Snippet Selector Dropdown */}
+            <select
+              value={safePoolIdx}
+              aria-label={isKo ? '코드 예제 선택' : 'Select code snippet'}
+              onChange={(e) => {
+                setSnippetIndex(Number(e.target.value));
+                e.currentTarget.blur();
+              }}
               style={{
-                padding: '2px 8px',
-                borderRadius: '6px',
-                background: 'rgba(8, 145, 178, 0.12)',
-                color: '#0891b2',
-                fontSize: '0.7rem',
-                fontWeight: 800,
+                height: '36px',
+                maxWidth: '240px',
+                padding: '0 14px',
+                borderRadius: '9999px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#0f172a',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                outline: 'none',
               }}
             >
-              {currentSnippet.languageLabel}
-            </span>
-            <span style={{ fontSize: '0.74rem', color: '#64748b', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
-              {(snippetIndex % pool.length) + 1} / {pool.length}
-            </span>
-          </div>
+              {pool.map((snip, idx) => {
+                const rec = bestRecords[snip.id];
+                const title = isKo ? snip.titleKo : snip.titleEn;
+                const label = `${idx + 1}/${pool.length} · ${title}${rec ? ` (${rec.best_cpm})` : ''}`;
+                return (
+                  <option key={snip.id} value={idx}>
+                    {label}
+                  </option>
+                );
+              })}
+            </select>
 
-          <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '10px' }}>
-            {isKo ? currentSnippet.titleKo : currentSnippet.titleEn}
-          </div>
-
-          {/* Progress Bar */}
-          <div style={{ height: '6px', borderRadius: '3px', background: '#e2e8f0', overflow: 'hidden', marginBottom: '10px' }}>
-            <div
-              style={{
-                width: `${stats.progress}%`,
-                height: '100%',
-                background: 'linear-gradient(90deg, #0891b2, #10b981)',
-                transition: 'width 0.08s linear',
-              }}
-            />
-          </div>
-
-          {/* Rotation Toolbar */}
-          <div style={{ display: 'grid', gridTemplateColumns: '34px 1fr 1fr 34px', gap: '6px' }}>
             <button
               type="button"
               onClick={rotatePrev}
-              title={isKo ? '이전 예제' : 'Previous'}
+              title={isKo ? '이전 예제' : 'Previous snippet'}
+              aria-label={isKo ? '이전 예제' : 'Previous snippet'}
               style={{
-                height: '32px',
-                borderRadius: '8px',
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
-                color: '#334155',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <ChevronLeft size={15} />
-            </button>
-
-            <button
-              type="button"
-              onClick={rotateRandom}
-              style={{
-                height: '32px',
-                borderRadius: '8px',
-                background: 'rgba(8, 145, 178, 0.12)',
-                border: '1px solid rgba(8, 145, 178, 0.35)',
-                color: '#0891b2',
-                fontSize: '0.76rem',
-                fontWeight: 700,
-                cursor: 'pointer',
+                width: '34px',
+                height: '34px',
+                borderRadius: '9999px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#475569',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '5px',
-              }}
-            >
-              <Shuffle size={13} />
-              <span>{isKo ? '랜덤' : 'Random'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={resetTypingState}
-              style={{
-                height: '32px',
-                borderRadius: '8px',
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
-                color: '#334155',
-                fontSize: '0.76rem',
-                fontWeight: 700,
                 cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '5px',
               }}
             >
-              <RotateCcw size={13} />
-              <span>{isKo ? '초기화' : 'Reset'}</span>
+              <ChevronLeft size={16} />
             </button>
 
             <button
               type="button"
               onClick={rotateNext}
-              title={isKo ? '다음 예제' : 'Next'}
+              title={isKo ? '다음 예제' : 'Next snippet'}
+              aria-label={isKo ? '다음 예제' : 'Next snippet'}
               style={{
-                height: '32px',
-                borderRadius: '8px',
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
-                color: '#334155',
-                cursor: 'pointer',
-                display: 'flex',
+                width: '34px',
+                height: '34px',
+                borderRadius: '9999px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#475569',
+                display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                cursor: 'pointer',
               }}
             >
-              <ChevronRight size={15} />
+              <ChevronRight size={16} />
             </button>
+
+            <button
+              type="button"
+              onClick={rotateRandom}
+              title={isKo ? '랜덤 예제' : 'Random snippet'}
+              aria-label={isKo ? '랜덤 예제' : 'Random snippet'}
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '9999px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#475569',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <Shuffle size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={resetTypingState}
+              title={isKo ? '초기화' : 'Reset'}
+              aria-label={isKo ? '초기화' : 'Reset'}
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '9999px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#475569',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <RotateCcw size={14} />
+            </button>
+
+            <Link
+              href="/ranking?tab=speed"
+              style={{
+                height: '34px',
+                padding: '0 14px',
+                borderRadius: '9999px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#0f172a',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Trophy size={13} color="#06b6d4" />
+              <span>{isKo ? '타수 랭킹' : 'Ranking'}</span>
+            </Link>
           </div>
         </div>
 
-        {/* 5. Scrollable Snippet Playlist */}
-        <div
-          style={{
-            flex: '1 1 auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            padding: '10px 12px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '5px',
-          }}
-        >
-          {pool.map((snip, idx) => {
-            const isCurrentItem = snip.id === currentSnippet.id;
-            const rec = bestRecords[snip.id];
-            return (
-              <button
-                key={snip.id}
-                type="button"
-                onClick={() => setSnippetIndex(idx)}
+        {/* 2. Inline 4-Metric HUD + Thin Cyan Progress Hairline */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0 }}>
+          <div className="typing-zen-hud">
+            <div>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+                {isKo ? '속도' : 'Speed'}
+              </div>
+              <div
                 style={{
-                  width: '100%',
-                  padding: '8px 10px',
-                  borderRadius: '10px',
-                  boxSizing: 'border-box',
-                  outline: 'none',
-                  textAlign: 'left',
-                  background: isCurrentItem
-                    ? 'rgba(8, 145, 178, 0.12)'
-                    : '#ffffff',
-                  border: isCurrentItem
-                    ? '2px solid #0891b2'
-                    : '2px solid #e2e8f0',
-                  color: isCurrentItem ? '#0f172a' : '#334155',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                  marginTop: '2px',
+                  fontFamily: 'var(--font-mono)',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: '1.52rem',
+                  fontWeight: 800,
+                  color: '#06b6d4',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.15,
                 }}
               >
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div
-                    style={{
-                      fontSize: '0.79rem',
-                      fontWeight: isCurrentItem ? 800 : 600,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <span style={{ color: isCurrentItem ? '#0891b2' : '#64748b', fontFamily: 'var(--font-mono)', marginRight: '6px' }}>
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    {isKo ? snip.titleKo : snip.titleEn}
-                  </div>
-                </div>
-                {rec && (
-                  <span
-                    style={{
-                      flexShrink: 0,
-                      fontSize: '0.68rem',
-                      fontFamily: 'var(--font-mono)',
-                      fontWeight: 800,
-                      padding: '2px 6px',
-                      borderRadius: '6px',
-                      background: 'rgba(16, 185, 129, 0.14)',
-                      color: '#059669',
-                    }}
-                  >
-                    {rec.best_cpm}
-                  </span>
+                {stats.cpm}{' '}
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0891b2' }}>CPM</span>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+                {isKo ? '정확도' : 'Accuracy'}
+              </div>
+              <div
+                style={{
+                  marginTop: '2px',
+                  fontFamily: 'var(--font-mono)',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: '1.52rem',
+                  fontWeight: 800,
+                  color: '#059669',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.15,
+                }}
+              >
+                {stats.accuracy}
+                <span style={{ fontSize: '0.92rem', fontWeight: 700 }}>%</span>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+                {isKo ? '시간' : 'Time'}
+              </div>
+              <div
+                style={{
+                  marginTop: '2px',
+                  fontFamily: 'var(--font-mono)',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: '1.52rem',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.15,
+                }}
+              >
+                {elapsedSec.toFixed(1)}s
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+                {isKo ? '최고 기록' : 'Personal Best'}
+              </div>
+              <div
+                style={{
+                  marginTop: '2px',
+                  fontFamily: 'var(--font-mono)',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: '1.52rem',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.15,
+                }}
+              >
+                {personalBest ? (
+                  <>
+                    {personalBest.best_cpm}{' '}
+                    <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#64748b' }}>CPM</span>
+                  </>
+                ) : (
+                  <span style={{ color: '#94a3b8' }}>-</span>
                 )}
-              </button>
-            );
-          })}
-        </div>
-      </aside>
-
-      {/* ====================================================================
-          RIGHT PANEL (1fr): Light Editorial 2-Layer IDE Stage + VirtualKeyboard
-          ==================================================================== */}
-      <section
-        onClick={handleStageClick}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          background: '#ffffff',
-          overflow: 'hidden',
-          cursor: 'text',
-          position: 'relative',
-        }}
-      >
-        {/* Invisible textarea capturing keystrokes & IME composition */}
-        <textarea
-          ref={hiddenInputRef}
-          defaultValue=""
-          onChange={handleInputChange}
-          onCompositionStart={handleCompositionStart}
-          onCompositionUpdate={handleCompositionUpdate}
-          onCompositionEnd={handleCompositionEnd}
-          onKeyDown={handleKeyDown}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          onPaste={(e) => e.preventDefault()}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          autoFocus
-          aria-label="Code typing editor input"
-          style={{
-            position: 'absolute',
-            opacity: 0,
-            pointerEvents: 'none',
-            top: 0,
-            left: 0,
-            width: '1px',
-            height: '1px',
-          }}
-        />
-
-        {/* 1. IDE File Tab Bar */}
-        <div
-          style={{
-            height: '38px',
-            background: '#f1f5f9',
-            borderBottom: '1.5px solid #cbd5e1',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 16px',
-            flexShrink: 0,
-          }}
-        >
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 14px',
-              background: '#ffffff',
-              borderRadius: '8px 8px 0 0',
-              borderTop: isCompleted ? '2.5px solid #10b981' : '2.5px solid #0891b2',
-              borderLeft: '1px solid #cbd5e1',
-              borderRight: '1px solid #cbd5e1',
-              fontSize: '0.78rem',
-              color: '#0f172a',
-              fontWeight: 800,
-              fontFamily: 'var(--font-mono)',
-              marginBottom: '-1.5px',
-            }}
-          >
-            <Code2 size={13} color={isCompleted ? '#059669' : '#0891b2'} />
-            <span>{currentSnippet.fileName}</span>
-            {isCompleted && (
-              <span style={{ fontSize: '0.74rem', color: '#059669', fontWeight: 800, marginLeft: '6px' }}>
-                {isKo ? '✓ 완주' : '✓ Done'}
-              </span>
-            )}
+              </div>
+            </div>
           </div>
 
+          {/* Slim Bright Cyan Progress Hairline */}
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              fontSize: '0.76rem',
-              color: '#64748b',
-              fontFamily: 'var(--font-mono)',
+              height: '4px',
+              width: '100%',
+              borderRadius: '9999px',
+              background: '#e2e8f0',
+              overflow: 'hidden',
             }}
           >
-            {!isFocused && !isCompleted && (
-              <span style={{ color: '#0284c7', fontFamily: 'var(--font-sans)', fontWeight: 700 }}>
-                {isKo ? '에디터 클릭' : 'Click to focus'}
-              </span>
-            )}
-            <span>
-              Ln {String(cursorLine + 1).padStart(2, '0')}/{String(targetLines.length).padStart(2, '0')}
-            </span>
+            <div
+              style={{
+                width: `${stats.progress}%`,
+                height: '100%',
+                borderRadius: '9999px',
+                background: isCompleted ? '#10b981' : '#06b6d4',
+                transition: 'width 0.08s linear',
+              }}
+            />
           </div>
         </div>
 
-        {/* 2. Upper Area: Line Gutter + True 2-Layer Ghost/User Code Surface */}
-        <div
+        {/* 3. Centerpiece Dark Obsidian Code Typing Editor */}
+        <section
+          onClick={handleStageClick}
           style={{
             flex: '1 1 auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            padding: '20px 0 28px',
-            background: '#ffffff',
-            fontFamily: 'var(--font-mono), monospace',
-            fontVariantLigatures: 'none',
-            fontFeatureSettings: '"liga" 0, "calt" 0',
-            fontSize: '1.22rem',
-            lineHeight: 1.85,
-            color: '#0f172a',
+            minHeight: '210px',
+            background: '#0e121a',
+            border: isCompleted ? '1.5px solid #10b981' : '1px solid #1e293b',
+            borderRadius: '18px',
+            boxShadow: '0 14px 34px -16px rgba(15, 23, 42, 0.28)',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            cursor: 'text',
             position: 'relative',
           }}
         >
-          {lineIndices.map((lineIdx) => {
-            const targetLineText = targetLines[lineIdx] || '';
-            const userLineText = userLines[lineIdx] !== undefined ? userLines[lineIdx] : null;
-            const isCursorOnThisLine = !isCompleted && cursorLine === lineIdx;
-            const rowBg = isCursorOnThisLine ? '#f0f9ff' : '#ffffff';
+          {/* Hidden textarea capturing keystrokes & IME composition */}
+          <textarea
+            ref={hiddenInputRef}
+            defaultValue=""
+            onChange={handleInputChange}
+            onCompositionStart={handleCompositionStart}
+            onCompositionUpdate={handleCompositionUpdate}
+            onCompositionEnd={handleCompositionEnd}
+            onKeyDown={handleKeyDown}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            onPaste={(e) => e.preventDefault()}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            autoFocus
+            aria-label="Code typing editor input"
+            style={{
+              position: 'absolute',
+              opacity: 0,
+              pointerEvents: 'none',
+              top: 0,
+              left: 0,
+              width: '1px',
+              height: '1px',
+            }}
+          />
 
-            return (
-              <div
-                key={lineIdx}
-                ref={isCursorOnThisLine ? activeLineRef : null}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const maxCol = (userLines[lineIdx] || '').length;
-                  setCursorIndex(getIndexFromLineAndCol(lineIdx, maxCol));
-                  hiddenInputRef.current?.focus();
-                }}
+          {/* Subtle Slim File Info Bar (No macOS dots) */}
+          <div
+            style={{
+              height: '36px',
+              padding: '0 18px',
+              background: '#131823',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexShrink: 0,
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.76rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+              <Code2 size={13} color={isCompleted ? '#34d399' : '#22d3ee'} />
+              <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{currentSnippet.fileName}</span>
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  background: rowBg,
-                  borderLeft: isCursorOnThisLine
-                    ? '3px solid #0891b2'
-                    : '3px solid transparent',
-                  minHeight: '38px',
-                  cursor: 'text',
+                  color: '#64748b',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                {/* Gutter: Line Number */}
+                · {isKo ? currentSnippet.titleKo : currentSnippet.titleEn}
+              </span>
+              {isCompleted && (
+                <span style={{ color: '#34d399', fontWeight: 800, marginLeft: '4px' }}>
+                  {isKo ? '✓ 완주' : '✓ Done'}
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#64748b', flexShrink: 0 }}>
+              {!isFocused && !isCompleted && (
+                <span style={{ color: '#22d3ee', fontFamily: 'var(--font-sans)', fontWeight: 600 }}>
+                  {isKo ? '클릭하여 입력' : 'Click to focus'}
+                </span>
+              )}
+              <span>
+                Ln {String(cursorLine + 1).padStart(2, '0')}/{String(targetLines.length).padStart(2, '0')}
+              </span>
+            </div>
+          </div>
+
+          {/* 2-Layer Ghost + Typed Dark Syntax Surface */}
+          <div
+            style={{
+              flex: '1 1 auto',
+              minHeight: 0,
+              overflowY: 'auto',
+              padding: '18px 0 22px',
+              background: '#0e121a',
+              fontFamily: 'var(--font-mono), monospace',
+              fontVariantLigatures: 'none',
+              fontFeatureSettings: '"liga" 0, "calt" 0',
+              fontSize: '1.16rem',
+              lineHeight: 1.85,
+              color: '#f8fafc',
+              position: 'relative',
+            }}
+          >
+            {lineIndices.map((lineIdx) => {
+              const targetLineText = targetLines[lineIdx] || '';
+              const userLineText = userLines[lineIdx] !== undefined ? userLines[lineIdx] : null;
+              const isCursorOnThisLine = !isCompleted && cursorLine === lineIdx;
+              const rowBg = isCursorOnThisLine ? 'rgba(6, 182, 212, 0.08)' : 'transparent';
+
+              return (
                 <div
+                  key={lineIdx}
+                  ref={isCursorOnThisLine ? activeLineRef : null}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setCursorIndex(getIndexFromLineAndCol(lineIdx, 0));
+                    const maxCol = (userLines[lineIdx] || '').length;
+                    setCursorIndex(getIndexFromLineAndCol(lineIdx, maxCol));
                     hiddenInputRef.current?.focus();
                   }}
                   style={{
-                    width: '54px',
-                    minWidth: '54px',
-                    alignSelf: 'stretch',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'flex-end',
-                    paddingRight: '14px',
-                    userSelect: 'none',
-                    background: isCursorOnThisLine ? '#e0f2fe' : '#f8fafc',
-                    borderRight: '1px solid #e2e8f0',
-                    color: isCursorOnThisLine ? '#0284c7' : '#94a3b8',
-                    fontSize: '0.86rem',
-                    fontWeight: isCursorOnThisLine ? 800 : 600,
-                    cursor: 'pointer',
+                    background: rowBg,
+                    minHeight: '36px',
+                    cursor: 'text',
                   }}
                 >
-                  <span>{String(lineIdx + 1).padStart(2, '0')}</span>
-                </div>
-
-                {/* 2-Layer Code Surface */}
-                <div
-                  style={{
-                    position: 'relative',
-                    flex: 1,
-                    padding: '0 20px',
-                    fontFamily: 'inherit',
-                    fontSize: 'inherit',
-                    lineHeight: 'inherit',
-                    letterSpacing: 'normal',
-                    display: 'flex',
-                    alignItems: 'center',
-                    whiteSpace: 'pre',
-                  }}
-                >
-                  {/* Layer 1 (Bottom): Soft Slate Ghost Example Code (never pre-lights character 0) */}
+                  {/* Line Number Gutter */}
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
-                      const maxCol = (userLines[lineIdx] || '').length;
-                      setCursorIndex(getIndexFromLineAndCol(lineIdx, maxCol));
+                      setCursorIndex(getIndexFromLineAndCol(lineIdx, 0));
                       hiddenInputRef.current?.focus();
                     }}
                     style={{
-                      color: 'rgba(15, 23, 42, 0.28)',
+                      width: '52px',
+                      minWidth: '52px',
+                      alignSelf: 'stretch',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      paddingRight: '16px',
                       userSelect: 'none',
-                      whiteSpace: 'pre',
+                      color: isCursorOnThisLine ? '#22d3ee' : '#475569',
+                      fontSize: '0.84rem',
+                      fontWeight: isCursorOnThisLine ? 700 : 500,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>{lineIdx + 1}</span>
+                  </div>
+
+                  {/* 2-Layer Code Surface */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      flex: 1,
+                      padding: '0 22px 0 8px',
                       fontFamily: 'inherit',
                       fontSize: 'inherit',
                       lineHeight: 'inherit',
-                      letterSpacing: 'inherit',
-                      cursor: 'text',
+                      letterSpacing: 'normal',
                       display: 'flex',
                       alignItems: 'center',
+                      whiteSpace: 'pre',
                     }}
                   >
-                    {targetLineText || ' '}
-                  </div>
+                    {/* Layer 1: Muted Ghost Target Code */}
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const maxCol = (userLines[lineIdx] || '').length;
+                        setCursorIndex(getIndexFromLineAndCol(lineIdx, maxCol));
+                        hiddenInputRef.current?.focus();
+                      }}
+                      style={{
+                        color: 'rgba(148, 163, 184, 0.4)',
+                        userSelect: 'none',
+                        whiteSpace: 'pre',
+                        fontFamily: 'inherit',
+                        fontSize: 'inherit',
+                        lineHeight: 'inherit',
+                        letterSpacing: 'inherit',
+                        cursor: 'text',
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      {targetLineText || ' '}
+                    </div>
 
-                  {/* Layer 2 (Top): User Real-time Typed Code Overlay + Blinking Caret */}
-                  {userLineText !== null && (() => {
-                    const lineTokens = tokenizeCodeLine(userLineText, currentSnippet.language);
-                    const completedTokens = lineTokens.filter(
-                      (t) => userLineText.length >= t.end
-                    );
+                    {/* Layer 2: Real-Time Typed Code Overlay + Bright Cyan Caret */}
+                    {userLineText !== null && (() => {
+                      const lineTokens = tokenizeCodeLine(userLineText, currentSnippet.language);
+                      const completedTokens = lineTokens.filter(
+                        (t) => userLineText.length >= t.end
+                      );
 
-                    return (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: '20px',
-                          bottom: 0,
-                          display: 'flex',
-                          alignItems: 'center',
-                          whiteSpace: 'pre',
-                          fontFamily: 'inherit',
-                          fontSize: 'inherit',
-                          lineHeight: 'inherit',
-                          letterSpacing: 'inherit',
-                          userSelect: 'none',
-                        }}
-                      >
-                        {userLineText.split('').map((userChar, colIdx) => {
-                          const isCursorHere =
-                            isFocused && isCursorOnThisLine && cursorCol === colIdx;
-                          const token = completedTokens.find(
-                            (t) => colIdx >= t.start && colIdx < t.end
-                          );
-                          const syntaxColor = token
-                            ? VSCODE_LIGHT_PLUS[token.type] || VSCODE_LIGHT_PLUS.default
-                            : VSCODE_LIGHT_PLUS.default;
+                      return (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: '8px',
+                            bottom: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            whiteSpace: 'pre',
+                            fontFamily: 'inherit',
+                            fontSize: 'inherit',
+                            lineHeight: 'inherit',
+                            letterSpacing: 'inherit',
+                            userSelect: 'none',
+                          }}
+                        >
+                          {userLineText.split('').map((userChar, colIdx) => {
+                            const isCursorHere = isCursorOnThisLine && cursorCol === colIdx;
+                            const token = completedTokens.find(
+                              (t) => colIdx >= t.start && colIdx < t.end
+                            );
+                            const syntaxColor = token
+                              ? VSCODE_DARK_PLUS[token.type] || VSCODE_DARK_PLUS.default
+                              : VSCODE_DARK_PLUS.default;
 
-                          const targetChar = targetLineText[colIdx];
-                          const isCharError =
-                            targetChar === undefined || userChar !== targetChar;
+                            const targetChar = targetLineText[colIdx];
+                            const isCharError =
+                              targetChar === undefined || userChar !== targetChar;
 
-                          return (
-                            <React.Fragment key={colIdx}>
-                              {isCursorHere && (
+                            return (
+                              <React.Fragment key={colIdx}>
+                                {isCursorHere && (
+                                  <span
+                                    style={{
+                                      display: 'inline-block',
+                                      width: '2px',
+                                      height: '1.22em',
+                                      background: '#22d3ee',
+                                      animation: 'ideCursorBlink 1s step-end infinite',
+                                      verticalAlign: 'middle',
+                                      margin: '0 -1px',
+                                      position: 'relative',
+                                      zIndex: 10,
+                                    }}
+                                  />
+                                )}
                                 <span
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setCursorIndex(getIndexFromLineAndCol(lineIdx, colIdx));
+                                    hiddenInputRef.current?.focus();
+                                  }}
                                   style={{
                                     display: 'inline-block',
-                                    width: '2px',
-                                    height: '1.25em',
-                                    background: '#0284c7',
-                                    boxShadow: '0 0 5px rgba(2, 132, 199, 0.45)',
-                                    animation: 'ideCursorBlink 1s step-end infinite',
-                                    verticalAlign: 'middle',
-                                    margin: '0 -1px',
-                                    position: 'relative',
-                                    zIndex: 10,
+                                    color: isCharError ? VSCODE_DARK_PLUS.error : syntaxColor,
+                                    background: isCharError
+                                      ? 'rgba(239, 68, 68, 0.34)'
+                                      : isCursorOnThisLine
+                                      ? '#10212b'
+                                      : '#0e121a',
+                                    fontWeight:
+                                      token &&
+                                      (token.type === 'keyword' || token.type === 'builtin')
+                                        ? 600
+                                        : 500,
+                                    borderRadius: '2px',
+                                    cursor: 'text',
                                   }}
-                                />
-                              )}
-                              <span
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setCursorIndex(getIndexFromLineAndCol(lineIdx, colIdx));
-                                  hiddenInputRef.current?.focus();
-                                }}
-                                style={{
-                                  display: 'inline-block',
-                                  color: isCharError ? VSCODE_LIGHT_PLUS.error : syntaxColor,
-                                  background: isCharError ? '#fee2e2' : rowBg,
-                                  fontWeight:
-                                    token &&
-                                    (token.type === 'keyword' || token.type === 'builtin')
-                                      ? 700
-                                      : 600,
-                                  borderRadius: '2px',
-                                  cursor: 'text',
-                                }}
-                              >
-                                {userChar}
-                              </span>
-                            </React.Fragment>
-                          );
-                        })}
+                                >
+                                  {userChar}
+                                </span>
+                              </React.Fragment>
+                            );
+                          })}
 
-                        {/* Blinking Caret at End of Typed Line (including col 0 before typing) */}
-                        {isFocused &&
-                          isCursorOnThisLine &&
-                          cursorCol >= userLineText.length && (
+                          {/* Always-blinking Caret at End of Active Line */}
+                          {isCursorOnThisLine && cursorCol >= userLineText.length && (
                             <span
                               style={{
                                 display: 'inline-block',
                                 width: '2px',
-                                height: '1.25em',
-                                background: '#0284c7',
-                                boxShadow: '0 0 5px rgba(2, 132, 199, 0.45)',
+                                height: '1.22em',
+                                background: '#22d3ee',
                                 animation: 'ideCursorBlink 1s step-end infinite',
                                 verticalAlign: 'middle',
                                 marginLeft: userLineText.length === 0 ? '0px' : '-1px',
@@ -1435,69 +1274,68 @@ export default function CodeTypingPage() {
                             />
                           )}
 
-                        {/* End-of-line Newline (↵) Guide */}
-                        {isCursorOnThisLine &&
-                          lineIdx < targetLines.length - 1 &&
-                          userLineText.length >= targetLineText.length && (
-                            <span
-                              style={{
-                                color: '#0284c7',
-                                fontSize: '0.85em',
-                                marginLeft: '4px',
-                                userSelect: 'none',
-                                fontWeight: 800,
-                              }}
-                            >
-                              ↵
-                            </span>
-                          )}
-                      </div>
-                    );
-                  })()}
+                          {/* End-of-line Newline Guide */}
+                          {isCursorOnThisLine &&
+                            lineIdx < targetLines.length - 1 &&
+                            userLineText.length >= targetLineText.length && (
+                              <span
+                                style={{
+                                  color: '#22d3ee',
+                                  fontSize: '0.84em',
+                                  marginLeft: '5px',
+                                  userSelect: 'none',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                ↵
+                              </span>
+                            )}
+                        </div>
+                      );
+                    })()}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </section>
 
-        {/* Floating Completion Result Dock inside Editor Pane */}
+        {/* 4. Completion Result Banner */}
         {isCompleted && (
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              margin: '0 20px 12px',
               background: '#f0fdf4',
-              border: '2px solid #10b981',
-              borderRadius: '16px',
-              padding: '14px 20px',
+              border: '1.5px solid #86efac',
+              borderRadius: '14px',
+              padding: '12px 18px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: '14px',
-              boxShadow: '0 10px 28px -4px rgba(15, 23, 42, 0.12)',
+              gap: '12px',
               flexShrink: 0,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div
                 style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '12px',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
                   background: '#dcfce7',
-                  border: '1.5px solid #10b981',
+                  border: '1px solid #86efac',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <CheckCircle2 size={22} color="#059669" />
+                <CheckCircle2 size={20} color="#059669" />
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.98rem', fontWeight: 900, color: '#0f172a' }}>
+                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0f172a' }}>
                     {isKo ? '완주 완료' : 'Complete'}
                   </span>
                   {isNewRecord && (
@@ -1507,20 +1345,28 @@ export default function CodeTypingPage() {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '2px 8px',
-                        borderRadius: '8px',
-                        background: '#fffbeb',
-                        border: '1px solid #fcd34d',
-                        color: '#d97706',
+                        borderRadius: '9999px',
+                        background: '#fef08a',
+                        border: '1px solid #facc15',
+                        color: '#a16207',
                         fontSize: '0.7rem',
                         fontWeight: 800,
                       }}
                     >
-                      <Sparkles size={11} />
+                      <Trophy size={11} />
                       {isKo ? '신기록' : 'NEW BEST'}
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#334155', marginTop: '2px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                <div
+                  style={{
+                    fontSize: '0.8rem',
+                    color: '#334155',
+                    marginTop: '2px',
+                    fontWeight: 700,
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
                   {`${stats.cpm} CPM · ${stats.accuracy}% · ${elapsedSec.toFixed(1)}s`}
                 </div>
               </div>
@@ -1531,10 +1377,10 @@ export default function CodeTypingPage() {
                 type="button"
                 onClick={resetTypingState}
                 style={{
-                  padding: '9px 14px',
+                  padding: '8px 14px',
                   borderRadius: '10px',
                   background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1px solid #cbd5e1',
                   color: '#334155',
                   fontSize: '0.82rem',
                   fontWeight: 700,
@@ -1551,12 +1397,14 @@ export default function CodeTypingPage() {
               <button
                 type="button"
                 onClick={rotateNext}
-                className="tactile-btn tactile-btn-primary"
                 style={{
-                  padding: '9px 16px',
+                  padding: '8px 16px',
                   borderRadius: '10px',
+                  background: '#06b6d4',
+                  border: '1px solid #06b6d4',
+                  color: '#ffffff',
                   fontSize: '0.82rem',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1570,23 +1418,21 @@ export default function CodeTypingPage() {
           </div>
         )}
 
-        {/* 3. Lower Area: Compact Virtual Keyboard Dock (Light Mechanical Theme) */}
+        {/* 5. Centered Light Mechanical Virtual Keyboard */}
         <div
           style={{
             flex: '0 0 auto',
-            padding: '8px 20px 14px',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            background: '#e2eff6',
-            borderTop: '1.5px solid #cbd5e1',
+            paddingTop: '4px',
           }}
         >
-          <div style={{ width: '100%', maxWidth: 'clamp(700px, 66vw, 960px)' }}>
+          <div style={{ width: '100%', maxWidth: 'clamp(660px, 62vw, 840px)' }}>
             <VirtualKeyboard nextChar={nextChar} theme="light" />
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

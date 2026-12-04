@@ -20,7 +20,10 @@ export default function Footer() {
     return null;
   }
 
-  const isHomeLanding = pathname === '/';
+  const isHomeLanding =
+    pathname === '/' ||
+    pathname.startsWith('/ranking') ||
+    pathname.startsWith('/code-typing');
   const linkColor = isHomeLanding ? '#525252' : '#475569';
   const copyrightColor = isHomeLanding ? '#737373' : '#94a3b8';
   const borderColor = isHomeLanding ? 'rgba(0, 0, 0, 0.08)' : '#cbd5e1';
