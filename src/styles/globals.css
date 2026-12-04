@@ -926,6 +926,20 @@ button {
   gap: 14px;
 }
 
+.compc-cta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 36px;
+  align-items: center;
+}
+
+@media (max-width: 780px) {
+  .compc-cta-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+
 @media (max-width: 680px) {
   .compc-hero-ide-split {
     grid-template-columns: 1fr;

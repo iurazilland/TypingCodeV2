@@ -1119,7 +1119,7 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          5. CLOSING CTA: SOFT CYAN-TINTED ROUNDED CARD ON PURE WHITE
+          5. CLOSING CTA: ARCHITECTURAL CYAN DOT-GRID CARD WITH MASCOT & PROOF
           =================================================================== */}
       <section
         id="free-starter"
@@ -1131,62 +1131,163 @@ export default function HomePage() {
         }}
       >
         <div
+          className="compc-cta-grid"
           style={{
-            maxWidth: '920px',
+            maxWidth: '980px',
             width: '100%',
             margin: '0 auto',
-            padding: '60px 28px',
-            borderRadius: '24px',
-            background: '#ecfeff',
-            border: '1.5px solid #a5f3fc',
-            textAlign: 'center',
+            padding: '52px 48px',
+            borderRadius: '28px',
+            backgroundColor: '#ecfeff',
+            backgroundImage: 'radial-gradient(#bae6fd 1.25px, transparent 1.25px)',
+            backgroundSize: '22px 22px',
+            border: '1.5px solid #67e8f9',
+            boxShadow: '0 16px 40px -18px rgba(6, 182, 212, 0.25)',
           }}
         >
-          <h2
-            style={{
-              fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
-              fontWeight: 800,
-              color: '#0f172a',
-              letterSpacing: '-0.03em',
-              margin: '0 0 10px 0',
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'All beginner courses are free.'
-              : '모든 언어의 기초 단계는 무료입니다.'}
-          </h2>
-          <p
-            style={{
-              fontSize: '0.98rem',
-              color: '#475569',
-              lineHeight: 1.6,
-              margin: '0 auto 28px',
-              maxWidth: '540px',
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'Built for students, schools, and coding academies. Start right in your browser.'
-              : '초·중·고 입문자부터 코딩 학원·학교 수업까지, 설치 없이 브라우저에서 바로 시작하세요.'}
-          </p>
+          {/* Left: Bold Offer + Primary & Secondary Pills */}
+          <div style={{ textAlign: 'left' }}>
+            <h2
+              style={{
+                fontSize: 'clamp(1.75rem, 3.2vw, 2.35rem)',
+                fontWeight: 800,
+                color: '#0f172a',
+                letterSpacing: '-0.03em',
+                lineHeight: 1.24,
+                margin: '0 0 14px 0',
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn ? (
+                <>
+                  All beginner courses are{' '}
+                  <span style={{ color: '#0891b2' }}>100% free.</span>
+                </>
+              ) : (
+                <>
+                  모든 언어의 기초 단계는
+                  <br />
+                  <span style={{ color: '#0891b2' }}>100% 무료</span>입니다.
+                </>
+              )}
+            </h2>
+            <p
+              style={{
+                fontSize: '0.98rem',
+                color: '#334155',
+                lineHeight: 1.65,
+                margin: '0 0 28px 0',
+                maxWidth: '480px',
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn
+                ? 'Built for students, schools, and coding academies. Start typing right in your browser with zero setup.'
+                : '초·중·고 입문자부터 코딩 학원·학교 수업까지, 설치 없이 브라우저에서 바로 시작하세요.'}
+            </p>
 
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <Link href="/practice/python/1" className="mobbin-pill-primary">
+                <span>{isEn ? 'Join Free' : '무료 가입 · 시작하기'}</span>
+                <ArrowRight size={16} strokeWidth={2.4} />
+              </Link>
+              <Link href="/pricing" className="mobbin-pill-secondary">
+                <span>{isEn ? 'Pricing & Schools' : '요금제 · 기관 문의'}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: 3D Mascot + Crisp Real Capability Cards */}
           <div
             style={{
+              background: '#ffffff',
+              border: '1.5px solid #bae6fd',
+              borderRadius: '20px',
+              padding: '22px',
+              boxShadow: '0 10px 26px -12px rgba(6, 182, 212, 0.2)',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '12px',
-              flexWrap: 'wrap',
+              flexDirection: 'column',
+              gap: '14px',
             }}
           >
-            <Link href="/practice/python/1" className="mobbin-pill-primary">
-              <span>{isEn ? 'Join Free' : '무료 가입 · 시작하기'}</span>
-              <ArrowRight size={16} strokeWidth={2.4} />
-            </Link>
-            <Link href="/pricing" className="mobbin-pill-secondary">
-              <span>{isEn ? 'Pricing & Schools' : '요금제 · 기관 문의'}</span>
-            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img
+                src="/mascot/pc-happy.jpg"
+                alt="TypingCode Mascot"
+                style={{
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '15px',
+                  objectFit: 'cover',
+                  border: '1.5px solid #cffafe',
+                  flexShrink: 0,
+                }}
+              />
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0f172a' }}>
+                  {isEn ? 'Ready in 10 seconds' : '지금 바로 첫 레벨 시작'}
+                </div>
+                <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '2px' }}>
+                  {isEn ? 'No card or installation required' : '결제 정보·프로그램 설치 불필요'}
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                paddingTop: '12px',
+                borderTop: '1px solid #f1f5f9',
+              }}
+            >
+              {[
+                {
+                  icon: <LanguageIcon language="python" size={17} />,
+                  ko: '파이썬 기초 113레벨 포함 입문 전 과정 무료',
+                  en: '113 Python basic levels & all intro tracks free',
+                },
+                {
+                  icon: <Terminal size={15} color="#06b6d4" strokeWidth={2.4} />,
+                  ko: '브라우저 내 실시간 코드 실행 · 자동 채점',
+                  en: 'Live in-browser execution & instant grading',
+                },
+                {
+                  icon: <Check size={15} color="#10b981" strokeWidth={3} />,
+                  ko: '학원·학교 수업용 강사 LMS 리더보드 지원',
+                  en: 'Instructor LMS dashboard for schools & academies',
+                },
+              ].map((item, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '8px 10px',
+                    borderRadius: '10px',
+                    background: '#f8fafc',
+                    fontSize: '0.83rem',
+                    fontWeight: 700,
+                    color: '#334155',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span style={{ display: 'inline-flex', width: '18px', justifyContent: 'center', flexShrink: 0 }}>
+                    {item.icon}
+                  </span>
+                  <span>{isEn ? item.en : item.ko}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
