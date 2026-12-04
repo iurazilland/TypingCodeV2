@@ -117,17 +117,7 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
               role="tab"
               aria-selected={active}
               onClick={() => handleSelectMode(idx)}
-              style={{
-                padding: '9px 18px',
-                borderRadius: '9999px',
-                fontSize: '0.88rem',
-                fontWeight: active ? 700 : 600,
-                background: active ? '#111111' : '#f5f5f5',
-                color: active ? '#ffffff' : '#525252',
-                border: active ? '1px solid #111111' : '1px solid rgba(0, 0, 0, 0.06)',
-                cursor: 'pointer',
-                transition: 'background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease',
-              }}
+              className={`mobbin-tab-pill ${active ? 'active' : ''}`}
             >
               {isEn ? mode.labelEn : mode.labelKo}
             </button>
@@ -148,20 +138,9 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
       >
         {/* Left: Calm Editorial Copy */}
         <div style={{ padding: '4px 8px' }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              color: '#737373',
-              marginBottom: '12px',
-            }}
-          >
-            {`0${activeIndex + 1} / 0${MODES.length}`}
-          </div>
           <h3
             style={{
-              fontSize: 'clamp(1.3rem, 2.3vw, 1.65rem)',
+              fontSize: 'clamp(1.32rem, 2.3vw, 1.7rem)',
               fontWeight: 800,
               color: '#111111',
               letterSpacing: '-0.025em',
@@ -174,18 +153,18 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
           </h3>
           <p
             style={{
-              fontSize: '0.95rem',
+              fontSize: '0.96rem',
               color: '#525252',
               lineHeight: 1.68,
-              margin: '0 0 24px 0',
+              margin: '0 0 28px 0',
               wordBreak: 'keep-all',
             }}
           >
             {isEn ? current.descEn : current.descKo}
           </p>
 
-          {/* Quiet Step Dots */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {/* Quiet Step Indicators */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
             {MODES.map((m, idx) => (
               <button
                 key={m.id}
@@ -193,7 +172,7 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
                 onClick={() => handleSelectMode(idx)}
                 aria-label={isEn ? m.labelEn : m.labelKo}
                 style={{
-                  width: idx === activeIndex ? '24px' : '7px',
+                  width: idx === activeIndex ? '28px' : '7px',
                   height: '7px',
                   borderRadius: '9999px',
                   background: idx === activeIndex ? '#111111' : '#d4d4d8',
@@ -363,14 +342,7 @@ function AnimatedStageContent({
     const showLine2 = step >= 1;
     const synced = step >= 2;
     return (
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '16px',
-          alignItems: 'stretch',
-        }}
-      >
+      <div className="mobbin-block-split">
         {/* Left: Visual Block Stack */}
         <div
           style={{

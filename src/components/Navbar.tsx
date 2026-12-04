@@ -135,11 +135,11 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`navbar-header ${isLightPage ? 'navbar-header-home' : ''}`}
+        className={`navbar-header ${isHomeLanding ? 'navbar-mobbin-home' : isLightPage ? 'navbar-header-home' : ''}`}
         style={
           isHomeLanding
             ? {
-                background: 'rgba(255, 255, 255, 0.94)',
+                background: 'rgba(255, 255, 255, 0.96)',
                 backdropFilter: 'blur(12px)',
                 WebkitBackdropFilter: 'blur(12px)',
                 borderBottom: '1px solid rgba(0, 0, 0, 0.07)',
@@ -158,33 +158,46 @@ export default function Navbar() {
       >
         {/* Left Side: Brand Logo */}
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
             <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(6, 182, 212, 0.35)',
-                fontSize: '20px',
-                flexShrink: 0,
-              }}
+              style={
+                isHomeLanding
+                  ? {
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '10px',
+                      background: '#111111',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }
+                  : {
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '12px',
+                      background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 4px 14px rgba(6, 182, 212, 0.35)',
+                      fontSize: '20px',
+                      flexShrink: 0,
+                    }
+              }
             >
-              ⌨️
+              {isHomeLanding ? <Keyboard size={18} color="#ffffff" strokeWidth={2.2} /> : '⌨️'}
             </div>
             <span
               style={{
-                fontSize: '1.35rem',
+                fontSize: isHomeLanding ? '1.22rem' : '1.35rem',
                 fontWeight: 800,
-                letterSpacing: '-0.5px',
-                color: isLightPage ? '#0f172a' : '#f8fafc',
+                letterSpacing: '-0.03em',
+                color: isHomeLanding ? '#111111' : isLightPage ? '#0f172a' : '#f8fafc',
                 whiteSpace: 'nowrap',
               }}
             >
-              Typing<span style={{ color: '#0891b2' }}>Code</span>
+              Typing<span style={{ color: isHomeLanding ? '#0891b2' : '#0891b2' }}>Code</span>
             </span>
           </Link>
         </div>
@@ -197,20 +210,28 @@ export default function Navbar() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
+            gap: '6px',
           }}
         >
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              background: isLightPage ? '#f1f5f9' : 'rgba(255, 255, 255, 0.04)',
-              border: isLightPage ? '1px solid #cbd5e1' : '1px solid rgba(255, 255, 255, 0.08)',
-              padding: '5px 8px',
-              borderRadius: '14px',
-              boxShadow: isLightPage ? 'none' : 'inset 0 1px 3px rgba(0, 0, 0, 0.2)',
-            }}
+            style={
+              isHomeLanding
+                ? {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }
+                : {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    background: isLightPage ? '#f1f5f9' : 'rgba(255, 255, 255, 0.04)',
+                    border: isLightPage ? '1px solid #cbd5e1' : '1px solid rgba(255, 255, 255, 0.08)',
+                    padding: '5px 8px',
+                    borderRadius: '14px',
+                    boxShadow: isLightPage ? 'none' : 'inset 0 1px 3px rgba(0, 0, 0, 0.2)',
+                  }
+            }
           >
             {navItems.map((item) => {
               const Icon = item.icon;

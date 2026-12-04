@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Keyboard } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 
 export default function Footer() {
@@ -42,18 +43,31 @@ export default function Footer() {
         gap: '16px',
       }}>
         <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-          <div style={{
-            width: '28px',
-            height: '28px',
-            borderRadius: '8px',
-            background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '14px',
-            flexShrink: 0,
-          }}>
-            ⌨️
+          <div style={
+            isHomeLanding
+              ? {
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '8px',
+                  background: '#111111',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }
+              : {
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '14px',
+                  flexShrink: 0,
+                }
+          }>
+            {isHomeLanding ? <Keyboard size={14} color="#ffffff" strokeWidth={2.2} /> : '⌨️'}
           </div>
           <span style={{
             fontSize: '1.1rem',

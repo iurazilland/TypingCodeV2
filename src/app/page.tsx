@@ -141,8 +141,8 @@ export default function HomePage() {
           textAlign: 'center',
           maxWidth: '980px',
           margin: '0 auto',
-          padding: '150px 24px 128px',
-          minHeight: 'calc(84vh - 70px)',
+          padding: '108px 24px 96px',
+          minHeight: 'calc(76vh - 70px)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -300,19 +300,9 @@ export default function HomePage() {
               />
             </div>
             <div style={{ padding: '24px 26px 26px', background: '#ffffff' }}>
-              <div
-                style={{
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  color: '#059669',
-                  marginBottom: '6px',
-                }}
-              >
-                {isEn ? 'Block Coding' : '블록 코딩'}
-              </div>
               <h3
                 style={{
-                  fontSize: '1.18rem',
+                  fontSize: '1.16rem',
                   fontWeight: 800,
                   color: '#111111',
                   margin: '0 0 8px 0',
@@ -355,19 +345,9 @@ export default function HomePage() {
               />
             </div>
             <div style={{ padding: '24px 26px 26px', background: '#ffffff' }}>
-              <div
-                style={{
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  color: '#dc2626',
-                  marginBottom: '6px',
-                }}
-              >
-                {isEn ? 'Real Coding' : '실전 코딩'}
-              </div>
               <h3
                 style={{
-                  fontSize: '1.18rem',
+                  fontSize: '1.16rem',
                   fontWeight: 800,
                   color: '#111111',
                   margin: '0 0 8px 0',
@@ -420,18 +400,20 @@ export default function HomePage() {
             <span style={{ display: 'block', color: '#525252', fontWeight: 700, marginBottom: '4px' }}>
               {isEn ? 'No thick textbooks, no hard lectures.' : '두꺼운 코딩책도 어려운 강의도 없이,'}
             </span>
-            <span>{typewriterText}</span>
-            <span
-              style={{
-                display: 'inline-block',
-                width: '2.5px',
-                height: '1.05em',
-                background: '#111111',
-                marginLeft: '5px',
-                verticalAlign: 'text-bottom',
-                animation: 'blink 0.9s infinite',
-              }}
-            />
+            <span style={{ display: 'inline-block', minHeight: '1.45em' }}>
+              {typewriterText || '\u00A0'}
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '2.5px',
+                  height: '1.05em',
+                  background: '#111111',
+                  marginLeft: '5px',
+                  verticalAlign: 'text-bottom',
+                  animation: 'blink 0.9s infinite',
+                }}
+              />
+            </span>
           </p>
           <p
             style={{
@@ -762,57 +744,67 @@ export default function HomePage() {
       <section
         id="free-starter"
         style={{
-          padding: '96px 24px 116px',
-          borderTop: '1px solid rgba(0, 0, 0, 0.07)',
-          textAlign: 'center',
+          padding: '56px 24px 96px',
         }}
       >
-        <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-          <h2
-            style={{
-              fontSize: 'clamp(1.85rem, 3.8vw, 2.65rem)',
-              fontWeight: 800,
-              color: '#111111',
-              letterSpacing: '-0.03em',
-              lineHeight: 1.2,
-              margin: '0 0 14px 0',
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'Start coding your first line today.'
-              : '지금 바로 첫 줄을 입력해 보세요.'}
-          </h2>
-          <p
-            style={{
-              fontSize: '1.02rem',
-              color: '#525252',
-              lineHeight: 1.6,
-              margin: '0 0 32px 0',
-              wordBreak: 'keep-all',
-            }}
-          >
-            {isEn
-              ? 'Every beginner track is free. No installation required.'
-              : '모든 언어의 기초 단계는 무료입니다. 설치 없이 브라우저에서 바로 시작하세요.'}
-          </p>
+        <div
+          style={{
+            maxWidth: '1080px',
+            margin: '0 auto',
+            padding: '76px 28px',
+            borderRadius: '28px',
+            background: '#f7f7f8',
+            border: '1px solid rgba(0, 0, 0, 0.06)',
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ maxWidth: '580px', margin: '0 auto' }}>
+            <h2
+              style={{
+                fontSize: 'clamp(1.85rem, 3.6vw, 2.55rem)',
+                fontWeight: 800,
+                color: '#111111',
+                letterSpacing: '-0.03em',
+                lineHeight: 1.2,
+                margin: '0 0 14px 0',
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn
+                ? 'Start coding your first line today.'
+                : '지금 바로 첫 줄을 입력해 보세요.'}
+            </h2>
+            <p
+              style={{
+                fontSize: '1rem',
+                color: '#525252',
+                lineHeight: 1.6,
+                margin: '0 0 32px 0',
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn
+                ? 'Every beginner track is free. No installation required.'
+                : '모든 언어의 기초 단계는 무료입니다. 설치 없이 브라우저에서 바로 시작하세요.'}
+            </p>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <Link href="/practice/python/1" className="mobbin-pill-primary">
-              <span>{isEn ? 'Get started free' : '무료로 시작하기'}</span>
-              <ArrowRight size={16} strokeWidth={2.4} />
-            </Link>
-            <Link href="/pricing" className="mobbin-pill-secondary">
-              <span>{isEn ? 'Pricing & Schools' : '요금제 · 기관 도입'}</span>
-            </Link>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '12px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <Link href="/practice/python/1" className="mobbin-pill-primary">
+                <span>{isEn ? 'Get started free' : '무료로 시작하기'}</span>
+                <ArrowRight size={16} strokeWidth={2.4} />
+              </Link>
+              <Link href="/pricing" className="mobbin-pill-secondary">
+                <span>{isEn ? 'Pricing & Schools' : '요금제 · 기관 도입'}</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
