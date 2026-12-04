@@ -753,31 +753,76 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p
+          <div
             style={{
-              fontSize: '1rem',
-              fontWeight: 600,
-              color: '#334155',
-              lineHeight: 1.65,
-              maxWidth: '580px',
-              margin: '0 auto',
-              wordBreak: 'keep-all',
+              background: '#ffffff',
+              border: '1.5px solid #a5f3fc',
+              borderRadius: '20px',
+              padding: '32px 28px',
+              boxShadow: '0 10px 28px -12px rgba(6, 182, 212, 0.16)',
+              marginTop: '32px',
             }}
           >
-            {isEn ? (
-              <>
-                No thick textbooks or heavy lectures.
-                <br />
-                TypingCode bridges blocks and real code naturally through guided typing.
-              </>
-            ) : (
-              <>
-                두꺼운 코딩책도, 어려운 강의도 필요 없습니다.
-                <br />
-                블록코딩과 실전 코딩 사이의 간극을 타이핑만으로 자연스럽게 채워줍니다.
-              </>
-            )}
-          </p>
+            <p
+              style={{
+                fontSize: 'clamp(1.26rem, 2.2vw, 1.56rem)',
+                fontWeight: 800,
+                color: '#0f172a',
+                letterSpacing: '-0.025em',
+                lineHeight: 1.4,
+                margin: '0 0 10px 0',
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn
+                ? 'No thick textbooks. No heavy lectures.'
+                : '두꺼운 코딩책도, 어려운 강의도 필요 없습니다.'}
+            </p>
+            <p
+              style={{
+                fontSize: 'clamp(1rem, 1.5vw, 1.14rem)',
+                fontWeight: 600,
+                color: '#475569',
+                lineHeight: 1.6,
+                margin: 0,
+                wordBreak: 'keep-all',
+              }}
+            >
+              {isEn ? (
+                <>
+                  TypingCode bridges blocks and real code naturally{' '}
+                  <span
+                    style={{
+                      color: '#0891b2',
+                      fontWeight: 800,
+                      background: '#ecfeff',
+                      padding: '2px 8px',
+                      borderRadius: '8px',
+                    }}
+                  >
+                    just by typing
+                  </span>
+                  .
+                </>
+              ) : (
+                <>
+                  블록코딩과 실전 코딩 사이의 간극을{' '}
+                  <span
+                    style={{
+                      color: '#0891b2',
+                      fontWeight: 800,
+                      background: '#ecfeff',
+                      padding: '2px 9px',
+                      borderRadius: '8px',
+                    }}
+                  >
+                    타이핑만으로
+                  </span>{' '}
+                  자연스럽게 채워줍니다.
+                </>
+              )}
+            </p>
+          </div>
         </div>
       </section>
 
