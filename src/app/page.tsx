@@ -248,12 +248,12 @@ export default function HomePage() {
         {/* Interactive Guided Copy-Typing Mini Studio (50/50 Two Distinct Cards) */}
         <div
           style={{
-            maxWidth: '860px',
+            maxWidth: '720px',
             margin: '0 auto',
             background: '#ffffff',
             border: isEditorFocused ? '1.5px solid #06b6d4' : '1.5px solid #e2e8f0',
-            borderRadius: '22px',
-            padding: '20px',
+            borderRadius: '20px',
+            padding: '18px',
             boxShadow: '0 14px 36px -14px rgba(15, 23, 42, 0.1)',
             textAlign: 'left',
             transition: 'border-color 0.18s ease',
@@ -377,12 +377,12 @@ export default function HomePage() {
               <div
                 style={{
                   position: 'relative',
-                  padding: '18px 16px',
+                  padding: '16px 15px',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '14px',
+                  gap: '12px',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '1.02rem',
+                  fontSize: '0.94rem',
                   lineHeight: 1.5,
                   flex: 1,
                 }}
@@ -569,8 +569,8 @@ export default function HomePage() {
 
               <div
                 style={{
-                  padding: '18px 16px',
-                  fontSize: '0.94rem',
+                  padding: '16px 15px',
+                  fontSize: '0.9rem',
                   fontWeight: 600,
                   lineHeight: 1.5,
                   color:
