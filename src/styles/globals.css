@@ -1084,7 +1084,7 @@ button {
 .typing-zen-shell {
   width: 100%;
   height: calc(100vh - 70px);
-  background: #f7f9fc;
+  background: #e2eff6;
   color: #0f172a;
   overflow: hidden;
   display: flex;

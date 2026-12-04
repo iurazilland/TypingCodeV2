@@ -109,10 +109,10 @@ function RankingPageContent() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [dbError, setDbError] = useState<string | null>(null);
 
-  // Sync clean off-white canvas background on /ranking
+  // Sync #e2eff6 background on /ranking (matching /languages)
   useEffect(() => {
     const prevBg = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = '#f7f9fc';
+    document.body.style.backgroundColor = '#e2eff6';
     return () => {
       document.body.style.backgroundColor = prevBg;
     };
@@ -399,7 +399,7 @@ function RankingPageContent() {
   })();
 
   return (
-    <div style={{ background: '#f7f9fc', minHeight: 'calc(100vh - 70px)', color: '#0f172a' }}>
+    <div style={{ background: '#e2eff6', minHeight: 'calc(100vh - 70px)', color: '#0f172a' }}>
       <div
         style={{
           maxWidth: '1240px',
@@ -1481,7 +1481,7 @@ function RankingPageContent() {
 
 export default function RankingPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: '70vh', background: '#f7f9fc' }} />}>
+    <Suspense fallback={<div style={{ minHeight: '70vh', background: '#e2eff6' }} />}>
       <RankingPageContent />
     </Suspense>
   );

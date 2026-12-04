@@ -204,10 +204,10 @@ export default function CodeTypingPage() {
   const composingStartIndexRef = useRef<number | null>(null);
   const lastComposingLenRef = useRef<number>(0);
 
-  // Sync clean off-white canvas background on /code-typing
+  // Sync #e2eff6 background on /code-typing (matching /languages)
   useEffect(() => {
     const prevBg = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = '#f7f9fc';
+    document.body.style.backgroundColor = '#e2eff6';
     return () => {
       document.body.style.backgroundColor = prevBg;
     };

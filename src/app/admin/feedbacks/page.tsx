@@ -398,7 +398,7 @@ export default function AdminFeedbacksPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#f8fafc',
+          background: '#e2eff6',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -421,7 +421,7 @@ export default function AdminFeedbacksPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#f8fafc',
+          background: '#e2eff6',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -536,7 +536,7 @@ export default function AdminFeedbacksPage() {
     <main
       style={{
         minHeight: 'calc(100vh - 70px)',
-        background: '#f8fafc',
+        background: '#e2eff6',
         padding: '32px 20px 80px',
         color: '#0f172a',
       }}
@@ -2169,10 +2169,10 @@ export default function AdminFeedbacksPage() {
                                 fontSize: '0.86rem',
                                 color: '#1e293b',
                                 fontWeight: 600,
-                                background: '#f8fafc',
+                                background: '#f0f9ff',
                                 padding: '9px 12px',
                                 borderRadius: '10px',
-                                borderLeft: '3px solid #0891b2',
+                                border: '1px solid #bae6fd',
                               }}
                             >
                               {item.comment}

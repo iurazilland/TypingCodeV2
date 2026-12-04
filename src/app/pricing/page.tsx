@@ -186,7 +186,7 @@ export default function PricingPage() {
   };
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#f8fafc', padding: '44px 20px 80px' }}>
+    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#e2eff6', padding: '44px 20px 80px' }}>
       <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
         {/* Test Period Open Banner */}
         {!entitlement.paywall_enabled && (

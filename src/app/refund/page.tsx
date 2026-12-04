@@ -8,7 +8,7 @@ export default function RefundPage() {
   const isEn = language === 'en';
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#f8fafc', padding: '48px 20px 80px' }}>
+    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#e2eff6', padding: '48px 20px 80px' }}>
       <article style={{ maxWidth: '820px', margin: '0 auto', background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '36px 32px', color: '#334155', lineHeight: 1.75 }}>
         <h1 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#0f172a', marginTop: 0 }}>
           {isEn ? 'Refund & Cancellation Policy' : '결제 및 환불·청약철회 정책'}

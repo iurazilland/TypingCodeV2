@@ -503,7 +503,7 @@ export default function InstructorLmsLeaderboardPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#f8fafc',
+          background: '#e2eff6',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -526,7 +526,7 @@ export default function InstructorLmsLeaderboardPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#f8fafc',
+          background: '#e2eff6',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -610,7 +610,7 @@ export default function InstructorLmsLeaderboardPage() {
     <main
       style={{
         minHeight: 'calc(100vh - 70px)',
-        background: '#f8fafc',
+        background: '#e2eff6',
         padding: '32px 20px 80px',
         color: '#0f172a',
       }}
