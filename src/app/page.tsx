@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Play, RotateCcw, Terminal } from 'lucide-react';
+import { ArrowRight, Check, Play, Terminal } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { CURRICULUM_TRACKS } from '@/lib/curriculum';
 import LanguageIcon from '@/components/LanguageIcon';
@@ -74,13 +74,6 @@ export default function HomePage() {
       ]);
       setRunState('error');
     }
-  };
-
-  const resetHeroCode = () => {
-    setHeroTyped('');
-    setTerminalLines([]);
-    setRunState('idle');
-    heroInputRef.current?.focus();
   };
 
   const matchedCount = useMemo(() => {
@@ -250,7 +243,7 @@ export default function HomePage() {
             fontSize: 'clamp(0.98rem, 1.7vw, 1.08rem)',
             color: '#475569',
             lineHeight: 1.6,
-            margin: '0 auto 26px',
+            margin: '0 auto 36px',
             maxWidth: '520px',
             wordBreak: 'keep-all',
           }}
@@ -260,35 +253,15 @@ export default function HomePage() {
             : '한 글자씩 따라 치며 진짜 코드를 손으로 익혀보세요.'}
         </p>
 
-        {/* Primary Bright Cyan + Secondary White Pill Buttons */}
+        {/* Interactive Guided Copy-Typing Mini Studio (50/50 Two Distinct Cards) */}
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '12px',
-            flexWrap: 'wrap',
-            marginBottom: '42px',
-          }}
-        >
-          <Link href="/practice/python/1" className="mobbin-pill-primary">
-            <span>{isEn ? 'Start Python Free' : '파이썬 무료로 시작하기'}</span>
-            <ArrowRight size={16} strokeWidth={2.4} />
-          </Link>
-          <Link href="/languages" className="mobbin-pill-secondary">
-            <span>{isEn ? 'Explore Curriculums' : '전체 커리큘럼 보기'}</span>
-          </Link>
-        </div>
-
-        {/* Interactive Guided Copy-Typing Mini Studio (Left Editor | Right Terminal) */}
-        <div
-          style={{
-            maxWidth: '840px',
+            maxWidth: '860px',
             margin: '0 auto',
             background: '#ffffff',
             border: isEditorFocused ? '1.5px solid #06b6d4' : '1.5px solid #e2e8f0',
             borderRadius: '22px',
-            padding: '18px',
+            padding: '20px',
             boxShadow: '0 14px 36px -14px rgba(15, 23, 42, 0.1)',
             textAlign: 'left',
             transition: 'border-color 0.18s ease',
@@ -301,7 +274,7 @@ export default function HomePage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '12px',
-              marginBottom: '14px',
+              marginBottom: '16px',
               flexWrap: 'wrap',
             }}
           >
@@ -310,9 +283,9 @@ export default function HomePage() {
                 src={mascotSrc}
                 alt="TypingCode Mascot"
                 style={{
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: '13px',
+                  width: '46px',
+                  height: '46px',
+                  borderRadius: '14px',
                   objectFit: 'cover',
                   border: '1.5px solid #cffafe',
                   flexShrink: 0,
@@ -321,9 +294,10 @@ export default function HomePage() {
               <div>
                 <div
                   style={{
-                    fontSize: '0.88rem',
+                    fontSize: 'clamp(1.04rem, 1.6vw, 1.18rem)',
                     fontWeight: 800,
                     color: '#0f172a',
+                    letterSpacing: '-0.02em',
                     wordBreak: 'keep-all',
                   }}
                 >
@@ -332,12 +306,12 @@ export default function HomePage() {
                       ? 'Great! Your first Python line ran.'
                       : '완벽해요! 첫 파이썬 코드가 실행됐습니다.'
                     : isEn
-                      ? 'Click the editor on the left, type the code, and press Enter.'
-                      : '왼쪽 에디터를 클릭해 흐린 코드를 따라 치고 Enter를 눌러보세요.'}
+                      ? 'Type the code and run it.'
+                      : '코드를 입력 후 실행해 보세요.'}
                 </div>
                 <div
                   style={{
-                    fontSize: '0.76rem',
+                    fontSize: '0.78rem',
                     color: '#64748b',
                     fontFamily: 'var(--font-mono)',
                     marginTop: '2px',
@@ -347,51 +321,9 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={resetHeroCode}
-                aria-label={isEn ? 'Reset typing' : '다시 입력'}
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '10px',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  color: '#64748b',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <RotateCcw size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => runHeroCode()}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
-                  borderRadius: '10px',
-                  background: isExactMatch ? '#10b981' : '#06b6d4',
-                  color: '#ffffff',
-                  fontSize: '0.84rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  transition: 'background-color 0.15s ease',
-                }}
-              >
-                <Play size={12} fill="#ffffff" />
-                <span>{isEn ? 'Run' : '실행'}</span>
-              </button>
-            </div>
           </div>
 
-          {/* Two Distinct Cards: Left Code Editor Card | Right Terminal Output Card */}
+          {/* Two Distinct 50:50 Cards: Left Code Editor Card | Right Terminal Output Card */}
           <div className="compc-hero-ide-split">
             {/* Card 1: Code Editor */}
             <div
@@ -404,7 +336,7 @@ export default function HomePage() {
                 cursor: 'text',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: '124px',
+                minHeight: '128px',
                 transition: 'border-color 0.16s ease',
               }}
             >
@@ -412,28 +344,41 @@ export default function HomePage() {
                 style={{
                   background: '#141822',
                   borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
-                  padding: '9px 16px',
+                  padding: '8px 12px 8px 16px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   fontFamily: 'var(--font-mono)',
+                  minHeight: '42px',
                 }}
               >
-                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1' }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#cbd5e1' }}>
                   main.py
                 </span>
-                <span
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    runHeroCode();
+                  }}
                   style={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    color: '#22d3ee',
-                    background: 'rgba(6, 182, 212, 0.14)',
-                    padding: '2px 8px',
-                    borderRadius: '9999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '5px 13px',
+                    borderRadius: '8px',
+                    background: isExactMatch ? '#10b981' : '#06b6d4',
+                    color: '#ffffff',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    fontFamily: 'var(--font-sans)',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.15s ease',
                   }}
                 >
-                  {isEn ? 'Editor' : '코드 입력'}
-                </span>
+                  <Play size={11} fill="#ffffff" />
+                  <span>{isEn ? 'Run' : '실행'}</span>
+                </button>
               </div>
 
               <div
@@ -575,10 +520,11 @@ export default function HomePage() {
                 style={{
                   background: '#131823',
                   borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
-                  padding: '9px 16px',
+                  padding: '8px 16px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  minHeight: '42px',
                 }}
               >
                 <span
@@ -660,6 +606,14 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Primary CTA Below Studio Card */}
+        <div style={{ marginTop: '34px', display: 'flex', justifyContent: 'center' }}>
+          <Link href="/practice/python/1" className="mobbin-pill-primary">
+            <span>{isEn ? 'Start Python Free' : '파이썬 무료로 시작하기'}</span>
+            <ArrowRight size={16} strokeWidth={2.4} />
+          </Link>
         </div>
       </section>
 
