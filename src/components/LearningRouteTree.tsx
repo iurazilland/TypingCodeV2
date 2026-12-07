@@ -872,7 +872,7 @@ export default function LearningRouteTree({
               const pa = courseMap.has(edge.from) ? getModuleCompletionPct(edge.from) : 0;
               const pb = courseMap.has(edge.to) ? getModuleCompletionPct(edge.to) : 0;
               const isCompletedRoad = pa === 100 && pb === 100;
-              const isProgressTrail = pa === 100 && pb > 0;
+              const isProgressTrail = (pa === 100 && pb > 0) || (pb === 100 && pa > 0);
               const isHoverEdge = hoverTrace.isHovering && hoverTrace.edgeIds.has(edge.id);
               const isRecEdge = recommendedTrace.edgeIds.has(edge.id);
               const d = getEdgePath(edge);
@@ -880,24 +880,31 @@ export default function LearningRouteTree({
               let stroke = '#cbd5e1';
               let strokeWidth = 1.6;
               let opacity = 0;
+              let strokeDasharray: string | undefined = undefined;
 
               if (isCompletedRoad) {
+                // Completed nodes stay linked with a crisp solid line
                 stroke = '#059669';
-                strokeWidth = 3.6;
-                opacity = 0.96;
+                strokeWidth = 3.4;
+                opacity = 0.95;
               } else if (isProgressTrail) {
+                // Active transition from a completed course into an in-progress course (solid line)
                 stroke = '#0284c7';
-                strokeWidth = 2.8;
+                strokeWidth = 2.6;
                 opacity = 0.88;
               } else if (isHoverEdge) {
+                // Hovered course associative preview -> soft dashed line
                 const neighborId = edge.from === hoveredId ? edge.to : edge.from;
                 stroke = getNodeDifficultyColor(neighborId);
-                strokeWidth = 2.5;
-                opacity = 0.86;
+                strokeWidth = 2.2;
+                opacity = 0.56;
+                strokeDasharray = '6 7';
               } else if (isRecEdge) {
+                // Selected top-tab recommended curriculum preview -> soft dashed line
                 stroke = getNodeDifficultyColor(edge.to);
-                strokeWidth = hoverTrace.isHovering ? 2.2 : 3.0;
-                opacity = hoverTrace.isHovering ? 0.22 : 0.88;
+                strokeWidth = hoverTrace.isHovering ? 1.9 : 2.4;
+                opacity = hoverTrace.isHovering ? 0.18 : 0.52;
+                strokeDasharray = '6 7';
               }
 
               if (opacity === 0) return null;
@@ -909,6 +916,7 @@ export default function LearningRouteTree({
                   fill="none"
                   stroke={stroke}
                   strokeWidth={strokeWidth}
+                  strokeDasharray={strokeDasharray}
                   strokeLinecap="round"
                   opacity={opacity}
                   style={{ transition: 'stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease' }}
