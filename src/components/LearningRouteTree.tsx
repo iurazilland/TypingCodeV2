@@ -46,7 +46,8 @@ interface RecommendedLine {
   color: string;
   label_ko: string;
   label_en: string;
-  nodeIds: string[]; // Strictly 1 sequential recommended curriculum line
+  mode?: 'hub' | 'chain'; // 'hub' connects nodeIds[0] to every first-step entry course; 'chain' connects sequentially
+  nodeIds: string[];
 }
 
 interface WorldEdge {
@@ -69,7 +70,23 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#10b981',
     label_ko: '코딩 첫걸음',
     label_en: 'First Steps',
-    nodeIds: ['py-basic', 'web-html', 'js-basic'],
+    mode: 'hub',
+    nodeIds: [
+      'py-basic',
+      'py-bigdata',
+      'web-html',
+      'web-http',
+      'py-advanced',
+      'sql-basic',
+      'java-basic',
+      'go-basic',
+      'cs-basic',
+      'py-algo',
+      'c-basic',
+      'swift-basic',
+      'linux-basic',
+      'linux-git',
+    ],
   },
   {
     id: 'ai-data',
@@ -614,16 +631,25 @@ export default function LearningRouteTree({
     return DIFFICULTY_COLORS['입문'];
   };
 
-  // Recommended 1-line path nodes & sequential edges for the selected top tab
+  // Recommended path nodes & edges for the selected top tab
   const recommendedTrace = useMemo(() => {
     const nodes = new Set<string>(activeLine.nodeIds);
     const edgeIds = new Set<string>();
     const pairSet = new Set<string>();
-    for (let i = 0; i < activeLine.nodeIds.length - 1; i++) {
-      const a = activeLine.nodeIds[i];
-      const b = activeLine.nodeIds[i + 1];
-      pairSet.add(`${a}::${b}`);
-      pairSet.add(`${b}::${a}`);
+    if (activeLine.mode === 'hub') {
+      const root = activeLine.nodeIds[0];
+      for (let i = 1; i < activeLine.nodeIds.length; i++) {
+        const target = activeLine.nodeIds[i];
+        pairSet.add(`${root}::${target}`);
+        pairSet.add(`${target}::${root}`);
+      }
+    } else {
+      for (let i = 0; i < activeLine.nodeIds.length - 1; i++) {
+        const a = activeLine.nodeIds[i];
+        const b = activeLine.nodeIds[i + 1];
+        pairSet.add(`${a}::${b}`);
+        pairSet.add(`${b}::${a}`);
+      }
     }
     for (const e of WORLD_EDGES) {
       if (pairSet.has(`${e.from}::${e.to}`)) {
@@ -712,10 +738,7 @@ export default function LearningRouteTree({
     setShowOnboardingHint(false);
     setActiveLineId(line.id);
     onSelectRoadmap(line.roadmapId);
-    if (line.id === 'starter') {
-      setZoom(START_ZOOM);
-      setPan({ x: 0, y: 0 });
-    } else if (zoom > 0.85) {
+    if (zoom > 0.85) {
       setZoom(FULL_ZOOM);
       setPan({ x: 0, y: 0 });
     }
@@ -970,10 +993,10 @@ export default function LearningRouteTree({
                     boxShadow: isDone
                       ? '0 6px 20px -4px rgba(5, 150, 105, 0.44)'
                       : isActive
-                      ? `0 6px 18px -4px ${diffColor}40`
-                      : isHov
-                      ? '0 4px 12px -2px rgba(15, 23, 42, 0.14)'
-                      : '0 1px 4px rgba(15, 23, 42, 0.06)',
+                        ? `0 6px 18px -4px ${diffColor}40`
+                        : isHov
+                          ? '0 4px 12px -2px rgba(15, 23, 42, 0.14)'
+                          : '0 1px 4px rgba(15, 23, 42, 0.06)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1412,8 +1435,8 @@ export default function LearningRouteTree({
               ? 'Full Map'
               : '전체 맵'
             : isEn
-            ? 'Focus Start'
-            : '출발지 확대'}
+              ? 'Focus Start'
+              : '출발지 확대'}
         </button>
         <button
           type="button"
