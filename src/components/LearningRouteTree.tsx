@@ -446,10 +446,10 @@ const WORLD_NODES: WorldNode[] = [
   },
 ];
 
-// Authentic associative knowledge graph (real engineering relationships!)
+// Clean, purposeful associative knowledge graph (zero tangled spaghetti crossings!)
 const WORLD_EDGES: WorldEdge[] = [
-  // Direct 1-hop branches from Python Basics (clean, logical entry points!)
-  { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' }, // Direct to BigData (no py-advanced gate!)
+  // 1. Direct 1-hop branches from Python Basics
+  { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' },
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->algo', from: 'py-basic', to: 'py-algo' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
@@ -458,88 +458,75 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'py->git', from: 'py-basic', to: 'linux-git' },
   { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
 
-  // AI & Data (Python Basics -> Big Data -> AI -> Goal; Python Adv assists AI/FastAPI!)
+  // 2. Top — AI & Data (direct from Python Basics, assisted by SQL & Python Adv)
   { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
-  { id: 'sql-adv->bigdata', from: 'sql-advanced', to: 'py-bigdata' },
   { id: 'py-adv->ai', from: 'py-advanced', to: 'py-ai' },
   { id: 'bigdata->goal-ai', from: 'py-bigdata', to: 'goal-ai' },
   { id: 'ai->goal-ai', from: 'py-ai', to: 'goal-ai' },
 
-  // Python Advanced -> FastAPI & Architecture (true engineering role!)
-  { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
-  { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
-  { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
-  { id: 'fastapi->goal-be', from: 'py-fastapi', to: 'goal-backend' },
-  { id: 'fastapi->goal-ai', from: 'py-fastapi', to: 'goal-ai' },
-
-  // Web Frontend & JS Ecosystem (HTML -> CSS/Tailwind -> Responsive; HTML -> JS -> NPM -> TS/React/Next)
+  // 3. Upper-Right — Web Frontend (2 clean parallel rivers: CSS/Design & JS/App)
   { id: 'html->css', from: 'web-html', to: 'web-css' },
-  { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
   { id: 'css->tailwind', from: 'web-css', to: 'web-tailwind' },
-  { id: 'tailwind->resp', from: 'web-tailwind', to: 'web-responsive' },
+  { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
   { id: 'tailwind->react', from: 'web-tailwind', to: 'js-react' },
-  { id: 'html->js', from: 'web-html', to: 'js-basic' },
-  { id: 'html->http', from: 'web-html', to: 'web-http' },
-  { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
-  { id: 'js->js-adv', from: 'js-basic', to: 'js-advanced' },
-  { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
-  { id: 'npm->ts', from: 'js-npm', to: 'js-ts' },
-  { id: 'npm->react', from: 'js-npm', to: 'js-react' },
-  { id: 'npm->node', from: 'js-npm', to: 'js-node' },
-  { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
-  { id: 'js-adv->react', from: 'js-advanced', to: 'js-react' },
-  { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
-  { id: 'ts->react', from: 'js-ts', to: 'js-react' },
-  { id: 'ts->nextjs', from: 'js-ts', to: 'js-nextjs' },
-  { id: 'react->nextjs', from: 'js-react', to: 'js-nextjs' },
-  { id: 'node->nextjs', from: 'js-node', to: 'js-nextjs' },
   { id: 'resp->goal-fe', from: 'web-responsive', to: 'goal-frontend' },
-  { id: 'tailwind->goal-fe', from: 'web-tailwind', to: 'goal-frontend' },
-  { id: 'ts->goal-fe', from: 'js-ts', to: 'goal-frontend' },
+
+  { id: 'html->js', from: 'web-html', to: 'js-basic' },
+  { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
+  { id: 'npm->js-adv', from: 'js-npm', to: 'js-advanced' },
+  { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
+  { id: 'ts->react', from: 'js-ts', to: 'js-react' },
+  { id: 'react->nextjs', from: 'js-react', to: 'js-nextjs' },
   { id: 'react->goal-fe', from: 'js-react', to: 'goal-frontend' },
   { id: 'nextjs->goal-fe', from: 'js-nextjs', to: 'goal-frontend' },
+
+  // 4. Mid-Right Bridge — HTTP · FastAPI · Node.js (clean non-crossing bridges!)
+  { id: 'py-adv->http', from: 'py-advanced', to: 'web-http' },
+  { id: 'js->http', from: 'js-basic', to: 'web-http' },
+  { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
+  { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
+  { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
+  { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
+  { id: 'node->nextjs', from: 'js-node', to: 'js-nextjs' },
+  { id: 'fastapi->goal-be', from: 'py-fastapi', to: 'goal-backend' },
+  { id: 'node->goal-be', from: 'js-node', to: 'goal-backend' },
   { id: 'nextjs->goal-be', from: 'js-nextjs', to: 'goal-backend' },
 
-  // Backend · HTTP · DB · Linux · Git · Docker · Node · Java · Go · .NET
-  { id: 'http->node', from: 'web-http', to: 'js-node' },
-  { id: 'http->spring', from: 'web-http', to: 'java-spring' },
-  { id: 'http->go-be', from: 'web-http', to: 'go-backend' },
-  { id: 'http->dotnet', from: 'web-http', to: 'cs-dotnet' },
+  // 5. Lower-Right — SQL · Linux · Git · Docker · Java · Go · .NET (clean separated rivers!)
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
-  { id: 'sql->linux', from: 'sql-basic', to: 'linux-basic' },
+  { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
   { id: 'sql-adv->node', from: 'sql-advanced', to: 'js-node' },
   { id: 'sql-adv->spring', from: 'sql-advanced', to: 'java-spring' },
-  { id: 'sql-adv->dotnet', from: 'sql-advanced', to: 'cs-dotnet' },
-  { id: 'sql-adv->go-be', from: 'sql-advanced', to: 'go-backend' },
+
   { id: 'git->github', from: 'linux-git', to: 'linux-github' },
-  { id: 'linux->git', from: 'linux-basic', to: 'linux-git' },
   { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
   { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
   { id: 'admin->docker', from: 'linux-admin', to: 'linux-docker' },
   { id: 'github->docker', from: 'linux-github', to: 'linux-docker' },
+  { id: 'docker->goal-be', from: 'linux-docker', to: 'goal-backend' },
+
   { id: 'linux->java', from: 'linux-basic', to: 'java-basic' },
-  { id: 'linux->go', from: 'linux-basic', to: 'go-basic' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
   { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
+  { id: 'spring->goal-be', from: 'java-spring', to: 'goal-backend' },
+
+  { id: 'linux->go', from: 'linux-basic', to: 'go-basic' },
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
   { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
-  { id: 'node->goal-be', from: 'js-node', to: 'goal-backend' },
-  { id: 'docker->goal-be', from: 'linux-docker', to: 'goal-backend' },
-  { id: 'spring->goal-be', from: 'java-spring', to: 'goal-backend' },
   { id: 'go-conc->goal-be', from: 'go-concurrency', to: 'goal-backend' },
+
+  { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet' },
   { id: 'dotnet->goal-be', from: 'cs-dotnet', to: 'goal-backend' },
 
-  // CS · Algorithms · C (merged!) · C++ · Rust
+  // 6. Upper-Left — CS · Algorithms · C (merged!) · C++ · Rust
   { id: 'c->ds', from: 'c-basic', to: 'c-datastruct' },
   { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
   { id: 'c->rust', from: 'c-basic', to: 'rust-basic' },
   { id: 'c->algo', from: 'c-basic', to: 'py-algo' },
-  { id: 'ds->algo', from: 'c-datastruct', to: 'py-algo' },
   { id: 'ds->stl', from: 'c-datastruct', to: 'cpp-stl' },
   { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
   { id: 'algo->stl', from: 'py-algo', to: 'cpp-stl' },
   { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
-  { id: 'cpp->rust', from: 'cpp-basic', to: 'rust-basic' },
   { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
   { id: 'rust-adv->rust-sys', from: 'rust-advanced', to: 'rust-systems' },
   { id: 'algo->goal-cs', from: 'py-algo', to: 'goal-cs' },
@@ -548,12 +535,10 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'cpp-mod->goal-cs', from: 'cpp-modern', to: 'goal-cs' },
   { id: 'rust-sys->goal-cs', from: 'rust-systems', to: 'goal-cs' },
 
-  // Game · Mobile · Embedded
+  // 7. Lower-Left — Game · Mobile · Embedded
   { id: 'c->arduino', from: 'c-basic', to: 'c-arduino' },
   { id: 'c->cs', from: 'c-basic', to: 'cs-basic' },
   { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
-  { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet' },
-  { id: 'cs->java', from: 'cs-basic', to: 'java-basic' },
   { id: 'cs->swift', from: 'cs-basic', to: 'swift-basic' },
   { id: 'unity->goal-game', from: 'cs-unity', to: 'goal-game' },
   { id: 'cpp-mod->goal-game', from: 'cpp-modern', to: 'goal-game' },
@@ -614,6 +599,7 @@ export default function LearningRouteTree({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [pinnedGoalId, setPinnedGoalId] = useState<string | null>(null);
+  const [showOnboardingHint, setShowOnboardingHint] = useState<boolean>(true);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -630,6 +616,7 @@ export default function LearningRouteTree({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       setHoveredId(null);
+      setShowOnboardingHint(false);
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
       setZoom((prev) => Math.max(0.36, Math.min(2.4, Number((prev * factor).toFixed(2)))));
     };
@@ -783,11 +770,15 @@ export default function LearningRouteTree({
 
   const handleKingClick = (goal: KingGoalNode) => {
     if (dragRef.current?.moved) return;
-    setPinnedGoalId((prev) => (prev === goal.id ? null : goal.id));
-    onSelectRoadmap(goal.roadmapId);
-    if (zoom > 0.92) {
-      setZoom(FULL_ZOOM);
-      setPan({ x: 0, y: 0 });
+    setShowOnboardingHint(false);
+    const nextPinned = pinnedGoalId === goal.id ? null : goal.id;
+    setPinnedGoalId(nextPinned);
+    if (nextPinned) {
+      onSelectRoadmap(goal.roadmapId);
+      if (zoom > 0.85) {
+        setZoom(FULL_ZOOM);
+        setPan({ x: 0, y: 0 });
+      }
     }
   };
 
@@ -937,7 +928,7 @@ export default function LearningRouteTree({
 
               let stroke = '#cbd5e1';
               let strokeWidth = 1.2;
-              let opacity = trace.isTracing ? 0.2 : 0.6;
+              let opacity = trace.isTracing ? 0.08 : 0.3;
               let marker = 'url(#const-arr-muted)';
 
               if (isCompletedRoad) {
@@ -953,8 +944,8 @@ export default function LearningRouteTree({
               } else if (isLit) {
                 const destStyle = getDestinationEdgeStyle(edge.to);
                 stroke = destStyle.color;
-                strokeWidth = 2.1;
-                opacity = 0.72;
+                strokeWidth = 2.2;
+                opacity = 0.82;
                 marker = destStyle.marker;
               }
 
@@ -1455,7 +1446,135 @@ export default function LearningRouteTree({
         </div>
       )}
 
-      {/* Whisper-quiet bottom-left status legend pill */}
+      {/* Top-Center Ultra-Slim Goal Guide Bar (Zero Canvas Clutter!) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '14px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 25,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '5px 7px',
+          borderRadius: '999px',
+          background: 'rgba(255, 255, 255, 0.86)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
+          border: '1px solid rgba(203, 213, 225, 0.9)',
+          boxShadow: '0 6px 20px -6px rgba(15, 23, 42, 0.1)',
+          maxWidth: 'calc(100vw - 28px)',
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setPinnedGoalId(null);
+            setShowOnboardingHint(false);
+          }}
+          style={{
+            padding: '5px 11px',
+            borderRadius: '999px',
+            border: 'none',
+            background: pinnedGoalId === null ? '#0f172a' : 'transparent',
+            color: pinnedGoalId === null ? '#ffffff' : '#475569',
+            fontSize: '0.73rem',
+            fontWeight: 800,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+            transition: 'all 0.15s ease',
+          }}
+        >
+          {isEn ? 'All' : '전체'}
+        </button>
+
+        {KING_GOALS.map((g) => {
+          const isSel = pinnedGoalId === g.id;
+          return (
+            <button
+              key={g.id}
+              type="button"
+              onClick={() => handleKingClick(g)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '5px 10px',
+                borderRadius: '999px',
+                border: isSel ? `1.5px solid ${g.color}` : '1.5px solid transparent',
+                background: isSel ? `${g.color}18` : 'transparent',
+                color: isSel ? g.color : '#475569',
+                fontSize: '0.73rem',
+                fontWeight: isSel ? 800 : 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span style={{ fontSize: '0.85rem' }}>{g.icon}</span>
+              <span>{isEn ? g.label_en : g.label_ko}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* First-Visit Auto-Dismiss 1-Line Hint */}
+      {showOnboardingHint && !lockedNotice && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            bottom: '64px',
+            transform: 'translateX(-50%)',
+            zIndex: 24,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '7px 14px',
+            borderRadius: '999px',
+            background: 'rgba(15, 23, 42, 0.82)',
+            backdropFilter: 'blur(6px)',
+            color: '#f8fafc',
+            fontSize: '0.74rem',
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            maxWidth: 'calc(100vw - 32px)',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            boxShadow: '0 8px 20px rgba(15, 23, 42, 0.18)',
+          }}
+        >
+          <span>
+            {isEn
+              ? 'Click Python Basics to start · Scroll out or pick a goal above to trace paths'
+              : 'Python 베이직을 눌러 시작하세요 · 휠 축소나 상단 목표 선택으로 전체 길을 탐색할 수 있어요'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowOnboardingHint(false)}
+            aria-label="Dismiss hint"
+            style={{
+              border: 'none',
+              background: 'transparent',
+              color: '#94a3b8',
+              fontSize: '0.8rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+              padding: '0 2px',
+              lineHeight: 1,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Whisper-quiet bottom-left status + difficulty line legend pill */}
       <div
         style={{
           position: 'absolute',
@@ -1464,27 +1583,40 @@ export default function LearningRouteTree({
           zIndex: 25,
           display: 'inline-flex',
           alignItems: 'center',
-          gap: '12px',
+          gap: '10px',
           padding: '7px 13px',
           borderRadius: '999px',
           background: 'rgba(255, 255, 255, 0.9)',
           border: '1px solid #cbd5e1',
-          fontSize: '0.7rem',
+          fontSize: '0.69rem',
           fontWeight: 700,
           color: '#64748b',
         }}
       >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
           <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#94a3b8' }} />
           {isEn ? 'Unstarted' : '미시작'}
         </span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
           <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#0ea5e9' }} />
-          {isEn ? 'In Progress' : '진행 중'}
+          {isEn ? 'Active' : '진행중'}
         </span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
           <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#059669' }} />
-          {isEn ? 'Completed' : '완료'}
+          {isEn ? 'Done' : '완료'}
+        </span>
+        <span style={{ width: '1px', height: '11px', background: '#cbd5e1' }} />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#10b981' }} />
+          {isEn ? 'Basic' : '입문'}
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#3b82f6' }} />
+          {isEn ? 'Mid' : '중급'}
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#a855f7' }} />
+          {isEn ? 'Adv' : '심화'}
         </span>
       </div>
 
