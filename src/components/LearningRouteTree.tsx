@@ -794,7 +794,7 @@ export default function LearningRouteTree({
     if (typeof window === 'undefined') return { left: 0, top: 0 };
     const cardW = 248;
     const cardH = 108;
-    const pad = 18;
+    const pad = 24;
     let left = hoverPos.x + pad;
     let top = hoverPos.y - cardH / 2;
     if (left + cardW > window.innerWidth - 14) left = hoverPos.x - cardW - pad;
@@ -1325,9 +1325,11 @@ export default function LearningRouteTree({
               top: `${hoverCardPos.top}px`,
               width: '248px',
               borderRadius: '14px',
-              background: 'rgba(255, 255, 255, 0.96)',
-              border: '1px solid #cbd5e1',
-              boxShadow: '0 12px 28px -8px rgba(15, 23, 42, 0.2)',
+              background: 'rgba(255, 255, 255, 0.74)',
+              backdropFilter: 'blur(6px)',
+              WebkitBackdropFilter: 'blur(6px)',
+              border: '1px solid rgba(203, 213, 225, 0.85)',
+              boxShadow: '0 10px 26px -8px rgba(15, 23, 42, 0.16)',
               padding: '11px 13px',
               pointerEvents: 'none',
               zIndex: 50,
@@ -1376,9 +1378,11 @@ export default function LearningRouteTree({
             top: `${hoverCardPos.top}px`,
             width: '248px',
             borderRadius: '14px',
-            background: 'rgba(255, 255, 255, 0.96)',
-            border: `1.5px solid ${hoveredKing.color}60`,
-            boxShadow: '0 12px 28px -8px rgba(15, 23, 42, 0.2)',
+            background: 'rgba(255, 255, 255, 0.74)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
+            border: `1.5px solid ${hoveredKing.color}66`,
+            boxShadow: '0 10px 26px -8px rgba(15, 23, 42, 0.16)',
             padding: '11px 13px',
             pointerEvents: 'none',
             zIndex: 50,
