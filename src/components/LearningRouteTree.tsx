@@ -112,7 +112,15 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#0ea5e9',
     label_ko: 'DevOps · 인프라',
     label_en: 'DevOps & Infra',
-    nodeIds: ['linux-git', 'linux-github', 'linux-basic', 'linux-shell', 'linux-admin', 'linux-docker'],
+    nodeIds: ['linux-basic', 'linux-shell', 'linux-admin', 'linux-git', 'linux-github', 'linux-docker'],
+    pairs: [
+      ['linux-basic', 'linux-shell'],
+      ['linux-shell', 'linux-admin'],
+      ['linux-admin', 'linux-docker'],
+      ['linux-basic', 'linux-git'],
+      ['linux-git', 'linux-github'],
+      ['linux-github', 'linux-docker'],
+    ],
   },
   {
     id: 'cs-algo',
@@ -406,39 +414,39 @@ const WORLD_NODES: WorldNode[] = [
     short_en: 'Production MVVM architecture and async/await',
   },
 
-  // --- 7. Top-Left (10:45–11:30): DevOps & Infra (Git -> GitHub -> Linux CLI -> Shell -> Linux Admin -> Docker) ---
+  // --- 7. Top-Left (10:45–11:30): DevOps & Infra (Linux CLI -> [Shell -> Admin] & [Git -> GitHub] -> Docker) ---
   {
-    id: 'linux-git', x: 1130, y: 660, r: 21, lang: 'linux', customIcon: 'git',
-    label_ko: 'Git 기초', label_en: 'Git Basics',
-    short_ko: 'init·add·commit·log로 코드 버전 이력 관리',
-    short_en: 'Version control basics: init, add, commit & log',
-  },
-  {
-    id: 'linux-github', x: 1040, y: 470, r: 19, lang: 'linux', customIcon: 'github',
-    label_ko: 'GitHub 협업', label_en: 'GitHub Flow',
-    short_ko: '브랜치·병합·push/pull과 팀 Pull Request 협업',
-    short_en: 'Branches, merges, remote sync, and PR workflows',
-  },
-  {
-    id: 'linux-basic', x: 900, y: 340, r: 21, lang: 'linux',
+    id: 'linux-basic', x: 1100, y: 620, r: 21, lang: 'linux',
     label_ko: '리눅스 CLI', label_en: 'Linux CLI',
     short_ko: '터미널 디렉토리 탐색과 필수 파일 제어 명령어',
     short_en: 'Essential terminal navigation and file commands',
   },
   {
-    id: 'linux-shell', x: 690, y: 340, r: 18, lang: 'linux',
+    id: 'linux-shell', x: 870, y: 480, r: 18, lang: 'linux',
     label_ko: '쉘·파이프라인', label_en: 'Shell & Pipe',
     short_ko: 'grep 필터링과 파이프(|)·리다이렉션 데이터 가공',
     short_en: 'Text filtering with grep, pipes, and redirection',
   },
   {
-    id: 'linux-admin', x: 530, y: 230, r: 18, lang: 'linux',
+    id: 'linux-admin', x: 680, y: 310, r: 18, lang: 'linux',
     label_ko: '리눅스 시스템', label_en: 'Linux Admin',
     short_ko: '권한(chmod)·프로세스·서버 네트워크 운영 제어',
     short_en: 'Permissions, processes, and server operations',
   },
   {
-    id: 'linux-docker', x: 820, y: 160, r: 19, lang: 'linux', customIcon: 'docker',
+    id: 'linux-git', x: 1070, y: 390, r: 21, lang: 'linux', customIcon: 'git',
+    label_ko: 'Git 기초', label_en: 'Git Basics',
+    short_ko: 'init·add·commit·log로 코드 버전 이력 관리',
+    short_en: 'Version control basics: init, add, commit & log',
+  },
+  {
+    id: 'linux-github', x: 980, y: 200, r: 19, lang: 'linux', customIcon: 'github',
+    label_ko: 'GitHub 협업', label_en: 'GitHub Flow',
+    short_ko: '브랜치·병합·push/pull과 팀 Pull Request 협업',
+    short_en: 'Branches, merges, remote sync, and PR workflows',
+  },
+  {
+    id: 'linux-docker', x: 780, y: 140, r: 19, lang: 'linux', customIcon: 'docker',
     label_ko: 'Docker 컨테이너', label_en: 'Docker',
     short_ko: 'Dockerfile과 컨테이너 실행으로 어디서나 동일 배포',
     short_en: 'Package and run apps portably with Dockerfile',
@@ -447,13 +455,13 @@ const WORLD_NODES: WorldNode[] = [
 
 // Rich, realistic associative course graph (61 edges, 0 edge-edge crossings, 0 Bezier collisions!)
 const WORLD_EDGES: WorldEdge[] = [
-  // Center hub (4 core gateways + Python Adv & Git)
+  // Center hub (4 core gateways + Python Adv & Linux CLI)
   { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
-  { id: 'py->git', from: 'py-basic', to: 'linux-git' },
+  { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
 
   // 1. Top — AI & Data
   { id: 'sql->bigdata', from: 'sql-basic', to: 'py-bigdata' },
@@ -516,12 +524,12 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'swift->swiftui', from: 'swift-basic', to: 'swift-swiftui' },
   { id: 'swiftui->ios', from: 'swift-swiftui', to: 'swift-ios' },
 
-  // 7. Top-Left — DevOps & Infra
-  { id: 'git->github', from: 'linux-git', to: 'linux-github' },
-  { id: 'github->linux', from: 'linux-github', to: 'linux-basic' },
+  // 7. Top-Left — DevOps & Infra (Linux CLI -> [Shell -> Admin] & [Git -> GitHub] -> Docker)
   { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
   { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
   { id: 'admin->docker', from: 'linux-admin', to: 'linux-docker' },
+  { id: 'linux->git', from: 'linux-basic', to: 'linux-git' },
+  { id: 'git->github', from: 'linux-git', to: 'linux-github' },
   { id: 'github->docker', from: 'linux-github', to: 'linux-docker' },
 ];
 
@@ -694,7 +702,8 @@ export default function LearningRouteTree({
     return { nodes, edgeIds };
   }, [activeLine]);
 
-  // Hovering ANY course node highlights all courses of the same language & their internal connections
+  // Hovering ANY course node highlights its same-language family & internal lines;
+  // cross-language concept/bridge nodes (HTTP·REST API, 알고리즘 핵심) highlight their direct connected courses.
   const hoverTrace = useMemo(() => {
     const nodes = new Set<string>();
     const edgeIds = new Set<string>();
@@ -703,8 +712,21 @@ export default function LearningRouteTree({
     const hoveredNode = courseMap.get(hoveredId);
     if (!hoveredNode) return { nodes, edgeIds, isHovering: false };
 
+    const bridgeNodes = new Set(['web-http', 'py-algo']);
+    if (bridgeNodes.has(hoveredId)) {
+      nodes.add(hoveredId);
+      for (const e of WORLD_EDGES) {
+        if (e.from === hoveredId || e.to === hoveredId) {
+          edgeIds.add(e.id);
+          nodes.add(e.from);
+          nodes.add(e.to);
+        }
+      }
+      return { nodes, edgeIds, isHovering: true };
+    }
+
     for (const n of WORLD_NODES) {
-      if (n.lang === hoveredNode.lang) nodes.add(n.id);
+      if (n.lang === hoveredNode.lang && !bridgeNodes.has(n.id)) nodes.add(n.id);
     }
     for (const e of WORLD_EDGES) {
       if (nodes.has(e.from) && nodes.has(e.to)) {
