@@ -71,22 +71,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     label_ko: '코딩 첫걸음',
     label_en: 'First Steps',
     mode: 'hub',
-    nodeIds: [
-      'py-basic',
-      'py-bigdata',
-      'web-html',
-      'web-http',
-      'py-advanced',
-      'sql-basic',
-      'java-basic',
-      'go-basic',
-      'cs-basic',
-      'py-algo',
-      'c-basic',
-      'swift-basic',
-      'linux-basic',
-      'linux-git',
-    ],
+    nodeIds: ['py-basic', 'py-bigdata', 'web-html', 'sql-basic', 'c-basic'],
   },
   {
     id: 'ai-data',
@@ -104,7 +89,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#f97316',
     label_ko: '웹 프론트엔드',
     label_en: 'Web Frontend',
-    nodeIds: ['py-basic', 'web-html', 'js-basic', 'js-npm', 'js-advanced', 'js-ts', 'js-react', 'js-nextjs'],
+    nodeIds: ['web-html', 'js-basic', 'js-npm', 'js-advanced', 'js-ts', 'js-react', 'js-nextjs'],
   },
   {
     id: 'backend',
@@ -113,7 +98,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#0891b2',
     label_ko: '백엔드 · 서버',
     label_en: 'Backend Server',
-    nodeIds: ['py-basic', 'py-advanced', 'web-http', 'py-fastapi'],
+    nodeIds: ['sql-basic', 'sql-advanced', 'py-fastapi'],
   },
   {
     id: 'devops',
@@ -122,7 +107,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#0ea5e9',
     label_ko: 'DevOps · 인프라',
     label_en: 'DevOps & Infra',
-    nodeIds: ['py-basic', 'linux-basic', 'linux-shell', 'linux-admin', 'linux-docker'],
+    nodeIds: ['linux-basic', 'linux-shell', 'linux-admin', 'linux-docker'],
   },
   {
     id: 'cs-algo',
@@ -131,7 +116,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#6366f1',
     label_ko: '알고리즘 · 시스템',
     label_en: 'CS & Systems',
-    nodeIds: ['py-basic', 'py-algo', 'cpp-basic', 'cpp-stl', 'cpp-modern'],
+    nodeIds: ['c-basic', 'c-datastruct', 'cpp-stl', 'cpp-modern'],
   },
   {
     id: 'game',
@@ -140,7 +125,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#9333ea',
     label_ko: '게임 개발',
     label_en: 'Game Dev',
-    nodeIds: ['py-basic', 'cs-basic', 'cs-unity'],
+    nodeIds: ['cs-basic', 'cs-unity'],
   },
   {
     id: 'mobile',
@@ -149,7 +134,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#ec4899',
     label_ko: '모바일 · 임베디드',
     label_en: 'Mobile & IoT',
-    nodeIds: ['py-basic', 'swift-basic', 'swift-swiftui', 'swift-ios'],
+    nodeIds: ['swift-basic', 'swift-swiftui', 'swift-ios'],
   },
 ];
 
@@ -457,20 +442,13 @@ const WORLD_NODES: WorldNode[] = [
 
 // Course-to-course associative edges (no outer goal nodes, 0 edge-edge crossings!)
 const WORLD_EDGES: WorldEdge[] = [
-  // Center hub spokes
+  // Center hub spokes (core Python & 4 major domain entry gateways)
   { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
-  { id: 'py->http', from: 'py-basic', to: 'web-http' },
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
-  { id: 'py->java', from: 'py-basic', to: 'java-basic' },
-  { id: 'py->go', from: 'py-basic', to: 'go-basic' },
-  { id: 'py->cs', from: 'py-basic', to: 'cs-basic' },
   { id: 'py->algo', from: 'py-basic', to: 'py-algo' },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
-  { id: 'py->swift', from: 'py-basic', to: 'swift-basic' },
-  { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
-  { id: 'py->git', from: 'py-basic', to: 'linux-git' },
 
   // 1. Top — AI & Data
   { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
@@ -501,6 +479,7 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
   { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
+  { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
   { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
@@ -896,7 +875,7 @@ export default function LearningRouteTree({
             const iconSize = node.r >= 30 ? 28 : node.r >= 22 ? 20 : 16;
 
             let filterStyle = 'grayscale(1) contrast(0.92)';
-            let nodeOpacity = 0.36;
+            let nodeOpacity = 0.48;
             let borderColor = '#94a3b8';
             let bgColor = '#f8fafc';
 
@@ -937,9 +916,7 @@ export default function LearningRouteTree({
                   top: `${node.y - node.r}px`,
                   width: `${diameter}px`,
                   height: `${diameter}px`,
-                  opacity: nodeOpacity,
                   zIndex: isHov ? 20 : isDone || isActive ? 10 : isLit ? 6 : 3,
-                  transition: 'opacity 0.2s ease',
                 }}
               >
                 {/* Strictly Hover-Only Rotating Orbit Ring */}
@@ -986,6 +963,7 @@ export default function LearningRouteTree({
                     position: 'relative',
                     width: '100%',
                     height: '100%',
+                    opacity: nodeOpacity,
                     borderRadius: '999px',
                     background: bgColor,
                     border: `${isDone ? 3 : isActive ? 2.5 : isHov ? 2.2 : 1.8}px solid ${borderColor}`,
@@ -1097,12 +1075,12 @@ export default function LearningRouteTree({
                     top: 'calc(100% + 5px)',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    padding: '1px 5px',
+                    padding: '1px 6px',
                     borderRadius: '5px',
-                    background: 'rgba(246, 250, 253, 0.88)',
-                    color: isDone ? '#065f46' : isActive ? '#0f172a' : isHov ? '#334155' : '#64748b',
+                    background: 'rgba(246, 250, 253, 0.92)',
+                    color: isDone ? '#065f46' : isActive || isHov || isLit ? '#0f172a' : '#1e293b',
                     fontSize: node.r >= 30 ? '0.78rem' : '0.7rem',
-                    fontWeight: isDone || isActive || isHov ? 800 : 600,
+                    fontWeight: isDone || isActive || isHov || isLit ? 800 : 700,
                     whiteSpace: 'nowrap',
                     pointerEvents: 'none',
                   }}
