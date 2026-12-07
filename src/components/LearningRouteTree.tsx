@@ -663,6 +663,18 @@ export default function LearningRouteTree({
     return Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
   };
 
+  const getDestinationEdgeStyle = (toId: string): { color: string; marker: string } => {
+    const kg = kingMap.get(toId);
+    if (kg) {
+      return { color: kg.color, marker: `url(#const-arr-${kg.id})` };
+    }
+    const entry = findCurriculumModuleById(toId);
+    const diff = entry?.module.difficulty;
+    if (diff === '중급') return { color: DIFFICULTY_COLORS['중급'], marker: 'url(#const-arr-mid)' };
+    if (diff === '심화') return { color: DIFFICULTY_COLORS['심화'], marker: 'url(#const-arr-adv)' };
+    return { color: DIFFICULTY_COLORS['입문'], marker: 'url(#const-arr-basic)' };
+  };
+
   // Highlighting rule:
   // - Hovering ANY course node (including Python Basics) -> STRICTLY 1-hop immediate connected lines & neighbor nodes!
   // - Hovering/pinning an outer King Goal node -> backward BFS tracing all paths into that destination goal!
@@ -873,17 +885,6 @@ export default function LearningRouteTree({
                 <path d="M 0 2 L 8 5 L 0 8 z" fill="#cbd5e1" />
               </marker>
               <marker
-                id="const-arr-lit"
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="5"
-                markerHeight="5"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1.8 L 8.2 5 L 0 8.2 z" fill={trace.accent} />
-              </marker>
-              <marker
                 id="const-arr-done"
                 viewBox="0 0 10 10"
                 refX="8"
@@ -894,6 +895,36 @@ export default function LearningRouteTree({
               >
                 <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669" />
               </marker>
+              <marker
+                id="const-arr-progress"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.8 L 8.2 5 L 0 8.2 z" fill="#0284c7" />
+              </marker>
+              {[
+                { id: 'const-arr-basic', color: DIFFICULTY_COLORS['입문'] },
+                { id: 'const-arr-mid', color: DIFFICULTY_COLORS['중급'] },
+                { id: 'const-arr-adv', color: DIFFICULTY_COLORS['심화'] },
+                ...KING_GOALS.map((g) => ({ id: `const-arr-${g.id}`, color: g.color })),
+              ].map((m) => (
+                <marker
+                  key={m.id}
+                  id={m.id}
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="5"
+                  markerHeight="5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1.8 L 8.2 5 L 0 8.2 z" fill={m.color} />
+                </marker>
+              ))}
             </defs>
 
             {WORLD_EDGES.map((edge) => {
@@ -918,12 +949,13 @@ export default function LearningRouteTree({
                 stroke = '#0284c7';
                 strokeWidth = 2.6;
                 opacity = 0.85;
-                marker = 'url(#const-arr-lit)';
+                marker = 'url(#const-arr-progress)';
               } else if (isLit) {
-                stroke = trace.accent;
+                const destStyle = getDestinationEdgeStyle(edge.to);
+                stroke = destStyle.color;
                 strokeWidth = 2.1;
                 opacity = 0.72;
-                marker = 'url(#const-arr-lit)';
+                marker = destStyle.marker;
               }
 
               return (
