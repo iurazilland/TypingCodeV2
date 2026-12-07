@@ -5,8 +5,6 @@ import Link from 'next/link';
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
-  Code2,
   Compass,
   Lock,
   Network,
@@ -38,12 +36,10 @@ export default function LanguagesPage() {
   const { user, profile } = useAuth();
   const isEn = language === 'en';
 
-  // Default for new users: 'starter' (🌱 코딩 첫걸음) in calm sequential 'list' view
-  const [viewMode, setViewMode] = useState<'list' | 'tree'>('list');
+  // Default for new users: 'starter' (🌱 코딩 첫걸음) — map opens in modal so exploration never mutates active progress
+  const [isRouteMapOpen, setIsRouteMapOpen] = useState<boolean>(false);
   const [selectedRoadmapId, setSelectedRoadmapId] = useState<string | null>('starter');
   const [selectedTrackId, setSelectedTrackId] = useState<string>('python');
-  const [isTopBarOpen, setIsTopBarOpen] = useState<boolean>(false);
-  const [isSelectHovered, setIsSelectHovered] = useState<boolean>(false);
   const [progressByModule, setProgressByModule] = useState<Record<string, number>>({});
   const [nextLevelByModule, setNextLevelByModule] = useState<Record<string, number>>({});
 
@@ -695,47 +691,30 @@ export default function LanguagesPage() {
     ? activeRoadmap.color
     : activeLanguageTrack?.color || '#10b981';
 
+  const activeCurriculumType: 'roadmap' | 'language' = selectedRoadmapId ? 'roadmap' : 'language';
+  const activeCurriculumId = selectedRoadmapId || selectedTrackId;
+
   return (
     <div
       style={{
-        maxWidth: viewMode === 'tree' ? '1340px' : '1160px',
+        maxWidth: '1160px',
         margin: '0 auto',
         padding: '28px 20px 96px',
-        transition: 'max-width 0.22s ease',
       }}
     >
-      {viewMode === 'tree' ? (
-        <LearningRouteTree
-          isEn={isEn}
-          selectedRoadmapId={selectedRoadmapId}
-          progressByModule={progressByModule}
-          nextLevelByModule={nextLevelByModule}
-          onSelectRoadmap={(rmId) => {
-            setSelectedRoadmapId(rmId);
-            void saveActiveCurriculumSelection('roadmap', rmId);
-          }}
-          onSwitchToList={() => setViewMode('list')}
-        />
-      ) : (
-        <>
       {/* =====================================================================
-          TOP HEADER + SMOOTH PUSH-DOWN COLLAPSIBLE BAR
-          (Click the title/header area or bottom handle tab to expand/collapse)
+          TOP ACTIVE CURRICULUM HEADER + SINGLE ENTRY TO KNOWLEDGE MAP MODAL
           ===================================================================== */}
       <div
         style={{
           background: '#ffffff',
           borderRadius: '24px',
-          border: isTopBarOpen ? `2px solid ${activeAccentColor}` : '1.5px solid #cbd5e1',
+          border: '1.5px solid #cbd5e1',
           marginBottom: '28px',
-          boxShadow: isTopBarOpen
-            ? '0 14px 32px -6px rgba(15, 23, 42, 0.1)'
-            : '0 6px 20px -4px rgba(15, 23, 42, 0.05)',
-          transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
+          boxShadow: '0 6px 20px -4px rgba(15, 23, 42, 0.05)',
           overflow: 'hidden',
         }}
       >
-        {/* Header Row with Tactile Dropdown Select Capsule */}
         <div
           style={{
             padding: '20px 26px 18px',
@@ -744,8 +723,7 @@ export default function LanguagesPage() {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '16px',
-            background: isTopBarOpen ? '#f8fafc' : '#ffffff',
-            transition: 'background-color 0.2s ease',
+            background: '#ffffff',
           }}
         >
           <div
@@ -758,43 +736,29 @@ export default function LanguagesPage() {
               flex: 1,
             }}
           >
-            {/* Tactile Select Box Capsule: [ 🌱 코딩 첫걸음 | ▾ ] */}
+            {/* Current Active Curriculum Capsule (clicking also opens the unified map modal) */}
             <button
               type="button"
-              onClick={() => setIsTopBarOpen((prev) => !prev)}
-              onMouseEnter={() => setIsSelectHovered(true)}
-              onMouseLeave={() => setIsSelectHovered(false)}
-              aria-expanded={isTopBarOpen}
+              onClick={() => setIsRouteMapOpen(true)}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '12px',
-                padding: '8px 10px 8px 12px',
+                padding: '9px 14px 9px 10px',
                 borderRadius: '16px',
-                background: isTopBarOpen
-                  ? '#ffffff'
-                  : isSelectHovered
-                  ? '#f8fafc'
-                  : '#f8fafc',
-                border:
-                  isTopBarOpen || isSelectHovered
-                    ? `2px solid ${activeAccentColor}`
-                    : '2px solid #94a3b8',
-                boxShadow:
-                  isTopBarOpen || isSelectHovered
-                    ? `0 6px 18px -4px ${activeAccentColor}35, inset 0 1px 0 #ffffff`
-                    : '0 3px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff',
+                background: `${activeAccentColor}0f`,
+                border: `1.8px solid ${activeAccentColor}65`,
                 cursor: 'pointer',
-                transition: 'all 0.18s ease',
+                transition: 'all 0.16s ease',
                 flexShrink: 0,
               }}
             >
               <div
                 style={{
-                  width: '36px',
-                  height: '36px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '11px',
-                  background: `${activeAccentColor}16`,
+                  background: '#ffffff',
                   border: `1.5px solid ${activeAccentColor}45`,
                   display: 'flex',
                   alignItems: 'center',
@@ -810,56 +774,45 @@ export default function LanguagesPage() {
                 )}
               </div>
 
-              <span
-                style={{
-                  fontSize: 'clamp(1.12rem, 2vw, 1.35rem)',
-                  fontWeight: 900,
-                  color: '#0f172a',
-                  letterSpacing: '-0.02em',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {activeRoadmap
-                  ? isEn
-                    ? activeRoadmap.title_en
-                    : activeRoadmap.title_ko
-                  : activeLanguageTrack
-                  ? getTrackName(activeLanguageTrack, isEn)
-                  : ''}
-              </span>
-
-              {/* Select Box Divider + Dropdown Chevron Badge */}
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  paddingLeft: '10px',
-                  marginLeft: '2px',
-                  borderLeft: '1.5px solid #cbd5e1',
-                }}
-              >
+              <div style={{ textAlign: 'left' }}>
                 <div
                   style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '9px',
-                    background:
-                      isTopBarOpen || isSelectHovered ? activeAccentColor : '#e2e8f0',
-                    color: isTopBarOpen || isSelectHovered ? '#ffffff' : '#334155',
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'all 0.18s ease',
+                    gap: '5px',
+                    fontSize: '0.67rem',
+                    fontWeight: 800,
+                    color: '#059669',
+                    marginBottom: '1px',
                   }}
                 >
-                  <ChevronDown
-                    size={17}
-                    strokeWidth={2.6}
+                  <span
                     style={{
-                      transform: isTopBarOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '999px',
+                      background: '#10b981',
                     }}
                   />
+                  <span>{isEn ? 'ACTIVE PATH' : '진행 중인 커리큘럼'}</span>
+                </div>
+                <div
+                  style={{
+                    fontSize: 'clamp(1.06rem, 1.9vw, 1.26rem)',
+                    fontWeight: 900,
+                    color: '#0f172a',
+                    letterSpacing: '-0.02em',
+                    whiteSpace: 'nowrap',
+                    lineHeight: 1.15,
+                  }}
+                >
+                  {activeRoadmap
+                    ? isEn
+                      ? activeRoadmap.title_en
+                      : activeRoadmap.title_ko
+                    : activeLanguageTrack
+                    ? getTrackName(activeLanguageTrack, isEn)
+                    : ''}
                 </div>
               </div>
             </button>
@@ -904,192 +857,30 @@ export default function LanguagesPage() {
               </p>
             </div>
 
-            {/* Right Entry Button: Open Full Fan-Out Learning Route Map */}
+            {/* Single Unified Entry Button: Explore All 39 Courses & Switch Curriculum */}
             <button
               type="button"
-              onClick={() => {
-                setIsTopBarOpen(false);
-                setViewMode('tree');
-              }}
+              onClick={() => setIsRouteMapOpen(true)}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '10px 16px',
+                padding: '11px 18px',
                 borderRadius: '14px',
-                background: 'linear-gradient(135deg, #f0f9ff 0%, #ecfeff 100%)',
-                border: '1.5px solid #38bdf8',
-                color: '#0369a1',
+                background: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)',
+                border: 'none',
+                color: '#ffffff',
                 fontSize: '0.84rem',
                 fontWeight: 800,
                 cursor: 'pointer',
-                boxShadow: '0 3px 10px -2px rgba(14, 165, 233, 0.18)',
+                boxShadow: '0 4px 14px -2px rgba(14, 165, 233, 0.35)',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
-                transition: 'all 0.16s ease',
               }}
             >
-              <Network size={16} color="#0284c7" />
-              <span>{isEn ? 'Full Route Map' : '전체 루트 지도'}</span>
+              <Compass size={16} />
+              <span>{isEn ? 'Explore & Switch Map' : '커리큘럼 변경 · 전체 지도'}</span>
             </button>
-          </div>
-        </div>
-
-        {/* =================================================================
-            SMOOTH PUSH-DOWN ACCORDION PANEL (grid-template-rows: 0fr -> 1fr)
-            Pushes down the timeline naturally when opened
-            ================================================================= */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateRows: isTopBarOpen ? '1fr' : '0fr',
-            opacity: isTopBarOpen ? 1 : 0,
-            transition:
-              'grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease',
-          }}
-        >
-          <div style={{ overflow: 'hidden' }}>
-            <div
-              style={{
-                padding: '18px 26px 22px',
-                borderTop: '1px solid #e2e8f0',
-                background: '#f8fafc',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '18px',
-              }}
-            >
-              {/* 1. Curated Learning Roadmaps Row */}
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '0.76rem',
-                    fontWeight: 800,
-                    color: '#475569',
-                    marginBottom: '10px',
-                  }}
-                >
-                  <Compass size={14} color="#0891b2" />
-                  <span>{isEn ? 'RECOMMENDED CURRICULUMS' : '추천 커리큘럼'}</span>
-                </div>
-
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-                    gap: '8px',
-                  }}
-                >
-                  {LEARNING_ROADMAPS.map((rm) => {
-                    const isSelected = selectedRoadmapId === rm.id;
-                    return (
-                      <button
-                        key={rm.id}
-                        onClick={() => {
-                          setSelectedRoadmapId(rm.id);
-                          setIsTopBarOpen(false);
-                          void saveActiveCurriculumSelection('roadmap', rm.id);
-                        }}
-                        style={{
-                          textAlign: 'left',
-                          padding: '10px 12px',
-                          borderRadius: '12px',
-                          background: isSelected ? `${rm.color}16` : '#ffffff',
-                          border: isSelected ? `1.5px solid ${rm.color}` : '1.5px solid #cbd5e1',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '3px',
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ fontSize: '1.05rem' }}>{rm.icon}</span>
-                          <span
-                            style={{
-                              fontSize: '0.84rem',
-                              fontWeight: 800,
-                              color: isSelected ? rm.color : '#0f172a',
-                            }}
-                          >
-                            {isEn ? rm.title_en : rm.title_ko}
-                          </span>
-                        </div>
-                        <span
-                          style={{
-                            fontSize: '0.71rem',
-                            color: '#64748b',
-                            fontWeight: 600,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {isEn ? rm.target_en : rm.target_ko}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 2. Programming Languages Row */}
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '0.76rem',
-                    fontWeight: 800,
-                    color: '#475569',
-                    marginBottom: '10px',
-                  }}
-                >
-                  <Code2 size={14} color="#0284c7" />
-                  <span>{isEn ? 'BY LANGUAGE' : '언어별 과정'}</span>
-                </div>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {CURRICULUM_TRACKS.map((track) => {
-                    const isSelected = selectedRoadmapId === null && selectedTrackId === track.id;
-                    const hasOpen = track.modules.some((m) => !m.isLocked);
-                    return (
-                      <button
-                        key={track.id}
-                        onClick={() => {
-                          setSelectedRoadmapId(null);
-                          setSelectedTrackId(track.id);
-                          setIsTopBarOpen(false);
-                          void saveActiveCurriculumSelection('language', track.id);
-                        }}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '7px',
-                          padding: '7px 12px',
-                          borderRadius: '11px',
-                          background: isSelected ? `${track.color}18` : '#ffffff',
-                          border: isSelected ? `1.5px solid ${track.color}` : '1.5px solid #cbd5e1',
-                          cursor: 'pointer',
-                          fontSize: '0.8rem',
-                          fontWeight: 800,
-                          color: isSelected ? track.color : '#0f172a',
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        <LanguageIcon language={track.id} size={18} />
-                        <span>{getShortTrackLabel(track)}</span>
-                        {!hasOpen && <Lock size={11} color="#94a3b8" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -1334,10 +1125,7 @@ export default function LanguagesPage() {
 
         <button
           type="button"
-          onClick={() => {
-            setViewMode('tree');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onClick={() => setIsRouteMapOpen(true)}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -1356,12 +1144,30 @@ export default function LanguagesPage() {
           }}
         >
           <Network size={15} />
-          <span>{isEn ? 'Open Learning Route Map' : '전체 학습 루트 지도 보기'}</span>
+          <span>{isEn ? 'Open Knowledge Map' : '전체 학습 로드맵 지도 보기'}</span>
           <ArrowRight size={14} />
         </button>
       </div>
-        </>
-      )}
+
+      {/* Unified Knowledge Constellation Modal (Preview vs Apply cleanly separated) */}
+      <LearningRouteTree
+        isOpen={isRouteMapOpen}
+        isEn={isEn}
+        activeCurriculumType={activeCurriculumType}
+        activeCurriculumId={activeCurriculumId}
+        progressByModule={progressByModule}
+        nextLevelByModule={nextLevelByModule}
+        onApplyCurriculum={(type, id) => {
+          if (type === 'roadmap') {
+            setSelectedRoadmapId(id);
+          } else {
+            setSelectedRoadmapId(null);
+            setSelectedTrackId(id);
+          }
+          void saveActiveCurriculumSelection(type, id);
+        }}
+        onClose={() => setIsRouteMapOpen(false)}
+      />
     </div>
   );
 }
