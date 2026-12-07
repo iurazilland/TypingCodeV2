@@ -694,22 +694,25 @@ export default function LearningRouteTree({
     return { nodes, edgeIds };
   }, [activeLine]);
 
-  // Hovering ANY course node dynamically lights up its related neighbor nodes & connecting lines
+  // Hovering ANY course node highlights all courses of the same language & their internal connections
   const hoverTrace = useMemo(() => {
     const nodes = new Set<string>();
     const edgeIds = new Set<string>();
     if (!hoveredId) return { nodes, edgeIds, isHovering: false };
 
-    nodes.add(hoveredId);
+    const hoveredNode = courseMap.get(hoveredId);
+    if (!hoveredNode) return { nodes, edgeIds, isHovering: false };
+
+    for (const n of WORLD_NODES) {
+      if (n.lang === hoveredNode.lang) nodes.add(n.id);
+    }
     for (const e of WORLD_EDGES) {
-      if (e.from === hoveredId || e.to === hoveredId) {
+      if (nodes.has(e.from) && nodes.has(e.to)) {
         edgeIds.add(e.id);
-        nodes.add(e.from);
-        nodes.add(e.to);
       }
     }
     return { nodes, edgeIds, isHovering: true };
-  }, [hoveredId]);
+  }, [hoveredId, courseMap]);
 
   const getEdgePath = (edge: WorldEdge): string => {
     const a = pointMap.get(edge.from);
@@ -896,9 +899,8 @@ export default function LearningRouteTree({
                 strokeWidth = 2.6;
                 opacity = 0.88;
               } else if (isHoverEdge) {
-                // Hovered course associative preview -> soft dashed line
-                const neighborId = edge.from === hoveredId ? edge.to : edge.from;
-                stroke = getNodeDifficultyColor(neighborId);
+                // Same-language family preview -> soft dashed line colored by destination difficulty
+                stroke = getNodeDifficultyColor(edge.to);
                 strokeWidth = 2.2;
                 opacity = 0.56;
                 strokeDasharray = '6 7';
@@ -966,14 +968,14 @@ export default function LearningRouteTree({
               borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isHov) {
-              filterStyle = 'grayscale(0.28) saturate(0.75) brightness(0.97)';
-              nodeOpacity = 0.92;
-              borderColor = `${diffColor}cc`;
+              filterStyle = 'grayscale(0.15) saturate(0.88) brightness(0.99)';
+              nodeOpacity = 0.96;
+              borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isLit) {
-              filterStyle = 'grayscale(0.45) saturate(0.72)';
-              nodeOpacity = 0.86;
-              borderColor = `${diffColor}99`;
+              filterStyle = hoverTrace.isHovering ? 'grayscale(0.18) saturate(0.85)' : 'grayscale(0.45) saturate(0.72)';
+              nodeOpacity = hoverTrace.isHovering ? 0.94 : 0.86;
+              borderColor = hoverTrace.isHovering ? `${diffColor}cc` : `${diffColor}99`;
               bgColor = '#ffffff';
             } else if (isOnRecLine) {
               // Keep selected recommended line gently recognizable while hovering elsewhere
@@ -1339,8 +1341,8 @@ export default function LearningRouteTree({
         >
           <span>
             {isEn
-              ? 'Hover any course to see related connections · Pick a recommended line above'
-              : '과정을 올리면 연관된 길이 나타납니다 · 상단 탭에서 추천 커리큘럼 라인을 선택해 보세요'}
+              ? 'Hover any course to highlight the same language · Pick a recommended track above'
+              : '노드에 마우스를 올리면 같은 언어 과정들이 돋보입니다 · 상단 탭에서 추천 커리큘럼을 선택해 보세요'}
           </span>
           <button
             type="button"
