@@ -46,8 +46,8 @@ interface RecommendedLine {
   color: string;
   label_ko: string;
   label_en: string;
-  mode?: 'hub' | 'chain'; // 'hub' connects nodeIds[0] to every first-step entry course; 'chain' connects sequentially
   nodeIds: string[];
+  pairs?: [string, string][]; // Optional explicit edge pairs; defaults to consecutive chain along nodeIds
 }
 
 interface WorldEdge {
@@ -70,8 +70,13 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#10b981',
     label_ko: '코딩 첫걸음',
     label_en: 'First Steps',
-    mode: 'hub',
-    nodeIds: ['py-basic', 'py-bigdata', 'sql-basic', 'web-html', 'c-basic'],
+    nodeIds: ['py-basic', 'sql-basic', 'web-html', 'js-basic', 'c-basic'],
+    pairs: [
+      ['py-basic', 'sql-basic'],
+      ['py-basic', 'web-html'],
+      ['web-html', 'js-basic'],
+      ['py-basic', 'c-basic'],
+    ],
   },
   {
     id: 'ai-data',
@@ -668,12 +673,10 @@ export default function LearningRouteTree({
     const nodes = new Set<string>(activeLine.nodeIds);
     const edgeIds = new Set<string>();
     const pairSet = new Set<string>();
-    if (activeLine.mode === 'hub') {
-      const root = activeLine.nodeIds[0];
-      for (let i = 1; i < activeLine.nodeIds.length; i++) {
-        const target = activeLine.nodeIds[i];
-        pairSet.add(`${root}::${target}`);
-        pairSet.add(`${target}::${root}`);
+    if (activeLine.pairs) {
+      for (const [a, b] of activeLine.pairs) {
+        pairSet.add(`${a}::${b}`);
+        pairSet.add(`${b}::${a}`);
       }
     } else {
       for (let i = 0; i < activeLine.nodeIds.length - 1; i++) {
