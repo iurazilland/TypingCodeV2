@@ -820,13 +820,13 @@ export default function LearningRouteTree({
     if (typeof window === 'undefined' || !hoverAnchor) {
       return { left: 0, top: 0, transform: 'translate(-50%, -100%)' };
     }
-    const cardW = 248;
+    const cardW = 304;
     const minLeft = cardW / 2 + 12;
     const maxLeft = Math.max(minLeft, window.innerWidth - cardW / 2 - 12);
     const left = Math.max(minLeft, Math.min(maxLeft, hoverAnchor.cx));
 
     // Place centered directly above the hovered node; flip below only if clipped by top bar
-    if (hoverAnchor.top < 175) {
+    if (hoverAnchor.top < 205) {
       return {
         left,
         top: hoverAnchor.bottom + 30,
@@ -1211,36 +1211,36 @@ export default function LearningRouteTree({
               left: `${hoverCardPos.left}px`,
               top: `${hoverCardPos.top}px`,
               transform: hoverCardPos.transform,
-              width: '248px',
-              borderRadius: '14px',
-              background: 'rgba(255, 255, 255, 0.74)',
-              backdropFilter: 'blur(6px)',
-              WebkitBackdropFilter: 'blur(6px)',
-              border: '1px solid rgba(203, 213, 225, 0.85)',
-              boxShadow: '0 10px 26px -8px rgba(15, 23, 42, 0.16)',
-              padding: '11px 13px',
+              width: '304px',
+              borderRadius: '16px',
+              background: 'rgba(255, 255, 255, 0.84)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+              border: '1px solid rgba(203, 213, 225, 0.9)',
+              boxShadow: '0 12px 30px -8px rgba(15, 23, 42, 0.18)',
+              padding: '14px 16px',
               pointerEvents: 'none',
               zIndex: 50,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                {renderNodeIcon(hoveredCourse, 17)}
-                <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                {renderNodeIcon(hoveredCourse, 21)}
+                <span style={{ fontSize: '0.98rem', fontWeight: 900, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {isEn ? hoveredCourse.label_en : hoveredCourse.label_ko}
                 </span>
               </div>
-              <span style={{ padding: '1px 6px', borderRadius: '5px', background: `${diffColor}18`, color: diffColor, fontSize: '0.65rem', fontWeight: 800, flexShrink: 0 }}>
+              <span style={{ padding: '2px 8px', borderRadius: '6px', background: `${diffColor}1a`, color: diffColor, fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
                 {getDifficultyLabel(module.difficulty)} · {module.totalLevels}Lv
               </span>
             </div>
 
-            <p style={{ margin: '0 0 8px 0', fontSize: '0.73rem', color: '#475569', lineHeight: 1.4 }}>
+            <p style={{ margin: '0 0 11px 0', fontSize: '0.86rem', color: '#334155', lineHeight: 1.48, fontWeight: 500 }}>
               {isEn ? hoveredCourse.short_en : hoveredCourse.short_ko}
             </p>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{ flex: 1, height: '5px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ flex: 1, height: '6px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${pct}%`,
@@ -1250,7 +1250,7 @@ export default function LearningRouteTree({
                   }}
                 />
               </div>
-              <span style={{ fontSize: '0.67rem', fontWeight: 800, color: pct === 100 ? '#059669' : pct > 0 ? '#0284c7' : '#94a3b8', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: pct === 100 ? '#059669' : pct > 0 ? '#0284c7' : '#64748b', whiteSpace: 'nowrap' }}>
                 {pct === 100 ? '✓ 100%' : pct > 0 ? `${pct}%` : locked ? (isEn ? 'Soon' : '준비 중') : (isEn ? 'Start' : '시작 가능')}
               </span>
             </div>
