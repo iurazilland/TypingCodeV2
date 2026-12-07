@@ -9,8 +9,10 @@ import {
   Code2,
   Compass,
   Lock,
+  Network,
   Play,
 } from 'lucide-react';
+import LearningRouteTree from '@/components/LearningRouteTree';
 import {
   CURRICULUM_TRACKS,
   LEARNING_ROADMAPS,
@@ -36,7 +38,8 @@ export default function LanguagesPage() {
   const { user, profile } = useAuth();
   const isEn = language === 'en';
 
-  // Default for new users: 'starter' (🌱 코딩 첫걸음)
+  // Default for new users: 'starter' (🌱 코딩 첫걸음) in calm sequential 'list' view
+  const [viewMode, setViewMode] = useState<'list' | 'tree'>('list');
   const [selectedRoadmapId, setSelectedRoadmapId] = useState<string | null>('starter');
   const [selectedTrackId, setSelectedTrackId] = useState<string>('python');
   const [isTopBarOpen, setIsTopBarOpen] = useState<boolean>(false);
@@ -693,7 +696,28 @@ export default function LanguagesPage() {
     : activeLanguageTrack?.color || '#10b981';
 
   return (
-    <div style={{ maxWidth: '1160px', margin: '0 auto', padding: '28px 20px 96px' }}>
+    <div
+      style={{
+        maxWidth: viewMode === 'tree' ? '1340px' : '1160px',
+        margin: '0 auto',
+        padding: '28px 20px 96px',
+        transition: 'max-width 0.22s ease',
+      }}
+    >
+      {viewMode === 'tree' ? (
+        <LearningRouteTree
+          isEn={isEn}
+          selectedRoadmapId={selectedRoadmapId}
+          progressByModule={progressByModule}
+          nextLevelByModule={nextLevelByModule}
+          onSelectRoadmap={(rmId) => {
+            setSelectedRoadmapId(rmId);
+            void saveActiveCurriculumSelection('roadmap', rmId);
+          }}
+          onSwitchToList={() => setViewMode('list')}
+        />
+      ) : (
+        <>
       {/* =====================================================================
           TOP HEADER + SMOOTH PUSH-DOWN COLLAPSIBLE BAR
           (Click the title/header area or bottom handle tab to expand/collapse)
@@ -879,6 +903,35 @@ export default function LanguagesPage() {
                   : activeLanguageTrack?.tagline_ko}
               </p>
             </div>
+
+            {/* Right Entry Button: Open Full Fan-Out Learning Route Map */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsTopBarOpen(false);
+                setViewMode('tree');
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 16px',
+                borderRadius: '14px',
+                background: 'linear-gradient(135deg, #f0f9ff 0%, #ecfeff 100%)',
+                border: '1.5px solid #38bdf8',
+                color: '#0369a1',
+                fontSize: '0.84rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: '0 3px 10px -2px rgba(14, 165, 233, 0.18)',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                transition: 'all 0.16s ease',
+              }}
+            >
+              <Network size={16} color="#0284c7" />
+              <span>{isEn ? 'Full Route Map' : '전체 루트 지도'}</span>
+            </button>
           </div>
         </div>
 
@@ -1232,6 +1285,83 @@ export default function LanguagesPage() {
           );
         })}
       </div>
+
+      {/* Bottom Subtle Discovery Banner to Open the Full Route Map */}
+      <div
+        style={{
+          marginTop: '34px',
+          padding: '18px 24px',
+          borderRadius: '20px',
+          background: '#ffffff',
+          border: '1.5px solid #bae6fd',
+          boxShadow: '0 6px 18px -6px rgba(14, 165, 233, 0.14)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '12px',
+              background: '#f0f9ff',
+              border: '1.5px solid #bae6fd',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Network size={20} color="#0284c7" />
+          </div>
+          <div>
+            <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a' }}>
+              {isEn
+                ? 'Curious where these skills branch next?'
+                : '다음엔 어떤 진로로 뻗어나갈 수 있을까요?'}
+            </div>
+            <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500, marginTop: '2px' }}>
+              {isEn
+                ? 'Explore all interconnected courses and goal routes in one interactive map.'
+                : 'AI·웹·백엔드·코테·게임까지 서로 연결된 전체 학습 루트를 한눈에 확인해보세요.'}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setViewMode('tree');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '10px 18px',
+            borderRadius: '12px',
+            background: '#0ea5e9',
+            border: 'none',
+            color: '#ffffff',
+            fontSize: '0.84rem',
+            fontWeight: 800,
+            cursor: 'pointer',
+            boxShadow: '0 4px 12px rgba(14, 165, 233, 0.28)',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+          }}
+        >
+          <Network size={15} />
+          <span>{isEn ? 'Open Learning Route Map' : '전체 학습 루트 지도 보기'}</span>
+          <ArrowRight size={14} />
+        </button>
+      </div>
+        </>
+      )}
     </div>
   );
 }
