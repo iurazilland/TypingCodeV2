@@ -16,14 +16,13 @@ import {
   DIFFICULTY_COLORS,
   findCurriculumModuleById,
   CourseModule,
-  LanguageTrack,
 } from '@/lib/curriculum';
 import LanguageIcon from '@/components/LanguageIcon';
 import { getCategoryName, getSkillName } from '@/lib/curriculumTranslations';
 
 interface TreeCourseNode {
-  id: string;
-  col: 1 | 2 | 3;
+  id: string; // Matches exact CourseModule.id in src/lib/curriculum.ts (1:1, all 39 modules)
+  col: 1 | 2 | 3 | 4;
   x: number;
   y: number;
   w: number;
@@ -31,10 +30,6 @@ interface TreeCourseNode {
   iconLang: string;
   label_ko: string;
   label_en: string;
-  sublabel_ko?: string;
-  sublabel_en?: string;
-  moduleIds: string[];
-  recommendedPrereqNodeId?: string;
 }
 
 interface TreeGoalNode {
@@ -56,311 +51,280 @@ interface TreeEdge {
   dashed?: boolean;
 }
 
-const CANVAS_W = 940;
-const CANVAS_H = 468;
+const CANVAS_W = 976;
+const CANVAS_H = 716;
 
+// All 39 real curriculum modules mapped 1:1 (zero omitted courses)
 const COURSE_NODES: TreeCourseNode[] = [
-  // Col 1: Core Starting Hub
+  // Col 1: Core Starting Hub (Python Basics — currently unlocked flagship)
   {
     id: 'py-basic',
     col: 1,
-    x: 18,
-    y: 184,
-    w: 168,
+    x: 12,
+    y: 304,
+    w: 148,
     h: 112,
     iconLang: 'python',
     label_ko: 'Python 베이직',
     label_en: 'Python Basics',
-    moduleIds: ['py-basic'],
   },
-  // Col 2: Foundation Extensions (5 rows)
-  {
-    id: 'py-adv',
-    col: 2,
-    x: 246,
-    y: 62,
-    w: 184,
-    h: 58,
-    iconLang: 'python',
-    label_ko: 'Python 심화',
-    label_en: 'Python Advanced',
-    moduleIds: ['py-advanced'],
-    recommendedPrereqNodeId: 'py-basic',
-  },
-  {
-    id: 'web-core',
-    col: 2,
-    x: 246,
-    y: 138,
-    w: 184,
-    h: 58,
-    iconLang: 'web',
-    label_ko: 'HTML · CSS',
-    label_en: 'HTML & CSS',
-    moduleIds: ['web-html', 'web-css', 'web-responsive'],
-    recommendedPrereqNodeId: 'py-basic',
-  },
-  {
-    id: 'sql-core',
-    col: 2,
-    x: 246,
-    y: 214,
-    w: 184,
-    h: 58,
-    iconLang: 'sql',
-    label_ko: 'SQL 기초 · 심화',
-    label_en: 'SQL Databases',
-    moduleIds: ['sql-basic', 'sql-advanced'],
-    recommendedPrereqNodeId: 'py-basic',
-  },
-  {
-    id: 'c-core',
-    col: 2,
-    x: 246,
-    y: 290,
-    w: 184,
-    h: 58,
-    iconLang: 'c',
-    label_ko: 'C 기초 · 포인터',
-    label_en: 'C & Pointers',
-    moduleIds: ['c-basic', 'c-advanced'],
-    recommendedPrereqNodeId: 'py-basic',
-  },
-  {
-    id: 'game-core',
-    col: 2,
-    x: 246,
-    y: 366,
-    w: 184,
-    h: 58,
-    iconLang: 'csharp',
-    label_ko: 'C# · Swift 기초',
-    label_en: 'C# & Swift Basics',
-    moduleIds: ['cs-basic', 'swift-basic'],
-    recommendedPrereqNodeId: 'py-basic',
-  },
-  // Col 3: Specialization & Cross-Convergence (5 rows)
-  {
-    id: 'ai-core',
-    col: 3,
-    x: 492,
-    y: 62,
-    w: 204,
-    h: 58,
-    iconLang: 'python',
-    label_ko: '빅데이터 · AI',
-    label_en: 'Big Data & AI',
-    sublabel_ko: 'NumPy · Pandas · ML',
-    sublabel_en: 'NumPy · Pandas · ML',
-    moduleIds: ['py-bigdata', 'py-ai'],
-    recommendedPrereqNodeId: 'py-adv',
-  },
-  {
-    id: 'js-core',
-    col: 3,
-    x: 492,
-    y: 138,
-    w: 204,
-    h: 58,
-    iconLang: 'javascript',
-    label_ko: 'JavaScript · TS · React',
-    label_en: 'JS · TypeScript · React',
-    sublabel_ko: 'DOM · 비동기 · 컴포넌트',
-    sublabel_en: 'DOM · Async · UI',
-    moduleIds: ['js-basic', 'js-advanced', 'js-ts', 'js-react'],
-    recommendedPrereqNodeId: 'web-core',
-  },
-  {
-    id: 'server-core',
-    col: 3,
-    x: 492,
-    y: 214,
-    w: 204,
-    h: 58,
-    iconLang: 'linux',
-    label_ko: 'Linux · API 서버',
-    label_en: 'Linux & API Server',
-    sublabel_ko: 'Linux · Node · Spring · Go',
-    sublabel_en: 'Linux · Node · Spring · Go',
-    moduleIds: [
-      'linux-basic',
-      'linux-shell',
-      'linux-admin',
-      'js-node',
-      'java-basic',
-      'java-spring',
-      'go-basic',
-      'go-backend',
-      'go-concurrency',
-      'cs-dotnet',
-    ],
-    recommendedPrereqNodeId: 'sql-core',
-  },
-  {
-    id: 'cs-core',
-    col: 3,
-    x: 492,
-    y: 290,
-    w: 204,
-    h: 58,
-    iconLang: 'cpp',
-    label_ko: '자료구조 · C++ · Rust',
-    label_en: 'Data Struct · C++ · Rust',
-    sublabel_ko: 'STL · Java · 시스템',
-    sublabel_en: 'STL · Java · Systems',
-    moduleIds: [
-      'c-datastruct',
-      'cpp-basic',
-      'cpp-stl',
-      'cpp-modern',
-      'java-advanced',
-      'rust-basic',
-      'rust-advanced',
-      'rust-systems',
-    ],
-    recommendedPrereqNodeId: 'c-core',
-  },
-  {
-    id: 'app-core',
-    col: 3,
-    x: 492,
-    y: 366,
-    w: 204,
-    h: 58,
-    iconLang: 'swift',
-    label_ko: 'Unity · SwiftUI · 임베디드',
-    label_en: 'Unity · SwiftUI · Embedded',
-    sublabel_ko: '게임 · iOS · 아두이노',
-    sublabel_en: 'Games · iOS · Arduino',
-    moduleIds: ['cs-unity', 'swift-swiftui', 'swift-ios', 'c-arduino'],
-    recommendedPrereqNodeId: 'game-core',
-  },
+
+  // Col 2: Track Entry & Foundations (12 rows, 1 per language track)
+  { id: 'py-advanced', col: 2, x: 198, y: 48, w: 146, h: 38, iconLang: 'python', label_ko: 'Python 어드밴스', label_en: 'Python Adv' },
+  { id: 'web-html', col: 2, x: 198, y: 102, w: 146, h: 38, iconLang: 'web', label_ko: 'HTML5 기초', label_en: 'HTML5 Basics' },
+  { id: 'js-basic', col: 2, x: 198, y: 156, w: 146, h: 38, iconLang: 'javascript', label_ko: 'JS 베이직', label_en: 'JS Basics' },
+  { id: 'sql-basic', col: 2, x: 198, y: 210, w: 146, h: 38, iconLang: 'sql', label_ko: 'SQL 베이직', label_en: 'SQL Basics' },
+  { id: 'linux-basic', col: 2, x: 198, y: 264, w: 146, h: 38, iconLang: 'linux', label_ko: '리눅스 베이직', label_en: 'Linux Basics' },
+  { id: 'java-basic', col: 2, x: 198, y: 318, w: 146, h: 38, iconLang: 'java', label_ko: 'Java 베이직', label_en: 'Java Basics' },
+  { id: 'go-basic', col: 2, x: 198, y: 372, w: 146, h: 38, iconLang: 'go', label_ko: 'Go 베이직', label_en: 'Go Basics' },
+  { id: 'c-basic', col: 2, x: 198, y: 426, w: 146, h: 38, iconLang: 'c', label_ko: 'C 베이직', label_en: 'C Basics' },
+  { id: 'cpp-basic', col: 2, x: 198, y: 480, w: 146, h: 38, iconLang: 'cpp', label_ko: 'C++ 베이직', label_en: 'C++ Basics' },
+  { id: 'rust-basic', col: 2, x: 198, y: 534, w: 146, h: 38, iconLang: 'rust', label_ko: 'Rust 베이직', label_en: 'Rust Basics' },
+  { id: 'cs-basic', col: 2, x: 198, y: 588, w: 146, h: 38, iconLang: 'csharp', label_ko: 'C# 베이직', label_en: 'C# Basics' },
+  { id: 'swift-basic', col: 2, x: 198, y: 642, w: 146, h: 38, iconLang: 'swift', label_ko: 'Swift 베이직', label_en: 'Swift Basics' },
+
+  // Col 3: Intermediate Expansion (12 rows aligned with Col 2)
+  { id: 'py-bigdata', col: 3, x: 384, y: 48, w: 152, h: 38, iconLang: 'python', label_ko: 'Python 빅데이터', label_en: 'Big Data' },
+  { id: 'web-css', col: 3, x: 384, y: 102, w: 152, h: 38, iconLang: 'web', label_ko: 'CSS 레이아웃', label_en: 'CSS Layout' },
+  { id: 'js-advanced', col: 3, x: 384, y: 156, w: 152, h: 38, iconLang: 'javascript', label_ko: 'JS 비동기·심화', label_en: 'JS Async/Adv' },
+  { id: 'sql-advanced', col: 3, x: 384, y: 210, w: 152, h: 38, iconLang: 'sql', label_ko: 'SQL 심화·조인', label_en: 'SQL Joins' },
+  { id: 'linux-shell', col: 3, x: 384, y: 264, w: 152, h: 38, iconLang: 'linux', label_ko: '리눅스 쉘·파이프', label_en: 'Shell & Pipe' },
+  { id: 'java-advanced', col: 3, x: 384, y: 318, w: 152, h: 38, iconLang: 'java', label_ko: 'Java 심화·컬렉션', label_en: 'Java Adv' },
+  { id: 'go-backend', col: 3, x: 384, y: 372, w: 152, h: 38, iconLang: 'go', label_ko: 'Go 백엔드 API', label_en: 'Go Backend' },
+  { id: 'c-advanced', col: 3, x: 384, y: 426, w: 152, h: 38, iconLang: 'c', label_ko: 'C 포인터·메모리', label_en: 'C Pointers' },
+  { id: 'cpp-stl', col: 3, x: 384, y: 480, w: 152, h: 38, iconLang: 'cpp', label_ko: 'C++ STL', label_en: 'C++ STL' },
+  { id: 'rust-advanced', col: 3, x: 384, y: 534, w: 152, h: 38, iconLang: 'rust', label_ko: 'Rust 소유권·심화', label_en: 'Rust Adv' },
+  { id: 'cs-unity', col: 3, x: 384, y: 588, w: 152, h: 38, iconLang: 'csharp', label_ko: 'Unity 게임 개발', label_en: 'Unity Game' },
+  { id: 'swift-swiftui', col: 3, x: 384, y: 642, w: 152, h: 38, iconLang: 'swift', label_ko: 'SwiftUI 화면', label_en: 'SwiftUI' },
+
+  // Col 4: Specialization & Mastery (14 modules, evenly spaced at 46px intervals — zero overlap)
+  { id: 'py-ai', col: 4, x: 576, y: 48, w: 152, h: 38, iconLang: 'python', label_ko: 'Python 인공지능', label_en: 'Python AI/ML' },
+  { id: 'web-responsive', col: 4, x: 576, y: 102, w: 152, h: 38, iconLang: 'web', label_ko: '반응형 웹 UI', label_en: 'Responsive UI' },
+  { id: 'js-ts', col: 4, x: 576, y: 148, w: 152, h: 38, iconLang: 'javascript', label_ko: 'TypeScript', label_en: 'TypeScript' },
+  { id: 'js-react', col: 4, x: 576, y: 194, w: 152, h: 38, iconLang: 'javascript', label_ko: 'React UI', label_en: 'React UI' },
+  { id: 'js-node', col: 4, x: 576, y: 240, w: 152, h: 38, iconLang: 'javascript', label_ko: 'Node.js 서버', label_en: 'Node.js API' },
+  { id: 'linux-admin', col: 4, x: 576, y: 286, w: 152, h: 38, iconLang: 'linux', label_ko: '리눅스 시스템', label_en: 'Linux Admin' },
+  { id: 'java-spring', col: 4, x: 576, y: 332, w: 152, h: 38, iconLang: 'java', label_ko: 'Java Spring', label_en: 'Java Spring' },
+  { id: 'go-concurrency', col: 4, x: 576, y: 378, w: 152, h: 38, iconLang: 'go', label_ko: 'Go 동시성', label_en: 'Go Concurrency' },
+  { id: 'cs-dotnet', col: 4, x: 576, y: 424, w: 152, h: 38, iconLang: 'csharp', label_ko: 'ASP.NET Core', label_en: 'ASP.NET Core' },
+  { id: 'c-datastruct', col: 4, x: 576, y: 470, w: 152, h: 38, iconLang: 'c', label_ko: 'C 자료구조', label_en: 'C Data Struct' },
+  { id: 'cpp-modern', col: 4, x: 576, y: 516, w: 152, h: 38, iconLang: 'cpp', label_ko: 'Modern C++', label_en: 'Modern C++' },
+  { id: 'rust-systems', col: 4, x: 576, y: 562, w: 152, h: 38, iconLang: 'rust', label_ko: 'Rust 시스템', label_en: 'Rust Systems' },
+  { id: 'c-arduino', col: 4, x: 576, y: 608, w: 152, h: 38, iconLang: 'c', label_ko: 'C 아두이노', label_en: 'C Arduino' },
+  { id: 'swift-ios', col: 4, x: 576, y: 654, w: 152, h: 38, iconLang: 'swift', label_ko: 'iOS 앱 설계', label_en: 'iOS MVVM' },
 ];
 
+// Outer Perimeter Goal Badges (Col 5)
 const GOAL_NODES: TreeGoalNode[] = [
-  {
-    id: 'goal-ai',
-    roadmapId: 'ai-data',
-    x: 756,
-    y: 67,
-    w: 166,
-    h: 48,
-    label_ko: 'AI · 데이터',
-    label_en: 'AI & Data',
-    color: '#3b82f6',
-  },
-  {
-    id: 'goal-fe',
-    roadmapId: 'frontend',
-    x: 756,
-    y: 143,
-    w: 166,
-    h: 48,
-    label_ko: '웹 프론트엔드',
-    label_en: 'Web Frontend',
-    color: '#f97316',
-  },
-  {
-    id: 'goal-be',
-    roadmapId: 'backend',
-    x: 756,
-    y: 219,
-    w: 166,
-    h: 48,
-    label_ko: '백엔드 · 서버',
-    label_en: 'Backend & Server',
-    color: '#0891b2',
-  },
-  {
-    id: 'goal-cs',
-    roadmapId: 'cs-algo',
-    x: 756,
-    y: 295,
-    w: 166,
-    h: 48,
-    label_ko: '전공 · 코딩테스트',
-    label_en: 'CS & Algorithms',
-    color: '#6366f1',
-  },
-  {
-    id: 'goal-gm',
-    roadmapId: 'game-mobile',
-    x: 756,
-    y: 371,
-    w: 166,
-    h: 48,
-    label_ko: '게임 · 모바일 앱',
-    label_en: 'Games & Mobile',
-    color: '#9333ea',
-  },
+  { id: 'goal-ai', roadmapId: 'ai-data', x: 780, y: 43, w: 180, h: 48, label_ko: 'AI · 데이터', label_en: 'AI & Data', color: '#3b82f6' },
+  { id: 'goal-fe', roadmapId: 'frontend', x: 780, y: 148, w: 180, h: 48, label_ko: '웹 프론트엔드', label_en: 'Web Frontend', color: '#f97316' },
+  { id: 'goal-be', roadmapId: 'backend', x: 780, y: 312, w: 180, h: 48, label_ko: '백엔드 · 서버', label_en: 'Backend & Server', color: '#0891b2' },
+  { id: 'goal-cs', roadmapId: 'cs-algo', x: 780, y: 492, w: 180, h: 48, label_ko: '전공 · 코딩테스트', label_en: 'CS & Coding Tests', color: '#6366f1' },
+  { id: 'goal-gm', roadmapId: 'game-mobile', x: 780, y: 622, w: 180, h: 48, label_ko: '게임 · 모바일 앱', label_en: 'Games & Mobile', color: '#9333ea' },
 ];
 
+// Interconnected Multi-Path Edges (branching & converging across tracks)
 const TREE_EDGES: TreeEdge[] = [
   // Col 1 -> Col 2 fan-out from Python Basics
-  { id: 'py->py-adv', from: 'py-basic', to: 'py-adv' },
-  { id: 'py->web', from: 'py-basic', to: 'web-core' },
-  { id: 'py->sql', from: 'py-basic', to: 'sql-core' },
-  { id: 'py->c', from: 'py-basic', to: 'c-core' },
-  { id: 'py->game', from: 'py-basic', to: 'game-core', dashed: true },
+  { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
+  { id: 'py->html', from: 'py-basic', to: 'web-html' },
+  { id: 'py->js', from: 'py-basic', to: 'js-basic', dashed: true },
+  { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
+  { id: 'py->linux', from: 'py-basic', to: 'linux-basic', dashed: true },
+  { id: 'py->java', from: 'py-basic', to: 'java-basic', dashed: true },
+  { id: 'py->go', from: 'py-basic', to: 'go-basic', dashed: true },
+  { id: 'py->c', from: 'py-basic', to: 'c-basic' },
+  { id: 'py->cpp', from: 'py-basic', to: 'cpp-basic', dashed: true },
+  { id: 'py->rust', from: 'py-basic', to: 'rust-basic', dashed: true },
+  { id: 'py->cs', from: 'py-basic', to: 'cs-basic', dashed: true },
+  { id: 'py->swift', from: 'py-basic', to: 'swift-basic', dashed: true },
 
-  // Col 2 -> Col 3 main + cross-converging paths
-  { id: 'py-adv->ai', from: 'py-adv', to: 'ai-core' },
-  { id: 'web->js', from: 'web-core', to: 'js-core' },
-  { id: 'js->server', from: 'js-core', to: 'server-core' }, // JS/Node alternative backend path
-  { id: 'sql->server', from: 'sql-core', to: 'server-core' },
-  { id: 'c->cs', from: 'c-core', to: 'cs-core' },
-  { id: 'c->app', from: 'c-core', to: 'app-core' }, // Embedded Arduino convergence
-  { id: 'game->app', from: 'game-core', to: 'app-core' },
+  // Col 2 -> Col 3 progressions & cross-links
+  { id: 'py-adv->bigdata', from: 'py-advanced', to: 'py-bigdata' },
+  { id: 'html->css', from: 'web-html', to: 'web-css' },
+  { id: 'html->js', from: 'web-html', to: 'js-basic' }, // Starter & Frontend link
+  { id: 'js->js-adv', from: 'js-basic', to: 'js-advanced' },
+  { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
+  { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
+  { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
+  { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
+  { id: 'c->c-adv', from: 'c-basic', to: 'c-advanced' },
+  { id: 'c->arduino', from: 'c-basic', to: 'c-arduino', dashed: true }, // Embedded cross-path
+  { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
+  { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
+  { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
+  { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet', dashed: true }, // .NET backend cross-path
+  { id: 'swift->swiftui', from: 'swift-basic', to: 'swift-swiftui' },
 
-  // Col 3 -> Outer Goal Badges
-  { id: 'ai->goal-ai', from: 'ai-core', to: 'goal-ai' },
-  { id: 'js->goal-fe', from: 'js-core', to: 'goal-fe' },
-  { id: 'server->goal-be', from: 'server-core', to: 'goal-be' },
-  { id: 'cs->goal-cs', from: 'cs-core', to: 'goal-cs' },
-  { id: 'cs->goal-gm', from: 'cs-core', to: 'goal-gm', dashed: true }, // C++ engine path
-  { id: 'app->goal-gm', from: 'app-core', to: 'goal-gm' },
+  // Col 3 -> Col 4 specializations & convergences
+  { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
+  { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
+  { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
+  { id: 'js-adv->react', from: 'js-advanced', to: 'js-react' },
+  { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' }, // JS -> Backend convergence
+  { id: 'sql-adv->node', from: 'sql-advanced', to: 'js-node', dashed: true },
+  { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
+  { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
+  { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
+  { id: 'c-adv->ds', from: 'c-advanced', to: 'c-datastruct' },
+  { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
+  { id: 'rust-adv->rust-sys', from: 'rust-advanced', to: 'rust-systems' },
+  { id: 'swiftui->ios', from: 'swift-swiftui', to: 'swift-ios' },
+
+  // Col 3/4 -> Outer Goal Badges
+  { id: 'ai->goal-ai', from: 'py-ai', to: 'goal-ai' },
+  { id: 'resp->goal-fe', from: 'web-responsive', to: 'goal-fe' },
+  { id: 'ts->goal-fe', from: 'js-ts', to: 'goal-fe' },
+  { id: 'react->goal-fe', from: 'js-react', to: 'goal-fe' },
+  { id: 'sql-adv->goal-be', from: 'sql-advanced', to: 'goal-be', dashed: true },
+  { id: 'node->goal-be', from: 'js-node', to: 'goal-be' },
+  { id: 'admin->goal-be', from: 'linux-admin', to: 'goal-be' },
+  { id: 'spring->goal-be', from: 'java-spring', to: 'goal-be' },
+  { id: 'go-conc->goal-be', from: 'go-concurrency', to: 'goal-be' },
+  { id: 'dotnet->goal-be', from: 'cs-dotnet', to: 'goal-be' },
+  { id: 'ds->goal-cs', from: 'c-datastruct', to: 'goal-cs' },
+  { id: 'cpp-mod->goal-cs', from: 'cpp-modern', to: 'goal-cs' },
+  { id: 'java-adv->goal-cs', from: 'java-advanced', to: 'goal-cs', dashed: true },
+  { id: 'rust-sys->goal-cs', from: 'rust-systems', to: 'goal-cs' },
+  { id: 'unity->goal-gm', from: 'cs-unity', to: 'goal-gm' },
+  { id: 'cpp-mod->goal-gm', from: 'cpp-modern', to: 'goal-gm', dashed: true },
+  { id: 'arduino->goal-gm', from: 'c-arduino', to: 'goal-gm' },
+  { id: 'ios->goal-gm', from: 'swift-ios', to: 'goal-gm' },
 ];
 
-// Multi-path route highlighting per roadmap bundle
+// Exact 1:1 module + edge highlight mapping per LEARNING_ROADMAPS bundle
 const ROADMAP_HIGHLIGHTS: Record<
   string,
   { nodes: string[]; edges: string[]; goalIds: string[]; defaultNodeId: string }
 > = {
   starter: {
-    nodes: ['py-basic', 'web-core', 'js-core', 'sql-core'],
-    edges: ['py->web', 'web->js', 'py->sql'],
+    nodes: ['py-basic', 'web-html', 'js-basic', 'sql-basic'],
+    edges: ['py->html', 'html->js', 'py->sql'],
     goalIds: [],
     defaultNodeId: 'py-basic',
   },
   'ai-data': {
-    nodes: ['py-basic', 'py-adv', 'ai-core'],
-    edges: ['py->py-adv', 'py-adv->ai', 'ai->goal-ai'],
+    nodes: ['py-basic', 'py-advanced', 'py-bigdata', 'py-ai'],
+    edges: ['py->py-adv', 'py-adv->bigdata', 'bigdata->ai', 'ai->goal-ai'],
     goalIds: ['goal-ai'],
     defaultNodeId: 'py-basic',
   },
   frontend: {
-    nodes: ['py-basic', 'web-core', 'js-core'],
-    edges: ['py->web', 'web->js', 'js->goal-fe'],
+    nodes: ['web-html', 'web-css', 'web-responsive', 'js-basic', 'js-advanced', 'js-ts', 'js-react'],
+    edges: ['html->css', 'css->resp', 'html->js', 'js->js-adv', 'js-adv->ts', 'js-adv->react', 'resp->goal-fe', 'ts->goal-fe', 'react->goal-fe'],
     goalIds: ['goal-fe'],
-    defaultNodeId: 'web-core',
+    defaultNodeId: 'web-html',
   },
   backend: {
-    nodes: ['py-basic', 'web-core', 'js-core', 'sql-core', 'server-core'],
-    edges: ['py->sql', 'sql->server', 'py->web', 'web->js', 'js->server', 'server->goal-be'],
+    nodes: [
+      'py-basic',
+      'sql-basic',
+      'sql-advanced',
+      'linux-basic',
+      'linux-shell',
+      'linux-admin',
+      'js-basic',
+      'js-advanced',
+      'js-node',
+      'java-basic',
+      'java-advanced',
+      'java-spring',
+      'go-basic',
+      'go-backend',
+      'go-concurrency',
+      'cs-basic',
+      'cs-dotnet',
+    ],
+    edges: [
+      'py->sql',
+      'sql->sql-adv',
+      'sql-adv->goal-be',
+      'sql-adv->node',
+      'py->linux',
+      'linux->shell',
+      'shell->admin',
+      'admin->goal-be',
+      'py->js',
+      'js->js-adv',
+      'js-adv->node',
+      'node->goal-be',
+      'py->java',
+      'java->java-adv',
+      'java-adv->spring',
+      'spring->goal-be',
+      'py->go',
+      'go->go-be',
+      'go-be->go-conc',
+      'go-conc->goal-be',
+      'py->cs',
+      'cs->dotnet',
+      'dotnet->goal-be',
+    ],
     goalIds: ['goal-be'],
-    defaultNodeId: 'sql-core',
+    defaultNodeId: 'sql-basic',
   },
   'cs-algo': {
-    nodes: ['py-basic', 'c-core', 'cs-core'],
-    edges: ['py->c', 'c->cs', 'cs->goal-cs'],
+    nodes: [
+      'py-basic',
+      'c-basic',
+      'c-advanced',
+      'c-datastruct',
+      'cpp-basic',
+      'cpp-stl',
+      'cpp-modern',
+      'java-basic',
+      'java-advanced',
+      'rust-basic',
+      'rust-advanced',
+      'rust-systems',
+    ],
+    edges: [
+      'py->c',
+      'c->c-adv',
+      'c-adv->ds',
+      'ds->goal-cs',
+      'py->cpp',
+      'cpp->stl',
+      'stl->cpp-mod',
+      'cpp-mod->goal-cs',
+      'py->java',
+      'java->java-adv',
+      'java-adv->goal-cs',
+      'py->rust',
+      'rust->rust-adv',
+      'rust-adv->rust-sys',
+      'rust-sys->goal-cs',
+    ],
     goalIds: ['goal-cs'],
-    defaultNodeId: 'c-core',
+    defaultNodeId: 'c-basic',
   },
   'game-mobile': {
-    nodes: ['py-basic', 'c-core', 'game-core', 'cs-core', 'app-core'],
-    edges: ['py->game', 'game->app', 'py->c', 'c->app', 'c->cs', 'cs->goal-gm', 'app->goal-gm'],
+    nodes: [
+      'cs-basic',
+      'cs-unity',
+      'cpp-basic',
+      'cpp-stl',
+      'cpp-modern',
+      'swift-basic',
+      'swift-swiftui',
+      'swift-ios',
+      'c-basic',
+      'c-arduino',
+    ],
+    edges: [
+      'cs->unity',
+      'unity->goal-gm',
+      'cpp->stl',
+      'stl->cpp-mod',
+      'cpp-mod->goal-gm',
+      'swift->swiftui',
+      'swiftui->ios',
+      'ios->goal-gm',
+      'c->arduino',
+      'arduino->goal-gm',
+    ],
     goalIds: ['goal-gm'],
-    defaultNodeId: 'game-core',
+    defaultNodeId: 'cs-basic',
   },
 };
 
@@ -391,40 +355,17 @@ export default function LearningRouteTree({
   const activeAccent = activeRoadmap.color || '#0ea5e9';
 
   const [selectedNodeId, setSelectedNodeId] = useState<string>(activeHighlight.defaultNodeId);
-  const [selectedSubModuleId, setSelectedSubModuleId] = useState<string>('');
 
-  // Keep selected node aligned when user switches roadmap bundle
   useEffect(() => {
     const hl = ROADMAP_HIGHLIGHTS[activeRoadmapId] || ROADMAP_HIGHLIGHTS.starter;
     setSelectedNodeId(hl.defaultNodeId);
   }, [activeRoadmapId]);
 
-  const selectedNode = useMemo(
-    () => COURSE_NODES.find((n) => n.id === selectedNodeId) || COURSE_NODES[0],
+  const activeModuleEntry = useMemo(
+    () => findCurriculumModuleById(selectedNodeId) || findCurriculumModuleById('py-basic'),
     [selectedNodeId]
   );
 
-  const resolvedModules = useMemo(() => {
-    return selectedNode.moduleIds
-      .map((id) => findCurriculumModuleById(id))
-      .filter((item): item is { track: LanguageTrack; module: CourseModule } => item !== null);
-  }, [selectedNode]);
-
-  useEffect(() => {
-    if (resolvedModules.length > 0) {
-      setSelectedSubModuleId(resolvedModules[0].module.id);
-    }
-  }, [resolvedModules]);
-
-  const activeModuleEntry = useMemo(() => {
-    return (
-      resolvedModules.find((m) => m.module.id === selectedSubModuleId) ||
-      resolvedModules[0] ||
-      null
-    );
-  }, [resolvedModules, selectedSubModuleId]);
-
-  // Build quick coordinate lookup for all course + goal boxes
   const boxMap = useMemo(() => {
     const map = new Map<string, { x: number; y: number; w: number; h: number }>();
     for (const n of COURSE_NODES) map.set(n.id, { x: n.x, y: n.y, w: n.w, h: n.h });
@@ -437,7 +378,7 @@ export default function LearningRouteTree({
     const b = boxMap.get(edge.to);
     if (!a || !b) return '';
 
-    // Same-column vertical convergence (e.g. js-core -> server-core in Col 3)
+    // Same-column vertical edge (e.g., web-html -> js-basic)
     if (Math.abs(a.x - b.x) < 10) {
       const startX = a.x + a.w / 2;
       const startY = a.y + a.h;
@@ -450,7 +391,7 @@ export default function LearningRouteTree({
     const startY = a.y + a.h / 2;
     const endX = b.x;
     const endY = b.y + b.h / 2;
-    const dx = Math.max(36, (endX - startX) * 0.52);
+    const dx = Math.max(26, (endX - startX) * 0.48);
     return `M ${startX} ${startY} C ${startX + dx} ${startY}, ${endX - dx} ${endY}, ${endX} ${endY}`;
   };
 
@@ -475,16 +416,16 @@ export default function LearningRouteTree({
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 248px), 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
         gap: '18px',
         alignItems: 'start',
       }}
       className="route-tree-layout"
     >
       <style>{`
-        @media (min-width: 1080px) {
+        @media (min-width: 1120px) {
           .route-tree-layout {
-            grid-template-columns: 248px minmax(0, 1fr) !important;
+            grid-template-columns: 244px minmax(0, 1fr) !important;
           }
         }
       `}</style>
@@ -502,6 +443,8 @@ export default function LearningRouteTree({
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
+          position: 'sticky',
+          top: '84px',
         }}
       >
         <div style={{ padding: '0 4px' }}>
@@ -517,13 +460,16 @@ export default function LearningRouteTree({
             {isEn ? 'Recommended Paths' : '추천 커리큘럼'}
           </h2>
           <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b', fontWeight: 500 }}>
-            {isEn ? 'Pick a goal to illuminate its route' : '목표를 고르면 경로가 점등돼요'}
+            {isEn
+              ? `All ${COURSE_NODES.length} courses · pick a goal`
+              : `전체 ${COURSE_NODES.length}개 과정 · 목표별 경로 점등`}
           </p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {LEARNING_ROADMAPS.map((rm) => {
             const isSelected = activeRoadmapId === rm.id;
+            const hlCount = ROADMAP_HIGHLIGHTS[rm.id]?.nodes.length || 0;
             return (
               <button
                 key={rm.id}
@@ -531,7 +477,7 @@ export default function LearningRouteTree({
                 onClick={() => onSelectRoadmap(rm.id)}
                 style={{
                   textAlign: 'left',
-                  padding: '11px 12px',
+                  padding: '10px 12px',
                   borderRadius: '14px',
                   background: isSelected ? `${rm.color}14` : '#ffffff',
                   border: isSelected ? `1.8px solid ${rm.color}` : '1.5px solid #e2e8f0',
@@ -545,7 +491,7 @@ export default function LearningRouteTree({
               >
                 <span
                   style={{
-                    fontSize: '1.2rem',
+                    fontSize: '1.15rem',
                     width: '30px',
                     height: '30px',
                     borderRadius: '9px',
@@ -562,20 +508,38 @@ export default function LearningRouteTree({
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div
                     style={{
-                      fontSize: '0.86rem',
-                      fontWeight: 800,
-                      color: isSelected ? '#0f172a' : '#1e293b',
-                      lineHeight: 1.25,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '6px',
                     }}
                   >
-                    {isEn ? rm.title_en : rm.title_ko}
+                    <span
+                      style={{
+                        fontSize: '0.84rem',
+                        fontWeight: 800,
+                        color: isSelected ? '#0f172a' : '#1e293b',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {isEn ? rm.title_en : rm.title_ko}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 800,
+                        color: isSelected ? rm.color : '#94a3b8',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {hlCount}
+                    </span>
                   </div>
                   <div
                     style={{
-                      fontSize: '0.71rem',
+                      fontSize: '0.7rem',
                       color: '#64748b',
                       fontWeight: 600,
                       marginTop: '2px',
@@ -587,30 +551,13 @@ export default function LearningRouteTree({
                     {isEn ? rm.target_en : rm.target_ko}
                   </div>
                 </div>
-                {isSelected && (
-                  <span
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '999px',
-                      background: rm.color,
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
               </button>
             );
           })}
         </div>
 
         {/* Bottom Segmented View Switch: Tree View / List View */}
-        <div
-          style={{
-            marginTop: '4px',
-            paddingTop: '12px',
-            borderTop: '1px solid #e2e8f0',
-          }}
-        >
+        <div style={{ marginTop: '4px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
           <div
             style={{
               display: 'grid',
@@ -669,10 +616,10 @@ export default function LearningRouteTree({
       </aside>
 
       {/* =====================================================================
-          RIGHT MAIN COLUMN — FAN-OUT TREE CANVAS + BOTTOM DOCKED ACTION BAR
+          RIGHT MAIN COLUMN — FULL 39-COURSE FAN-OUT TREE + DOCKED ACTION BAR
           ===================================================================== */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
-        {/* 1. Interactive 4-Column Fan-Out Tree Canvas */}
+        {/* 1. Full 39-Course Interactive 5-Column Fan-Out Tree Canvas */}
         <div
           style={{
             background: '#ffffff',
@@ -681,7 +628,7 @@ export default function LearningRouteTree({
             borderRadius: '22px',
             border: '1.5px solid #cbd5e1',
             boxShadow: '0 6px 20px -4px rgba(15, 23, 42, 0.05)',
-            padding: '14px 16px 12px',
+            padding: '14px 14px 12px',
             overflowX: 'auto',
           }}
         >
@@ -693,36 +640,37 @@ export default function LearningRouteTree({
               margin: '0 auto',
             }}
           >
-            {/* Subtle Top Column Headers */}
+            {/* Top Column Headers */}
             {[
-              { x: 18, w: 168, ko: 'STEP 1 · 출발', en: 'STEP 1 · START' },
-              { x: 246, w: 184, ko: 'STEP 2 · 기초 확장', en: 'STEP 2 · EXPAND' },
-              { x: 492, w: 204, ko: 'STEP 3 · 심화 연결', en: 'STEP 3 · SPECIALIZE' },
-              { x: 756, w: 166, ko: 'GOAL · 최종 목표', en: 'GOAL · TARGET' },
+              { x: 12, w: 148, ko: 'STEP 1 · 출발', en: 'STEP 1 · START' },
+              { x: 198, w: 146, ko: 'STEP 2 · 입문 기초', en: 'STEP 2 · BASICS' },
+              { x: 384, w: 152, ko: 'STEP 3 · 중급 확장', en: 'STEP 3 · INTERMEDIATE' },
+              { x: 576, w: 152, ko: 'STEP 4 · 심화 완성', en: 'STEP 4 · ADVANCED' },
+              { x: 780, w: 180, ko: 'GOAL · 최종 목표', en: 'GOAL · TARGET' },
             ].map((col) => (
               <div
                 key={col.ko}
                 style={{
                   position: 'absolute',
                   left: `${col.x}px`,
-                  top: '8px',
+                  top: '6px',
                   width: `${col.w}px`,
                   textAlign: 'center',
-                  padding: '5px 8px',
-                  borderRadius: '10px',
-                  background: 'rgba(241, 245, 249, 0.92)',
+                  padding: '4px 6px',
+                  borderRadius: '9px',
+                  background: 'rgba(241, 245, 249, 0.94)',
                   border: '1px solid #e2e8f0',
-                  fontSize: '0.73rem',
+                  fontSize: '0.7rem',
                   fontWeight: 800,
                   color: '#475569',
-                  letterSpacing: '0.02em',
+                  letterSpacing: '0.01em',
                 }}
               >
                 {isEn ? col.en : col.ko}
               </div>
             ))}
 
-            {/* Native SVG Cubic Bezier Connector Layer */}
+            {/* Native SVG Cubic Bezier Edge Layer */}
             <svg
               width={CANVAS_W}
               height={CANVAS_H}
@@ -740,8 +688,8 @@ export default function LearningRouteTree({
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
-                  markerWidth="5.5"
-                  markerHeight="5.5"
+                  markerWidth="5"
+                  markerHeight="5"
                   orient="auto-start-reverse"
                 >
                   <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill={activeAccent} />
@@ -751,64 +699,59 @@ export default function LearningRouteTree({
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
-                  markerWidth="5"
-                  markerHeight="5"
+                  markerWidth="4.5"
+                  markerHeight="4.5"
                   orient="auto-start-reverse"
                 >
                   <path d="M 0 2 L 8 5 L 0 8 z" fill="#cbd5e1" />
                 </marker>
               </defs>
 
-              {/* Render muted edges first so active edges always sit cleanly on top */}
               {TREE_EDGES.filter((e) => !activeSetEdges.has(e.id)).map((edge) => (
                 <path
                   key={edge.id}
                   d={getEdgePath(edge)}
                   fill="none"
                   stroke="#cbd5e1"
-                  strokeWidth={1.75}
-                  strokeDasharray={edge.dashed ? '5 4' : undefined}
-                  opacity={0.62}
+                  strokeWidth={1.35}
+                  strokeDasharray={edge.dashed ? '4 4' : undefined}
+                  opacity={0.45}
                   markerEnd="url(#arrow-muted)"
                 />
               ))}
 
               {TREE_EDGES.filter((e) => activeSetEdges.has(e.id)).map((edge) => (
                 <g key={edge.id}>
-                  {/* Soft ambient glow */}
                   <path
                     d={getEdgePath(edge)}
                     fill="none"
                     stroke={activeAccent}
-                    strokeWidth={7}
-                    opacity={0.16}
+                    strokeWidth={6}
+                    opacity={0.14}
                     strokeLinecap="round"
                   />
-                  {/* Crisp foreground curve */}
                   <path
                     d={getEdgePath(edge)}
                     fill="none"
                     stroke={activeAccent}
-                    strokeWidth={2.75}
-                    strokeDasharray={edge.dashed ? '6 4' : undefined}
+                    strokeWidth={2.35}
+                    strokeDasharray={edge.dashed ? '5 4' : undefined}
                     strokeLinecap="round"
                     markerEnd="url(#arrow-active)"
-                    style={{ transition: 'stroke 0.2s ease' }}
                   />
                 </g>
               ))}
             </svg>
 
-            {/* Inner Individual Course Node Cards */}
+            {/* All 39 Individual Course Nodes (1:1 with curriculum.ts) */}
             {COURSE_NODES.map((node) => {
               const isHighlighted = activeSetNodes.has(node.id);
               const isFocused = selectedNodeId === node.id;
               const isCenterHub = node.id === 'py-basic';
-              const nodeMods = node.moduleIds
-                .map((id) => findCurriculumModuleById(id)?.module)
-                .filter((m): m is CourseModule => Boolean(m));
-              const hasOpen = nodeMods.some((m) => !m.isLocked);
-              const totalLv = nodeMods.reduce((sum, m) => sum + m.totalLevels, 0);
+              const resolved = findCurriculumModuleById(node.id);
+              const mod = resolved?.module;
+              const locked = mod ? Boolean(mod.isLocked) : true;
+              const totalLv = mod?.totalLevels || 0;
 
               return (
                 <button
@@ -821,32 +764,28 @@ export default function LearningRouteTree({
                     top: `${node.y}px`,
                     width: `${node.w}px`,
                     height: `${node.h}px`,
-                    borderRadius: isCenterHub ? '18px' : '14px',
-                    background: isFocused
-                      ? '#ffffff'
-                      : isHighlighted
-                      ? '#ffffff'
-                      : '#f8fafc',
+                    borderRadius: isCenterHub ? '18px' : '11px',
+                    background: isFocused || isHighlighted ? '#ffffff' : '#f8fafc',
                     border: isFocused
-                      ? `2.5px solid ${activeAccent}`
+                      ? `2.2px solid ${activeAccent}`
                       : isHighlighted
-                      ? `2px solid ${activeAccent}`
-                      : '1.5px solid #cbd5e1',
+                      ? `1.8px solid ${activeAccent}`
+                      : '1.2px solid #cbd5e1',
                     boxShadow: isFocused
-                      ? `0 0 0 4px ${activeAccent}22, 0 8px 20px -4px ${activeAccent}35`
+                      ? `0 0 0 3.5px ${activeAccent}22, 0 6px 16px -4px ${activeAccent}35`
                       : isHighlighted
-                      ? `0 6px 16px -4px ${activeAccent}2a`
-                      : '0 2px 6px rgba(15, 23, 42, 0.04)',
-                    opacity: isHighlighted || isFocused ? 1 : 0.42,
+                      ? `0 4px 12px -4px ${activeAccent}28`
+                      : '0 1px 4px rgba(15, 23, 42, 0.04)',
+                    opacity: isHighlighted || isFocused ? 1 : 0.36,
                     cursor: 'pointer',
-                    padding: isCenterHub ? '12px 14px' : '8px 12px',
+                    padding: isCenterHub ? '11px 12px' : '0 9px',
                     display: 'flex',
                     flexDirection: isCenterHub ? 'column' : 'row',
                     alignItems: 'center',
                     justifyContent: isCenterHub ? 'center' : 'flex-start',
-                    gap: isCenterHub ? '6px' : '10px',
+                    gap: isCenterHub ? '6px' : '7px',
                     textAlign: isCenterHub ? 'center' : 'left',
-                    transition: 'all 0.18s ease',
+                    transition: 'all 0.16s ease',
                     zIndex: isFocused ? 6 : isHighlighted ? 4 : 2,
                   }}
                 >
@@ -858,7 +797,7 @@ export default function LearningRouteTree({
                           borderRadius: '999px',
                           background: pyBasicPct > 0 ? '#10b981' : '#0ea5e9',
                           color: '#ffffff',
-                          fontSize: '0.67rem',
+                          fontSize: '0.65rem',
                           fontWeight: 800,
                         }}
                       >
@@ -870,11 +809,11 @@ export default function LearningRouteTree({
                           ? 'Start Here'
                           : '입문 출발'}
                       </span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                        <LanguageIcon language="python" size={24} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <LanguageIcon language="python" size={22} />
                         <span
                           style={{
-                            fontSize: '0.92rem',
+                            fontSize: '0.86rem',
                             fontWeight: 900,
                             color: '#0f172a',
                             letterSpacing: '-0.02em',
@@ -888,7 +827,7 @@ export default function LearningRouteTree({
                           style={{
                             display: 'flex',
                             justifyContent: 'space-between',
-                            fontSize: '0.68rem',
+                            fontSize: '0.66rem',
                             fontWeight: 800,
                             color: '#475569',
                             marginBottom: '4px',
@@ -919,61 +858,38 @@ export default function LearningRouteTree({
                     </>
                   ) : (
                     <>
-                      <div
+                      <LanguageIcon language={node.iconLang} size={17} />
+                      <span
                         style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '10px',
-                          background: isHighlighted ? `${activeAccent}12` : '#f1f5f9',
-                          border: `1px solid ${isHighlighted ? `${activeAccent}35` : '#e2e8f0'}`,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          fontSize: '0.74rem',
+                          fontWeight: 800,
+                          color: '#0f172a',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          flex: 1,
+                        }}
+                      >
+                        {isEn ? node.label_en : node.label_ko}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '0.64rem',
+                          fontWeight: 700,
+                          color: '#64748b',
                           flexShrink: 0,
                         }}
                       >
-                        <LanguageIcon language={node.iconLang} size={20} />
-                      </div>
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            fontSize: '0.82rem',
-                            fontWeight: 800,
-                            color: '#0f172a',
-                            lineHeight: 1.2,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {isEn ? node.label_en : node.label_ko}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '0.68rem',
-                            color: '#64748b',
-                            fontWeight: 600,
-                            marginTop: '2px',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {node.sublabel_ko
-                            ? isEn
-                              ? node.sublabel_en
-                              : node.sublabel_ko
-                            : `${totalLv}Lv`}
-                        </div>
-                      </div>
-                      {!hasOpen && <Lock size={13} color="#94a3b8" style={{ flexShrink: 0 }} />}
+                        {totalLv}
+                      </span>
+                      {locked && <Lock size={11} color="#94a3b8" style={{ flexShrink: 0 }} />}
                     </>
                   )}
                 </button>
               );
             })}
 
-            {/* Outer Perimeter Goal Badges (Col 4) */}
+            {/* Outer Perimeter Goal Badges (Col 5) */}
             {GOAL_NODES.map((goal) => {
               const isGoalActive = activeSetGoals.has(goal.id);
               const isStarterOverview = activeRoadmapId === 'starter';
@@ -1005,7 +921,7 @@ export default function LearningRouteTree({
                     boxShadow: isGoalActive
                       ? `0 0 0 4px ${goal.color}25, 0 8px 18px -4px ${goal.color}55`
                       : 'none',
-                    opacity: isGoalActive || isStarterOverview ? 1 : 0.45,
+                    opacity: isGoalActive || isStarterOverview ? 1 : 0.42,
                     cursor: 'pointer',
                     padding: '0 14px',
                     display: 'inline-flex',
@@ -1027,7 +943,7 @@ export default function LearningRouteTree({
           </div>
         </div>
 
-        {/* 2. Bottom Docked Selected-Course Action Bar (Zero Floating Overlap) */}
+        {/* 2. Bottom Docked Selected-Course Action Bar (1:1 Exact Selected Course) */}
         {activeModuleEntry && (() => {
           const { track, module } = activeModuleEntry;
           const locked = Boolean(module.isLocked);
@@ -1048,65 +964,8 @@ export default function LearningRouteTree({
                   ? '0 4px 14px -4px rgba(15, 23, 42, 0.05)'
                   : `0 8px 22px -6px ${activeAccent}30`,
                 padding: '18px 22px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
               }}
             >
-              {/* Sub-module pills when a grouped node holds multiple real modules */}
-              {resolvedModules.length > 1 && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    flexWrap: 'wrap',
-                    paddingBottom: '10px',
-                    borderBottom: '1px solid #f1f5f9',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 800,
-                      color: '#64748b',
-                      marginRight: '4px',
-                    }}
-                  >
-                    {isEn ? 'Courses in this step:' : '세부 과정 선택:'}
-                  </span>
-                  {resolvedModules.map((entry) => {
-                    const isSubActive = entry.module.id === module.id;
-                    return (
-                      <button
-                        key={entry.module.id}
-                        type="button"
-                        onClick={() => setSelectedSubModuleId(entry.module.id)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          padding: '4px 10px',
-                          borderRadius: '999px',
-                          background: isSubActive ? `${activeAccent}18` : '#f8fafc',
-                          border: isSubActive
-                            ? `1.5px solid ${activeAccent}`
-                            : '1px solid #e2e8f0',
-                          color: isSubActive ? '#0f172a' : '#475569',
-                          fontSize: '0.74rem',
-                          fontWeight: isSubActive ? 800 : 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <LanguageIcon language={entry.track.id} size={14} />
-                        <span>{getCategoryName(entry.module.category, isEn)}</span>
-                        <span style={{ opacity: 0.65 }}>{entry.module.totalLevels}Lv</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
               <div
                 style={{
                   display: 'flex',
@@ -1116,7 +975,6 @@ export default function LearningRouteTree({
                   flexWrap: 'wrap',
                 }}
               >
-                {/* Left: Course Icon + Metadata + Description + Skills */}
                 <div
                   style={{
                     display: 'flex',
@@ -1175,7 +1033,7 @@ export default function LearningRouteTree({
                           fontWeight: 700,
                         }}
                       >
-                        {module.totalLevels}
+                        {getCategoryName(module.category, isEn)} · {module.totalLevels}
                         {isEn ? ' Levels' : '레벨'}
                       </span>
                       {locked && (
@@ -1219,7 +1077,7 @@ export default function LearningRouteTree({
                     </p>
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      {module.skills.slice(0, 3).map((sk, idx) => (
+                      {module.skills.map((sk, idx) => (
                         <span
                           key={idx}
                           style={{
@@ -1243,7 +1101,6 @@ export default function LearningRouteTree({
                   </div>
                 </div>
 
-                {/* Right: Progress + CTA (Unlocked) OR Coming Soon + Prereq CTA (Locked) */}
                 <div
                   style={{
                     display: 'flex',
