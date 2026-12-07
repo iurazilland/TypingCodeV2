@@ -62,7 +62,7 @@ interface WorldEdge {
 
 const WORLD_W = 2480;
 const WORLD_H = 1560;
-const START_ZOOM = 1.48;
+const START_ZOOM = 2.0;
 const FULL_ZOOM = 0.5;
 
 // 6 Outer "King" Destination Nodes along the constellation perimeter
@@ -631,7 +631,7 @@ export default function LearningRouteTree({
       e.preventDefault();
       setHoveredId(null);
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-      setZoom((prev) => Math.max(0.36, Math.min(2.0, Number((prev * factor).toFixed(2)))));
+      setZoom((prev) => Math.max(0.36, Math.min(2.4, Number((prev * factor).toFixed(2)))));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -1496,7 +1496,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Zoom in"
-          onClick={() => setZoom((z) => Math.min(2.0, Number((z * 1.18).toFixed(2))))}
+          onClick={() => setZoom((z) => Math.min(2.4, Number((z * 1.18).toFixed(2))))}
           style={{
             width: '28px',
             height: '28px',
