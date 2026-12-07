@@ -36,8 +36,8 @@ export default function LanguagesPage() {
   const { user, profile } = useAuth();
   const isEn = language === 'en';
 
-  // Default for new users: 'starter' (🌱 코딩 첫걸음) — map opens in modal so exploration never mutates active progress
-  const [isRouteMapOpen, setIsRouteMapOpen] = useState<boolean>(false);
+  // Default to Quest World Map (zoomed into Python Basics); optional switch to classic list view
+  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [selectedRoadmapId, setSelectedRoadmapId] = useState<string | null>('starter');
   const [selectedTrackId, setSelectedTrackId] = useState<string>('python');
   const [progressByModule, setProgressByModule] = useState<Record<string, number>>({});
@@ -691,8 +691,21 @@ export default function LanguagesPage() {
     ? activeRoadmap.color
     : activeLanguageTrack?.color || '#10b981';
 
-  const activeCurriculumType: 'roadmap' | 'language' = selectedRoadmapId ? 'roadmap' : 'language';
-  const activeCurriculumId = selectedRoadmapId || selectedTrackId;
+  if (viewMode === 'map') {
+    return (
+      <LearningRouteTree
+        isEn={isEn}
+        selectedRoadmapId={selectedRoadmapId}
+        progressByModule={progressByModule}
+        nextLevelByModule={nextLevelByModule}
+        onSelectRoadmap={(rmId) => {
+          setSelectedRoadmapId(rmId);
+          void saveActiveCurriculumSelection('roadmap', rmId);
+        }}
+        onSwitchToList={() => setViewMode('list')}
+      />
+    );
+  }
 
   return (
     <div
@@ -703,7 +716,7 @@ export default function LanguagesPage() {
       }}
     >
       {/* =====================================================================
-          TOP ACTIVE CURRICULUM HEADER + SINGLE ENTRY TO KNOWLEDGE MAP MODAL
+          LIST VIEW HEADER + RETURN TO QUEST WORLD MAP
           ===================================================================== */}
       <div
         style={{
@@ -736,10 +749,7 @@ export default function LanguagesPage() {
               flex: 1,
             }}
           >
-            {/* Current Active Curriculum Capsule (clicking also opens the unified map modal) */}
-            <button
-              type="button"
-              onClick={() => setIsRouteMapOpen(true)}
+            <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -748,8 +758,6 @@ export default function LanguagesPage() {
                 borderRadius: '16px',
                 background: `${activeAccentColor}0f`,
                 border: `1.8px solid ${activeAccentColor}65`,
-                cursor: 'pointer',
-                transition: 'all 0.16s ease',
                 flexShrink: 0,
               }}
             >
@@ -794,7 +802,7 @@ export default function LanguagesPage() {
                       background: '#10b981',
                     }}
                   />
-                  <span>{isEn ? 'ACTIVE PATH' : '진행 중인 커리큘럼'}</span>
+                  <span>{isEn ? 'ACTIVE PATH' : '선택된 커리큘럼'}</span>
                 </div>
                 <div
                   style={{
@@ -815,9 +823,8 @@ export default function LanguagesPage() {
                     : ''}
                 </div>
               </div>
-            </button>
+            </div>
 
-            {/* Target Badge + 1-Line Curriculum Summary */}
             <div style={{ minWidth: '220px', flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
                 <span
@@ -857,10 +864,9 @@ export default function LanguagesPage() {
               </p>
             </div>
 
-            {/* Single Unified Entry Button: Explore All 39 Courses & Switch Curriculum */}
             <button
               type="button"
-              onClick={() => setIsRouteMapOpen(true)}
+              onClick={() => setViewMode('map')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -879,7 +885,7 @@ export default function LanguagesPage() {
               }}
             >
               <Compass size={16} />
-              <span>{isEn ? 'Explore & Switch Map' : '커리큘럼 변경 · 전체 지도'}</span>
+              <span>{isEn ? 'Back to Quest Map' : '퀘스트 월드맵으로'}</span>
             </button>
           </div>
         </div>
@@ -1125,7 +1131,7 @@ export default function LanguagesPage() {
 
         <button
           type="button"
-          onClick={() => setIsRouteMapOpen(true)}
+          onClick={() => setViewMode('map')}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -1144,30 +1150,10 @@ export default function LanguagesPage() {
           }}
         >
           <Network size={15} />
-          <span>{isEn ? 'Open Knowledge Map' : '전체 학습 로드맵 지도 보기'}</span>
+          <span>{isEn ? 'Back to Quest Map' : '퀘스트 월드맵으로 돌아가기'}</span>
           <ArrowRight size={14} />
         </button>
       </div>
-
-      {/* Unified Knowledge Constellation Modal (Preview vs Apply cleanly separated) */}
-      <LearningRouteTree
-        isOpen={isRouteMapOpen}
-        isEn={isEn}
-        activeCurriculumType={activeCurriculumType}
-        activeCurriculumId={activeCurriculumId}
-        progressByModule={progressByModule}
-        nextLevelByModule={nextLevelByModule}
-        onApplyCurriculum={(type, id) => {
-          if (type === 'roadmap') {
-            setSelectedRoadmapId(id);
-          } else {
-            setSelectedRoadmapId(null);
-            setSelectedTrackId(id);
-          }
-          void saveActiveCurriculumSelection(type, id);
-        }}
-        onClose={() => setIsRouteMapOpen(false)}
-      />
     </div>
   );
 }

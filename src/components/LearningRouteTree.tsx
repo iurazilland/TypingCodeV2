@@ -2,141 +2,223 @@
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Compass,
+  List,
   Lock,
   Minus,
   Play,
   Plus,
   RotateCcw,
-  Target,
-  X,
 } from 'lucide-react';
 import {
-  CURRICULUM_TRACKS,
   LEARNING_ROADMAPS,
   DIFFICULTY_COLORS,
   findCurriculumModuleById,
   CourseModule,
 } from '@/lib/curriculum';
 import LanguageIcon from '@/components/LanguageIcon';
-import { getCategoryName, getSkillName } from '@/lib/curriculumTranslations';
+import { getSkillName } from '@/lib/curriculumTranslations';
 
-interface ConstellationNode {
-  id: string; // 1:1 with CourseModule.id (all 39 real curriculum modules)
+interface WorldNode {
+  id: string; // 1:1 with CourseModule.id (all 39 real modules)
   x: number;
   y: number;
-  r: number; // Hub size hierarchy: 34 = mega hub, 21-22 = track hub, 17-18 = specialization
-  iconLang: string;
+  r: number;
+  lang: string;
+  routeId: string;
   label_ko: string;
   label_en: string;
 }
 
-interface GoalNode {
-  id: string;
-  roadmapId: string;
-  x: number;
-  y: number;
-  label_ko: string;
-  label_en: string;
-  color: string;
-}
-
-interface ConstellationEdge {
+interface WorldEdge {
   id: string;
   from: string;
   to: string;
-  dashed?: boolean;
 }
 
-const VIEW_W = 1160;
-const VIEW_H = 720;
+interface QuestRouteDef {
+  id: string;
+  roadmapId: string;
+  icon: string;
+  color: string;
+  title_ko: string;
+  title_en: string;
+  desc_ko: string;
+  desc_en: string;
+  nodes: string[];
+  edges: string[];
+}
 
-// Organic 360-degree constellation coordinates for all 39 modules (zero overlaps)
-const CONSTELLATION_NODES: ConstellationNode[] = [
-  // Center Mega Hub (Python Basics — currently open flagship)
-  { id: 'py-basic', x: 580, y: 355, r: 34, iconLang: 'python', label_ko: 'Python 베이직', label_en: 'Python Basics' },
+const WORLD_W = 1320;
+const WORLD_H = 840;
+const START_ZOOM = 1.38;
+const FULL_ZOOM = 0.76;
 
-  // Sector 1 (Top): Python -> Big Data -> AI
-  { id: 'py-advanced', x: 576, y: 230, r: 18, iconLang: 'python', label_ko: 'Python 어드밴스', label_en: 'Python Adv' },
-  { id: 'py-bigdata', x: 642, y: 146, r: 17, iconLang: 'python', label_ko: '빅데이터', label_en: 'Big Data' },
-  { id: 'py-ai', x: 556, y: 98, r: 17, iconLang: 'python', label_ko: '인공지능 AI', label_en: 'AI & ML' },
+const QUEST_ROUTES: Record<string, QuestRouteDef> = {
+  starter: {
+    id: 'starter',
+    roadmapId: 'starter',
+    icon: '🌱',
+    color: '#10b981',
+    title_ko: '코딩 첫걸음 루트',
+    title_en: 'First Steps Route',
+    desc_ko: '파이썬 기초에서 출발해 HTML5·SQL·C언어 1차 관문을 여는 기본 모험 루트',
+    desc_en: 'Start with Python Basics and unlock the gateways to Web, SQL, and C.',
+    nodes: ['py-basic', 'web-html', 'js-basic', 'sql-basic'],
+    edges: ['py->html', 'html->js', 'py->sql'],
+  },
+  ai: {
+    id: 'ai',
+    roadmapId: 'ai-data',
+    icon: '🤖',
+    color: '#3b82f6',
+    title_ko: '파이썬 · AI 마스터',
+    title_en: 'Python & AI Master',
+    desc_ko: '파이썬 문법 심화부터 빅데이터(NumPy/Pandas), 인공지능 모델링까지 완주',
+    desc_en: 'Progress from Python Advanced to Big Data analytics and AI modeling.',
+    nodes: ['py-basic', 'py-advanced', 'py-bigdata', 'py-ai'],
+    edges: ['py->py-adv', 'py-adv->bigdata', 'bigdata->ai'],
+  },
+  frontend: {
+    id: 'frontend',
+    roadmapId: 'frontend',
+    icon: '🌐',
+    color: '#f97316',
+    title_ko: '웹 프론트엔드 루트',
+    title_en: 'Web Frontend Route',
+    desc_ko: 'HTML5·CSS 레이아웃에서 JavaScript, TypeScript, React UI로 확장',
+    desc_en: 'Build from HTML5/CSS layouts into JavaScript, TypeScript, and React.',
+    nodes: ['py-basic', 'web-html', 'web-css', 'web-responsive', 'js-basic', 'js-advanced', 'js-ts', 'js-react'],
+    edges: ['py->html', 'html->css', 'css->resp', 'html->js', 'js->js-adv', 'js-adv->ts', 'js-adv->react'],
+  },
+  backend: {
+    id: 'backend',
+    roadmapId: 'backend',
+    icon: '🖥️',
+    color: '#0891b2',
+    title_ko: '백엔드 · 서버 루트',
+    title_en: 'Backend & Server Route',
+    desc_ko: 'SQL 데이터베이스와 리눅스 서버를 거쳐 Node·Spring·Go·ASP.NET API 구축',
+    desc_en: 'Combine SQL and Linux with Node.js, Spring, Go, or ASP.NET API servers.',
+    nodes: [
+      'py-basic', 'sql-basic', 'sql-advanced',
+      'linux-basic', 'linux-shell', 'linux-admin',
+      'js-node', 'java-basic', 'java-advanced', 'java-spring',
+      'go-basic', 'go-backend', 'go-concurrency', 'cs-dotnet',
+    ],
+    edges: [
+      'py->sql', 'sql->sql-adv', 'sql->linux', 'linux->shell', 'shell->admin',
+      'sql-adv->node', 'sql-adv->java', 'java->java-adv', 'java-adv->spring',
+      'linux->go', 'go->go-be', 'go-be->go-conc', 'sql-adv->dotnet',
+    ],
+  },
+  cs: {
+    id: 'cs',
+    roadmapId: 'cs-algo',
+    icon: '🎓',
+    color: '#6366f1',
+    title_ko: '전공 · 코딩테스트 루트',
+    title_en: 'CS & Coding Tests',
+    desc_ko: 'C 포인터·자료구조부터 C++ STL, Modern C++, Rust 시스템까지 정복',
+    desc_en: 'Master C pointers, data structures, C++ STL, and Rust systems.',
+    nodes: [
+      'py-basic', 'c-basic', 'c-advanced', 'c-datastruct',
+      'cpp-basic', 'cpp-stl', 'cpp-modern',
+      'rust-basic', 'rust-advanced', 'rust-systems',
+    ],
+    edges: [
+      'py->c', 'c->c-adv', 'c-adv->ds', 'c->cpp', 'cpp->stl', 'stl->cpp-mod',
+      'c-adv->rust', 'rust->rust-adv', 'rust-adv->rust-sys',
+    ],
+  },
+  game: {
+    id: 'game',
+    roadmapId: 'game-mobile',
+    icon: '🎮',
+    color: '#9333ea',
+    title_ko: '게임 · 모바일 · 임베디드',
+    title_en: 'Games, Mobile & Embedded',
+    desc_ko: 'C# 유니티 게임, SwiftUI iOS 앱, C 아두이노 하드웨어 제어로 확장',
+    desc_en: 'Branch into Unity games, SwiftUI iOS apps, and Arduino hardware.',
+    nodes: ['py-basic', 'c-basic', 'c-arduino', 'cs-basic', 'cs-unity', 'swift-basic', 'swift-swiftui', 'swift-ios'],
+    edges: ['py->c', 'c->arduino', 'c->cs', 'cs->unity', 'cs->swift', 'swift->swiftui', 'swiftui->ios'],
+  },
+};
 
-  // Sector 2 (Upper-Right): HTML/CSS -> JS -> TS / React
-  { id: 'web-html', x: 708, y: 284, r: 22, iconLang: 'web', label_ko: 'HTML5', label_en: 'HTML5' },
-  { id: 'web-css', x: 790, y: 204, r: 17, iconLang: 'web', label_ko: 'CSS 레이아웃', label_en: 'CSS Layout' },
-  { id: 'web-responsive', x: 892, y: 164, r: 17, iconLang: 'web', label_ko: '반응형 UI', label_en: 'Responsive' },
-  { id: 'js-basic', x: 800, y: 324, r: 22, iconLang: 'javascript', label_ko: 'JS 베이직', label_en: 'JS Basics' },
-  { id: 'js-advanced', x: 906, y: 304, r: 18, iconLang: 'javascript', label_ko: 'JS 비동기', label_en: 'JS Async' },
-  { id: 'js-ts', x: 994, y: 238, r: 17, iconLang: 'javascript', label_ko: 'TypeScript', label_en: 'TypeScript' },
-  { id: 'js-react', x: 1020, y: 322, r: 17, iconLang: 'javascript', label_ko: 'React UI', label_en: 'React UI' },
+const ROUTE_ORDER = ['starter', 'ai', 'frontend', 'backend', 'cs', 'game'] as const;
 
-  // Sector 3 (Lower-Right): SQL · Linux · Node · Java · Go · .NET
-  { id: 'sql-basic', x: 692, y: 422, r: 22, iconLang: 'sql', label_ko: 'SQL 베이직', label_en: 'SQL Basics' },
-  { id: 'sql-advanced', x: 798, y: 414, r: 17, iconLang: 'sql', label_ko: 'SQL 심화', label_en: 'SQL Joins' },
-  { id: 'js-node', x: 910, y: 404, r: 18, iconLang: 'javascript', label_ko: 'Node.js', label_en: 'Node.js' },
-  { id: 'linux-basic', x: 722, y: 500, r: 21, iconLang: 'linux', label_ko: '리눅스 CLI', label_en: 'Linux CLI' },
-  { id: 'linux-shell', x: 826, y: 494, r: 17, iconLang: 'linux', label_ko: '쉘·파이프', label_en: 'Shell Pipe' },
-  { id: 'linux-admin', x: 934, y: 488, r: 17, iconLang: 'linux', label_ko: '리눅스 시스템', label_en: 'Linux Admin' },
-  { id: 'java-basic', x: 634, y: 556, r: 21, iconLang: 'java', label_ko: 'Java 베이직', label_en: 'Java Basics' },
-  { id: 'java-advanced', x: 738, y: 582, r: 17, iconLang: 'java', label_ko: 'Java 심화', label_en: 'Java Adv' },
-  { id: 'java-spring', x: 856, y: 572, r: 17, iconLang: 'java', label_ko: 'Spring', label_en: 'Spring' },
-  { id: 'go-basic', x: 682, y: 652, r: 20, iconLang: 'go', label_ko: 'Go 베이직', label_en: 'Go Basics' },
-  { id: 'go-backend', x: 798, y: 658, r: 17, iconLang: 'go', label_ko: 'Go 백엔드', label_en: 'Go Backend' },
-  { id: 'go-concurrency', x: 918, y: 634, r: 17, iconLang: 'go', label_ko: 'Go 동시성', label_en: 'Go Conc.' },
-  { id: 'cs-dotnet', x: 544, y: 584, r: 17, iconLang: 'csharp', label_ko: 'ASP.NET', label_en: 'ASP.NET' },
+// All 39 real curriculum modules arranged as a branching Quest World Map from Python Basics
+const WORLD_NODES: WorldNode[] = [
+  // Center Start Hub
+  { id: 'py-basic', x: 660, y: 420, r: 34, lang: 'python', routeId: 'starter', label_ko: 'Python 베이직', label_en: 'Python Basics' },
 
-  // Sector 4 (Lower-Left): C# · Unity · Swift · SwiftUI · iOS · Arduino
-  { id: 'cs-basic', x: 464, y: 464, r: 21, iconLang: 'csharp', label_ko: 'C# 베이직', label_en: 'C# Basics' },
-  { id: 'cs-unity', x: 372, y: 524, r: 17, iconLang: 'csharp', label_ko: 'Unity 게임', label_en: 'Unity' },
-  { id: 'swift-basic', x: 452, y: 566, r: 21, iconLang: 'swift', label_ko: 'Swift 베이직', label_en: 'Swift Basics' },
-  { id: 'swift-swiftui', x: 364, y: 620, r: 17, iconLang: 'swift', label_ko: 'SwiftUI', label_en: 'SwiftUI' },
-  { id: 'swift-ios', x: 256, y: 652, r: 17, iconLang: 'swift', label_ko: 'iOS 앱 설계', label_en: 'iOS App' },
-  { id: 'c-arduino', x: 288, y: 460, r: 17, iconLang: 'c', label_ko: 'C 아두이노', label_en: 'Arduino' },
+  // 4 Primary Gateways immediately around Python Basics
+  { id: 'py-advanced', x: 660, y: 274, r: 22, lang: 'python', routeId: 'ai', label_ko: 'Python 어드밴스', label_en: 'Python Adv' },
+  { id: 'web-html', x: 816, y: 378, r: 24, lang: 'web', routeId: 'frontend', label_ko: 'HTML5 기초', label_en: 'HTML5 Basics' },
+  { id: 'sql-basic', x: 780, y: 526, r: 24, lang: 'sql', routeId: 'backend', label_ko: 'SQL 데이터베이스', label_en: 'SQL Basics' },
+  { id: 'c-basic', x: 500, y: 430, r: 24, lang: 'c', routeId: 'cs', label_ko: 'C언어 베이직', label_en: 'C Basics' },
 
-  // Sector 5 (Upper-Left): C · C++ · Rust
-  { id: 'c-basic', x: 434, y: 344, r: 22, iconLang: 'c', label_ko: 'C 베이직', label_en: 'C Basics' },
-  { id: 'c-advanced', x: 334, y: 366, r: 17, iconLang: 'c', label_ko: 'C 포인터', label_en: 'C Pointers' },
-  { id: 'c-datastruct', x: 234, y: 376, r: 17, iconLang: 'c', label_ko: '자료구조', label_en: 'Data Struct' },
-  { id: 'cpp-basic', x: 416, y: 256, r: 21, iconLang: 'cpp', label_ko: 'C++ 베이직', label_en: 'C++ Basics' },
-  { id: 'cpp-stl', x: 314, y: 266, r: 17, iconLang: 'cpp', label_ko: 'C++ STL', label_en: 'C++ STL' },
-  { id: 'cpp-modern', x: 216, y: 286, r: 17, iconLang: 'cpp', label_ko: 'Modern C++', label_en: 'Modern C++' },
-  { id: 'rust-basic', x: 464, y: 174, r: 21, iconLang: 'rust', label_ko: 'Rust 베이직', label_en: 'Rust Basics' },
-  { id: 'rust-advanced', x: 362, y: 168, r: 17, iconLang: 'rust', label_ko: 'Rust 소유권', label_en: 'Rust Adv' },
-  { id: 'rust-systems', x: 258, y: 176, r: 17, iconLang: 'rust', label_ko: 'Rust 시스템', label_en: 'Rust Sys' },
+  // Top — AI · Data
+  { id: 'py-bigdata', x: 590, y: 162, r: 19, lang: 'python', routeId: 'ai', label_ko: 'Python 빅데이터', label_en: 'Big Data' },
+  { id: 'py-ai', x: 724, y: 122, r: 20, lang: 'python', routeId: 'ai', label_ko: 'Python 인공지능', label_en: 'AI & ML' },
+
+  // Upper-Right — Web Frontend
+  { id: 'web-css', x: 924, y: 274, r: 19, lang: 'web', routeId: 'frontend', label_ko: 'CSS 레이아웃', label_en: 'CSS Layout' },
+  { id: 'web-responsive', x: 1054, y: 196, r: 18, lang: 'web', routeId: 'frontend', label_ko: '반응형 웹 UI', label_en: 'Responsive UI' },
+  { id: 'js-basic', x: 944, y: 392, r: 22, lang: 'javascript', routeId: 'frontend', label_ko: 'JS 베이직', label_en: 'JS Basics' },
+  { id: 'js-advanced', x: 1072, y: 368, r: 19, lang: 'javascript', routeId: 'frontend', label_ko: 'JS 비동기·심화', label_en: 'JS Async' },
+  { id: 'js-ts', x: 1188, y: 278, r: 18, lang: 'javascript', routeId: 'frontend', label_ko: 'TypeScript', label_en: 'TypeScript' },
+  { id: 'js-react', x: 1204, y: 386, r: 20, lang: 'javascript', routeId: 'frontend', label_ko: 'React UI', label_en: 'React UI' },
+
+  // Lower-Right — Backend · Server
+  { id: 'sql-advanced', x: 916, y: 518, r: 19, lang: 'sql', routeId: 'backend', label_ko: 'SQL 심화·조인', label_en: 'SQL Joins' },
+  { id: 'js-node', x: 1084, y: 492, r: 19, lang: 'javascript', routeId: 'backend', label_ko: 'Node.js 서버', label_en: 'Node.js API' },
+  { id: 'linux-basic', x: 760, y: 644, r: 21, lang: 'linux', routeId: 'backend', label_ko: '리눅스 CLI', label_en: 'Linux CLI' },
+  { id: 'linux-shell', x: 890, y: 632, r: 18, lang: 'linux', routeId: 'backend', label_ko: '쉘·파이프라인', label_en: 'Shell & Pipe' },
+  { id: 'linux-admin', x: 1026, y: 616, r: 18, lang: 'linux', routeId: 'backend', label_ko: '리눅스 시스템', label_en: 'Linux Admin' },
+  { id: 'java-basic', x: 992, y: 716, r: 20, lang: 'java', routeId: 'backend', label_ko: 'Java 베이직', label_en: 'Java Basics' },
+  { id: 'java-advanced', x: 1114, y: 696, r: 18, lang: 'java', routeId: 'backend', label_ko: 'Java 심화', label_en: 'Java Adv' },
+  { id: 'java-spring', x: 1218, y: 626, r: 19, lang: 'java', routeId: 'backend', label_ko: 'Java Spring', label_en: 'Java Spring' },
+  { id: 'go-basic', x: 660, y: 738, r: 19, lang: 'go', routeId: 'backend', label_ko: 'Go 베이직', label_en: 'Go Basics' },
+  { id: 'go-backend', x: 786, y: 758, r: 18, lang: 'go', routeId: 'backend', label_ko: 'Go 백엔드 API', label_en: 'Go Backend' },
+  { id: 'go-concurrency', x: 912, y: 774, r: 18, lang: 'go', routeId: 'backend', label_ko: 'Go 동시성', label_en: 'Go Concurrency' },
+  { id: 'cs-dotnet', x: 1170, y: 544, r: 18, lang: 'csharp', routeId: 'backend', label_ko: 'ASP.NET Core', label_en: 'ASP.NET Core' },
+
+  // Upper-Left — CS · Coding Tests
+  { id: 'c-advanced', x: 376, y: 368, r: 19, lang: 'c', routeId: 'cs', label_ko: 'C 포인터·메모리', label_en: 'C Pointers' },
+  { id: 'c-datastruct', x: 244, y: 382, r: 19, lang: 'c', routeId: 'cs', label_ko: 'C 자료구조', label_en: 'C Data Struct' },
+  { id: 'cpp-basic', x: 408, y: 266, r: 20, lang: 'cpp', routeId: 'cs', label_ko: 'C++ 베이직', label_en: 'C++ Basics' },
+  { id: 'cpp-stl', x: 282, y: 278, r: 19, lang: 'cpp', routeId: 'cs', label_ko: 'C++ STL', label_en: 'C++ STL' },
+  { id: 'cpp-modern', x: 154, y: 306, r: 18, lang: 'cpp', routeId: 'cs', label_ko: 'Modern C++', label_en: 'Modern C++' },
+  { id: 'rust-basic', x: 376, y: 162, r: 19, lang: 'rust', routeId: 'cs', label_ko: 'Rust 베이직', label_en: 'Rust Basics' },
+  { id: 'rust-advanced', x: 256, y: 168, r: 18, lang: 'rust', routeId: 'cs', label_ko: 'Rust 소유권', label_en: 'Rust Ownership' },
+  { id: 'rust-systems', x: 142, y: 196, r: 18, lang: 'rust', routeId: 'cs', label_ko: 'Rust 시스템', label_en: 'Rust Systems' },
+
+  // Lower-Left — Game · Mobile · Embedded
+  { id: 'c-arduino', x: 344, y: 492, r: 19, lang: 'c', routeId: 'game', label_ko: 'C 아두이노', label_en: 'C Arduino' },
+  { id: 'cs-basic', x: 484, y: 560, r: 21, lang: 'csharp', routeId: 'game', label_ko: 'C# 베이직', label_en: 'C# Basics' },
+  { id: 'cs-unity', x: 372, y: 618, r: 20, lang: 'csharp', routeId: 'game', label_ko: 'Unity 게임', label_en: 'Unity Game' },
+  { id: 'swift-basic', x: 472, y: 678, r: 20, lang: 'swift', routeId: 'game', label_ko: 'Swift 베이직', label_en: 'Swift Basics' },
+  { id: 'swift-swiftui', x: 338, y: 724, r: 18, lang: 'swift', routeId: 'game', label_ko: 'SwiftUI 화면', label_en: 'SwiftUI' },
+  { id: 'swift-ios', x: 206, y: 716, r: 19, lang: 'swift', routeId: 'game', label_ko: 'iOS 앱 설계', label_en: 'iOS MVVM' },
 ];
 
-// 5 Outer Perimeter Goal Badges sitting cleanly around the constellation rim
-const GOAL_NODES: GoalNode[] = [
-  { id: 'goal-ai', roadmapId: 'ai-data', x: 642, y: 42, label_ko: 'AI · 데이터', label_en: 'AI & Data', color: '#3b82f6' },
-  { id: 'goal-fe', roadmapId: 'frontend', x: 1054, y: 166, label_ko: '웹 프론트엔드', label_en: 'Web Frontend', color: '#f97316' },
-  { id: 'goal-be', roadmapId: 'backend', x: 1054, y: 516, label_ko: '백엔드 · 서버', label_en: 'Backend Server', color: '#0891b2' },
-  { id: 'goal-cs', roadmapId: 'cs-algo', x: 112, y: 248, label_ko: '전공 · 코딩테스트', label_en: 'CS & Coding Tests', color: '#6366f1' },
-  { id: 'goal-gm', roadmapId: 'game-mobile', x: 122, y: 586, label_ko: '게임 · 모바일 앱', label_en: 'Games & Mobile', color: '#9333ea' },
-];
-
-const CONSTELLATION_EDGES: ConstellationEdge[] = [
-  // Radial spokes from Python Basics hub
+const WORLD_EDGES: WorldEdge[] = [
+  // Primary 4 gateways from Python Basics
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
-  { id: 'py->linux', from: 'py-basic', to: 'linux-basic', dashed: true },
-  { id: 'py->java', from: 'py-basic', to: 'java-basic', dashed: true },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
-  { id: 'py->cpp', from: 'py-basic', to: 'cpp-basic', dashed: true },
-  { id: 'py->rust', from: 'py-basic', to: 'rust-basic', dashed: true },
-  { id: 'py->cs', from: 'py-basic', to: 'cs-basic', dashed: true },
-  { id: 'py->swift', from: 'py-basic', to: 'swift-basic', dashed: true },
 
-  // Python -> AI chain
+  // AI branch
   { id: 'py-adv->bigdata', from: 'py-advanced', to: 'py-bigdata' },
   { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
-  { id: 'ai->goal-ai', from: 'py-ai', to: 'goal-ai' },
 
-  // Web & JS chains + Backend bridge
+  // Web Frontend + Node convergence
   { id: 'html->css', from: 'web-html', to: 'web-css' },
   { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
   { id: 'html->js', from: 'web-html', to: 'js-basic' },
@@ -144,322 +226,190 @@ const CONSTELLATION_EDGES: ConstellationEdge[] = [
   { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
   { id: 'js-adv->react', from: 'js-advanced', to: 'js-react' },
   { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
-  { id: 'resp->goal-fe', from: 'web-responsive', to: 'goal-fe' },
-  { id: 'ts->goal-fe', from: 'js-ts', to: 'goal-fe' },
-  { id: 'react->goal-fe', from: 'js-react', to: 'goal-fe' },
 
-  // Backend chains & cross-convergences
+  // Backend · Server
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
-  { id: 'sql-adv->node', from: 'sql-advanced', to: 'js-node', dashed: true },
-  { id: 'sql-adv->goal-be', from: 'sql-advanced', to: 'goal-be', dashed: true },
-  { id: 'node->goal-be', from: 'js-node', to: 'goal-be' },
+  { id: 'sql-adv->node', from: 'sql-advanced', to: 'js-node' },
+  { id: 'sql->linux', from: 'sql-basic', to: 'linux-basic' },
   { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
   { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
-  { id: 'admin->goal-be', from: 'linux-admin', to: 'goal-be' },
+  { id: 'sql-adv->java', from: 'sql-advanced', to: 'java-basic' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
   { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
-  { id: 'spring->goal-be', from: 'java-spring', to: 'goal-be' },
-  { id: 'java->go', from: 'java-basic', to: 'go-basic', dashed: true },
+  { id: 'linux->go', from: 'linux-basic', to: 'go-basic' },
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
   { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
-  { id: 'go-conc->goal-be', from: 'go-concurrency', to: 'goal-be' },
-  { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet', dashed: true },
-  { id: 'dotnet->goal-be', from: 'cs-dotnet', to: 'goal-be', dashed: true },
+  { id: 'sql-adv->dotnet', from: 'sql-advanced', to: 'cs-dotnet' },
 
-  // CS / Algorithms / Systems chains
+  // CS · Coding Tests
   { id: 'c->c-adv', from: 'c-basic', to: 'c-advanced' },
   { id: 'c-adv->ds', from: 'c-advanced', to: 'c-datastruct' },
-  { id: 'ds->goal-cs', from: 'c-datastruct', to: 'goal-cs' },
-  { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic', dashed: true },
+  { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
   { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
   { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
-  { id: 'cpp-mod->goal-cs', from: 'cpp-modern', to: 'goal-cs' },
+  { id: 'c-adv->rust', from: 'c-advanced', to: 'rust-basic' },
   { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
   { id: 'rust-adv->rust-sys', from: 'rust-advanced', to: 'rust-systems' },
-  { id: 'rust-sys->goal-cs', from: 'rust-systems', to: 'goal-cs' },
 
-  // Game / Mobile / Embedded chains + cross-links
+  // Game · Mobile · Embedded
+  { id: 'c->arduino', from: 'c-basic', to: 'c-arduino' },
+  { id: 'c->cs', from: 'c-basic', to: 'cs-basic' },
   { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
-  { id: 'unity->goal-gm', from: 'cs-unity', to: 'goal-gm' },
+  { id: 'cs->swift', from: 'cs-basic', to: 'swift-basic' },
   { id: 'swift->swiftui', from: 'swift-basic', to: 'swift-swiftui' },
   { id: 'swiftui->ios', from: 'swift-swiftui', to: 'swift-ios' },
-  { id: 'ios->goal-gm', from: 'swift-ios', to: 'goal-gm' },
-  { id: 'c->arduino', from: 'c-basic', to: 'c-arduino', dashed: true },
-  { id: 'arduino->goal-gm', from: 'c-arduino', to: 'goal-gm' },
-  { id: 'cpp-mod->goal-gm', from: 'cpp-modern', to: 'goal-gm', dashed: true },
 ];
 
-type PreviewSelection =
-  | { type: 'all' }
-  | { type: 'roadmap'; id: string }
-  | { type: 'language'; id: string };
+// Clean typographic territory markers ONLY (ZERO background ellipses/ovals)
+const TERRITORY_LABELS = [
+  { routeId: 'ai', ko: 'AI · 데이터', en: 'AI & DATA', color: '#3b82f6', x: 656, y: 74 },
+  { routeId: 'frontend', ko: '웹 프론트엔드', en: 'WEB FRONTEND', color: '#f97316', x: 1120, y: 148 },
+  { routeId: 'backend', ko: '백엔드 · 서버', en: 'BACKEND SERVER', color: '#0891b2', x: 1126, y: 772 },
+  { routeId: 'cs', ko: 'CS · 코딩테스트', en: 'CS & ALGORITHMS', color: '#6366f1', x: 244, y: 112 },
+  { routeId: 'game', ko: '게임 · 모바일 · 임베디드', en: 'GAMES & MOBILE', color: '#9333ea', x: 248, y: 782 },
+];
 
-const ROADMAP_HIGHLIGHTS: Record<
-  string,
-  { nodes: string[]; edges: string[]; goalIds: string[]; defaultNodeId: string }
-> = {
-  starter: {
-    nodes: ['py-basic', 'web-html', 'js-basic', 'sql-basic'],
-    edges: ['py->html', 'html->js', 'py->sql'],
-    goalIds: [],
-    defaultNodeId: 'py-basic',
-  },
-  'ai-data': {
-    nodes: ['py-basic', 'py-advanced', 'py-bigdata', 'py-ai'],
-    edges: ['py->py-adv', 'py-adv->bigdata', 'bigdata->ai', 'ai->goal-ai'],
-    goalIds: ['goal-ai'],
-    defaultNodeId: 'py-basic',
-  },
-  frontend: {
-    nodes: ['web-html', 'web-css', 'web-responsive', 'js-basic', 'js-advanced', 'js-ts', 'js-react'],
-    edges: ['html->css', 'css->resp', 'html->js', 'js->js-adv', 'js-adv->ts', 'js-adv->react', 'resp->goal-fe', 'ts->goal-fe', 'react->goal-fe'],
-    goalIds: ['goal-fe'],
-    defaultNodeId: 'web-html',
-  },
-  backend: {
-    nodes: [
-      'py-basic', 'sql-basic', 'sql-advanced',
-      'linux-basic', 'linux-shell', 'linux-admin',
-      'web-html', 'js-basic', 'js-advanced', 'js-node',
-      'java-basic', 'java-advanced', 'java-spring',
-      'go-basic', 'go-backend', 'go-concurrency',
-      'cs-basic', 'cs-dotnet',
-    ],
-    edges: [
-      'py->sql', 'sql->sql-adv', 'sql-adv->goal-be', 'sql-adv->node',
-      'py->linux', 'linux->shell', 'shell->admin', 'admin->goal-be',
-      'py->html', 'html->js', 'js->js-adv', 'js-adv->node', 'node->goal-be',
-      'py->java', 'java->java-adv', 'java-adv->spring', 'spring->goal-be',
-      'java->go', 'go->go-be', 'go-be->go-conc', 'go-conc->goal-be',
-      'py->cs', 'cs->dotnet', 'dotnet->goal-be',
-    ],
-    goalIds: ['goal-be'],
-    defaultNodeId: 'sql-basic',
-  },
-  'cs-algo': {
-    nodes: [
-      'py-basic', 'c-basic', 'c-advanced', 'c-datastruct',
-      'cpp-basic', 'cpp-stl', 'cpp-modern',
-      'java-basic', 'java-advanced',
-      'rust-basic', 'rust-advanced', 'rust-systems',
-    ],
-    edges: [
-      'py->c', 'c->c-adv', 'c-adv->ds', 'ds->goal-cs',
-      'c->cpp', 'py->cpp', 'cpp->stl', 'stl->cpp-mod', 'cpp-mod->goal-cs',
-      'py->java', 'java->java-adv',
-      'py->rust', 'rust->rust-adv', 'rust-adv->rust-sys', 'rust-sys->goal-cs',
-    ],
-    goalIds: ['goal-cs'],
-    defaultNodeId: 'c-basic',
-  },
-  'game-mobile': {
-    nodes: [
-      'cs-basic', 'cs-unity',
-      'cpp-basic', 'cpp-stl', 'cpp-modern',
-      'swift-basic', 'swift-swiftui', 'swift-ios',
-      'c-basic', 'c-arduino',
-    ],
-    edges: [
-      'cs->unity', 'unity->goal-gm',
-      'cpp->stl', 'stl->cpp-mod', 'cpp-mod->goal-gm',
-      'swift->swiftui', 'swiftui->ios', 'ios->goal-gm',
-      'c->arduino', 'arduino->goal-gm',
-    ],
-    goalIds: ['goal-gm'],
-    defaultNodeId: 'cs-basic',
-  },
-};
+function roadmapIdToRouteKey(roadmapId: string | null): string {
+  if (roadmapId === 'ai-data') return 'ai';
+  if (roadmapId === 'frontend') return 'frontend';
+  if (roadmapId === 'backend') return 'backend';
+  if (roadmapId === 'cs-algo') return 'cs';
+  if (roadmapId === 'game-mobile') return 'game';
+  return 'starter';
+}
 
-export interface LearningRouteTreeModalProps {
-  isOpen: boolean;
+export interface QuestWorldMapProps {
   isEn: boolean;
-  activeCurriculumType: 'roadmap' | 'language';
-  activeCurriculumId: string;
+  selectedRoadmapId: string | null;
   progressByModule: Record<string, number>;
   nextLevelByModule: Record<string, number>;
-  onApplyCurriculum: (type: 'roadmap' | 'language', id: string) => void;
-  onClose: () => void;
+  onSelectRoadmap: (roadmapId: string) => void;
+  onSwitchToList: () => void;
 }
 
 export default function LearningRouteTree({
-  isOpen,
   isEn,
-  activeCurriculumType,
-  activeCurriculumId,
+  selectedRoadmapId,
   progressByModule,
   nextLevelByModule,
-  onApplyCurriculum,
-  onClose,
-}: LearningRouteTreeModalProps) {
-  // Pure exploration state — NEVER mutates user's active curriculum until they click Apply!
-  const [preview, setPreview] = useState<PreviewSelection>({ type: 'all' });
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('py-basic');
-  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  onSelectRoadmap,
+  onSwitchToList,
+}: QuestWorldMapProps) {
+  const router = useRouter();
 
-  // Lightweight native pan & zoom state (zero external libraries)
-  const [zoom, setZoom] = useState<number>(1);
+  // Start zoomed-in around Python Basics so beginners feel calm & focused; scroll out for all 39!
+  const [zoom, setZoom] = useState<number>(START_ZOOM);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const dragStartRef = useRef<{ px: number; py: number; panX: number; panY: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
 
-  // Sync initial preview state when modal opens
-  useEffect(() => {
-    if (!isOpen) return;
-    if (activeCurriculumType === 'roadmap') {
-      setPreview({ type: 'roadmap', id: activeCurriculumId });
-      setSelectedNodeId(ROADMAP_HIGHLIGHTS[activeCurriculumId]?.defaultNodeId || 'py-basic');
-    } else {
-      setPreview({ type: 'language', id: activeCurriculumId });
-      const tr = CURRICULUM_TRACKS.find((t) => t.id === activeCurriculumId);
-      setSelectedNodeId(tr?.modules[0]?.id || 'py-basic');
-    }
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-    setHoveredNodeId(null);
-  }, [isOpen, activeCurriculumType, activeCurriculumId]);
+  // Strict hover-only state for rotating orbit ring & map explanation card
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [hoverPos, setHoverPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Esc key to close modal + lock body scroll while open
+  const viewportRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     };
-  }, [isOpen, onClose]);
-
-  const pointMap = useMemo(() => {
-    const map = new Map<string, { x: number; y: number; r: number }>();
-    for (const n of CONSTELLATION_NODES) map.set(n.id, { x: n.x, y: n.y, r: n.r });
-    for (const g of GOAL_NODES) map.set(g.id, { x: g.x, y: g.y, r: 28 });
-    return map;
   }, []);
 
-  // Compute highlighted nodes/edges based on Preview selection + live Obsidian-style hover focus
-  const { highlightedNodes, highlightedEdges, highlightedGoals, accentColor } = useMemo(() => {
-    // 1. Live hover focus (shows immediate prerequisites + next steps like Obsidian Graph!)
-    if (hoveredNodeId) {
-      const nSet = new Set<string>([hoveredNodeId]);
-      const eSet = new Set<string>();
-      const gSet = new Set<string>();
-      for (const e of CONSTELLATION_EDGES) {
-        if (e.from === hoveredNodeId || e.to === hoveredNodeId) {
-          eSet.add(e.id);
-          nSet.add(e.from);
-          nSet.add(e.to);
-          if (e.to.startsWith('goal-')) gSet.add(e.to);
-        }
-      }
-      const mod = findCurriculumModuleById(hoveredNodeId)?.module;
-      const col = mod ? DIFFICULTY_COLORS[mod.difficulty] : '#0ea5e9';
-      return { highlightedNodes: nSet, highlightedEdges: eSet, highlightedGoals: gSet, accentColor: col };
-    }
-
-    // 2. Preview: All (everything crisp & visible at once)
-    if (preview.type === 'all') {
-      return {
-        highlightedNodes: new Set(CONSTELLATION_NODES.map((n) => n.id)),
-        highlightedEdges: new Set(CONSTELLATION_EDGES.map((e) => e.id)),
-        highlightedGoals: new Set(GOAL_NODES.map((g) => g.id)),
-        accentColor: '#0ea5e9',
-      };
-    }
-
-    // 3. Preview: Roadmap bundle
-    if (preview.type === 'roadmap') {
-      const rm = LEARNING_ROADMAPS.find((r) => r.id === preview.id);
-      const hl = ROADMAP_HIGHLIGHTS[preview.id] || ROADMAP_HIGHLIGHTS.starter;
-      return {
-        highlightedNodes: new Set(hl.nodes),
-        highlightedEdges: new Set(hl.edges),
-        highlightedGoals: new Set(hl.goalIds),
-        accentColor: rm?.color || '#0ea5e9',
-      };
-    }
-
-    // 4. Preview: Single language track
-    const tr = CURRICULUM_TRACKS.find((t) => t.id === preview.id);
-    const modSet = new Set((tr?.modules || []).map((m) => m.id));
-    const eSet = new Set<string>();
-    const gSet = new Set<string>();
-    for (const e of CONSTELLATION_EDGES) {
-      if (modSet.has(e.from) && (modSet.has(e.to) || e.to.startsWith('goal-'))) {
-        eSet.add(e.id);
-        if (e.to.startsWith('goal-')) gSet.add(e.to);
-      }
-    }
-    return {
-      highlightedNodes: modSet,
-      highlightedEdges: eSet,
-      highlightedGoals: gSet,
-      accentColor: tr?.color || '#0ea5e9',
+  // Attach non-passive wheel listener so scrolling zooms the map cleanly without scrolling page
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      setHoveredNodeId(null);
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      setZoom((prev) => Math.max(0.56, Math.min(1.85, Number((prev + delta).toFixed(2)))));
     };
-  }, [preview, hoveredNodeId]);
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
-  if (!isOpen) return null;
+  const nodeMap = useMemo(() => new Map(WORLD_NODES.map((n) => [n.id, n])), []);
 
-  // Compute clean line/slight-curve edge clipped accurately to source/target circle borders
-  const getEdgeSvgPath = (edge: ConstellationEdge): string => {
-    const a = pointMap.get(edge.from);
-    const b = pointMap.get(edge.to);
-    if (!a || !b) return '';
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 1) return '';
-    const ux = dx / dist;
-    const uy = dy / dist;
-    const startX = a.x + ux * (a.r + 3);
-    const startY = a.y + uy * (a.r + 3);
-    const endX = b.x - ux * (b.r + 6);
-    const endY = b.y - uy * (b.r + 6);
-    // Gentle organic curvature perpendicular to segment (feels alive, never tangled)
-    const mx = (startX + endX) / 2 - uy * Math.min(18, dist * 0.06);
-    const my = (startY + endY) / 2 + ux * Math.min(18, dist * 0.06);
-    return `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+  const getModuleCompletionPct = (nodeId: string): number => {
+    const entry = findCurriculumModuleById(nodeId);
+    if (!entry || entry.module.isLocked) return 0;
+    const done = progressByModule[nodeId] || 0;
+    return Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
   };
 
-  const activeModuleEntry =
-    findCurriculumModuleById(selectedNodeId) || findCurriculumModuleById('py-basic');
+  // Determine which recommended curriculum route is displayed in the left panel & subtly lit on hover
+  const pinnedRouteKey = roadmapIdToRouteKey(selectedRoadmapId);
+  const activeRoute: QuestRouteDef = useMemo(() => {
+    if (hoveredNodeId) {
+      const n = nodeMap.get(hoveredNodeId);
+      if (n && QUEST_ROUTES[n.routeId]) return QUEST_ROUTES[n.routeId];
+    }
+    return QUEST_ROUTES[pinnedRouteKey] || QUEST_ROUTES.starter;
+  }, [hoveredNodeId, nodeMap, pinnedRouteKey]);
 
-  const activeCurriculumLabel =
-    activeCurriculumType === 'roadmap'
-      ? (() => {
-          const rm = LEARNING_ROADMAPS.find((r) => r.id === activeCurriculumId);
-          return rm ? `${rm.icon} ${isEn ? rm.title_en : rm.title_ko}` : '';
-        })()
-      : (() => {
-          const tr = CURRICULUM_TRACKS.find((t) => t.id === activeCurriculumId);
-          return tr ? tr.name.split(' ')[0] : '';
-        })();
+  const activeRouteNodeSet = useMemo(() => new Set(activeRoute.nodes), [activeRoute]);
+  const activeRouteEdgeSet = useMemo(() => new Set(activeRoute.edges), [activeRoute]);
 
-  const isPreviewDifferentFromActive =
-    preview.type !== 'all' &&
-    (preview.type !== activeCurriculumType || preview.id !== activeCurriculumId);
+  const getEdgePath = (a: WorldNode, b: WorldNode): string => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const sx = a.x + ux * (a.r + 3);
+    const sy = a.y + uy * (a.r + 3);
+    const ex = b.x - ux * (b.r + 4);
+    const ey = b.y - uy * (b.r + 4);
+    const bend = Math.min(16, dist * 0.08);
+    const mx = (sx + ex) / 2 - uy * bend;
+    const my = (sy + ey) / 2 + ux * bend;
+    return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  };
 
-  const previewTitleLabel =
-    preview.type === 'roadmap'
-      ? (() => {
-          const rm = LEARNING_ROADMAPS.find((r) => r.id === preview.id);
-          return rm ? `${rm.icon} ${isEn ? rm.title_en : rm.title_ko}` : '';
-        })()
-      : preview.type === 'language'
-      ? (() => {
-          const tr = CURRICULUM_TRACKS.find((t) => t.id === preview.id);
-          return tr ? tr.name.split(' ')[0] : '';
-        })()
-      : '';
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button, a, aside')) return;
+    setHoveredNodeId(null);
+    dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y, moved: false };
+    setIsDragging(true);
+  };
 
-  const pyBasicModule = findCurriculumModuleById('py-basic')?.module;
-  const pyBasicCompleted = pyBasicModule ? progressByModule['py-basic'] || 0 : 0;
-  const pyBasicTotal = pyBasicModule?.totalLevels || 113;
-  const pyBasicPct = Math.min(100, Math.round((pyBasicCompleted / Math.max(1, pyBasicTotal)) * 100));
-  const pyBasicNextLvl = nextLevelByModule['py-basic'] || 1;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.sx;
+    const dy = e.clientY - d.sy;
+    if (Math.hypot(dx, dy) > 4) d.moved = true;
+    setPan({ x: d.px + dx, y: d.py + dy });
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current = null;
+    setIsDragging(false);
+  };
+
+  const handleNodeClick = (node: WorldNode) => {
+    if (dragRef.current?.moved) return;
+    const entry = findCurriculumModuleById(node.id);
+    if (!entry) return;
+    if (!entry.module.isLocked) {
+      router.push(entry.module.practiceUrl);
+      return;
+    }
+    // Locked course: highlight its recommended curriculum and show gentle non-intrusive notice
+    const r = QUEST_ROUTES[node.routeId];
+    if (r) onSelectRoadmap(r.roadmapId);
+    const title = isEn ? entry.module.title_en : entry.module.title_ko;
+    setLockedNotice(
+      isEn
+        ? `${title} is coming soon. Clear Python Basics first!`
+        : `${title} 과정은 오픈 준비 중입니다. Python 베이직부터 정복해보세요!`
+    );
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setLockedNotice(null), 2800);
+  };
 
   const getDifficultyLabel = (diff: CourseModule['difficulty']) => {
     if (diff === '입문') return isEn ? 'Beginner' : '입문';
@@ -468,999 +418,853 @@ export default function LearningRouteTree({
     return diff;
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    dragStartRef.current = {
-      px: e.clientX,
-      py: e.clientY,
-      panX: pan.x,
-      panY: pan.y,
-      moved: false,
-    };
-    setIsDragging(true);
-  };
+  // Compute clamped hover card screen position
+  const hoveredEntry = hoveredNodeId ? findCurriculumModuleById(hoveredNodeId) : null;
+  const hoveredNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) : null;
+  const hoverCardPos = useMemo(() => {
+    if (typeof window === 'undefined') return { left: 0, top: 0 };
+    const cardW = 300;
+    const cardH = 210;
+    const pad = 20;
+    let left = hoverPos.x + pad;
+    let top = hoverPos.y - cardH / 2;
+    if (left + cardW > window.innerWidth - 14) left = hoverPos.x - cardW - pad;
+    if (left < 14) left = 14;
+    if (top < 76) top = 76;
+    if (top + cardH > window.innerHeight - 14) top = window.innerHeight - cardH - 14;
+    return { left, top };
+  }, [hoverPos]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const st = dragStartRef.current;
-    if (!st) return;
-    const dx = e.clientX - st.px;
-    const dy = e.clientY - st.py;
-    if (Math.hypot(dx, dy) > 4) st.moved = true;
-    setPan({ x: st.panX + dx, y: st.panY + dy });
-  };
-
-  const handlePointerUp = () => {
-    dragStartRef.current = null;
-    setIsDragging(false);
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.1 : -0.1;
-    setZoom((z) => Math.max(0.65, Math.min(1.85, Number((z + delta).toFixed(2)))));
-  };
+  const pyMod = findCurriculumModuleById('py-basic')?.module;
+  const pyPct = getModuleCompletionPct('py-basic');
+  const pyNext = nextLevelByModule['py-basic'] || 1;
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isEn ? 'Learning Roadmap Constellation' : '전체 학습 로드맵 지도'}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      ref={viewportRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={() => {
+        handlePointerUp();
+        setHoveredNodeId(null);
       }}
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 1200,
-        background: 'rgba(15, 23, 42, 0.52)',
-        backdropFilter: 'blur(6px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
+        position: 'relative',
+        width: '100%',
+        height: 'calc(100vh - 68px)',
+        minHeight: '620px',
+        backgroundColor: '#f4f9fc',
+        backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+        backgroundSize: '22px 22px',
+        overflow: 'hidden',
+        cursor: isDragging ? 'grabbing' : 'grab',
+        userSelect: 'none',
       }}
     >
       <style>{`
-        @keyframes constellationPulse {
-          0% { transform: scale(1); opacity: 0.65; }
-          70% { transform: scale(1.36); opacity: 0; }
-          100% { transform: scale(1.36); opacity: 0; }
+        @keyframes questOrbitSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .quest-orbit-ring {
+          animation: questOrbitSpin 8s linear infinite;
+          transform-box: fill-box;
+          transform-origin: center;
         }
       `}</style>
 
+      {/* =====================================================================
+          1. INTERACTIVE WORLD MAP CANVAS (ZOOMED-IN ON START -> SCROLL OUT ALL 39)
+          ===================================================================== */}
       <div
         style={{
-          width: 'min(1340px, 100%)',
-          height: 'min(90vh, 880px)',
-          background: '#f8fafc',
-          borderRadius: '24px',
-          border: '1.5px solid #cbd5e1',
-          boxShadow: '0 24px 64px -12px rgba(15, 23, 42, 0.35)',
+          position: 'absolute',
+          inset: 0,
           display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          transformOrigin: 'center center',
+          transition: isDragging ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        {/* =================================================================
-            1. MODAL TOP BAR — CURRENT ACTIVE CURRICULUM + LEGEND + CLOSE
-            ================================================================= */}
-        <div
-          style={{
-            padding: '14px 20px',
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '14px',
-            flexWrap: 'wrap',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Compass size={20} color="#0284c7" />
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: '1.04rem',
-                  fontWeight: 900,
-                  color: '#0f172a',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isEn ? 'Learning Knowledge Map' : '전체 학습 로드맵 지도'}
-              </h2>
-            </div>
+        <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
+          {/* SVG Layer: Territory Labels + Roads + Outer Hover Orbit Ring + Inner Completion Ring */}
+          <svg
+            width={WORLD_W}
+            height={WORLD_H}
+            viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
+            style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
+          >
+            {/* Clean Typographic Territory Markers ONLY (Zero background ellipses/ovals) */}
+            {TERRITORY_LABELS.map((tl) => {
+              const isLit = hoveredNodeId !== null && activeRoute.id === tl.routeId;
+              return (
+                <text
+                  key={tl.routeId}
+                  x={tl.x}
+                  y={tl.y}
+                  textAnchor="middle"
+                  fill={isLit ? tl.color : '#94a3b8'}
+                  fontSize="13"
+                  fontWeight={900}
+                  letterSpacing="0.06em"
+                  opacity={isLit ? 0.92 : 0.6}
+                  style={{ transition: 'fill 0.2s ease, opacity 0.2s ease' }}
+                >
+                  {isEn ? tl.en : tl.ko}
+                </text>
+              );
+            })}
 
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 11px',
-                borderRadius: '999px',
-                background: '#ecfdf5',
-                border: '1px solid #6ee7b7',
-                color: '#047857',
-                fontSize: '0.75rem',
-                fontWeight: 800,
-              }}
-            >
-              <span
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '999px',
-                  background: '#10b981',
-                }}
+            {/* Quest Roads: Completed↔Completed = Bold Deep Emerald | Hovered Route = Subtle Clear Emphasis */}
+            {WORLD_EDGES.map((edge) => {
+              const a = nodeMap.get(edge.from);
+              const b = nodeMap.get(edge.to);
+              if (!a || !b) return null;
+
+              const pa = getModuleCompletionPct(edge.from);
+              const pb = getModuleCompletionPct(edge.to);
+              const isCompletedRoad = pa === 100 && pb === 100;
+              const isProgressTrail = pa === 100 && pb > 0;
+              const isInHoveredRoute = hoveredNodeId !== null && activeRouteEdgeSet.has(edge.id);
+              const d = getEdgePath(a, b);
+
+              let stroke = '#94a3b8';
+              let strokeWidth = 1.8;
+              let opacity = hoveredNodeId ? 0.24 : 0.42;
+              let dash: string | undefined = '4 4';
+
+              if (isCompletedRoad) {
+                stroke = '#059669';
+                strokeWidth = 4.2;
+                opacity = 0.95;
+                dash = undefined;
+              } else if (isProgressTrail) {
+                stroke = '#0284c7';
+                strokeWidth = 3.1;
+                opacity = 0.85;
+                dash = undefined;
+              } else if (isInHoveredRoute) {
+                // Refined, subtle-but-clear route highlight on hover
+                stroke = activeRoute.color;
+                strokeWidth = 2.8;
+                opacity = 0.72;
+                dash = undefined;
+              }
+
+              return (
+                <path
+                  key={edge.id}
+                  d={d}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  strokeDasharray={dash}
+                  opacity={opacity}
+                  style={{ transition: 'stroke 0.22s ease, stroke-width 0.22s ease, opacity 0.22s ease' }}
+                />
+              );
+            })}
+
+            {/* Strictly Hover-Only Rotating Orbit Ring (Hidden whenever not hovered!) */}
+            {hoveredNode && (
+              <circle
+                cx={hoveredNode.x}
+                cy={hoveredNode.y}
+                r={hoveredNode.r + 7}
+                fill="none"
+                stroke={activeRoute.color}
+                strokeWidth={2.5}
+                strokeDasharray="10 6 4 6"
+                strokeLinecap="round"
+                className="quest-orbit-ring"
+                opacity={0.92}
               />
-              <span>
-                {isEn ? 'Active:' : '현재 진행 중:'} {activeCurriculumLabel}
-              </span>
-            </span>
-          </div>
+            )}
+          </svg>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            {/* Difficulty Ring Legend */}
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '5px 12px',
-                borderRadius: '999px',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                fontSize: '0.73rem',
-                fontWeight: 700,
-                color: '#475569',
-              }}
-            >
-              {[
-                { label: isEn ? 'Beginner' : '입문', color: DIFFICULTY_COLORS['입문'] },
-                { label: isEn ? 'Intermediate' : '중급', color: DIFFICULTY_COLORS['중급'] },
-                { label: isEn ? 'Advanced' : '심화', color: DIFFICULTY_COLORS['심화'] },
-              ].map((item) => (
-                <span key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <span
-                    style={{
-                      width: '10px',
-                      height: '10px',
-                      borderRadius: '999px',
-                      border: `2.5px solid ${item.color}`,
-                      background: '#ffffff',
-                    }}
-                  />
-                  <span>{item.label}</span>
-                </span>
-              ))}
-            </div>
+          {/* All 39 Circular Quest Medallion Nodes */}
+          {WORLD_NODES.map((node) => {
+            const entry = findCurriculumModuleById(node.id);
+            const mod = entry?.module;
+            const locked = mod ? Boolean(mod.isLocked) : true;
+            const diffColor = mod ? DIFFICULTY_COLORS[mod.difficulty] : '#94a3b8';
+            const pct = getModuleCompletionPct(node.id);
+            const isDone = pct === 100;
+            const isStarted = pct > 0 && pct < 100;
+            const isHov = hoveredNodeId === node.id;
+            const isInHoveredRoute = hoveredNodeId !== null && activeRouteNodeSet.has(node.id);
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={isEn ? 'Close map' : '지도 닫기'}
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '10px',
-                background: '#f1f5f9',
-                border: '1px solid #cbd5e1',
-                color: '#334155',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <X size={18} />
-            </button>
-          </div>
-        </div>
+            const diameter = node.r * 2;
+            const innerR = node.r - 5;
+            const innerCirc = 2 * Math.PI * innerR;
+            const dashOffset = innerCirc * (1 - pct / 100);
+            const iconSize = node.r >= 30 ? 28 : node.r >= 22 ? 20 : 16;
 
-        {/* =================================================================
-            2. EXPLORATION FILTER STRIP (PREVIEW ONLY — NEVER MUTATES ACTIVE)
-            ================================================================= */}
-        <div
-          style={{
-            padding: '10px 20px',
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-            flexShrink: 0,
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setPreview({ type: 'all' })}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '999px',
-              background: preview.type === 'all' ? '#0f172a' : '#f1f5f9',
-              color: preview.type === 'all' ? '#ffffff' : '#334155',
-              border: 'none',
-              fontSize: '0.76rem',
-              fontWeight: 800,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-          >
-            {isEn ? `All ${CONSTELLATION_NODES.length}` : `전체 ${CONSTELLATION_NODES.length}개`}
-          </button>
+            const nodeOpacity =
+              isHov || isDone || isStarted
+                ? 1
+                : hoveredNodeId
+                ? isInHoveredRoute
+                  ? 0.94
+                  : 0.45
+                : 0.88;
 
-          <div style={{ width: '1px', height: '18px', background: '#e2e8f0', flexShrink: 0 }} />
-
-          {LEARNING_ROADMAPS.map((rm) => {
-            const isPrev = preview.type === 'roadmap' && preview.id === rm.id;
-            const isCurrentActive = activeCurriculumType === 'roadmap' && activeCurriculumId === rm.id;
             return (
-              <button
-                key={rm.id}
-                type="button"
-                onClick={() => {
-                  setPreview({ type: 'roadmap', id: rm.id });
-                  setSelectedNodeId(ROADMAP_HIGHLIGHTS[rm.id]?.defaultNodeId || 'py-basic');
-                }}
+              <div
+                key={node.id}
                 style={{
-                  display: 'inline-flex',
+                  position: 'absolute',
+                  left: `${node.x}px`,
+                  top: `${node.y}px`,
+                  transform: 'translate(-50%, -50%)',
+                  display: 'flex',
+                  flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '5px',
-                  padding: '6px 12px',
-                  borderRadius: '999px',
-                  background: isPrev ? `${rm.color}18` : '#ffffff',
-                  border: isPrev ? `1.6px solid ${rm.color}` : '1.2px solid #cbd5e1',
-                  color: isPrev ? '#0f172a' : '#475569',
-                  fontSize: '0.76rem',
-                  fontWeight: isPrev ? 800 : 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
+                  opacity: nodeOpacity,
+                  zIndex: isHov ? 20 : isDone || isStarted ? 10 : 4,
+                  transition: 'opacity 0.2s ease',
                 }}
               >
-                <span>{rm.icon}</span>
-                <span>{isEn ? rm.title_en : rm.title_ko}</span>
-                {isCurrentActive && (
-                  <span
-                    title={isEn ? 'Currently Active' : '현재 진행 중'}
-                    style={{
-                      width: '6px',
-                      height: '6px',
-                      borderRadius: '999px',
-                      background: '#10b981',
-                    }}
-                  />
-                )}
-              </button>
-            );
-          })}
-
-          <div style={{ width: '1px', height: '18px', background: '#e2e8f0', flexShrink: 0 }} />
-
-          {/* Language track quick preview chips */}
-          {CURRICULUM_TRACKS.map((tr) => {
-            const isPrev = preview.type === 'language' && preview.id === tr.id;
-            const isCurrentActive = activeCurriculumType === 'language' && activeCurriculumId === tr.id;
-            return (
-              <button
-                key={tr.id}
-                type="button"
-                onClick={() => {
-                  setPreview({ type: 'language', id: tr.id });
-                  if (tr.modules[0]) setSelectedNodeId(tr.modules[0].id);
-                }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  padding: '5px 10px',
-                  borderRadius: '999px',
-                  background: isPrev ? `${tr.color}18` : '#f8fafc',
-                  border: isPrev ? `1.5px solid ${tr.color}` : '1px solid #e2e8f0',
-                  color: isPrev ? '#0f172a' : '#64748b',
-                  fontSize: '0.73rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-              >
-                <LanguageIcon language={tr.id} size={14} />
-                <span>{tr.name.split(' ')[0]}</span>
-                {isCurrentActive && (
-                  <span style={{ width: '6px', height: '6px', borderRadius: '999px', background: '#10b981' }} />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* =================================================================
-            3. MAIN INTERACTIVE KNOWLEDGE CONSTELLATION CANVAS (PAN & ZOOM)
-            ================================================================= */}
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-          onWheel={handleWheel}
-          style={{
-            position: 'relative',
-            flex: 1,
-            minHeight: 0,
-            background: '#ffffff',
-            backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)',
-            backgroundSize: '22px 22px',
-            overflow: 'hidden',
-            cursor: isDragging ? 'grabbing' : 'grab',
-            userSelect: 'none',
-          }}
-        >
-          {/* Transformed Constellation World */}
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-              transformOrigin: 'center center',
-              transition: isDragging ? 'none' : 'transform 0.16s ease-out',
-            }}
-          >
-            <div
-              style={{
-                position: 'relative',
-                width: `${VIEW_W}px`,
-                height: `${VIEW_H}px`,
-                flexShrink: 0,
-              }}
-            >
-              {/* Faint Concentric Depth Rings (OpenTutorials / Constellation Orientation) */}
-              <svg
-                width={VIEW_W}
-                height={VIEW_H}
-                viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-                style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
-              >
-                <defs>
-                  <marker
-                    id="const-arrow-active"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="5.5"
-                    markerHeight="5.5"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill={accentColor} />
-                  </marker>
-                  <marker
-                    id="const-arrow-muted"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="4.5"
-                    markerHeight="4.5"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 2 L 8 5 L 0 8 z" fill="#cbd5e1" />
-                  </marker>
-                </defs>
-
-                {/* Subtle airy constellation rings */}
-                {[145, 275, 420].map((rad) => (
-                  <circle
-                    key={rad}
-                    cx={580}
-                    cy={355}
-                    r={rad}
-                    fill="none"
-                    stroke="#e2e8f0"
-                    strokeWidth={1}
-                    strokeDasharray="4 6"
-                    opacity={0.55}
-                  />
-                ))}
-
-                {/* Muted edges */}
-                {CONSTELLATION_EDGES.filter((e) => !highlightedEdges.has(e.id)).map((edge) => (
-                  <path
-                    key={edge.id}
-                    d={getEdgeSvgPath(edge)}
-                    fill="none"
-                    stroke="#cbd5e1"
-                    strokeWidth={1.15}
-                    strokeDasharray={edge.dashed ? '4 4' : undefined}
-                    opacity={hoveredNodeId || preview.type !== 'all' ? 0.28 : 0.65}
-                    markerEnd="url(#const-arrow-muted)"
-                  />
-                ))}
-
-                {/* Highlighted active edges */}
-                {CONSTELLATION_EDGES.filter((e) => highlightedEdges.has(e.id)).map((edge) => (
-                  <path
-                    key={edge.id}
-                    d={getEdgeSvgPath(edge)}
-                    fill="none"
-                    stroke={preview.type === 'all' && !hoveredNodeId ? '#94a3b8' : accentColor}
-                    strokeWidth={preview.type === 'all' && !hoveredNodeId ? 1.25 : 2.15}
-                    strokeDasharray={edge.dashed ? '5 4' : undefined}
-                    opacity={preview.type === 'all' && !hoveredNodeId ? 0.72 : 0.92}
-                    markerEnd={
-                      preview.type === 'all' && !hoveredNodeId
-                        ? 'url(#const-arrow-muted)'
-                        : 'url(#const-arrow-active)'
+                <button
+                  type="button"
+                  onMouseEnter={(e) => {
+                    setHoveredNodeId(node.id);
+                    setHoverPos({ x: e.clientX, y: e.clientY });
+                  }}
+                  onMouseMove={(e) => {
+                    if (hoveredNodeId === node.id) {
+                      setHoverPos({ x: e.clientX, y: e.clientY });
                     }
-                  />
-                ))}
-              </svg>
-
-              {/* All 39 Circular Icon Nodes (Sized by Hub Weight, Bordered by Difficulty) */}
-              {CONSTELLATION_NODES.map((node) => {
-                const resolved = findCurriculumModuleById(node.id);
-                const mod = resolved?.module;
-                const diffColor = mod ? DIFFICULTY_COLORS[mod.difficulty] : '#94a3b8';
-                const locked = mod ? Boolean(mod.isLocked) : true;
-                const isHighlighted = highlightedNodes.has(node.id);
-                const isSelected = selectedNodeId === node.id;
-                const isHovered = hoveredNodeId === node.id;
-                const isYouAreHere = node.id === 'py-basic';
-                const diameter = node.r * 2;
-                const iconSize = node.r >= 30 ? 32 : node.r >= 21 ? 22 : 17;
-
-                return (
-                  <div
-                    key={node.id}
-                    style={{
-                      position: 'absolute',
-                      left: `${node.x}px`,
-                      top: `${node.y}px`,
-                      transform: 'translate(-50%, -50%)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      zIndex: isHovered ? 20 : isSelected ? 15 : isYouAreHere ? 10 : isHighlighted ? 6 : 2,
-                      opacity: isHighlighted || isSelected || isYouAreHere ? 1 : 0.24,
-                      transition: 'opacity 0.18s ease',
-                    }}
-                  >
-                    {/* Pulse ring on user's current active course */}
-                    {isYouAreHere && (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: 0,
-                          width: `${diameter}px`,
-                          height: `${diameter}px`,
-                          borderRadius: '999px',
-                          border: '2.5px solid #10b981',
-                          animation: 'constellationPulse 2.4s ease-out infinite',
-                          pointerEvents: 'none',
-                        }}
-                      />
-                    )}
-
-                    <button
-                      type="button"
-                      onMouseEnter={() => setHoveredNodeId(node.id)}
-                      onMouseLeave={() => setHoveredNodeId((prev) => (prev === node.id ? null : prev))}
-                      onClick={() => {
-                        if (dragStartRef.current?.moved) return;
-                        setSelectedNodeId(node.id);
-                      }}
-                      style={{
-                        position: 'relative',
-                        width: `${diameter}px`,
-                        height: `${diameter}px`,
-                        borderRadius: '999px',
-                        background: '#ffffff',
-                        border: isSelected
-                          ? `3px solid ${diffColor}`
-                          : `${node.r >= 21 ? 2.5 : 2}px solid ${diffColor}`,
-                        boxShadow: isSelected
-                          ? `0 0 0 5px ${diffColor}28, 0 8px 20px -4px ${diffColor}50`
-                          : isHovered
-                          ? `0 0 0 4px ${diffColor}20, 0 6px 14px -3px rgba(15, 23, 42, 0.16)`
-                          : isYouAreHere
-                          ? '0 6px 20px -4px rgba(16, 185, 129, 0.35)'
-                          : '0 2px 6px rgba(15, 23, 42, 0.08)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        transform: isHovered || isSelected ? 'scale(1.12)' : 'scale(1)',
-                        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-                        padding: 0,
-                      }}
-                    >
-                      <LanguageIcon language={node.iconLang} size={iconSize} />
-
-                      {/* Micro lock badge on locked courses */}
-                      {locked && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            right: '-2px',
-                            bottom: '-2px',
-                            width: '15px',
-                            height: '15px',
-                            borderRadius: '999px',
-                            background: '#f1f5f9',
-                            border: '1.5px solid #ffffff',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.15)',
-                          }}
-                        >
-                          <Lock size={8} color="#64748b" />
-                        </span>
-                      )}
-
-                      {/* Progress pill badge on center active course */}
-                      {isYouAreHere && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '-11px',
-                            padding: '1px 7px',
-                            borderRadius: '999px',
-                            background: '#059669',
-                            color: '#ffffff',
-                            fontSize: '0.62rem',
-                            fontWeight: 900,
-                            whiteSpace: 'nowrap',
-                            boxShadow: '0 2px 6px rgba(5, 150, 105, 0.35)',
-                          }}
-                        >
-                          {pyBasicPct > 0 ? `${pyBasicPct}%` : isEn ? 'HERE' : '내 위치'}
-                        </span>
-                      )}
-                    </button>
-
-                    {/* Light airy label underneath (OpenTutorials style) */}
-                    <span
-                      style={{
-                        marginTop: '4px',
-                        padding: isHovered || isSelected ? '1px 6px' : '0px 3px',
-                        borderRadius: '5px',
-                        background:
-                          isHovered || isSelected
-                            ? 'rgba(15, 23, 42, 0.88)'
-                            : 'rgba(255, 255, 255, 0.86)',
-                        color: isHovered || isSelected ? '#ffffff' : '#334155',
-                        fontSize: node.r >= 30 ? '0.76rem' : node.r >= 21 ? '0.69rem' : '0.65rem',
-                        fontWeight: isHovered || isSelected || node.r >= 21 ? 800 : 600,
-                        whiteSpace: 'nowrap',
-                        pointerEvents: 'none',
-                        lineHeight: 1.25,
-                      }}
-                    >
-                      {isEn ? node.label_en : node.label_ko}
-                    </span>
-
-                    {/* Rich Hover Tooltip */}
-                    {isHovered && mod && (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          bottom: 'calc(100% + 10px)',
-                          left: '50%',
-                          transform: 'translateX(-50%)',
-                          padding: '7px 11px',
-                          borderRadius: '10px',
-                          background: '#0f172a',
-                          color: '#ffffff',
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          whiteSpace: 'nowrap',
-                          boxShadow: '0 8px 20px rgba(15, 23, 42, 0.28)',
-                          pointerEvents: 'none',
-                          zIndex: 30,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: '7px',
-                            height: '7px',
-                            borderRadius: '999px',
-                            background: diffColor,
-                          }}
-                        />
-                        <span>{isEn ? mod.title_en : mod.title_ko}</span>
-                        <span style={{ color: '#94a3b8' }}>· {mod.totalLevels}Lv</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {/* 5 Outer Perimeter Goal Badges */}
-              {GOAL_NODES.map((goal) => {
-                const isGoalOn = highlightedGoals.has(goal.id);
-                const isGoalPreviewed = preview.type === 'roadmap' && preview.id === goal.roadmapId;
-                return (
-                  <button
-                    key={goal.id}
-                    type="button"
-                    onClick={() => {
-                      setPreview({ type: 'roadmap', id: goal.roadmapId });
-                      setSelectedNodeId(ROADMAP_HIGHLIGHTS[goal.roadmapId]?.defaultNodeId || 'py-basic');
-                    }}
-                    style={{
-                      position: 'absolute',
-                      left: `${goal.x}px`,
-                      top: `${goal.y}px`,
-                      transform: 'translate(-50%, -50%)',
-                      padding: '8px 14px',
-                      borderRadius: '999px',
-                      background: isGoalPreviewed ? goal.color : `${goal.color}14`,
-                      border: `2px solid ${goal.color}`,
-                      color: isGoalPreviewed ? '#ffffff' : goal.color,
-                      boxShadow: isGoalPreviewed
-                        ? `0 0 0 5px ${goal.color}25, 0 8px 20px -4px ${goal.color}55`
-                        : '0 3px 10px rgba(15, 23, 42, 0.06)',
-                      opacity: isGoalOn || preview.type === 'all' ? 1 : 0.34,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '0.78rem',
-                      fontWeight: 900,
-                      whiteSpace: 'nowrap',
-                      transition: 'all 0.16s ease',
-                      zIndex: isGoalPreviewed ? 12 : 5,
-                    }}
-                  >
-                    <Target size={14} />
-                    <span>{isEn ? goal.label_en : goal.label_ko}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Floating Bottom-Left Zoom Controls + Drag Hint */}
-          <div
-            style={{
-              position: 'absolute',
-              left: '14px',
-              bottom: '14px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '4px',
-              borderRadius: '12px',
-              background: 'rgba(255, 255, 255, 0.94)',
-              border: '1px solid #cbd5e1',
-              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
-              zIndex: 25,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.15).toFixed(2))))}
-              aria-label="Zoom out"
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '8px',
-                border: 'none',
-                background: 'transparent',
-                color: '#334155',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <Minus size={14} />
-            </button>
-            <span
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 800,
-                color: '#475569',
-                minWidth: '40px',
-                textAlign: 'center',
-              }}
-            >
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(1.85, Number((z + 0.15).toFixed(2))))}
-              aria-label="Zoom in"
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '8px',
-                border: 'none',
-                background: 'transparent',
-                color: '#334155',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <Plus size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setZoom(1);
-                setPan({ x: 0, y: 0 });
-              }}
-              aria-label="Reset view"
-              title={isEn ? 'Reset view' : '화면 초기화'}
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '8px',
-                border: 'none',
-                borderLeft: '1px solid #e2e8f0',
-                background: 'transparent',
-                color: '#475569',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <RotateCcw size={13} />
-            </button>
-          </div>
-
-          <div
-            style={{
-              position: 'absolute',
-              right: '14px',
-              bottom: '14px',
-              padding: '5px 10px',
-              borderRadius: '999px',
-              background: 'rgba(255, 255, 255, 0.9)',
-              border: '1px solid #e2e8f0',
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              color: '#64748b',
-              pointerEvents: 'none',
-            }}
-          >
-            {isEn
-              ? 'Drag to pan · Scroll to zoom · Hover node to trace links'
-              : '드래그 이동 · 휠 확대/축소 · 아이콘에 마우스를 올리면 연결 경로 표시'}
-          </div>
-        </div>
-
-        {/* =================================================================
-            4. MODAL BOTTOM ACTION BAR — PREVIEW DETAIL + EXPLICIT APPLY CTA
-            ================================================================= */}
-        {activeModuleEntry && (() => {
-          const { track, module } = activeModuleEntry;
-          const locked = Boolean(module.isLocked);
-          const diffColor = DIFFICULTY_COLORS[module.difficulty] || '#10b981';
-          const completed = locked ? 0 : progressByModule[module.id] || 0;
-          const nextLvl = nextLevelByModule[module.id] || 1;
-
-          return (
-            <div
-              style={{
-                padding: '14px 20px',
-                background: '#ffffff',
-                borderTop: '1px solid #e2e8f0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '16px',
-                flexWrap: 'wrap',
-                flexShrink: 0,
-              }}
-            >
-              {/* Left: Selected Course Summary */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 360px', minWidth: 0 }}>
-                <div
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredNodeId((prev) => (prev === node.id ? null : prev));
+                  }}
+                  onClick={() => handleNodeClick(node)}
                   style={{
-                    width: '44px',
-                    height: '44px',
+                    position: 'relative',
+                    width: `${diameter}px`,
+                    height: `${diameter}px`,
                     borderRadius: '999px',
-                    background: '#ffffff',
-                    border: `2.5px solid ${diffColor}`,
+                    background: isDone ? '#ecfdf5' : '#ffffff',
+                    border: `${isDone ? 3 : isHov ? 2.6 : 2}px solid ${isDone ? '#059669' : diffColor}`,
+                    boxShadow: isDone
+                      ? '0 6px 18px -4px rgba(5, 150, 105, 0.4)'
+                      : isHov
+                      ? `0 6px 18px -4px ${activeRoute.color}45`
+                      : '0 2px 8px rgba(15, 23, 42, 0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    flexShrink: 0,
+                    cursor: 'pointer',
+                    padding: 0,
+                    transform: isHov ? 'scale(1.08)' : 'scale(1)',
+                    transition: 'transform 0.16s ease, box-shadow 0.16s ease',
                   }}
                 >
-                  <LanguageIcon language={track.id} size={24} />
-                </div>
+                  {/* Inner Round Completion Ring */}
+                  <svg
+                    width={diameter}
+                    height={diameter}
+                    viewBox={`0 0 ${diameter} ${diameter}`}
+                    style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+                  >
+                    <circle
+                      cx={node.r}
+                      cy={node.r}
+                      r={innerR}
+                      fill="none"
+                      stroke="#e2e8f0"
+                      strokeWidth={2.8}
+                    />
+                    {pct > 0 && (
+                      <circle
+                        cx={node.r}
+                        cy={node.r}
+                        r={innerR}
+                        fill="none"
+                        stroke={isDone ? '#059669' : '#0ea5e9'}
+                        strokeWidth={3.1}
+                        strokeLinecap="round"
+                        strokeDasharray={innerCirc}
+                        strokeDashoffset={dashOffset}
+                        transform={`rotate(-90 ${node.r} ${node.r})`}
+                      />
+                    )}
+                  </svg>
 
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '2px' }}>
+                  {/* Language Icon */}
+                  <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <LanguageIcon language={node.lang} size={iconSize} />
+                  </div>
+
+                  {/* Completed Check Crown */}
+                  {isDone && (
                     <span
                       style={{
-                        padding: '1px 7px',
-                        borderRadius: '5px',
-                        background: `${diffColor}18`,
-                        color: diffColor,
-                        fontSize: '0.68rem',
-                        fontWeight: 800,
+                        position: 'absolute',
+                        right: '-3px',
+                        top: '-3px',
+                        width: '18px',
+                        height: '18px',
+                        borderRadius: '999px',
+                        background: '#059669',
+                        border: '2px solid #ffffff',
+                        color: '#ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 4,
                       }}
                     >
-                      {getDifficultyLabel(module.difficulty)}
+                      <Check size={10} strokeWidth={3} />
                     </span>
-                    <span style={{ fontSize: '0.71rem', color: '#64748b', fontWeight: 700 }}>
-                      {getCategoryName(module.category, isEn)} · {module.totalLevels}
-                      {isEn ? 'Lv' : '레벨'}
+                  )}
+
+                  {/* Subtle Lock Dot on Locked Nodes */}
+                  {locked && !isDone && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        right: '-2px',
+                        bottom: '-2px',
+                        width: '15px',
+                        height: '15px',
+                        borderRadius: '999px',
+                        background: '#f1f5f9',
+                        border: '1.5px solid #ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 4,
+                      }}
+                    >
+                      <Lock size={8} color="#64748b" />
                     </span>
-                    {locked && (
-                      <span
-                        style={{
-                          padding: '1px 7px',
-                          borderRadius: '5px',
-                          background: '#fffbeb',
-                          color: '#b45309',
-                          border: '1px solid #fde68a',
-                          fontSize: '0.68rem',
-                          fontWeight: 800,
-                        }}
-                      >
-                        {isEn ? 'Coming Soon' : '오픈 준비 중'}
-                      </span>
-                    )}
-                  </div>
-                  <div
+                  )}
+                </button>
+
+                {/* Crisp Node Name Underneath */}
+                <span
+                  style={{
+                    marginTop: '4px',
+                    padding: '1px 5px',
+                    borderRadius: '5px',
+                    background: 'rgba(244, 249, 252, 0.88)',
+                    color: isDone ? '#065f46' : isHov ? '#0f172a' : '#334155',
+                    fontSize: node.r >= 30 ? '0.78rem' : '0.71rem',
+                    fontWeight: isDone || isHov || node.r >= 22 ? 800 : 600,
+                    whiteSpace: 'nowrap',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {isEn ? node.label_en : node.label_ko}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* =====================================================================
+          2. FLOATING LEFT CURRICULUM ROUTE PANEL (LIVE-SYNCED ON NODE HOVER)
+          ===================================================================== */}
+      <aside
+        style={{
+          position: 'absolute',
+          left: '18px',
+          top: '18px',
+          width: '272px',
+          maxWidth: 'calc(100vw - 36px)',
+          maxHeight: 'calc(100% - 36px)',
+          overflowY: 'auto',
+          borderRadius: '20px',
+          background: 'rgba(255, 255, 255, 0.94)',
+          backdropFilter: 'blur(10px)',
+          border: '1.5px solid #cbd5e1',
+          boxShadow: '0 10px 30px -8px rgba(15, 23, 42, 0.12)',
+          padding: '16px',
+          zIndex: 25,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}
+      >
+        {/* Quick 6-Route Icon Strip */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '4px' }}>
+          {ROUTE_ORDER.map((rk) => {
+            const r = QUEST_ROUTES[rk];
+            const isCur = activeRoute.id === rk;
+            return (
+              <button
+                key={rk}
+                type="button"
+                title={isEn ? r.title_en : r.title_ko}
+                onClick={() => onSelectRoadmap(r.roadmapId)}
+                style={{
+                  height: '32px',
+                  borderRadius: '10px',
+                  background: isCur ? `${r.color}1c` : '#f8fafc',
+                  border: isCur ? `1.6px solid ${r.color}` : '1px solid #e2e8f0',
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {r.icon}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Route Header */}
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '3px 9px',
+                borderRadius: '999px',
+                background: `${activeRoute.color}18`,
+                color: activeRoute.color,
+                border: `1px solid ${activeRoute.color}45`,
+                fontSize: '0.73rem',
+                fontWeight: 800,
+              }}
+            >
+              <span>{activeRoute.icon}</span>
+              <span>{isEn ? activeRoute.title_en : activeRoute.title_ko}</span>
+            </span>
+            {hoveredNodeId && (
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
+                {isEn ? 'Hovering' : '탐색 중'}
+              </span>
+            )}
+          </div>
+          <p style={{ margin: 0, fontSize: '0.75rem', color: '#475569', lineHeight: 1.45 }}>
+            {isEn ? activeRoute.desc_en : activeRoute.desc_ko}
+          </p>
+        </div>
+
+        {/* Quest Step Progression List */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {activeRoute.nodes.slice(0, 6).map((nid, idx) => {
+            const n = nodeMap.get(nid);
+            const entry = findCurriculumModuleById(nid);
+            if (!n || !entry) return null;
+            const pct = getModuleCompletionPct(nid);
+            const isDone = pct === 100;
+            const isHov = hoveredNodeId === nid;
+            return (
+              <button
+                key={nid}
+                type="button"
+                onMouseEnter={() => setHoveredNodeId(nid)}
+                onMouseLeave={() => setHoveredNodeId((p) => (p === nid ? null : p))}
+                onClick={() => handleNodeClick(n)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  padding: '7px 10px',
+                  borderRadius: '11px',
+                  background: isHov ? `${activeRoute.color}16` : isDone ? '#ecfdf5' : '#f8fafc',
+                  border: isHov ? `1.5px solid ${activeRoute.color}` : '1px solid #e2e8f0',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  transition: 'all 0.14s ease',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0 }}>
+                  <span
                     style={{
-                      fontSize: '0.93rem',
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '999px',
+                      background: isDone ? '#059669' : isHov ? activeRoute.color : '#cbd5e1',
+                      color: '#ffffff',
+                      fontSize: '0.66rem',
                       fontWeight: 900,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {isDone ? '✓' : idx + 1}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '0.77rem',
+                      fontWeight: 700,
                       color: '#0f172a',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}
                   >
-                    {isEn ? module.title_en : module.title_ko}
-                  </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: '5px',
-                      flexWrap: 'wrap',
-                      marginTop: '4px',
-                    }}
-                  >
-                    {module.skills.slice(0, 3).map((sk, idx) => (
-                      <span
-                        key={idx}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '3px',
-                          padding: '2px 7px',
-                          borderRadius: '6px',
-                          background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
-                          fontSize: '0.69rem',
-                          color: '#475569',
-                          fontWeight: 600,
-                        }}
-                      >
-                        <CheckCircle2 size={10} color={locked ? '#94a3b8' : diffColor} />
-                        <span>{getSkillName(sk, isEn)}</span>
-                      </span>
-                    ))}
-                  </div>
+                    {isEn ? n.label_en : n.label_ko}
+                  </span>
                 </div>
-              </div>
-
-              {/* Right: Explicit Separation of "Apply New Curriculum" vs "Start Course" */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flexShrink: 0 }}>
-                {isPreviewDifferentFromActive && (preview.type === 'roadmap' || preview.type === 'language') && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onApplyCurriculum(preview.type, preview.id);
-                      onClose();
-                    }}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '10px 16px',
-                      borderRadius: '12px',
-                      background: accentColor,
-                      border: 'none',
-                      color: '#ffffff',
-                      fontSize: '0.82rem',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      boxShadow: `0 4px 14px -2px ${accentColor}55`,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <Check size={15} strokeWidth={2.8} />
-                    <span>
-                      {isEn
-                        ? `Switch to ${previewTitleLabel}`
-                        : `${previewTitleLabel} 커리큘럼으로 변경`}
-                    </span>
-                  </button>
-                )}
-
-                {!locked ? (
-                  <Link
-                    href={module.practiceUrl}
-                    onClick={onClose}
-                    style={{
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '10px 16px',
-                      borderRadius: '12px',
-                      background: isPreviewDifferentFromActive
-                        ? '#f0f9ff'
-                        : 'linear-gradient(135deg, #059669 0%, #0ea5e9 100%)',
-                      border: isPreviewDifferentFromActive ? '1.5px solid #38bdf8' : 'none',
-                      color: isPreviewDifferentFromActive ? '#0369a1' : '#ffffff',
-                      fontSize: '0.82rem',
-                      fontWeight: 800,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <Play size={13} fill="currentColor" />
-                    <span>
-                      {completed > 0
-                        ? isEn
-                          ? `Continue Lv.${nextLvl}`
-                          : `Lv.${nextLvl} 바로 학습`
-                        : isEn
-                        ? 'Start Now'
-                        : '바로 학습 시작'}
-                    </span>
-                    <ArrowRight size={13} />
-                  </Link>
-                ) : (
-                  <Link
-                    href={pyBasicModule?.practiceUrl || '/practice/python_basic'}
-                    onClick={onClose}
-                    style={{
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '10px 14px',
-                      borderRadius: '12px',
-                      background: '#f8fafc',
-                      border: '1.5px solid #cbd5e1',
-                      color: '#334155',
-                      fontSize: '0.79rem',
-                      fontWeight: 800,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <span>
-                      {isEn
-                        ? `Start Python Basics (Lv.${pyBasicNextLvl})`
-                        : `Python 베이직(Lv.${pyBasicNextLvl})부터 시작`}
-                    </span>
-                    <ArrowRight size={13} />
-                  </Link>
-                )}
-              </div>
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 800,
+                    fontFamily: 'var(--font-mono)',
+                    color: isDone ? '#059669' : pct > 0 ? '#0284c7' : '#94a3b8',
+                    flexShrink: 0,
+                  }}
+                >
+                  {pct > 0 ? `${pct}%` : `${entry.module.totalLevels}Lv`}
+                </span>
+              </button>
+            );
+          })}
+          {activeRoute.nodes.length > 6 && (
+            <div style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600, paddingLeft: '6px' }}>
+              +{activeRoute.nodes.length - 6} {isEn ? 'more stages on map' : '개 심화 과정 연결됨'}
             </div>
-          );
-        })()}
+          )}
+        </div>
+
+        {/* Direct CTA into Active Starter Course */}
+        <Link
+          href={pyMod?.practiceUrl || '/practice/python_basic'}
+          style={{
+            textDecoration: 'none',
+            padding: '10px 14px',
+            borderRadius: '12px',
+            background: 'linear-gradient(135deg, #059669 0%, #0ea5e9 100%)',
+            color: '#ffffff',
+            fontSize: '0.8rem',
+            fontWeight: 800,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+            boxShadow: '0 4px 12px rgba(14, 165, 233, 0.25)',
+          }}
+        >
+          <Play size={13} fill="#ffffff" />
+          <span>
+            {pyPct > 0
+              ? isEn
+                ? `Continue Python (Lv.${pyNext})`
+                : `Python 베이직 Lv.${pyNext} 이어하기`
+              : isEn
+              ? 'Start Python Basics'
+              : 'Python 베이직 시작하기'}
+          </span>
+          <ArrowRight size={13} />
+        </Link>
+
+        {/* Difficulty Legend + Switch to List View */}
+        <div
+          style={{
+            paddingTop: '8px',
+            borderTop: '1px solid #e2e8f0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '999px', border: '2px solid #10b981', background: '#fff' }} />
+              {isEn ? 'Basic' : '입문'}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '999px', border: '2px solid #3b82f6', background: '#fff' }} />
+              {isEn ? 'Mid' : '중급'}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '999px', border: '2px solid #a855f7', background: '#fff' }} />
+              {isEn ? 'Adv' : '심화'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onSwitchToList}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '4px 8px',
+              borderRadius: '8px',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              color: '#334155',
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <List size={12} />
+            <span>{isEn ? 'List' : '목록'}</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* =====================================================================
+          3. STRICTLY HOVER-ONLY MAP EXPLANATION CARD (UNMOUNTED WHEN IDLE!)
+          ===================================================================== */}
+      {hoveredEntry && hoveredNode && (() => {
+        const { track, module } = hoveredEntry;
+        const locked = Boolean(module.isLocked);
+        const diffColor = DIFFICULTY_COLORS[module.difficulty] || '#10b981';
+        const pct = getModuleCompletionPct(module.id);
+        const nextLvl = nextLevelByModule[module.id] || 1;
+
+        return (
+          <div
+            style={{
+              position: 'fixed',
+              left: `${hoverCardPos.left}px`,
+              top: `${hoverCardPos.top}px`,
+              width: '300px',
+              borderRadius: '18px',
+              background: 'rgba(255, 255, 255, 0.97)',
+              border: `1.5px solid ${diffColor}55`,
+              boxShadow: '0 16px 36px -8px rgba(15, 23, 42, 0.22)',
+              padding: '14px 16px',
+              pointerEvents: 'none',
+              zIndex: 50,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                <LanguageIcon language={track.id} size={22} />
+                <span
+                  style={{
+                    fontSize: '0.88rem',
+                    fontWeight: 900,
+                    color: '#0f172a',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {isEn ? hoveredNode.label_en : hoveredNode.label_ko}
+                </span>
+              </div>
+              <span
+                style={{
+                  padding: '2px 7px',
+                  borderRadius: '6px',
+                  background: `${diffColor}18`,
+                  color: diffColor,
+                  fontSize: '0.68rem',
+                  fontWeight: 800,
+                  flexShrink: 0,
+                }}
+              >
+                {getDifficultyLabel(module.difficulty)}
+              </span>
+            </div>
+
+            <p style={{ margin: '0 0 10px 0', fontSize: '0.75rem', color: '#475569', lineHeight: 1.48 }}>
+              {isEn ? module.description_en : module.description_ko}
+            </p>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.71rem', fontWeight: 800, marginBottom: '4px' }}>
+              <span style={{ color: '#475569' }}>
+                {isEn ? `${module.totalLevels} Levels` : `총 ${module.totalLevels}레벨`}
+              </span>
+              <span style={{ color: pct === 100 ? '#059669' : pct > 0 ? '#0284c7' : '#94a3b8' }}>
+                {pct === 100
+                  ? isEn
+                    ? '✓ Completed'
+                    : '✓ 완료됨'
+                  : pct > 0
+                  ? `${pct}% ${isEn ? 'cleared' : '진행 중'}`
+                  : locked
+                  ? isEn
+                    ? 'Coming Soon'
+                    : '오픈 준비 중'
+                  : isEn
+                  ? `Click to start Lv.${nextLvl}`
+                  : `클릭해 Lv.${nextLvl} 시작`}
+              </span>
+            </div>
+
+            <div style={{ width: '100%', height: '6px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden', marginBottom: '10px' }}>
+              <div
+                style={{
+                  width: `${pct}%`,
+                  height: '100%',
+                  borderRadius: '999px',
+                  background: pct === 100 ? '#059669' : 'linear-gradient(90deg, #10b981 0%, #0ea5e9 100%)',
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+              {module.skills.slice(0, 3).map((sk, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '3px',
+                    padding: '2px 7px',
+                    borderRadius: '6px',
+                    background: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                    fontSize: '0.68rem',
+                    fontWeight: 600,
+                    color: '#334155',
+                  }}
+                >
+                  <CheckCircle2 size={10} color={locked ? '#94a3b8' : diffColor} />
+                  <span>{getSkillName(sk, isEn)}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Gentle Toast when clicking a Coming-Soon node */}
+      {lockedNotice && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            bottom: '22px',
+            transform: 'translateX(-50%)',
+            padding: '10px 18px',
+            borderRadius: '999px',
+            background: '#0f172a',
+            color: '#ffffff',
+            fontSize: '0.8rem',
+            fontWeight: 700,
+            boxShadow: '0 10px 24px rgba(15, 23, 42, 0.28)',
+            zIndex: 40,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          🔒 {lockedNotice}
+        </div>
+      )}
+
+      {/* =====================================================================
+          4. BOTTOM-RIGHT ZOOM & FULL-MAP CONTROLS
+          ===================================================================== */}
+      <div
+        style={{
+          position: 'absolute',
+          right: '18px',
+          bottom: '18px',
+          zIndex: 25,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '5px 8px',
+          borderRadius: '14px',
+          background: 'rgba(255, 255, 255, 0.94)',
+          border: '1.5px solid #cbd5e1',
+          boxShadow: '0 6px 18px rgba(15, 23, 42, 0.08)',
+        }}
+      >
+        <button
+          type="button"
+          aria-label="Zoom out"
+          onClick={() => setZoom((z) => Math.max(0.56, Number((z - 0.16).toFixed(2))))}
+          style={{
+            width: '28px',
+            height: '28px',
+            borderRadius: '8px',
+            border: 'none',
+            background: 'transparent',
+            color: '#334155',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <Minus size={14} />
+        </button>
+        <span style={{ minWidth: '42px', textAlign: 'center', fontSize: '0.74rem', fontWeight: 800, color: '#475569', fontFamily: 'var(--font-mono)' }}>
+          {Math.round(zoom * 100)}%
+        </span>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          onClick={() => setZoom((z) => Math.min(1.85, Number((z + 0.16).toFixed(2))))}
+          style={{
+            width: '28px',
+            height: '28px',
+            borderRadius: '8px',
+            border: 'none',
+            background: 'transparent',
+            color: '#334155',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <Plus size={14} />
+        </button>
+        <div style={{ width: '1px', height: '16px', background: '#e2e8f0', margin: '0 2px' }} />
+        <button
+          type="button"
+          onClick={() => {
+            setZoom((z) => (z > 1.0 ? FULL_ZOOM : START_ZOOM));
+            setPan({ x: 0, y: 0 });
+          }}
+          style={{
+            padding: '6px 11px',
+            borderRadius: '9px',
+            border: 'none',
+            background: '#0ea5e9',
+            color: '#ffffff',
+            fontSize: '0.75rem',
+            fontWeight: 800,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {zoom > 1.0
+            ? isEn
+              ? 'Full 39 Map'
+              : '전체 맵 보기'
+            : isEn
+            ? 'Focus Start'
+            : '출발지 확대'}
+        </button>
+        <button
+          type="button"
+          aria-label="Reset pan"
+          title={isEn ? 'Center view' : '중앙 정렬'}
+          onClick={() => setPan({ x: 0, y: 0 })}
+          style={{
+            width: '28px',
+            height: '28px',
+            borderRadius: '8px',
+            border: 'none',
+            background: 'transparent',
+            color: '#475569',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <RotateCcw size={13} />
+        </button>
       </div>
     </div>
   );
