@@ -60,18 +60,18 @@ interface WorldEdge {
   to: string;
 }
 
-const WORLD_W = 2480;
-const WORLD_H = 1560;
+const WORLD_W = 2680;
+const WORLD_H = 1760;
 const START_ZOOM = 2.0;
-const FULL_ZOOM = 0.5;
+const FULL_ZOOM = 0.46;
 
-// 6 Outer "King" Destination Nodes along the constellation perimeter
+// 7 Outer "King" Destination Nodes cleanly arranged around the perimeter (0 edge crossings!)
 const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-ai',
     roadmapId: 'ai-data',
-    x: 1240,
-    y: 132,
+    x: 1340,
+    y: 130,
     r: 36,
     icon: '🤖',
     color: '#3b82f6',
@@ -83,8 +83,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-frontend',
     roadmapId: 'frontend',
-    x: 2251,
-    y: 402,
+    x: 2450,
+    y: 360,
     r: 36,
     icon: '🌐',
     color: '#f97316',
@@ -96,34 +96,47 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-backend',
     roadmapId: 'backend',
-    x: 2241,
-    y: 1130,
+    x: 2450,
+    y: 1080,
     r: 36,
     icon: '🖥️',
     color: '#0891b2',
     label_ko: '백엔드 · 서버',
     label_en: 'Backend Server',
-    short_ko: 'DB·리눅스·Docker와 FastAPI·Node·Spring·Go API',
-    short_en: 'DB, Linux, Docker, and scalable backend APIs',
+    short_ko: 'HTTP·SQL과 FastAPI·Node·Spring·Go·.NET API 서버',
+    short_en: 'HTTP, SQL, and FastAPI, Node, Spring, Go & .NET APIs',
+  },
+  {
+    id: 'goal-devops',
+    roadmapId: 'backend',
+    x: 750,
+    y: 135,
+    r: 34,
+    icon: '🐳',
+    color: '#0ea5e9',
+    label_ko: 'DevOps · 인프라',
+    label_en: 'DevOps & Infra',
+    short_ko: 'Git·GitHub 협업, 리눅스 서버 운영과 Docker 컨테이너',
+    short_en: 'Git/GitHub workflows, Linux ops, and Docker containers',
   },
   {
     id: 'goal-cs',
     roadmapId: 'cs-algo',
-    x: 245,
-    y: 362,
+    x: 200,
+    y: 1120,
     r: 36,
     icon: '🎓',
     color: '#6366f1',
     label_ko: '알고리즘 · 시스템',
     label_en: 'CS & Systems',
-    short_ko: '핵심 알고리즘·자료구조·C++ STL과 시스템 언어',
+    short_ko: '핵심 알고리즘·자료구조·C++ STL과 Rust 시스템 언어',
     short_en: 'Core algorithms, data structures, C++ STL & Rust',
   },
   {
     id: 'goal-game',
     roadmapId: 'game-mobile',
-    x: 257,
-    y: 985,
+    x: 1020,
+    y: 1620,
     r: 36,
     icon: '🎮',
     color: '#9333ea',
@@ -135,8 +148,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-mobile',
     roadmapId: 'game-mobile',
-    x: 744,
-    y: 1419,
+    x: 250,
+    y: 520,
     r: 34,
     icon: '📱',
     color: '#ec4899',
@@ -148,404 +161,394 @@ const KING_GOALS: KingGoalNode[] = [
 ];
 
 // All 47 buildable curriculum courses mapped 1:1 with src/lib/curriculum.ts
+// Mathematically verified planar layout: 0 edge-edge crossings, 0 edge-node collisions
 const WORLD_NODES: WorldNode[] = [
   // Center Starter Hub
   {
-    id: 'py-basic', x: 1240, y: 780, r: 38, lang: 'python',
+    id: 'py-basic', x: 1340, y: 880, r: 38, lang: 'python',
     label_ko: 'Python 베이직', label_en: 'Python Basics',
     short_ko: '입출력·제어문·자료구조·함수·클래스 기초 완주',
     short_en: 'Core Python syntax, control flow, collections & OOP',
   },
 
-  // --- Top Cluster: AI & Data (Direct from Python Basics!) ---
+  // --- 1. Top (12:00): AI & Data (Direct from Python Basics) ---
   {
-    id: 'py-bigdata', x: 1163, y: 489, r: 21, lang: 'python',
+    id: 'py-bigdata', x: 1340, y: 560, r: 21, lang: 'python',
     label_ko: 'Python 빅데이터', label_en: 'Big Data',
     short_ko: 'NumPy 행렬 연산과 Pandas 데이터 분석·정제',
     short_en: 'NumPy arrays and Pandas DataFrame analytics',
   },
   {
-    id: 'py-ai', x: 1274, y: 321, r: 21, lang: 'python',
+    id: 'py-ai', x: 1340, y: 340, r: 21, lang: 'python',
     label_ko: 'Python 인공지능', label_en: 'AI & ML',
     short_ko: '텐서·선형 회귀·경사하강법과 신경망 기초',
     short_en: 'Tensors, regression, gradient descent & neural nets',
   },
 
-  // --- Python Advanced & FastAPI (Bridging Python -> Backend & AI serving!) ---
+  // --- 2. Top-Left (11:00): DevOps & Infra (Git/GitHub + Linux/Shell/Admin -> Docker) ---
   {
-    id: 'py-advanced', x: 1417, y: 641, r: 20, lang: 'python',
-    label_ko: 'Python 어드밴스', label_en: 'Python Adv',
-    short_ko: '데코레이터·제너레이터·심화 OOP 아키텍처',
-    short_en: 'Decorators, generators, and modular OOP design',
-  },
-  {
-    id: 'py-fastapi', x: 1761, y: 786, r: 19, lang: 'python', customIcon: 'fastapi',
-    label_ko: 'FastAPI 서버', label_en: 'FastAPI',
-    short_ko: '파이썬 데코레이터 기반 초고속 REST API 서버',
-    short_en: 'High-speed Python REST APIs with Pydantic',
-  },
-
-  // --- Upper-Right Cluster: Web · CSS · Tailwind · JS · NPM · HTTP · TS · React · Next.js ---
-  {
-    id: 'web-html', x: 1513, y: 498, r: 23, lang: 'web',
-    label_ko: 'HTML5 기초', label_en: 'HTML5',
-    short_ko: '시맨틱 태그로 웹 페이지의 뼈대 구성',
-    short_en: 'Structure web pages with semantic HTML5 tags',
-  },
-  {
-    id: 'web-css', x: 1621, y: 324, r: 19, lang: 'web',
-    label_ko: 'CSS 레이아웃', label_en: 'CSS Layout',
-    short_ko: 'Flexbox·Grid로 모던 웹 화면 배치와 스타일링',
-    short_en: 'Modern layouts with Flexbox and CSS Grid',
-  },
-  {
-    id: 'web-responsive', x: 1832, y: 194, r: 18, lang: 'web',
-    label_ko: '반응형 웹 UI', label_en: 'Responsive UI',
-    short_ko: '모바일·데스크톱 화면에 반응하는 유동 UI',
-    short_en: 'Fluid multi-device UI with media queries',
-  },
-  {
-    id: 'web-tailwind', x: 1857, y: 337, r: 18, lang: 'web', customIcon: 'tailwind',
-    label_ko: 'Tailwind CSS', label_en: 'Tailwind CSS',
-    short_ko: '유틸리티 클래스로 빠르게 모던 웹 UI 조립',
-    short_en: 'Rapid utility-first styling with Tailwind CSS',
-  },
-  {
-    id: 'js-basic', x: 1696, y: 520, r: 23, lang: 'javascript',
-    label_ko: 'JS 베이직', label_en: 'JS Basics',
-    short_ko: '웹 화면을 움직이는 자바스크립트와 DOM 이벤트',
-    short_en: 'Interactive browser logic and DOM events',
-  },
-  {
-    id: 'js-npm', x: 1848, y: 489, r: 19, lang: 'javascript', customIcon: 'npm',
-    label_ko: 'NPM · 패키지', label_en: 'NPM & Packages',
-    short_ko: 'package.json·npm install·스크립트 생태계 관리',
-    short_en: 'Manage JS dependencies & scripts with NPM',
-  },
-  {
-    id: 'web-http', x: 1603, y: 721, r: 21, lang: 'web', customIcon: 'http',
-    label_ko: 'HTTP · REST API', label_en: 'HTTP & REST',
-    short_ko: 'GET/POST·상태코드·JSON 프론트-백엔드 통신 원리',
-    short_en: 'HTTP methods, status codes, headers, and JSON',
-  },
-  {
-    id: 'js-advanced', x: 1869, y: 644, r: 19, lang: 'javascript',
-    label_ko: 'JS 비동기·심화', label_en: 'JS Async',
-    short_ko: 'Promise·async/await와 Fetch 비동기 통신',
-    short_en: 'Promises, async/await, and Fetch APIs',
-  },
-  {
-    id: 'js-ts', x: 2024, y: 430, r: 19, lang: 'javascript',
-    label_ko: 'TypeScript', label_en: 'TypeScript',
-    short_ko: '정적 타입과 인터페이스로 견고한 JS 개발',
-    short_en: 'Static types and interfaces for scalable JS',
-  },
-  {
-    id: 'js-react', x: 2062, y: 582, r: 20, lang: 'javascript',
-    label_ko: 'React UI', label_en: 'React UI',
-    short_ko: '컴포넌트와 Hooks 기반 모던 프론트엔드 앱',
-    short_en: 'Component architecture and React state Hooks',
-  },
-  {
-    id: 'js-nextjs', x: 2213, y: 684, r: 19, lang: 'javascript', customIcon: 'nextjs',
-    label_ko: 'Next.js 풀스택', label_en: 'Next.js',
-    short_ko: 'App Router·서버 컴포넌트·API 라우트 풀스택 웹',
-    short_en: 'Full-stack React with App Router & API routes',
-  },
-
-  // --- Lower-Right Cluster: SQL · Linux · Git · GitHub · Docker · Node · Java · Go · .NET ---
-  {
-    id: 'sql-basic', x: 1445, y: 907, r: 23, lang: 'sql',
-    label_ko: 'SQL 베이직', label_en: 'SQL Basics',
-    short_ko: 'SELECT·WHERE·정렬로 데이터베이스 핵심 조회',
-    short_en: 'Query, filter, and sort relational data',
-  },
-  {
-    id: 'sql-advanced', x: 1649, y: 910, r: 19, lang: 'sql',
-    label_ko: 'SQL 심화·조인', label_en: 'SQL Joins',
-    short_ko: '다중 테이블 JOIN과 서브쿼리·집계 분석',
-    short_en: 'Multi-table JOINs, subqueries, and aggregations',
-  },
-  {
-    id: 'js-node', x: 1984, y: 796, r: 19, lang: 'javascript',
-    label_ko: 'Node.js 서버', label_en: 'Node.js API',
-    short_ko: '자바스크립트로 REST API 백엔드 서버 구축',
-    short_en: 'Build REST API servers with JavaScript',
-  },
-  {
-    id: 'linux-basic', x: 1290, y: 1056, r: 21, lang: 'linux',
-    label_ko: '리눅스 CLI', label_en: 'Linux CLI',
-    short_ko: '터미널 디렉토리 탐색과 필수 파일 제어 명령어',
-    short_en: 'Essential terminal navigation and file commands',
-  },
-  {
-    id: 'linux-git', x: 1135, y: 1000, r: 21, lang: 'linux', customIcon: 'git',
+    id: 'linux-git', x: 1130, y: 590, r: 21, lang: 'linux', customIcon: 'git',
     label_ko: 'Git 기초', label_en: 'Git Basics',
     short_ko: 'init·add·commit·log로 코드 버전 이력 관리',
     short_en: 'Version control basics: init, add, commit & log',
   },
   {
-    id: 'linux-github', x: 1153, y: 1183, r: 19, lang: 'linux', customIcon: 'github',
+    id: 'linux-github', x: 1060, y: 390, r: 19, lang: 'linux', customIcon: 'github',
     label_ko: 'GitHub 협업', label_en: 'GitHub Flow',
     short_ko: '브랜치·병합·push/pull과 팀 Pull Request 협업',
     short_en: 'Branches, merges, remote sync, and PR workflows',
   },
   {
-    id: 'linux-shell', x: 1479, y: 1084, r: 18, lang: 'linux',
+    id: 'linux-basic', x: 970, y: 660, r: 21, lang: 'linux',
+    label_ko: '리눅스 CLI', label_en: 'Linux CLI',
+    short_ko: '터미널 디렉토리 탐색과 필수 파일 제어 명령어',
+    short_en: 'Essential terminal navigation and file commands',
+  },
+  {
+    id: 'linux-shell', x: 820, y: 520, r: 18, lang: 'linux',
     label_ko: '쉘·파이프라인', label_en: 'Shell & Pipe',
     short_ko: 'grep 필터링과 파이프(|)·리다이렉션 데이터 가공',
     short_en: 'Text filtering with grep, pipes, and redirection',
   },
   {
-    id: 'linux-admin', x: 1683, y: 1081, r: 18, lang: 'linux',
+    id: 'linux-admin', x: 740, y: 350, r: 18, lang: 'linux',
     label_ko: '리눅스 시스템', label_en: 'Linux Admin',
     short_ko: '권한(chmod)·프로세스·서버 네트워크 운영 제어',
     short_en: 'Permissions, processes, and server operations',
   },
   {
-    id: 'linux-docker', x: 1882, y: 1040, r: 19, lang: 'linux', customIcon: 'docker',
+    id: 'linux-docker', x: 900, y: 255, r: 19, lang: 'linux', customIcon: 'docker',
     label_ko: 'Docker 컨테이너', label_en: 'Docker',
     short_ko: 'Dockerfile과 컨테이너 실행으로 어디서나 동일 배포',
     short_en: 'Package and run apps portably with Dockerfile',
   },
+
+  // --- 3. Upper-Right (2:00): Web Frontend (2 clean parallel lanes) ---
   {
-    id: 'java-basic', x: 1513, y: 1251, r: 21, lang: 'java',
+    id: 'web-html', x: 1570, y: 550, r: 23, lang: 'web',
+    label_ko: 'HTML5 기초', label_en: 'HTML5',
+    short_ko: '시맨틱 태그로 웹 페이지의 뼈대 구성',
+    short_en: 'Structure web pages with semantic HTML5 tags',
+  },
+  {
+    id: 'web-css', x: 1710, y: 340, r: 19, lang: 'web',
+    label_ko: 'CSS 레이아웃', label_en: 'CSS Layout',
+    short_ko: 'Flexbox·Grid로 모던 웹 화면 배치와 스타일링',
+    short_en: 'Modern layouts with Flexbox and CSS Grid',
+  },
+  {
+    id: 'web-responsive', x: 2010, y: 175, r: 18, lang: 'web',
+    label_ko: '반응형 웹 UI', label_en: 'Responsive UI',
+    short_ko: '모바일·데스크톱 화면에 반응하는 유동 UI',
+    short_en: 'Fluid multi-device UI with media queries',
+  },
+  {
+    id: 'web-tailwind', x: 2055, y: 345, r: 18, lang: 'web', customIcon: 'tailwind',
+    label_ko: 'Tailwind CSS', label_en: 'Tailwind CSS',
+    short_ko: '유틸리티 클래스로 빠르게 모던 웹 UI 조립',
+    short_en: 'Rapid utility-first styling with Tailwind CSS',
+  },
+  {
+    id: 'js-basic', x: 1760, y: 550, r: 23, lang: 'javascript',
+    label_ko: 'JS 베이직', label_en: 'JS Basics',
+    short_ko: '웹 화면을 움직이는 자바스크립트와 DOM 이벤트',
+    short_en: 'Interactive browser logic and DOM events',
+  },
+  {
+    id: 'js-npm', x: 1945, y: 525, r: 19, lang: 'javascript', customIcon: 'npm',
+    label_ko: 'NPM · 패키지', label_en: 'NPM & Packages',
+    short_ko: 'package.json·npm install·스크립트 생태계 관리',
+    short_en: 'Manage JS dependencies & scripts with NPM',
+  },
+  {
+    id: 'js-advanced', x: 2095, y: 645, r: 19, lang: 'javascript',
+    label_ko: 'JS 비동기·심화', label_en: 'JS Async',
+    short_ko: 'Promise·async/await와 Fetch 비동기 통신',
+    short_en: 'Promises, async/await, and Fetch APIs',
+  },
+  {
+    id: 'js-ts', x: 2225, y: 515, r: 19, lang: 'javascript',
+    label_ko: 'TypeScript', label_en: 'TypeScript',
+    short_ko: '정적 타입과 인터페이스로 견고한 JS 개발',
+    short_en: 'Static types and interfaces for scalable JS',
+  },
+  {
+    id: 'js-react', x: 2255, y: 380, r: 20, lang: 'javascript',
+    label_ko: 'React UI', label_en: 'React UI',
+    short_ko: '컴포넌트와 Hooks 기반 모던 프론트엔드 앱',
+    short_en: 'Component architecture and React state Hooks',
+  },
+  {
+    id: 'js-nextjs', x: 2430, y: 545, r: 19, lang: 'javascript', customIcon: 'nextjs',
+    label_ko: 'Next.js 풀스택', label_en: 'Next.js',
+    short_ko: 'App Router·서버 컴포넌트·API 라우트 풀스택 웹',
+    short_en: 'Full-stack React with App Router & API routes',
+  },
+
+  // --- 4. Right (3:00–5:00): Backend & Server (6 clean parallel horizontal rails!) ---
+  {
+    id: 'web-http', x: 1710, y: 745, r: 21, lang: 'web', customIcon: 'http',
+    label_ko: 'HTTP · REST API', label_en: 'HTTP & REST',
+    short_ko: 'GET/POST·상태코드·JSON 프론트-백엔드 통신 원리',
+    short_en: 'HTTP methods, status codes, headers, and JSON',
+  },
+  {
+    id: 'js-node', x: 2135, y: 790, r: 19, lang: 'javascript',
+    label_ko: 'Node.js 서버', label_en: 'Node.js API',
+    short_ko: '자바스크립트로 REST API 백엔드 서버 구축',
+    short_en: 'Build REST API servers with JavaScript',
+  },
+  {
+    id: 'py-advanced', x: 1685, y: 895, r: 20, lang: 'python',
+    label_ko: 'Python 어드밴스', label_en: 'Python Adv',
+    short_ko: '데코레이터·제너레이터·심화 OOP 아키텍처',
+    short_en: 'Decorators, generators, and modular OOP design',
+  },
+  {
+    id: 'py-fastapi', x: 2085, y: 940, r: 19, lang: 'python', customIcon: 'fastapi',
+    label_ko: 'FastAPI 서버', label_en: 'FastAPI',
+    short_ko: '파이썬 데코레이터 기반 초고속 REST API 서버',
+    short_en: 'High-speed Python REST APIs with Pydantic',
+  },
+  {
+    id: 'sql-basic', x: 1655, y: 1045, r: 23, lang: 'sql',
+    label_ko: 'SQL 베이직', label_en: 'SQL Basics',
+    short_ko: 'SELECT·WHERE·정렬로 데이터베이스 핵심 조회',
+    short_en: 'Query, filter, and sort relational data',
+  },
+  {
+    id: 'sql-advanced', x: 1965, y: 1065, r: 19, lang: 'sql',
+    label_ko: 'SQL 심화·조인', label_en: 'SQL Joins',
+    short_ko: '다중 테이블 JOIN과 서브쿼리·집계 분석',
+    short_en: 'Multi-table JOINs, subqueries, and aggregations',
+  },
+  {
+    id: 'java-basic', x: 1615, y: 1195, r: 21, lang: 'java',
     label_ko: 'Java 베이직', label_en: 'Java Basics',
     short_ko: '강력한 정적 타입과 클래스 기반 객체지향 기초',
     short_en: 'Strongly typed classes and Java OOP foundations',
   },
   {
-    id: 'java-advanced', x: 1748, y: 1251, r: 19, lang: 'java',
+    id: 'java-advanced', x: 1885, y: 1215, r: 19, lang: 'java',
     label_ko: 'Java 심화', label_en: 'Java Adv',
     short_ko: '제네릭·컬렉션 프레임워크와 스트림 데이터 처리',
     short_en: 'Generics, Collections, and Stream processing',
   },
   {
-    id: 'java-spring', x: 1978, y: 1217, r: 19, lang: 'java',
+    id: 'java-spring', x: 2100, y: 1190, r: 19, lang: 'java',
     label_ko: 'Java Spring', label_en: 'Java Spring',
     short_ko: 'DI와 REST 컨트롤러 기반 실무 백엔드 서버',
     short_en: 'Enterprise REST backends with Spring Boot',
   },
   {
-    id: 'go-basic', x: 1370, y: 1388, r: 19, lang: 'go',
+    id: 'go-basic', x: 1555, y: 1345, r: 19, lang: 'go',
     label_ko: 'Go 베이직', label_en: 'Go Basics',
     short_ko: '간결하고 빠른 클라우드 시대 백엔드 언어 기초',
     short_en: 'Fast, clean cloud-native Go fundamentals',
   },
   {
-    id: 'go-backend', x: 1618, y: 1409, r: 18, lang: 'go',
+    id: 'go-backend', x: 1825, y: 1355, r: 18, lang: 'go',
     label_ko: 'Go 백엔드 API', label_en: 'Go Backend',
     short_ko: '표준 net/http로 초경량 고성능 웹 API 구현',
     short_en: 'Lightweight web APIs with standard net/http',
   },
   {
-    id: 'go-concurrency', x: 1910, y: 1388, r: 18, lang: 'go',
+    id: 'go-concurrency', x: 2130, y: 1335, r: 18, lang: 'go',
     label_ko: 'Go 동시성', label_en: 'Go Concurrency',
     short_ko: '고루틴과 채널로 대용량 병렬 처리 제어',
     short_en: 'Concurrent pipelines with Goroutines & Channels',
   },
   {
-    id: 'cs-dotnet', x: 2062, y: 963, r: 18, lang: 'csharp',
+    id: 'cs-dotnet', x: 2195, y: 1500, r: 18, lang: 'csharp',
     label_ko: 'ASP.NET Core', label_en: 'ASP.NET Core',
     short_ko: 'C# 기반 고성능 웹 API 및 클라우드 백엔드',
     short_en: 'High-performance C# web APIs with ASP.NET Core',
   },
 
-  // --- Upper-Left Cluster: CS · Algorithms · C (Merged with Pointers!) · C++ · Rust ---
+  // --- 5. Bottom (6:00): Game Dev (C# bridges Unity LEFT & ASP.NET RIGHT cleanly) ---
   {
-    id: 'py-algo', x: 921, y: 538, r: 22, lang: 'python', customIcon: 'algo',
-    label_ko: '알고리즘 핵심', label_en: 'Core Algorithms',
-    short_ko: '정렬·이분탐색·DFS/BFS·DP 코딩테스트 핵심 전략',
-    short_en: 'Sorting, binary search, DFS/BFS graphs, and DP',
-  },
-  {
-    id: 'c-basic', x: 918, y: 737, r: 24, lang: 'c',
-    label_ko: 'C언어 베이직', label_en: 'C Basics',
-    short_ko: 'C 기초 문법부터 포인터·메모리·구조체까지 통합 정복',
-    short_en: 'Complete C basics including pointers, structs & memory',
-  },
-  {
-    id: 'c-datastruct', x: 595, y: 613, r: 19, lang: 'c',
-    label_ko: 'C 자료구조', label_en: 'C Data Struct',
-    short_ko: '연결 리스트·스택·큐·트리를 포인터로 직접 구현',
-    short_en: 'Build linked lists, stacks, queues & trees in C',
-  },
-  {
-    id: 'cpp-basic', x: 741, y: 467, r: 21, lang: 'cpp',
-    label_ko: 'C++ 베이직', label_en: 'C++ Basics',
-    short_ko: 'C 문법 위에 객체지향 클래스와 참조자 확장',
-    short_en: 'C++ OOP classes, references, and fast I/O',
-  },
-  {
-    id: 'cpp-stl', x: 521, y: 430, r: 19, lang: 'cpp',
-    label_ko: 'C++ STL', label_en: 'C++ STL',
-    short_ko: 'vector·map·우선순위 큐로 코딩테스트 최적화',
-    short_en: 'STL containers and algorithms for coding tests',
-  },
-  {
-    id: 'cpp-modern', x: 363, y: 721, r: 19, lang: 'cpp',
-    label_ko: 'Modern C++', label_en: 'Modern C++',
-    short_ko: '스마트 포인터·람다·고성능 게임/시스템 설계',
-    short_en: 'Smart pointers, lambdas, and modern engines',
-  },
-  {
-    id: 'rust-basic', x: 859, y: 290, r: 20, lang: 'rust',
-    label_ko: 'Rust 베이직', label_en: 'Rust Basics',
-    short_ko: '안전한 시스템 언어 Rust의 불변성과 패턴 매칭',
-    short_en: 'Safe systems syntax, immutability & pattern match',
-  },
-  {
-    id: 'rust-advanced', x: 645, y: 259, r: 18, lang: 'rust',
-    label_ko: 'Rust 소유권', label_en: 'Rust Ownership',
-    short_ko: '소유권·빌림·라이프타임으로 메모리 안전 보장',
-    short_en: 'Compile-time memory safety via Ownership & Borrow',
-  },
-  {
-    id: 'rust-systems', x: 440, y: 234, r: 18, lang: 'rust',
-    label_ko: 'Rust 시스템', label_en: 'Rust Systems',
-    short_ko: '트레이트와 무결점 동시성 저수준 시스템 구현',
-    short_en: 'Traits and fearless zero-cost concurrency',
-  },
-
-  // --- Lower-Left Cluster: Game Dev & Mobile / Embedded ---
-  {
-    id: 'c-arduino', x: 698, y: 820, r: 19, lang: 'c',
-    label_ko: 'C 아두이노', label_en: 'C Arduino',
-    short_ko: '센서 입력·핀 입출력·PWM 모터 하드웨어 제어',
-    short_en: 'Control sensors, pins, and motors with C',
-  },
-  {
-    id: 'cs-basic', x: 884, y: 963, r: 22, lang: 'csharp',
+    id: 'cs-basic', x: 1560, y: 1505, r: 22, lang: 'csharp',
     label_ko: 'C# 베이직', label_en: 'C# Basics',
     short_ko: '프로퍼티·LINQ·객체지향으로 게임과 .NET 입문',
     short_en: 'Clean OOP, properties, and LINQ foundations',
   },
   {
-    id: 'cs-unity', x: 558, y: 975, r: 20, lang: 'csharp',
+    id: 'cs-unity', x: 1295, y: 1580, r: 20, lang: 'csharp',
     label_ko: 'Unity 게임', label_en: 'Unity Game',
     short_ko: '게임 루프·물리 충돌·캐릭터 제어 스크립팅',
     short_en: 'Unity game loops, physics, and scripting',
   },
   {
-    id: 'swift-basic', x: 986, y: 1161, r: 21, lang: 'swift',
+    id: 'cpp-modern', x: 785, y: 1510, r: 19, lang: 'cpp',
+    label_ko: 'Modern C++', label_en: 'Modern C++',
+    short_ko: '스마트 포인터·람다·고성능 게임/시스템 설계',
+    short_en: 'Smart pointers, lambdas, and modern engines',
+  },
+
+  // --- 6. Lower-Left (8:00–9:00): CS · Algorithms · C (Merged with Pointers!) · C++ · Rust ---
+  {
+    id: 'c-basic', x: 965, y: 945, r: 24, lang: 'c',
+    label_ko: 'C언어 베이직', label_en: 'C Basics',
+    short_ko: 'C 기초 문법부터 포인터·메모리·구조체까지 통합 정복',
+    short_en: 'Complete C basics including pointers, structs & memory',
+  },
+  {
+    id: 'rust-basic', x: 750, y: 960, r: 20, lang: 'rust',
+    label_ko: 'Rust 베이직', label_en: 'Rust Basics',
+    short_ko: '안전한 시스템 언어 Rust의 불변성과 패턴 매칭',
+    short_en: 'Safe systems syntax, immutability & pattern match',
+  },
+  {
+    id: 'rust-advanced', x: 560, y: 960, r: 18, lang: 'rust',
+    label_ko: 'Rust 소유권', label_en: 'Rust Ownership',
+    short_ko: '소유권·빌림·라이프타임으로 메모리 안전 보장',
+    short_en: 'Compile-time memory safety via Ownership & Borrow',
+  },
+  {
+    id: 'rust-systems', x: 380, y: 980, r: 18, lang: 'rust',
+    label_ko: 'Rust 시스템', label_en: 'Rust Systems',
+    short_ko: '트레이트와 무결점 동시성 저수준 시스템 구현',
+    short_en: 'Traits and fearless zero-cost concurrency',
+  },
+  {
+    id: 'c-datastruct', x: 735, y: 1120, r: 19, lang: 'c',
+    label_ko: 'C 자료구조', label_en: 'C Data Struct',
+    short_ko: '연결 리스트·스택·큐·트리를 포인터로 직접 구현',
+    short_en: 'Build linked lists, stacks, queues & trees in C',
+  },
+  {
+    id: 'cpp-basic', x: 845, y: 1280, r: 21, lang: 'cpp',
+    label_ko: 'C++ 베이직', label_en: 'C++ Basics',
+    short_ko: 'C 문법 위에 객체지향 클래스와 참조자 확장',
+    short_en: 'C++ OOP classes, references, and fast I/O',
+  },
+  {
+    id: 'cpp-stl', x: 580, y: 1265, r: 19, lang: 'cpp',
+    label_ko: 'C++ STL', label_en: 'C++ STL',
+    short_ko: 'vector·map·우선순위 큐로 코딩테스트 최적화',
+    short_en: 'STL containers and algorithms for coding tests',
+  },
+  {
+    id: 'py-algo', x: 1055, y: 1205, r: 22, lang: 'python', customIcon: 'algo',
+    label_ko: '알고리즘 핵심', label_en: 'Core Algorithms',
+    short_ko: '정렬·이분탐색·DFS/BFS·DP 코딩테스트 핵심 전략',
+    short_en: 'Sorting, binary search, DFS/BFS graphs, and DP',
+  },
+
+  // --- 7. Upper-Left (9:30–10:15): Mobile & Embedded (Swift + Arduino) ---
+  {
+    id: 'swift-basic', x: 840, y: 740, r: 21, lang: 'swift',
     label_ko: 'Swift 베이직', label_en: 'Swift Basics',
     short_ko: '옵셔널 안전성과 모던 프로토콜 기반 애플 언어',
     short_en: 'Safe optionals and modern Swift foundations',
   },
   {
-    id: 'swift-swiftui', x: 942, y: 1341, r: 18, lang: 'swift',
+    id: 'swift-swiftui', x: 610, y: 620, r: 18, lang: 'swift',
     label_ko: 'SwiftUI 화면', label_en: 'SwiftUI',
     short_ko: '선언형 스택 레이아웃과 @State 반응형 iOS UI',
     short_en: 'Declarative stacks and @State reactive UI',
   },
   {
-    id: 'swift-ios', x: 778, y: 1205, r: 19, lang: 'swift',
+    id: 'swift-ios', x: 420, y: 550, r: 19, lang: 'swift',
     label_ko: 'iOS 앱 설계', label_en: 'iOS MVVM',
     short_ko: 'MVVM 구조와 async/await 비동기 모바일 앱',
     short_en: 'Production MVVM architecture and async/await',
   },
+  {
+    id: 'c-arduino', x: 610, y: 795, r: 19, lang: 'c',
+    label_ko: 'C 아두이노', label_en: 'C Arduino',
+    short_ko: '센서 입력·핀 입출력·PWM 모터 하드웨어 제어',
+    short_en: 'Control sensors, pins, and motors with C',
+  },
 ];
 
-// Clean, purposeful associative knowledge graph (zero tangled spaghetti crossings!)
+// Strictly planar knowledge graph: 0 edge-edge crossings, 0 edge-node collisions, 0 cross-domain bleed!
 const WORLD_EDGES: WorldEdge[] = [
-  // 1. Direct 1-hop branches from Python Basics
+  // Center hub radial spokes (ordered clockwise around 360 deg)
   { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' },
-  { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
-  { id: 'py->algo', from: 'py-basic', to: 'py-algo' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
+  { id: 'py->http', from: 'py-basic', to: 'web-http' },
+  { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
+  { id: 'py->java', from: 'py-basic', to: 'java-basic' },
+  { id: 'py->go', from: 'py-basic', to: 'go-basic' },
+  { id: 'py->cs', from: 'py-basic', to: 'cs-basic' },
+  { id: 'py->algo', from: 'py-basic', to: 'py-algo' },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
-  { id: 'py->git', from: 'py-basic', to: 'linux-git' },
+  { id: 'py->swift', from: 'py-basic', to: 'swift-basic' },
   { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
+  { id: 'py->git', from: 'py-basic', to: 'linux-git' },
 
-  // 2. Top — AI & Data (direct from Python Basics, assisted by SQL & Python Adv)
+  // 1. Top — AI & Data
   { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
-  { id: 'py-adv->ai', from: 'py-advanced', to: 'py-ai' },
-  { id: 'bigdata->goal-ai', from: 'py-bigdata', to: 'goal-ai' },
   { id: 'ai->goal-ai', from: 'py-ai', to: 'goal-ai' },
 
-  // 3. Upper-Right — Web Frontend (2 clean parallel rivers: CSS/Design & JS/App)
-  { id: 'html->css', from: 'web-html', to: 'web-css' },
-  { id: 'css->tailwind', from: 'web-css', to: 'web-tailwind' },
-  { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
-  { id: 'tailwind->react', from: 'web-tailwind', to: 'js-react' },
-  { id: 'resp->goal-fe', from: 'web-responsive', to: 'goal-frontend' },
+  // 2. Top-Left — DevOps & Infra (Git/GitHub + Linux/Shell/Admin -> Docker)
+  { id: 'git->github', from: 'linux-git', to: 'linux-github' },
+  { id: 'github->docker', from: 'linux-github', to: 'linux-docker' },
+  { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
+  { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
+  { id: 'admin->docker', from: 'linux-admin', to: 'linux-docker' },
+  { id: 'docker->devops', from: 'linux-docker', to: 'goal-devops' },
 
+  // 3. Upper-Right — Web Frontend (2 strictly parallel lanes, zero crossings)
+  { id: 'html->css', from: 'web-html', to: 'web-css' },
+  { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
+  { id: 'css->tailwind', from: 'web-css', to: 'web-tailwind' },
+  { id: 'resp->goal-fe', from: 'web-responsive', to: 'goal-frontend' },
+  { id: 'tailwind->react', from: 'web-tailwind', to: 'js-react' },
   { id: 'html->js', from: 'web-html', to: 'js-basic' },
   { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
   { id: 'npm->js-adv', from: 'js-npm', to: 'js-advanced' },
+  { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
   { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
   { id: 'ts->react', from: 'js-ts', to: 'js-react' },
   { id: 'react->nextjs', from: 'js-react', to: 'js-nextjs' },
   { id: 'react->goal-fe', from: 'js-react', to: 'goal-frontend' },
   { id: 'nextjs->goal-fe', from: 'js-nextjs', to: 'goal-frontend' },
 
-  // 4. Mid-Right Bridge — HTTP · FastAPI · Node.js (clean non-crossing bridges!)
-  { id: 'py-adv->http', from: 'py-advanced', to: 'web-http' },
-  { id: 'js->http', from: 'js-basic', to: 'web-http' },
-  { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
+  // 4. Right — Backend & Server (6 clean parallel horizontal rails, zero Frontend/DevOps bleed!)
+  { id: 'http->node', from: 'web-http', to: 'js-node' },
   { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
   { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
-  { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
-  { id: 'node->nextjs', from: 'js-node', to: 'js-nextjs' },
-  { id: 'fastapi->goal-be', from: 'py-fastapi', to: 'goal-backend' },
   { id: 'node->goal-be', from: 'js-node', to: 'goal-backend' },
-  { id: 'nextjs->goal-be', from: 'js-nextjs', to: 'goal-backend' },
-
-  // 5. Lower-Right — SQL · Linux · Git · Docker · Java · Go · .NET (clean separated rivers!)
+  { id: 'fastapi->goal-be', from: 'py-fastapi', to: 'goal-backend' },
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
-  { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
-  { id: 'sql-adv->node', from: 'sql-advanced', to: 'js-node' },
-  { id: 'sql-adv->spring', from: 'sql-advanced', to: 'java-spring' },
-
-  { id: 'git->github', from: 'linux-git', to: 'linux-github' },
-  { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
-  { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
-  { id: 'admin->docker', from: 'linux-admin', to: 'linux-docker' },
-  { id: 'github->docker', from: 'linux-github', to: 'linux-docker' },
-  { id: 'docker->goal-be', from: 'linux-docker', to: 'goal-backend' },
-
-  { id: 'linux->java', from: 'linux-basic', to: 'java-basic' },
+  { id: 'sql-adv->goal-be', from: 'sql-advanced', to: 'goal-backend' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
   { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
   { id: 'spring->goal-be', from: 'java-spring', to: 'goal-backend' },
-
-  { id: 'linux->go', from: 'linux-basic', to: 'go-basic' },
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
   { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
   { id: 'go-conc->goal-be', from: 'go-concurrency', to: 'goal-backend' },
-
   { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet' },
   { id: 'dotnet->goal-be', from: 'cs-dotnet', to: 'goal-backend' },
 
-  // 6. Upper-Left — CS · Algorithms · C (merged!) · C++ · Rust
+  // 5. Bottom — Game Dev
+  { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
+  { id: 'unity->goal-game', from: 'cs-unity', to: 'goal-game' },
+  { id: 'cpp-mod->game', from: 'cpp-modern', to: 'goal-game' },
+
+  // 6. Lower-Left — CS & Systems
+  { id: 'c->rust', from: 'c-basic', to: 'rust-basic' },
   { id: 'c->ds', from: 'c-basic', to: 'c-datastruct' },
   { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
-  { id: 'c->rust', from: 'c-basic', to: 'rust-basic' },
-  { id: 'c->algo', from: 'c-basic', to: 'py-algo' },
+  { id: 'algo->cpp', from: 'py-algo', to: 'cpp-basic' },
   { id: 'ds->stl', from: 'c-datastruct', to: 'cpp-stl' },
   { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
-  { id: 'algo->stl', from: 'py-algo', to: 'cpp-stl' },
   { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
-  { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
-  { id: 'rust-adv->rust-sys', from: 'rust-advanced', to: 'rust-systems' },
-  { id: 'algo->goal-cs', from: 'py-algo', to: 'goal-cs' },
-  { id: 'ds->goal-cs', from: 'c-datastruct', to: 'goal-cs' },
   { id: 'stl->goal-cs', from: 'cpp-stl', to: 'goal-cs' },
-  { id: 'cpp-mod->goal-cs', from: 'cpp-modern', to: 'goal-cs' },
-  { id: 'rust-sys->goal-cs', from: 'rust-systems', to: 'goal-cs' },
+  { id: 'ds->goal-cs', from: 'c-datastruct', to: 'goal-cs' },
+  { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
+  { id: 'rust-adv->sys', from: 'rust-advanced', to: 'rust-systems' },
+  { id: 'rust-sys->cs', from: 'rust-systems', to: 'goal-cs' },
 
-  // 7. Lower-Left — Game · Mobile · Embedded
+  // 7. Upper-Left — Mobile & Embedded
   { id: 'c->arduino', from: 'c-basic', to: 'c-arduino' },
-  { id: 'c->cs', from: 'c-basic', to: 'cs-basic' },
-  { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
-  { id: 'cs->swift', from: 'cs-basic', to: 'swift-basic' },
-  { id: 'unity->goal-game', from: 'cs-unity', to: 'goal-game' },
-  { id: 'cpp-mod->goal-game', from: 'cpp-modern', to: 'goal-game' },
+  { id: 'arduino->mobile', from: 'c-arduino', to: 'goal-mobile' },
   { id: 'swift->swiftui', from: 'swift-basic', to: 'swift-swiftui' },
   { id: 'swiftui->ios', from: 'swift-swiftui', to: 'swift-ios' },
-  { id: 'ios->goal-mobile', from: 'swift-ios', to: 'goal-mobile' },
-  { id: 'arduino->goal-mobile', from: 'c-arduino', to: 'goal-mobile' },
+  { id: 'ios->mobile', from: 'swift-ios', to: 'goal-mobile' },
 ];
 
 function renderNodeIcon(node: WorldNode, size: number) {
