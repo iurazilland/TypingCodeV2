@@ -1468,38 +1468,6 @@ export default function LearningRouteTree({
         <div style={{ width: '1px', height: '16px', background: '#e2e8f0', margin: '0 2px' }} />
         <button
           type="button"
-          onClick={() => {
-            hasUserInteractedRef.current = true;
-            if (zoom > 0.85) {
-              setZoom(FULL_ZOOM);
-              setPan({ x: 0, y: 0 });
-            } else {
-              setZoom(START_ZOOM);
-              setPan(getPanForNode(focusStudyNodeId, START_ZOOM));
-            }
-          }}
-          style={{
-            padding: '6px 11px',
-            borderRadius: '9px',
-            border: 'none',
-            background: '#0ea5e9',
-            color: '#ffffff',
-            fontSize: '0.75rem',
-            fontWeight: 800,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {zoom > 0.85
-            ? isEn
-              ? 'Full Map'
-              : '전체 맵'
-            : isEn
-              ? 'My Study Node'
-              : '학습 위치 확대'}
-        </button>
-        <button
-          type="button"
           onClick={onSwitchToList}
           style={{
             display: 'inline-flex',
