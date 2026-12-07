@@ -94,7 +94,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#0891b2',
     label_ko: '백엔드 · 서버',
     label_en: 'Backend Server',
-    nodeIds: ['sql-basic', 'sql-advanced', 'py-advanced', 'web-http', 'py-fastapi'],
+    nodeIds: ['sql-basic', 'sql-advanced', 'py-fastapi', 'web-http'],
   },
   {
     id: 'frontend',
@@ -218,19 +218,19 @@ const WORLD_NODES: WorldNode[] = [
     short_en: 'Concurrent pipelines with Goroutines & Channels',
   },
   {
-    id: 'py-advanced', x: 1790, y: 740, r: 20, lang: 'python',
+    id: 'py-advanced', x: 1650, y: 745, r: 20, lang: 'python',
     label_ko: 'Python 어드밴스', label_en: 'Python Adv',
     short_ko: '데코레이터·제너레이터·심화 OOP 아키텍처',
     short_en: 'Decorators, generators, and modular OOP design',
   },
   {
-    id: 'web-http', x: 1980, y: 880, r: 21, lang: 'web', customIcon: 'http',
+    id: 'web-http', x: 1955, y: 865, r: 21, lang: 'web', customIcon: 'http',
     label_ko: 'HTTP · REST API', label_en: 'HTTP & REST',
     short_ko: 'GET/POST·상태코드·JSON 프론트-백엔드 통신 원리',
     short_en: 'HTTP methods, status codes, headers, and JSON',
   },
   {
-    id: 'py-fastapi', x: 2220, y: 720, r: 19, lang: 'python', customIcon: 'fastapi',
+    id: 'py-fastapi', x: 2195, y: 655, r: 19, lang: 'python', customIcon: 'fastapi',
     label_ko: 'FastAPI 서버', label_en: 'FastAPI',
     short_ko: '파이썬 데코레이터 기반 초고속 REST API 서버',
     short_en: 'High-speed Python REST APIs with Pydantic',
@@ -461,8 +461,7 @@ const WORLD_EDGES: WorldEdge[] = [
 
   // 2. Upper-Right — Backend & Server
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
-  { id: 'sql-adv->py-adv', from: 'sql-advanced', to: 'py-advanced' },
-  { id: 'py-adv->http', from: 'py-advanced', to: 'web-http' },
+  { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
   { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
   { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
   { id: 'http->node', from: 'web-http', to: 'js-node' },
@@ -482,6 +481,7 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
   { id: 'css->tailwind', from: 'web-css', to: 'web-tailwind' },
   { id: 'tailwind->react', from: 'web-tailwind', to: 'js-react' },
+  { id: 'js->js-adv', from: 'js-basic', to: 'js-advanced' },
   { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
   { id: 'npm->js-adv', from: 'js-npm', to: 'js-advanced' },
   { id: 'npm->ts', from: 'js-npm', to: 'js-ts' },
