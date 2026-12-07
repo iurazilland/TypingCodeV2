@@ -27,6 +27,8 @@ import { useAuth } from '@/lib/AuthContext';
 import {
   getActiveCurriculumLocal,
   getClearedLevelsLocal,
+  getCurrentLearningPositionLocal,
+  normalizeTrackKey,
   PROGRESS_SYNCED_EVENT,
   saveActiveCurriculumSelection,
 } from '@/lib/progressSync';
@@ -42,6 +44,7 @@ export default function LanguagesPage() {
   const [selectedTrackId, setSelectedTrackId] = useState<string>('python');
   const [progressByModule, setProgressByModule] = useState<Record<string, number>>({});
   const [nextLevelByModule, setNextLevelByModule] = useState<Record<string, number>>({});
+  const [currentStudyModuleId, setCurrentStudyModuleId] = useState<string>('py-basic');
 
   // Restore user's active curriculum selection (or default to 'starter' 🌱 코딩 첫걸음 for first-time users)
   useEffect(() => {
@@ -99,6 +102,10 @@ export default function LanguagesPage() {
         }
         setProgressByModule(nextProgress);
         setNextLevelByModule(nextLevels);
+        const trackedId = profile?.current_track_id
+          ? normalizeTrackKey(profile.current_track_id)
+          : getCurrentLearningPositionLocal().trackId;
+        setCurrentStudyModuleId(trackedId || 'py-basic');
       } catch {
         setProgressByModule({});
         setNextLevelByModule({});
@@ -696,6 +703,7 @@ export default function LanguagesPage() {
       <LearningRouteTree
         isEn={isEn}
         selectedRoadmapId={selectedRoadmapId}
+        currentModuleId={currentStudyModuleId}
         progressByModule={progressByModule}
         nextLevelByModule={nextLevelByModule}
         onSelectRoadmap={(rmId) => {

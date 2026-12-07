@@ -549,6 +549,7 @@ function renderNodeIcon(node: WorldNode, size: number) {
 export interface QuestWorldMapProps {
   isEn: boolean;
   selectedRoadmapId: string | null;
+  currentModuleId?: string;
   progressByModule: Record<string, number>;
   nextLevelByModule: Record<string, number>;
   onSelectRoadmap: (roadmapId: string) => void;
@@ -557,6 +558,7 @@ export interface QuestWorldMapProps {
 
 export default function LearningRouteTree({
   isEn,
+  currentModuleId,
   progressByModule,
   onSelectRoadmap,
   onSwitchToList,
@@ -575,6 +577,7 @@ export default function LearningRouteTree({
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const hasUserInteractedRef = useRef<boolean>(false);
 
   useEffect(() => {
     return () => {
@@ -587,6 +590,7 @@ export default function LearningRouteTree({
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      hasUserInteractedRef.current = true;
       setHoveredId(null);
       setShowOnboardingHint(false);
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
@@ -603,6 +607,41 @@ export default function LearningRouteTree({
     for (const n of WORLD_NODES) m.set(n.id, { x: n.x, y: n.y, r: n.r });
     return m;
   }, []);
+
+  const getPanForNode = (nodeId: string, targetZoom: number): { x: number; y: number } => {
+    const n = courseMap.get(nodeId);
+    if (!n) return { x: 0, y: 0 };
+    return {
+      x: (WORLD_W / 2 - n.x) * targetZoom,
+      y: (WORLD_H / 2 - n.y) * targetZoom,
+    };
+  };
+
+  // Resolve the user's currently active study node for initial 200% zoom focus
+  const focusStudyNodeId = useMemo(() => {
+    if (currentModuleId && courseMap.has(currentModuleId)) {
+      const entry = findCurriculumModuleById(currentModuleId);
+      const done = progressByModule[currentModuleId] || 0;
+      if (entry && !entry.module.isLocked && (done > 0 || currentModuleId !== 'py-basic')) {
+        return currentModuleId;
+      }
+    }
+    for (const n of WORLD_NODES) {
+      const entry = findCurriculumModuleById(n.id);
+      if (!entry || entry.module.isLocked) continue;
+      const done = progressByModule[n.id] || 0;
+      const pct = Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
+      if (pct > 0 && pct < 100) return n.id;
+    }
+    return 'py-basic';
+  }, [currentModuleId, courseMap, progressByModule]);
+
+  // On initial visit (before user pans/zooms/clicks tabs), zoom in onto the active study node
+  useEffect(() => {
+    if (hasUserInteractedRef.current) return;
+    setZoom(START_ZOOM);
+    setPan(getPanForNode(focusStudyNodeId, START_ZOOM));
+  }, [focusStudyNodeId]);
 
   const activeLine = useMemo(
     () => RECOMMENDED_LINES.find((l) => l.id === activeLineId) || RECOMMENDED_LINES[0],
@@ -690,6 +729,7 @@ export default function LearningRouteTree({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button, a')) return;
+    hasUserInteractedRef.current = true;
     setHoveredId(null);
     dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y, moved: false };
     setIsDragging(true);
@@ -728,6 +768,7 @@ export default function LearningRouteTree({
   };
 
   const handleSelectLine = (line: RecommendedLine) => {
+    hasUserInteractedRef.current = true;
     setShowOnboardingHint(false);
     setActiveLineId(line.id);
     onSelectRoadmap(line.roadmapId);
@@ -1420,8 +1461,14 @@ export default function LearningRouteTree({
         <button
           type="button"
           onClick={() => {
-            setZoom((z) => (z > 0.85 ? FULL_ZOOM : START_ZOOM));
-            setPan({ x: 0, y: 0 });
+            hasUserInteractedRef.current = true;
+            if (zoom > 0.85) {
+              setZoom(FULL_ZOOM);
+              setPan({ x: 0, y: 0 });
+            } else {
+              setZoom(START_ZOOM);
+              setPan(getPanForNode(focusStudyNodeId, START_ZOOM));
+            }
           }}
           style={{
             padding: '6px 11px',
@@ -1440,8 +1487,8 @@ export default function LearningRouteTree({
               ? 'Full Map'
               : '전체 맵'
             : isEn
-              ? 'Focus Start'
-              : '출발지 확대'}
+              ? 'My Study Node'
+              : '학습 위치 확대'}
         </button>
         <button
           type="button"
@@ -1466,8 +1513,11 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Center view"
-          title={isEn ? 'Center view' : '중앙 정렬'}
-          onClick={() => setPan({ x: 0, y: 0 })}
+          title={isEn ? 'Center on active study node' : '학습 위치로 정렬'}
+          onClick={() => {
+            hasUserInteractedRef.current = true;
+            setPan(getPanForNode(focusStudyNodeId, zoom));
+          }}
           style={{
             width: '28px',
             height: '28px',
