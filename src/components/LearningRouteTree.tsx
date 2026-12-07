@@ -60,18 +60,18 @@ interface WorldEdge {
   to: string;
 }
 
-const WORLD_W = 1580;
-const WORLD_H = 1000;
-const START_ZOOM = 1.36;
-const FULL_ZOOM = 0.68;
+const WORLD_W = 2480;
+const WORLD_H = 1560;
+const START_ZOOM = 1.48;
+const FULL_ZOOM = 0.5;
 
 // 6 Outer "King" Destination Nodes along the constellation perimeter
 const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-ai',
     roadmapId: 'ai-data',
-    x: 790,
-    y: 82,
+    x: 1240,
+    y: 132,
     r: 36,
     icon: '🤖',
     color: '#3b82f6',
@@ -83,8 +83,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-frontend',
     roadmapId: 'frontend',
-    x: 1442,
-    y: 256,
+    x: 2251,
+    y: 402,
     r: 36,
     icon: '🌐',
     color: '#f97316',
@@ -96,8 +96,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-backend',
     roadmapId: 'backend',
-    x: 1436,
-    y: 726,
+    x: 2241,
+    y: 1130,
     r: 36,
     icon: '🖥️',
     color: '#0891b2',
@@ -109,8 +109,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-cs',
     roadmapId: 'cs-algo',
-    x: 148,
-    y: 230,
+    x: 245,
+    y: 362,
     r: 36,
     icon: '🎓',
     color: '#6366f1',
@@ -122,8 +122,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-game',
     roadmapId: 'game-mobile',
-    x: 156,
-    y: 632,
+    x: 257,
+    y: 985,
     r: 36,
     icon: '🎮',
     color: '#9333ea',
@@ -135,8 +135,8 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-mobile',
     roadmapId: 'game-mobile',
-    x: 470,
-    y: 912,
+    x: 744,
+    y: 1419,
     r: 34,
     icon: '📱',
     color: '#ec4899',
@@ -151,7 +151,7 @@ const KING_GOALS: KingGoalNode[] = [
 const WORLD_NODES: WorldNode[] = [
   // Center Starter Hub
   {
-    id: 'py-basic', x: 790, y: 500, r: 34, lang: 'python',
+    id: 'py-basic', x: 1240, y: 780, r: 38, lang: 'python',
     label_ko: 'Python 베이직', label_en: 'Python Basics',
     short_ko: '입출력·제어문·자료구조·함수·클래스 기초 완주',
     short_en: 'Core Python syntax, control flow, collections & OOP',
@@ -159,13 +159,13 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Top Cluster: AI & Data (Direct from Python Basics!) ---
   {
-    id: 'py-bigdata', x: 740, y: 312, r: 21, lang: 'python',
+    id: 'py-bigdata', x: 1163, y: 489, r: 21, lang: 'python',
     label_ko: 'Python 빅데이터', label_en: 'Big Data',
     short_ko: 'NumPy 행렬 연산과 Pandas 데이터 분석·정제',
     short_en: 'NumPy arrays and Pandas DataFrame analytics',
   },
   {
-    id: 'py-ai', x: 812, y: 204, r: 21, lang: 'python',
+    id: 'py-ai', x: 1274, y: 321, r: 21, lang: 'python',
     label_ko: 'Python 인공지능', label_en: 'AI & ML',
     short_ko: '텐서·선형 회귀·경사하강법과 신경망 기초',
     short_en: 'Tensors, regression, gradient descent & neural nets',
@@ -173,13 +173,13 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Python Advanced & FastAPI (Bridging Python -> Backend & AI serving!) ---
   {
-    id: 'py-advanced', x: 904, y: 410, r: 20, lang: 'python',
+    id: 'py-advanced', x: 1417, y: 641, r: 20, lang: 'python',
     label_ko: 'Python 어드밴스', label_en: 'Python Adv',
     short_ko: '데코레이터·제너레이터·심화 OOP 아키텍처',
     short_en: 'Decorators, generators, and modular OOP design',
   },
   {
-    id: 'py-fastapi', x: 1126, y: 504, r: 19, lang: 'python', customIcon: 'fastapi',
+    id: 'py-fastapi', x: 1761, y: 786, r: 19, lang: 'python', customIcon: 'fastapi',
     label_ko: 'FastAPI 서버', label_en: 'FastAPI',
     short_ko: '파이썬 데코레이터 기반 초고속 REST API 서버',
     short_en: 'High-speed Python REST APIs with Pydantic',
@@ -187,67 +187,67 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Upper-Right Cluster: Web · CSS · Tailwind · JS · NPM · HTTP · TS · React · Next.js ---
   {
-    id: 'web-html', x: 966, y: 318, r: 23, lang: 'web',
+    id: 'web-html', x: 1513, y: 498, r: 23, lang: 'web',
     label_ko: 'HTML5 기초', label_en: 'HTML5',
     short_ko: '시맨틱 태그로 웹 페이지의 뼈대 구성',
     short_en: 'Structure web pages with semantic HTML5 tags',
   },
   {
-    id: 'web-css', x: 1036, y: 206, r: 19, lang: 'web',
+    id: 'web-css', x: 1621, y: 324, r: 19, lang: 'web',
     label_ko: 'CSS 레이아웃', label_en: 'CSS Layout',
     short_ko: 'Flexbox·Grid로 모던 웹 화면 배치와 스타일링',
     short_en: 'Modern layouts with Flexbox and CSS Grid',
   },
   {
-    id: 'web-responsive', x: 1172, y: 122, r: 18, lang: 'web',
+    id: 'web-responsive', x: 1832, y: 194, r: 18, lang: 'web',
     label_ko: '반응형 웹 UI', label_en: 'Responsive UI',
     short_ko: '모바일·데스크톱 화면에 반응하는 유동 UI',
     short_en: 'Fluid multi-device UI with media queries',
   },
   {
-    id: 'web-tailwind', x: 1188, y: 214, r: 18, lang: 'web', customIcon: 'tailwind',
+    id: 'web-tailwind', x: 1857, y: 337, r: 18, lang: 'web', customIcon: 'tailwind',
     label_ko: 'Tailwind CSS', label_en: 'Tailwind CSS',
     short_ko: '유틸리티 클래스로 빠르게 모던 웹 UI 조립',
     short_en: 'Rapid utility-first styling with Tailwind CSS',
   },
   {
-    id: 'js-basic', x: 1084, y: 332, r: 23, lang: 'javascript',
+    id: 'js-basic', x: 1696, y: 520, r: 23, lang: 'javascript',
     label_ko: 'JS 베이직', label_en: 'JS Basics',
     short_ko: '웹 화면을 움직이는 자바스크립트와 DOM 이벤트',
     short_en: 'Interactive browser logic and DOM events',
   },
   {
-    id: 'js-npm', x: 1182, y: 312, r: 19, lang: 'javascript', customIcon: 'npm',
+    id: 'js-npm', x: 1848, y: 489, r: 19, lang: 'javascript', customIcon: 'npm',
     label_ko: 'NPM · 패키지', label_en: 'NPM & Packages',
     short_ko: 'package.json·npm install·스크립트 생태계 관리',
     short_en: 'Manage JS dependencies & scripts with NPM',
   },
   {
-    id: 'web-http', x: 1024, y: 462, r: 21, lang: 'web', customIcon: 'http',
+    id: 'web-http', x: 1603, y: 721, r: 21, lang: 'web', customIcon: 'http',
     label_ko: 'HTTP · REST API', label_en: 'HTTP & REST',
     short_ko: 'GET/POST·상태코드·JSON 프론트-백엔드 통신 원리',
     short_en: 'HTTP methods, status codes, headers, and JSON',
   },
   {
-    id: 'js-advanced', x: 1196, y: 412, r: 19, lang: 'javascript',
+    id: 'js-advanced', x: 1869, y: 644, r: 19, lang: 'javascript',
     label_ko: 'JS 비동기·심화', label_en: 'JS Async',
     short_ko: 'Promise·async/await와 Fetch 비동기 통신',
     short_en: 'Promises, async/await, and Fetch APIs',
   },
   {
-    id: 'js-ts', x: 1296, y: 274, r: 19, lang: 'javascript',
+    id: 'js-ts', x: 2024, y: 430, r: 19, lang: 'javascript',
     label_ko: 'TypeScript', label_en: 'TypeScript',
     short_ko: '정적 타입과 인터페이스로 견고한 JS 개발',
     short_en: 'Static types and interfaces for scalable JS',
   },
   {
-    id: 'js-react', x: 1320, y: 372, r: 20, lang: 'javascript',
+    id: 'js-react', x: 2062, y: 582, r: 20, lang: 'javascript',
     label_ko: 'React UI', label_en: 'React UI',
     short_ko: '컴포넌트와 Hooks 기반 모던 프론트엔드 앱',
     short_en: 'Component architecture and React state Hooks',
   },
   {
-    id: 'js-nextjs', x: 1418, y: 438, r: 19, lang: 'javascript', customIcon: 'nextjs',
+    id: 'js-nextjs', x: 2213, y: 684, r: 19, lang: 'javascript', customIcon: 'nextjs',
     label_ko: 'Next.js 풀스택', label_en: 'Next.js',
     short_ko: 'App Router·서버 컴포넌트·API 라우트 풀스택 웹',
     short_en: 'Full-stack React with App Router & API routes',
@@ -255,97 +255,97 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Lower-Right Cluster: SQL · Linux · Git · GitHub · Docker · Node · Java · Go · .NET ---
   {
-    id: 'sql-basic', x: 922, y: 582, r: 23, lang: 'sql',
+    id: 'sql-basic', x: 1445, y: 907, r: 23, lang: 'sql',
     label_ko: 'SQL 베이직', label_en: 'SQL Basics',
     short_ko: 'SELECT·WHERE·정렬로 데이터베이스 핵심 조회',
     short_en: 'Query, filter, and sort relational data',
   },
   {
-    id: 'sql-advanced', x: 1054, y: 584, r: 19, lang: 'sql',
+    id: 'sql-advanced', x: 1649, y: 910, r: 19, lang: 'sql',
     label_ko: 'SQL 심화·조인', label_en: 'SQL Joins',
     short_ko: '다중 테이블 JOIN과 서브쿼리·집계 분석',
     short_en: 'Multi-table JOINs, subqueries, and aggregations',
   },
   {
-    id: 'js-node', x: 1270, y: 510, r: 19, lang: 'javascript',
+    id: 'js-node', x: 1984, y: 796, r: 19, lang: 'javascript',
     label_ko: 'Node.js 서버', label_en: 'Node.js API',
     short_ko: '자바스크립트로 REST API 백엔드 서버 구축',
     short_en: 'Build REST API servers with JavaScript',
   },
   {
-    id: 'linux-basic', x: 822, y: 678, r: 21, lang: 'linux',
+    id: 'linux-basic', x: 1290, y: 1056, r: 21, lang: 'linux',
     label_ko: '리눅스 CLI', label_en: 'Linux CLI',
     short_ko: '터미널 디렉토리 탐색과 필수 파일 제어 명령어',
     short_en: 'Essential terminal navigation and file commands',
   },
   {
-    id: 'linux-git', x: 722, y: 642, r: 21, lang: 'linux', customIcon: 'git',
+    id: 'linux-git', x: 1135, y: 1000, r: 21, lang: 'linux', customIcon: 'git',
     label_ko: 'Git 기초', label_en: 'Git Basics',
     short_ko: 'init·add·commit·log로 코드 버전 이력 관리',
     short_en: 'Version control basics: init, add, commit & log',
   },
   {
-    id: 'linux-github', x: 734, y: 760, r: 19, lang: 'linux', customIcon: 'github',
+    id: 'linux-github', x: 1153, y: 1183, r: 19, lang: 'linux', customIcon: 'github',
     label_ko: 'GitHub 협업', label_en: 'GitHub Flow',
     short_ko: '브랜치·병합·push/pull과 팀 Pull Request 협업',
     short_en: 'Branches, merges, remote sync, and PR workflows',
   },
   {
-    id: 'linux-shell', x: 944, y: 696, r: 18, lang: 'linux',
+    id: 'linux-shell', x: 1479, y: 1084, r: 18, lang: 'linux',
     label_ko: '쉘·파이프라인', label_en: 'Shell & Pipe',
     short_ko: 'grep 필터링과 파이프(|)·리다이렉션 데이터 가공',
     short_en: 'Text filtering with grep, pipes, and redirection',
   },
   {
-    id: 'linux-admin', x: 1076, y: 694, r: 18, lang: 'linux',
+    id: 'linux-admin', x: 1683, y: 1081, r: 18, lang: 'linux',
     label_ko: '리눅스 시스템', label_en: 'Linux Admin',
     short_ko: '권한(chmod)·프로세스·서버 네트워크 운영 제어',
     short_en: 'Permissions, processes, and server operations',
   },
   {
-    id: 'linux-docker', x: 1204, y: 668, r: 19, lang: 'linux', customIcon: 'docker',
+    id: 'linux-docker', x: 1882, y: 1040, r: 19, lang: 'linux', customIcon: 'docker',
     label_ko: 'Docker 컨테이너', label_en: 'Docker',
     short_ko: 'Dockerfile과 컨테이너 실행으로 어디서나 동일 배포',
     short_en: 'Package and run apps portably with Dockerfile',
   },
   {
-    id: 'java-basic', x: 966, y: 804, r: 21, lang: 'java',
+    id: 'java-basic', x: 1513, y: 1251, r: 21, lang: 'java',
     label_ko: 'Java 베이직', label_en: 'Java Basics',
     short_ko: '강력한 정적 타입과 클래스 기반 객체지향 기초',
     short_en: 'Strongly typed classes and Java OOP foundations',
   },
   {
-    id: 'java-advanced', x: 1118, y: 804, r: 19, lang: 'java',
+    id: 'java-advanced', x: 1748, y: 1251, r: 19, lang: 'java',
     label_ko: 'Java 심화', label_en: 'Java Adv',
     short_ko: '제네릭·컬렉션 프레임워크와 스트림 데이터 처리',
     short_en: 'Generics, Collections, and Stream processing',
   },
   {
-    id: 'java-spring', x: 1266, y: 782, r: 19, lang: 'java',
+    id: 'java-spring', x: 1978, y: 1217, r: 19, lang: 'java',
     label_ko: 'Java Spring', label_en: 'Java Spring',
     short_ko: 'DI와 REST 컨트롤러 기반 실무 백엔드 서버',
     short_en: 'Enterprise REST backends with Spring Boot',
   },
   {
-    id: 'go-basic', x: 874, y: 892, r: 19, lang: 'go',
+    id: 'go-basic', x: 1370, y: 1388, r: 19, lang: 'go',
     label_ko: 'Go 베이직', label_en: 'Go Basics',
     short_ko: '간결하고 빠른 클라우드 시대 백엔드 언어 기초',
     short_en: 'Fast, clean cloud-native Go fundamentals',
   },
   {
-    id: 'go-backend', x: 1034, y: 906, r: 18, lang: 'go',
+    id: 'go-backend', x: 1618, y: 1409, r: 18, lang: 'go',
     label_ko: 'Go 백엔드 API', label_en: 'Go Backend',
     short_ko: '표준 net/http로 초경량 고성능 웹 API 구현',
     short_en: 'Lightweight web APIs with standard net/http',
   },
   {
-    id: 'go-concurrency', x: 1222, y: 892, r: 18, lang: 'go',
+    id: 'go-concurrency', x: 1910, y: 1388, r: 18, lang: 'go',
     label_ko: 'Go 동시성', label_en: 'Go Concurrency',
     short_ko: '고루틴과 채널로 대용량 병렬 처리 제어',
     short_en: 'Concurrent pipelines with Goroutines & Channels',
   },
   {
-    id: 'cs-dotnet', x: 1320, y: 618, r: 18, lang: 'csharp',
+    id: 'cs-dotnet', x: 2062, y: 963, r: 18, lang: 'csharp',
     label_ko: 'ASP.NET Core', label_en: 'ASP.NET Core',
     short_ko: 'C# 기반 고성능 웹 API 및 클라우드 백엔드',
     short_en: 'High-performance C# web APIs with ASP.NET Core',
@@ -353,55 +353,55 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Upper-Left Cluster: CS · Algorithms · C (Merged with Pointers!) · C++ · Rust ---
   {
-    id: 'py-algo', x: 584, y: 344, r: 22, lang: 'python', customIcon: 'algo',
+    id: 'py-algo', x: 921, y: 538, r: 22, lang: 'python', customIcon: 'algo',
     label_ko: '알고리즘 핵심', label_en: 'Core Algorithms',
     short_ko: '정렬·이분탐색·DFS/BFS·DP 코딩테스트 핵심 전략',
     short_en: 'Sorting, binary search, DFS/BFS graphs, and DP',
   },
   {
-    id: 'c-basic', x: 582, y: 472, r: 24, lang: 'c',
+    id: 'c-basic', x: 918, y: 737, r: 24, lang: 'c',
     label_ko: 'C언어 베이직', label_en: 'C Basics',
     short_ko: 'C 기초 문법부터 포인터·메모리·구조체까지 통합 정복',
     short_en: 'Complete C basics including pointers, structs & memory',
   },
   {
-    id: 'c-datastruct', x: 374, y: 392, r: 19, lang: 'c',
+    id: 'c-datastruct', x: 595, y: 613, r: 19, lang: 'c',
     label_ko: 'C 자료구조', label_en: 'C Data Struct',
     short_ko: '연결 리스트·스택·큐·트리를 포인터로 직접 구현',
     short_en: 'Build linked lists, stacks, queues & trees in C',
   },
   {
-    id: 'cpp-basic', x: 468, y: 298, r: 21, lang: 'cpp',
+    id: 'cpp-basic', x: 741, y: 467, r: 21, lang: 'cpp',
     label_ko: 'C++ 베이직', label_en: 'C++ Basics',
     short_ko: 'C 문법 위에 객체지향 클래스와 참조자 확장',
     short_en: 'C++ OOP classes, references, and fast I/O',
   },
   {
-    id: 'cpp-stl', x: 326, y: 274, r: 19, lang: 'cpp',
+    id: 'cpp-stl', x: 521, y: 430, r: 19, lang: 'cpp',
     label_ko: 'C++ STL', label_en: 'C++ STL',
     short_ko: 'vector·map·우선순위 큐로 코딩테스트 최적화',
     short_en: 'STL containers and algorithms for coding tests',
   },
   {
-    id: 'cpp-modern', x: 224, y: 462, r: 19, lang: 'cpp',
+    id: 'cpp-modern', x: 363, y: 721, r: 19, lang: 'cpp',
     label_ko: 'Modern C++', label_en: 'Modern C++',
     short_ko: '스마트 포인터·람다·고성능 게임/시스템 설계',
     short_en: 'Smart pointers, lambdas, and modern engines',
   },
   {
-    id: 'rust-basic', x: 544, y: 184, r: 20, lang: 'rust',
+    id: 'rust-basic', x: 859, y: 290, r: 20, lang: 'rust',
     label_ko: 'Rust 베이직', label_en: 'Rust Basics',
     short_ko: '안전한 시스템 언어 Rust의 불변성과 패턴 매칭',
     short_en: 'Safe systems syntax, immutability & pattern match',
   },
   {
-    id: 'rust-advanced', x: 406, y: 164, r: 18, lang: 'rust',
+    id: 'rust-advanced', x: 645, y: 259, r: 18, lang: 'rust',
     label_ko: 'Rust 소유권', label_en: 'Rust Ownership',
     short_ko: '소유권·빌림·라이프타임으로 메모리 안전 보장',
     short_en: 'Compile-time memory safety via Ownership & Borrow',
   },
   {
-    id: 'rust-systems', x: 274, y: 148, r: 18, lang: 'rust',
+    id: 'rust-systems', x: 440, y: 234, r: 18, lang: 'rust',
     label_ko: 'Rust 시스템', label_en: 'Rust Systems',
     short_ko: '트레이트와 무결점 동시성 저수준 시스템 구현',
     short_en: 'Traits and fearless zero-cost concurrency',
@@ -409,37 +409,37 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Lower-Left Cluster: Game Dev & Mobile / Embedded ---
   {
-    id: 'c-arduino', x: 440, y: 526, r: 19, lang: 'c',
+    id: 'c-arduino', x: 698, y: 820, r: 19, lang: 'c',
     label_ko: 'C 아두이노', label_en: 'C Arduino',
     short_ko: '센서 입력·핀 입출력·PWM 모터 하드웨어 제어',
     short_en: 'Control sensors, pins, and motors with C',
   },
   {
-    id: 'cs-basic', x: 560, y: 618, r: 22, lang: 'csharp',
+    id: 'cs-basic', x: 884, y: 963, r: 22, lang: 'csharp',
     label_ko: 'C# 베이직', label_en: 'C# Basics',
     short_ko: '프로퍼티·LINQ·객체지향으로 게임과 .NET 입문',
     short_en: 'Clean OOP, properties, and LINQ foundations',
   },
   {
-    id: 'cs-unity', x: 350, y: 626, r: 20, lang: 'csharp',
+    id: 'cs-unity', x: 558, y: 975, r: 20, lang: 'csharp',
     label_ko: 'Unity 게임', label_en: 'Unity Game',
     short_ko: '게임 루프·물리 충돌·캐릭터 제어 스크립팅',
     short_en: 'Unity game loops, physics, and scripting',
   },
   {
-    id: 'swift-basic', x: 626, y: 746, r: 21, lang: 'swift',
+    id: 'swift-basic', x: 986, y: 1161, r: 21, lang: 'swift',
     label_ko: 'Swift 베이직', label_en: 'Swift Basics',
     short_ko: '옵셔널 안전성과 모던 프로토콜 기반 애플 언어',
     short_en: 'Safe optionals and modern Swift foundations',
   },
   {
-    id: 'swift-swiftui', x: 598, y: 862, r: 18, lang: 'swift',
+    id: 'swift-swiftui', x: 942, y: 1341, r: 18, lang: 'swift',
     label_ko: 'SwiftUI 화면', label_en: 'SwiftUI',
     short_ko: '선언형 스택 레이아웃과 @State 반응형 iOS UI',
     short_en: 'Declarative stacks and @State reactive UI',
   },
   {
-    id: 'swift-ios', x: 492, y: 774, r: 19, lang: 'swift',
+    id: 'swift-ios', x: 778, y: 1205, r: 19, lang: 'swift',
     label_ko: 'iOS 앱 설계', label_en: 'iOS MVVM',
     short_ko: 'MVVM 구조와 async/await 비동기 모바일 앱',
     short_en: 'Production MVVM architecture and async/await',
@@ -630,8 +630,8 @@ export default function LearningRouteTree({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       setHoveredId(null);
-      const delta = e.deltaY < 0 ? 0.12 : -0.12;
-      setZoom((prev) => Math.max(0.48, Math.min(1.85, Number((prev + delta).toFixed(2)))));
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      setZoom((prev) => Math.max(0.36, Math.min(2.0, Number((prev * factor).toFixed(2)))));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -821,7 +821,7 @@ export default function LearningRouteTree({
         minHeight: '620px',
         backgroundColor: '#f6fafd',
         backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
-        backgroundSize: '24px 24px',
+        backgroundSize: '28px 28px',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: 'none',
@@ -1474,7 +1474,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Zoom out"
-          onClick={() => setZoom((z) => Math.max(0.48, Number((z - 0.16).toFixed(2))))}
+          onClick={() => setZoom((z) => Math.max(0.36, Number((z / 1.18).toFixed(2))))}
           style={{
             width: '28px',
             height: '28px',
@@ -1496,7 +1496,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Zoom in"
-          onClick={() => setZoom((z) => Math.min(1.85, Number((z + 0.16).toFixed(2))))}
+          onClick={() => setZoom((z) => Math.min(2.0, Number((z * 1.18).toFixed(2))))}
           style={{
             width: '28px',
             height: '28px',
@@ -1516,7 +1516,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           onClick={() => {
-            setZoom((z) => (z > 1.0 ? FULL_ZOOM : START_ZOOM));
+            setZoom((z) => (z > 0.85 ? FULL_ZOOM : START_ZOOM));
             setPan({ x: 0, y: 0 });
           }}
           style={{
@@ -1531,7 +1531,7 @@ export default function LearningRouteTree({
             whiteSpace: 'nowrap',
           }}
         >
-          {zoom > 1.0
+          {zoom > 0.85
             ? isEn
               ? 'Full Map'
               : '전체 맵'
