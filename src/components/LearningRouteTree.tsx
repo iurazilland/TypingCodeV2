@@ -714,7 +714,6 @@ export default function LearningRouteTree({
   const hoveredCourse = hoveredId ? courseMap.get(hoveredId) : null;
   const hoveredCourseEntry = hoveredId ? findCurriculumModuleById(hoveredId) : null;
   const hoveredKing = hoveredId ? kingMap.get(hoveredId) : null;
-  const hoveredPoint = hoveredId ? pointMap.get(hoveredId) : null;
 
   const hoverCardPos = useMemo(() => {
     if (typeof window === 'undefined') return { left: 0, top: 0 };
@@ -765,13 +764,11 @@ export default function LearningRouteTree({
     >
       <style>{`
         @keyframes questOrbitSpin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(360deg); }
         }
-        .quest-orbit-ring {
-          animation: questOrbitSpin 8s linear infinite;
-          transform-box: fill-box;
-          transform-origin: center;
+        .quest-orbit-ring-wrap {
+          animation: questOrbitSpin 9s linear infinite;
         }
       `}</style>
 
@@ -879,22 +876,6 @@ export default function LearningRouteTree({
                 />
               );
             })}
-
-            {/* Strictly Hover-Only Slow Rotating Orbit Ring */}
-            {hoveredId && hoveredPoint && (
-              <circle
-                cx={hoveredPoint.x}
-                cy={hoveredPoint.y}
-                r={hoveredPoint.r + 7}
-                fill="none"
-                stroke={trace.accent}
-                strokeWidth={2.3}
-                strokeDasharray="10 6 4 6"
-                strokeLinecap="round"
-                className="quest-orbit-ring"
-                opacity={0.85}
-              />
-            )}
           </svg>
 
           {/* All 39 Course Nodes: Unstarted = Grayscale -> Hover = Soft Color (dimmer than active) -> Active/Done = Vivid Full Color */}
@@ -910,7 +891,9 @@ export default function LearningRouteTree({
             const isLit = trace.isTracing && trace.litNodes.has(node.id);
 
             const diameter = node.r * 2;
-            const innerR = node.r - 4.8;
+            const orbitSize = diameter + 20;
+            const orbitR = node.r + 7;
+            const innerR = node.r - 5.5;
             const innerCirc = 2 * Math.PI * innerR;
             const dashOffset = innerCirc * (1 - pct / 100);
             const iconSize = node.r >= 30 ? 28 : node.r >= 22 ? 20 : 16;
@@ -952,17 +935,44 @@ export default function LearningRouteTree({
                 key={node.id}
                 style={{
                   position: 'absolute',
-                  left: `${node.x}px`,
-                  top: `${node.y}px`,
-                  transform: 'translate(-50%, -50%)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
+                  left: `${node.x - node.r}px`,
+                  top: `${node.y - node.r}px`,
+                  width: `${diameter}px`,
+                  height: `${diameter}px`,
                   opacity: nodeOpacity,
                   zIndex: isHov ? 20 : isDone || isActive ? 10 : isLit ? 6 : 3,
                   transition: 'opacity 0.2s ease',
                 }}
               >
+                {/* Strictly Hover-Only Slow Rotating Orbit Ring — pixel-exact concentric with circle */}
+                {isHov && (
+                  <svg
+                    width={orbitSize}
+                    height={orbitSize}
+                    viewBox={`0 0 ${orbitSize} ${orbitSize}`}
+                    className="quest-orbit-ring-wrap"
+                    style={{
+                      position: 'absolute',
+                      left: '50%',
+                      top: '50%',
+                      pointerEvents: 'none',
+                      zIndex: 1,
+                    }}
+                  >
+                    <circle
+                      cx={orbitSize / 2}
+                      cy={orbitSize / 2}
+                      r={orbitR}
+                      fill="none"
+                      stroke={trace.accent}
+                      strokeWidth={2.3}
+                      strokeDasharray="10 6 4 6"
+                      strokeLinecap="round"
+                      opacity={0.88}
+                    />
+                  </svg>
+                )}
+
                 <button
                   type="button"
                   onMouseEnter={(e) => {
@@ -976,11 +986,12 @@ export default function LearningRouteTree({
                   onClick={() => handleCourseClick(node)}
                   style={{
                     position: 'relative',
-                    width: `${diameter}px`,
-                    height: `${diameter}px`,
+                    width: '100%',
+                    height: '100%',
                     borderRadius: '999px',
                     background: bgColor,
                     border: `${isDone ? 3 : isActive ? 2.5 : isHov ? 2.2 : 1.8}px solid ${borderColor}`,
+                    boxSizing: 'border-box',
                     boxShadow: isDone
                       ? '0 6px 20px -4px rgba(5, 150, 105, 0.44)'
                       : isActive
@@ -994,16 +1005,21 @@ export default function LearningRouteTree({
                     cursor: 'pointer',
                     padding: 0,
                     filter: filterStyle,
-                    transform: isHov ? 'scale(1.07)' : 'scale(1)',
+                    transform: isHov ? 'scale(1.06)' : 'scale(1)',
                     transition: 'transform 0.16s ease, filter 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+                    zIndex: 2,
                   }}
                 >
-                  {/* Inner Round Progress Ring */}
+                  {/* Inner Round Progress Ring — 100% centered inside padding box */}
                   <svg
-                    width={diameter}
-                    height={diameter}
                     viewBox={`0 0 ${diameter} ${diameter}`}
-                    style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      pointerEvents: 'none',
+                    }}
                   >
                     <circle
                       cx={node.r}
@@ -1011,7 +1027,7 @@ export default function LearningRouteTree({
                       r={innerR}
                       fill="none"
                       stroke={isActive || isDone ? '#e2e8f0' : '#e5e7eb'}
-                      strokeWidth={2.6}
+                      strokeWidth={2.8}
                     />
                     {pct > 0 && (
                       <circle
@@ -1020,7 +1036,7 @@ export default function LearningRouteTree({
                         r={innerR}
                         fill="none"
                         stroke={isDone ? '#059669' : '#0ea5e9'}
-                        strokeWidth={3.1}
+                        strokeWidth={3.2}
                         strokeLinecap="round"
                         strokeDasharray={innerCirc}
                         strokeDashoffset={dashOffset}
@@ -1077,9 +1093,13 @@ export default function LearningRouteTree({
                   )}
                 </button>
 
+                {/* Label positioned strictly BELOW the circle without shifting circle center */}
                 <span
                   style={{
-                    marginTop: '4px',
+                    position: 'absolute',
+                    top: 'calc(100% + 5px)',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
                     padding: '1px 5px',
                     borderRadius: '5px',
                     background: 'rgba(246, 250, 253, 0.88)',
@@ -1102,6 +1122,8 @@ export default function LearningRouteTree({
             const isPinned = pinnedGoalId === goal.id;
             const isReachedByTrace = trace.isTracing && trace.litNodes.has(goal.id);
             const diameter = goal.r * 2;
+            const orbitSize = diameter + 22;
+            const orbitR = goal.r + 7;
             const isHighlighted = isHov || isPinned || isReachedByTrace;
 
             return (
@@ -1109,17 +1131,43 @@ export default function LearningRouteTree({
                 key={goal.id}
                 style={{
                   position: 'absolute',
-                  left: `${goal.x}px`,
-                  top: `${goal.y}px`,
-                  transform: 'translate(-50%, -50%)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
+                  left: `${goal.x - goal.r}px`,
+                  top: `${goal.y - goal.r}px`,
+                  width: `${diameter}px`,
+                  height: `${diameter}px`,
                   zIndex: isHov || isPinned ? 18 : 8,
                   opacity: isHighlighted ? 0.94 : trace.isTracing ? 0.36 : 0.78,
                   transition: 'opacity 0.2s ease',
                 }}
               >
+                {isHov && (
+                  <svg
+                    width={orbitSize}
+                    height={orbitSize}
+                    viewBox={`0 0 ${orbitSize} ${orbitSize}`}
+                    className="quest-orbit-ring-wrap"
+                    style={{
+                      position: 'absolute',
+                      left: '50%',
+                      top: '50%',
+                      pointerEvents: 'none',
+                      zIndex: 1,
+                    }}
+                  >
+                    <circle
+                      cx={orbitSize / 2}
+                      cy={orbitSize / 2}
+                      r={orbitR}
+                      fill="none"
+                      stroke={goal.color}
+                      strokeWidth={2.4}
+                      strokeDasharray="10 6 4 6"
+                      strokeLinecap="round"
+                      opacity={0.9}
+                    />
+                  </svg>
+                )}
+
                 <button
                   type="button"
                   onMouseEnter={(e) => {
@@ -1133,8 +1181,8 @@ export default function LearningRouteTree({
                   onClick={() => handleKingClick(goal)}
                   style={{
                     position: 'relative',
-                    width: `${diameter}px`,
-                    height: `${diameter}px`,
+                    width: '100%',
+                    height: '100%',
                     borderRadius: '999px',
                     background: isPinned
                       ? `${goal.color}1e`
@@ -1142,6 +1190,7 @@ export default function LearningRouteTree({
                       ? '#ffffff'
                       : '#f8fafc',
                     border: `${isPinned || isHov ? 3 : 2.2}px solid ${isHighlighted ? goal.color : '#94a3b8'}`,
+                    boxSizing: 'border-box',
                     boxShadow: isHighlighted
                       ? `0 8px 22px -6px ${goal.color}45`
                       : '0 3px 10px rgba(15, 23, 42, 0.08)',
@@ -1152,13 +1201,13 @@ export default function LearningRouteTree({
                     cursor: 'pointer',
                     padding: 0,
                     filter: isHighlighted ? 'grayscale(0.15) saturate(0.85)' : 'grayscale(1)',
-                    transform: isHov ? 'scale(1.08)' : 'scale(1)',
+                    transform: isHov ? 'scale(1.06)' : 'scale(1)',
                     transition: 'all 0.2s ease',
+                    zIndex: 2,
                   }}
                 >
                   <span>{goal.icon}</span>
 
-                  {/* Crown badge distinguishing outer King Goal Nodes */}
                   <span
                     style={{
                       position: 'absolute',
@@ -1182,7 +1231,10 @@ export default function LearningRouteTree({
 
                 <span
                   style={{
-                    marginTop: '5px',
+                    position: 'absolute',
+                    top: 'calc(100% + 6px)',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
                     padding: '2px 8px',
                     borderRadius: '999px',
                     background: isHighlighted ? `${goal.color}18` : 'rgba(246, 250, 253, 0.92)',
