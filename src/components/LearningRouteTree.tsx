@@ -569,7 +569,7 @@ export default function LearningRouteTree({
   const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [hoverPos, setHoverPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [hoverAnchor, setHoverAnchor] = useState<{ cx: number; top: number; bottom: number } | null>(null);
   const [activeLineId, setActiveLineId] = useState<string>('starter');
   const [showOnboardingHint, setShowOnboardingHint] = useState<boolean>(true);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
@@ -748,18 +748,28 @@ export default function LearningRouteTree({
   const hoveredCourseEntry = hoveredId ? findCurriculumModuleById(hoveredId) : null;
 
   const hoverCardPos = useMemo(() => {
-    if (typeof window === 'undefined') return { left: 0, top: 0 };
+    if (typeof window === 'undefined' || !hoverAnchor) {
+      return { left: 0, top: 0, transform: 'translate(-50%, -100%)' };
+    }
     const cardW = 248;
-    const cardH = 108;
-    const pad = 24;
-    let left = hoverPos.x + pad;
-    let top = hoverPos.y - cardH / 2;
-    if (left + cardW > window.innerWidth - 14) left = hoverPos.x - cardW - pad;
-    if (left < 14) left = 14;
-    if (top < 74) top = 74;
-    if (top + cardH > window.innerHeight - 14) top = window.innerHeight - cardH - 14;
-    return { left, top };
-  }, [hoverPos]);
+    const minLeft = cardW / 2 + 12;
+    const maxLeft = Math.max(minLeft, window.innerWidth - cardW / 2 - 12);
+    const left = Math.max(minLeft, Math.min(maxLeft, hoverAnchor.cx));
+
+    // Place centered directly above the hovered node; flip below only if clipped by top bar
+    if (hoverAnchor.top < 175) {
+      return {
+        left,
+        top: hoverAnchor.bottom + 30,
+        transform: 'translateX(-50%)',
+      };
+    }
+    return {
+      left,
+      top: hoverAnchor.top - 14,
+      transform: 'translate(-50%, -100%)',
+    };
+  }, [hoverAnchor]);
 
   return (
     <div
@@ -965,11 +975,13 @@ export default function LearningRouteTree({
                 <button
                   type="button"
                   onMouseEnter={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
                     setHoveredId(node.id);
-                    setHoverPos({ x: e.clientX, y: e.clientY });
-                  }}
-                  onMouseMove={(e) => {
-                    if (hoveredId === node.id) setHoverPos({ x: e.clientX, y: e.clientY });
+                    setHoverAnchor({
+                      cx: rect.left + rect.width / 2,
+                      top: rect.top,
+                      bottom: rect.bottom,
+                    });
                   }}
                   onMouseLeave={() => setHoveredId((prev) => (prev === node.id ? null : prev))}
                   onClick={() => handleCourseClick(node)}
@@ -1122,6 +1134,7 @@ export default function LearningRouteTree({
               position: 'fixed',
               left: `${hoverCardPos.left}px`,
               top: `${hoverCardPos.top}px`,
+              transform: hoverCardPos.transform,
               width: '248px',
               borderRadius: '14px',
               background: 'rgba(255, 255, 255, 0.74)',
