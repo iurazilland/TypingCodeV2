@@ -1,18 +1,24 @@
 'use client';
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowRight,
+  Box,
   Check,
+  Cpu,
   Crown,
+  GitBranch,
+  GitPullRequest,
+  Globe,
+  Layers,
   List,
   Lock,
   Minus,
-  Play,
+  Package,
   Plus,
   RotateCcw,
+  Wind,
+  Zap,
 } from 'lucide-react';
 import {
   DIFFICULTY_COLORS,
@@ -22,11 +28,12 @@ import {
 import LanguageIcon from '@/components/LanguageIcon';
 
 interface WorldNode {
-  id: string; // 1:1 with CourseModule.id (all 39 real modules)
+  id: string; // 1:1 with CourseModule.id (all 47 buildable modules)
   x: number;
   y: number;
   r: number;
   lang: string;
+  customIcon?: 'npm' | 'http' | 'tailwind' | 'nextjs' | 'fastapi' | 'git' | 'github' | 'docker' | 'algo';
   label_ko: string;
   label_en: string;
   short_ko: string;
@@ -53,18 +60,18 @@ interface WorldEdge {
   to: string;
 }
 
-const WORLD_W = 1460;
-const WORLD_H = 920;
-const START_ZOOM = 1.38;
-const FULL_ZOOM = 0.72;
+const WORLD_W = 1580;
+const WORLD_H = 1000;
+const START_ZOOM = 1.36;
+const FULL_ZOOM = 0.68;
 
-// 6 Outer "King" Destination Nodes sitting along the constellation perimeter
+// 6 Outer "King" Destination Nodes along the constellation perimeter
 const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-ai',
     roadmapId: 'ai-data',
-    x: 730,
-    y: 78,
+    x: 790,
+    y: 82,
     r: 36,
     icon: '🤖',
     color: '#3b82f6',
@@ -76,275 +83,325 @@ const KING_GOALS: KingGoalNode[] = [
   {
     id: 'goal-frontend',
     roadmapId: 'frontend',
-    x: 1320,
+    x: 1442,
     y: 256,
     r: 36,
     icon: '🌐',
     color: '#f97316',
     label_ko: '웹 프론트엔드',
     label_en: 'Web Frontend',
-    short_ko: '반응형 화면과 TypeScript·React 웹 앱 제작',
-    short_en: 'Responsive UIs and TypeScript/React web apps',
+    short_ko: '반응형 UI·TypeScript·React·Next.js 웹 서비스',
+    short_en: 'Responsive UIs with TypeScript, React & Next.js',
   },
   {
     id: 'goal-backend',
     roadmapId: 'backend',
-    x: 1316,
-    y: 668,
+    x: 1436,
+    y: 726,
     r: 36,
     icon: '🖥️',
     color: '#0891b2',
     label_ko: '백엔드 · 서버',
     label_en: 'Backend Server',
-    short_ko: 'DB·리눅스·API 서버와 고성능 분산 백엔드',
-    short_en: 'Databases, Linux, and scalable backend APIs',
+    short_ko: 'DB·리눅스·Docker와 FastAPI·Node·Spring·Go API',
+    short_en: 'DB, Linux, Docker, and scalable backend APIs',
   },
   {
     id: 'goal-cs',
     roadmapId: 'cs-algo',
-    x: 142,
-    y: 224,
+    x: 148,
+    y: 230,
     r: 36,
     icon: '🎓',
     color: '#6366f1',
     label_ko: '알고리즘 · 시스템',
     label_en: 'CS & Systems',
-    short_ko: '자료구조·C++ STL 코딩테스트와 시스템 언어',
-    short_en: 'Data structures, C++ STL, and systems engineering',
+    short_ko: '핵심 알고리즘·자료구조·C++ STL과 시스템 언어',
+    short_en: 'Core algorithms, data structures, C++ STL & Rust',
   },
   {
     id: 'goal-game',
     roadmapId: 'game-mobile',
-    x: 148,
-    y: 590,
+    x: 156,
+    y: 632,
     r: 36,
     icon: '🎮',
     color: '#9333ea',
     label_ko: '게임 개발',
     label_en: 'Game Dev',
-    short_ko: 'Unity C# 게임 로직과 Modern C++ 엔진 기초',
+    short_ko: 'Unity C# 게임 스크립팅과 Modern C++ 엔진',
     short_en: 'Unity C# gameplay and Modern C++ engines',
   },
   {
     id: 'goal-mobile',
     roadmapId: 'game-mobile',
-    x: 422,
-    y: 842,
+    x: 470,
+    y: 912,
     r: 34,
     icon: '📱',
     color: '#ec4899',
     label_ko: '모바일 · 임베디드',
     label_en: 'Mobile & IoT',
-    short_ko: 'SwiftUI 네이티브 iOS 앱과 아두이노 하드웨어 제어',
+    short_ko: 'SwiftUI 네이티브 iOS 앱과 아두이노 하드웨어',
     short_en: 'Native SwiftUI iOS apps and Arduino hardware',
   },
 ];
 
-// All 39 real curriculum modules arranged as an organic constellation between Python Basics & the 6 King Nodes
+// All 47 buildable curriculum courses mapped 1:1 with src/lib/curriculum.ts
 const WORLD_NODES: WorldNode[] = [
-  // Center Hub (Starter)
+  // Center Starter Hub
   {
-    id: 'py-basic', x: 730, y: 460, r: 34, lang: 'python',
+    id: 'py-basic', x: 790, y: 500, r: 34, lang: 'python',
     label_ko: 'Python 베이직', label_en: 'Python Basics',
     short_ko: '입출력·제어문·자료구조·함수·클래스 기초 완주',
     short_en: 'Core Python syntax, control flow, collections & OOP',
   },
 
-  // --- Top Cluster: AI & Data ---
+  // --- Top Cluster: AI & Data (Direct from Python Basics!) ---
   {
-    id: 'py-advanced', x: 726, y: 318, r: 21, lang: 'python',
-    label_ko: 'Python 어드밴스', label_en: 'Python Adv',
-    short_ko: '데코레이터·제너레이터·심화 OOP 모듈 설계',
-    short_en: 'Decorators, generators, and deep OOP design',
-  },
-  {
-    id: 'py-bigdata', x: 660, y: 212, r: 19, lang: 'python',
+    id: 'py-bigdata', x: 740, y: 312, r: 21, lang: 'python',
     label_ko: 'Python 빅데이터', label_en: 'Big Data',
     short_ko: 'NumPy 행렬 연산과 Pandas 데이터 분석·정제',
     short_en: 'NumPy arrays and Pandas DataFrame analytics',
   },
   {
-    id: 'py-ai', x: 786, y: 186, r: 20, lang: 'python',
+    id: 'py-ai', x: 812, y: 204, r: 21, lang: 'python',
     label_ko: 'Python 인공지능', label_en: 'AI & ML',
     short_ko: '텐서·선형 회귀·경사하강법과 신경망 기초',
     short_en: 'Tensors, regression, gradient descent & neural nets',
   },
 
-  // --- Upper-Right Cluster: Web Frontend & JS Ecosystem ---
+  // --- Python Advanced & FastAPI (Bridging Python -> Backend & AI serving!) ---
   {
-    id: 'web-html', x: 888, y: 374, r: 23, lang: 'web',
+    id: 'py-advanced', x: 904, y: 410, r: 20, lang: 'python',
+    label_ko: 'Python 어드밴스', label_en: 'Python Adv',
+    short_ko: '데코레이터·제너레이터·심화 OOP 아키텍처',
+    short_en: 'Decorators, generators, and modular OOP design',
+  },
+  {
+    id: 'py-fastapi', x: 1126, y: 504, r: 19, lang: 'python', customIcon: 'fastapi',
+    label_ko: 'FastAPI 서버', label_en: 'FastAPI',
+    short_ko: '파이썬 데코레이터 기반 초고속 REST API 서버',
+    short_en: 'High-speed Python REST APIs with Pydantic',
+  },
+
+  // --- Upper-Right Cluster: Web · CSS · Tailwind · JS · NPM · HTTP · TS · React · Next.js ---
+  {
+    id: 'web-html', x: 966, y: 318, r: 23, lang: 'web',
     label_ko: 'HTML5 기초', label_en: 'HTML5',
     short_ko: '시맨틱 태그로 웹 페이지의 뼈대 구성',
     short_en: 'Structure web pages with semantic HTML5 tags',
   },
   {
-    id: 'web-css', x: 990, y: 266, r: 19, lang: 'web',
+    id: 'web-css', x: 1036, y: 206, r: 19, lang: 'web',
     label_ko: 'CSS 레이아웃', label_en: 'CSS Layout',
     short_ko: 'Flexbox·Grid로 모던 웹 화면 배치와 스타일링',
-    short_en: 'Modern layout design with Flexbox and CSS Grid',
+    short_en: 'Modern layouts with Flexbox and CSS Grid',
   },
   {
-    id: 'web-responsive', x: 1142, y: 188, r: 18, lang: 'web',
+    id: 'web-responsive', x: 1172, y: 122, r: 18, lang: 'web',
     label_ko: '반응형 웹 UI', label_en: 'Responsive UI',
-    short_ko: '모바일·데스크톱 화면 크기에 반응하는 유동 UI',
+    short_ko: '모바일·데스크톱 화면에 반응하는 유동 UI',
     short_en: 'Fluid multi-device UI with media queries',
   },
   {
-    id: 'js-basic', x: 1004, y: 392, r: 23, lang: 'javascript',
+    id: 'web-tailwind', x: 1188, y: 214, r: 18, lang: 'web', customIcon: 'tailwind',
+    label_ko: 'Tailwind CSS', label_en: 'Tailwind CSS',
+    short_ko: '유틸리티 클래스로 빠르게 모던 웹 UI 조립',
+    short_en: 'Rapid utility-first styling with Tailwind CSS',
+  },
+  {
+    id: 'js-basic', x: 1084, y: 332, r: 23, lang: 'javascript',
     label_ko: 'JS 베이직', label_en: 'JS Basics',
     short_ko: '웹 화면을 움직이는 자바스크립트와 DOM 이벤트',
     short_en: 'Interactive browser logic and DOM events',
   },
   {
-    id: 'js-advanced', x: 1126, y: 382, r: 19, lang: 'javascript',
+    id: 'js-npm', x: 1182, y: 312, r: 19, lang: 'javascript', customIcon: 'npm',
+    label_ko: 'NPM · 패키지', label_en: 'NPM & Packages',
+    short_ko: 'package.json·npm install·스크립트 생태계 관리',
+    short_en: 'Manage JS dependencies & scripts with NPM',
+  },
+  {
+    id: 'web-http', x: 1024, y: 462, r: 21, lang: 'web', customIcon: 'http',
+    label_ko: 'HTTP · REST API', label_en: 'HTTP & REST',
+    short_ko: 'GET/POST·상태코드·JSON 프론트-백엔드 통신 원리',
+    short_en: 'HTTP methods, status codes, headers, and JSON',
+  },
+  {
+    id: 'js-advanced', x: 1196, y: 412, r: 19, lang: 'javascript',
     label_ko: 'JS 비동기·심화', label_en: 'JS Async',
     short_ko: 'Promise·async/await와 Fetch 비동기 통신',
     short_en: 'Promises, async/await, and Fetch APIs',
   },
   {
-    id: 'js-ts', x: 1188, y: 288, r: 19, lang: 'javascript',
+    id: 'js-ts', x: 1296, y: 274, r: 19, lang: 'javascript',
     label_ko: 'TypeScript', label_en: 'TypeScript',
-    short_ko: '정적 타입과 인터페이스로 안전한 JS 개발',
+    short_ko: '정적 타입과 인터페이스로 견고한 JS 개발',
     short_en: 'Static types and interfaces for scalable JS',
   },
   {
-    id: 'js-react', x: 1218, y: 382, r: 20, lang: 'javascript',
+    id: 'js-react', x: 1320, y: 372, r: 20, lang: 'javascript',
     label_ko: 'React UI', label_en: 'React UI',
     short_ko: '컴포넌트와 Hooks 기반 모던 프론트엔드 앱',
     short_en: 'Component architecture and React state Hooks',
   },
-
-  // --- Lower-Right Cluster: Backend · DB · Linux · Java · Go · .NET ---
   {
-    id: 'sql-basic', x: 874, y: 540, r: 23, lang: 'sql',
+    id: 'js-nextjs', x: 1418, y: 438, r: 19, lang: 'javascript', customIcon: 'nextjs',
+    label_ko: 'Next.js 풀스택', label_en: 'Next.js',
+    short_ko: 'App Router·서버 컴포넌트·API 라우트 풀스택 웹',
+    short_en: 'Full-stack React with App Router & API routes',
+  },
+
+  // --- Lower-Right Cluster: SQL · Linux · Git · GitHub · Docker · Node · Java · Go · .NET ---
+  {
+    id: 'sql-basic', x: 922, y: 582, r: 23, lang: 'sql',
     label_ko: 'SQL 베이직', label_en: 'SQL Basics',
     short_ko: 'SELECT·WHERE·정렬로 데이터베이스 핵심 조회',
-    short_en: 'Query, filter, and sort relational data with SQL',
+    short_en: 'Query, filter, and sort relational data',
   },
   {
-    id: 'sql-advanced', x: 996, y: 516, r: 19, lang: 'sql',
+    id: 'sql-advanced', x: 1054, y: 584, r: 19, lang: 'sql',
     label_ko: 'SQL 심화·조인', label_en: 'SQL Joins',
     short_ko: '다중 테이블 JOIN과 서브쿼리·집계 분석',
     short_en: 'Multi-table JOINs, subqueries, and aggregations',
   },
   {
-    id: 'js-node', x: 1172, y: 492, r: 19, lang: 'javascript',
+    id: 'js-node', x: 1270, y: 510, r: 19, lang: 'javascript',
     label_ko: 'Node.js 서버', label_en: 'Node.js API',
     short_ko: '자바스크립트로 REST API 백엔드 서버 구축',
     short_en: 'Build REST API servers with JavaScript',
   },
   {
-    id: 'linux-basic', x: 842, y: 652, r: 21, lang: 'linux',
+    id: 'linux-basic', x: 822, y: 678, r: 21, lang: 'linux',
     label_ko: '리눅스 CLI', label_en: 'Linux CLI',
     short_ko: '터미널 디렉토리 탐색과 필수 파일 제어 명령어',
     short_en: 'Essential terminal navigation and file commands',
   },
   {
-    id: 'linux-shell', x: 974, y: 632, r: 18, lang: 'linux',
+    id: 'linux-git', x: 722, y: 642, r: 21, lang: 'linux', customIcon: 'git',
+    label_ko: 'Git 기초', label_en: 'Git Basics',
+    short_ko: 'init·add·commit·log로 코드 버전 이력 관리',
+    short_en: 'Version control basics: init, add, commit & log',
+  },
+  {
+    id: 'linux-github', x: 734, y: 760, r: 19, lang: 'linux', customIcon: 'github',
+    label_ko: 'GitHub 협업', label_en: 'GitHub Flow',
+    short_ko: '브랜치·병합·push/pull과 팀 Pull Request 협업',
+    short_en: 'Branches, merges, remote sync, and PR workflows',
+  },
+  {
+    id: 'linux-shell', x: 944, y: 696, r: 18, lang: 'linux',
     label_ko: '쉘·파이프라인', label_en: 'Shell & Pipe',
     short_ko: 'grep 필터링과 파이프(|)·리다이렉션 데이터 가공',
     short_en: 'Text filtering with grep, pipes, and redirection',
   },
   {
-    id: 'linux-admin', x: 1118, y: 616, r: 18, lang: 'linux',
+    id: 'linux-admin', x: 1076, y: 694, r: 18, lang: 'linux',
     label_ko: '리눅스 시스템', label_en: 'Linux Admin',
     short_ko: '권한(chmod)·프로세스·서버 네트워크 운영 제어',
     short_en: 'Permissions, processes, and server operations',
   },
   {
-    id: 'java-basic', x: 928, y: 742, r: 21, lang: 'java',
+    id: 'linux-docker', x: 1204, y: 668, r: 19, lang: 'linux', customIcon: 'docker',
+    label_ko: 'Docker 컨테이너', label_en: 'Docker',
+    short_ko: 'Dockerfile과 컨테이너 실행으로 어디서나 동일 배포',
+    short_en: 'Package and run apps portably with Dockerfile',
+  },
+  {
+    id: 'java-basic', x: 966, y: 804, r: 21, lang: 'java',
     label_ko: 'Java 베이직', label_en: 'Java Basics',
     short_ko: '강력한 정적 타입과 클래스 기반 객체지향 기초',
     short_en: 'Strongly typed classes and Java OOP foundations',
   },
   {
-    id: 'java-advanced', x: 1066, y: 728, r: 19, lang: 'java',
+    id: 'java-advanced', x: 1118, y: 804, r: 19, lang: 'java',
     label_ko: 'Java 심화', label_en: 'Java Adv',
     short_ko: '제네릭·컬렉션 프레임워크와 스트림 데이터 처리',
     short_en: 'Generics, Collections, and Stream processing',
   },
   {
-    id: 'java-spring', x: 1196, y: 718, r: 19, lang: 'java',
+    id: 'java-spring', x: 1266, y: 782, r: 19, lang: 'java',
     label_ko: 'Java Spring', label_en: 'Java Spring',
     short_ko: 'DI와 REST 컨트롤러 기반 실무 백엔드 서버',
     short_en: 'Enterprise REST backends with Spring Boot',
   },
   {
-    id: 'go-basic', x: 794, y: 786, r: 19, lang: 'go',
+    id: 'go-basic', x: 874, y: 892, r: 19, lang: 'go',
     label_ko: 'Go 베이직', label_en: 'Go Basics',
     short_ko: '간결하고 빠른 클라우드 시대 백엔드 언어 기초',
     short_en: 'Fast, clean cloud-native Go fundamentals',
   },
   {
-    id: 'go-backend', x: 952, y: 834, r: 18, lang: 'go',
+    id: 'go-backend', x: 1034, y: 906, r: 18, lang: 'go',
     label_ko: 'Go 백엔드 API', label_en: 'Go Backend',
     short_ko: '표준 net/http로 초경량 고성능 웹 API 구현',
     short_en: 'Lightweight web APIs with standard net/http',
   },
   {
-    id: 'go-concurrency', x: 1130, y: 822, r: 18, lang: 'go',
+    id: 'go-concurrency', x: 1222, y: 892, r: 18, lang: 'go',
     label_ko: 'Go 동시성', label_en: 'Go Concurrency',
     short_ko: '고루틴과 채널로 대용량 병렬 처리 제어',
     short_en: 'Concurrent pipelines with Goroutines & Channels',
   },
   {
-    id: 'cs-dotnet', x: 1190, y: 586, r: 18, lang: 'csharp',
+    id: 'cs-dotnet', x: 1320, y: 618, r: 18, lang: 'csharp',
     label_ko: 'ASP.NET Core', label_en: 'ASP.NET Core',
     short_ko: 'C# 기반 고성능 웹 API 및 클라우드 백엔드',
     short_en: 'High-performance C# web APIs with ASP.NET Core',
   },
 
-  // --- Upper-Left Cluster: CS · Algorithms · Systems ---
+  // --- Upper-Left Cluster: CS · Algorithms · C (Merged with Pointers!) · C++ · Rust ---
   {
-    id: 'c-basic', x: 562, y: 422, r: 23, lang: 'c',
+    id: 'py-algo', x: 584, y: 344, r: 22, lang: 'python', customIcon: 'algo',
+    label_ko: '알고리즘 핵심', label_en: 'Core Algorithms',
+    short_ko: '정렬·이분탐색·DFS/BFS·DP 코딩테스트 핵심 전략',
+    short_en: 'Sorting, binary search, DFS/BFS graphs, and DP',
+  },
+  {
+    id: 'c-basic', x: 582, y: 472, r: 24, lang: 'c',
     label_ko: 'C언어 베이직', label_en: 'C Basics',
-    short_ko: '컴퓨터 원리·자료형·printf/scanf 정통 기초',
-    short_en: 'Low-level C fundamentals and control flow',
+    short_ko: 'C 기초 문법부터 포인터·메모리·구조체까지 통합 정복',
+    short_en: 'Complete C basics including pointers, structs & memory',
   },
   {
-    id: 'c-advanced', x: 432, y: 368, r: 19, lang: 'c',
-    label_ko: 'C 포인터·메모리', label_en: 'C Pointers',
-    short_ko: '메모리 주소·포인터 연산·구조체와 동적 할당',
-    short_en: 'Memory addresses, pointers, and dynamic allocation',
-  },
-  {
-    id: 'c-datastruct', x: 294, y: 344, r: 19, lang: 'c',
+    id: 'c-datastruct', x: 374, y: 392, r: 19, lang: 'c',
     label_ko: 'C 자료구조', label_en: 'C Data Struct',
     short_ko: '연결 리스트·스택·큐·트리를 포인터로 직접 구현',
     short_en: 'Build linked lists, stacks, queues & trees in C',
   },
   {
-    id: 'cpp-basic', x: 484, y: 274, r: 21, lang: 'cpp',
+    id: 'cpp-basic', x: 468, y: 298, r: 21, lang: 'cpp',
     label_ko: 'C++ 베이직', label_en: 'C++ Basics',
     short_ko: 'C 문법 위에 객체지향 클래스와 참조자 확장',
     short_en: 'C++ OOP classes, references, and fast I/O',
   },
   {
-    id: 'cpp-stl', x: 348, y: 256, r: 19, lang: 'cpp',
+    id: 'cpp-stl', x: 326, y: 274, r: 19, lang: 'cpp',
     label_ko: 'C++ STL', label_en: 'C++ STL',
-    short_ko: 'vector·map·정렬·우선순위 큐로 코테 최적화',
+    short_ko: 'vector·map·우선순위 큐로 코딩테스트 최적화',
     short_en: 'STL containers and algorithms for coding tests',
   },
   {
-    id: 'cpp-modern', x: 222, y: 438, r: 19, lang: 'cpp',
+    id: 'cpp-modern', x: 224, y: 462, r: 19, lang: 'cpp',
     label_ko: 'Modern C++', label_en: 'Modern C++',
     short_ko: '스마트 포인터·람다·고성능 게임/시스템 설계',
     short_en: 'Smart pointers, lambdas, and modern engines',
   },
   {
-    id: 'rust-basic', x: 526, y: 174, r: 20, lang: 'rust',
+    id: 'rust-basic', x: 544, y: 184, r: 20, lang: 'rust',
     label_ko: 'Rust 베이직', label_en: 'Rust Basics',
     short_ko: '안전한 시스템 언어 Rust의 불변성과 패턴 매칭',
     short_en: 'Safe systems syntax, immutability & pattern match',
   },
   {
-    id: 'rust-advanced', x: 392, y: 158, r: 18, lang: 'rust',
+    id: 'rust-advanced', x: 406, y: 164, r: 18, lang: 'rust',
     label_ko: 'Rust 소유권', label_en: 'Rust Ownership',
     short_ko: '소유권·빌림·라이프타임으로 메모리 안전 보장',
     short_en: 'Compile-time memory safety via Ownership & Borrow',
   },
   {
-    id: 'rust-systems', x: 266, y: 146, r: 18, lang: 'rust',
+    id: 'rust-systems', x: 274, y: 148, r: 18, lang: 'rust',
     label_ko: 'Rust 시스템', label_en: 'Rust Systems',
     short_ko: '트레이트와 무결점 동시성 저수준 시스템 구현',
     short_en: 'Traits and fearless zero-cost concurrency',
@@ -352,88 +409,114 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- Lower-Left Cluster: Game Dev & Mobile / Embedded ---
   {
-    id: 'cs-basic', x: 544, y: 558, r: 22, lang: 'csharp',
-    label_ko: 'C# 베이직', label_en: 'C# Basics',
-    short_ko: '프로퍼티·LINQ·객체지향으로 게임과 .NET 입문',
-    short_en: 'Clean OOP, properties, and LINQ foundations',
-  },
-  {
-    id: 'cs-unity', x: 344, y: 562, r: 20, lang: 'csharp',
-    label_ko: 'Unity 게임', label_en: 'Unity Game',
-    short_ko: '게임 루프·물리 충돌·캐릭터 제어 스크립팅',
-    short_en: 'Unity game loops, physics, and scripting',
-  },
-  {
-    id: 'c-arduino', x: 436, y: 484, r: 18, lang: 'c',
+    id: 'c-arduino', x: 440, y: 526, r: 19, lang: 'c',
     label_ko: 'C 아두이노', label_en: 'C Arduino',
     short_ko: '센서 입력·핀 입출력·PWM 모터 하드웨어 제어',
     short_en: 'Control sensors, pins, and motors with C',
   },
   {
-    id: 'swift-basic', x: 642, y: 678, r: 21, lang: 'swift',
+    id: 'cs-basic', x: 560, y: 618, r: 22, lang: 'csharp',
+    label_ko: 'C# 베이직', label_en: 'C# Basics',
+    short_ko: '프로퍼티·LINQ·객체지향으로 게임과 .NET 입문',
+    short_en: 'Clean OOP, properties, and LINQ foundations',
+  },
+  {
+    id: 'cs-unity', x: 350, y: 626, r: 20, lang: 'csharp',
+    label_ko: 'Unity 게임', label_en: 'Unity Game',
+    short_ko: '게임 루프·물리 충돌·캐릭터 제어 스크립팅',
+    short_en: 'Unity game loops, physics, and scripting',
+  },
+  {
+    id: 'swift-basic', x: 626, y: 746, r: 21, lang: 'swift',
     label_ko: 'Swift 베이직', label_en: 'Swift Basics',
     short_ko: '옵셔널 안전성과 모던 프로토콜 기반 애플 언어',
     short_en: 'Safe optionals and modern Swift foundations',
   },
   {
-    id: 'swift-swiftui', x: 572, y: 774, r: 18, lang: 'swift',
+    id: 'swift-swiftui', x: 598, y: 862, r: 18, lang: 'swift',
     label_ko: 'SwiftUI 화면', label_en: 'SwiftUI',
     short_ko: '선언형 스택 레이아웃과 @State 반응형 iOS UI',
     short_en: 'Declarative stacks and @State reactive UI',
   },
   {
-    id: 'swift-ios', x: 480, y: 710, r: 19, lang: 'swift',
+    id: 'swift-ios', x: 492, y: 774, r: 19, lang: 'swift',
     label_ko: 'iOS 앱 설계', label_en: 'iOS MVVM',
     short_ko: 'MVVM 구조와 async/await 비동기 모바일 앱',
     short_en: 'Production MVVM architecture and async/await',
   },
 ];
 
-// Rich associative knowledge graph (all genuine technical relationships & cross-links, OpenTutorials style!)
+// Authentic associative knowledge graph (real engineering relationships!)
 const WORLD_EDGES: WorldEdge[] = [
-  // Center Python Basics connections
+  // Direct 1-hop branches from Python Basics (clean, logical entry points!)
+  { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' }, // Direct to BigData (no py-advanced gate!)
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
+  { id: 'py->algo', from: 'py-basic', to: 'py-algo' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
+  { id: 'py->git', from: 'py-basic', to: 'linux-git' },
   { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
-  { id: 'py->cs', from: 'py-basic', to: 'cs-basic' },
-  { id: 'py->swift', from: 'py-basic', to: 'swift-basic' },
 
-  // AI & Data web (including SQL <-> BigData cross-association!)
-  { id: 'py-adv->bigdata', from: 'py-advanced', to: 'py-bigdata' },
-  { id: 'py-adv->ai', from: 'py-advanced', to: 'py-ai' },
+  // AI & Data (Python Basics -> Big Data -> AI -> Goal; Python Adv assists AI/FastAPI!)
   { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
   { id: 'sql-adv->bigdata', from: 'sql-advanced', to: 'py-bigdata' },
+  { id: 'py-adv->ai', from: 'py-advanced', to: 'py-ai' },
   { id: 'bigdata->goal-ai', from: 'py-bigdata', to: 'goal-ai' },
   { id: 'ai->goal-ai', from: 'py-ai', to: 'goal-ai' },
 
-  // Web Frontend & JS rich cross-links
+  // Python Advanced -> FastAPI & Architecture (true engineering role!)
+  { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
+  { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
+  { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
+  { id: 'fastapi->goal-be', from: 'py-fastapi', to: 'goal-backend' },
+  { id: 'fastapi->goal-ai', from: 'py-fastapi', to: 'goal-ai' },
+
+  // Web Frontend & JS Ecosystem (HTML -> CSS/Tailwind -> Responsive; HTML -> JS -> NPM -> TS/React/Next)
   { id: 'html->css', from: 'web-html', to: 'web-css' },
   { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
-  { id: 'css->react', from: 'web-css', to: 'js-react' },
+  { id: 'css->tailwind', from: 'web-css', to: 'web-tailwind' },
+  { id: 'tailwind->resp', from: 'web-tailwind', to: 'web-responsive' },
+  { id: 'tailwind->react', from: 'web-tailwind', to: 'js-react' },
   { id: 'html->js', from: 'web-html', to: 'js-basic' },
+  { id: 'html->http', from: 'web-html', to: 'web-http' },
+  { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
   { id: 'js->js-adv', from: 'js-basic', to: 'js-advanced' },
+  { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
+  { id: 'npm->ts', from: 'js-npm', to: 'js-ts' },
+  { id: 'npm->react', from: 'js-npm', to: 'js-react' },
+  { id: 'npm->node', from: 'js-npm', to: 'js-node' },
   { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
   { id: 'js-adv->react', from: 'js-advanced', to: 'js-react' },
+  { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
   { id: 'ts->react', from: 'js-ts', to: 'js-react' },
+  { id: 'ts->nextjs', from: 'js-ts', to: 'js-nextjs' },
+  { id: 'react->nextjs', from: 'js-react', to: 'js-nextjs' },
+  { id: 'node->nextjs', from: 'js-node', to: 'js-nextjs' },
   { id: 'resp->goal-fe', from: 'web-responsive', to: 'goal-frontend' },
+  { id: 'tailwind->goal-fe', from: 'web-tailwind', to: 'goal-frontend' },
   { id: 'ts->goal-fe', from: 'js-ts', to: 'goal-frontend' },
   { id: 'react->goal-fe', from: 'js-react', to: 'goal-frontend' },
+  { id: 'nextjs->goal-fe', from: 'js-nextjs', to: 'goal-frontend' },
+  { id: 'nextjs->goal-be', from: 'js-nextjs', to: 'goal-backend' },
 
-  // JS/TS -> Backend Node.js bridge
-  { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
-  { id: 'ts->node', from: 'js-ts', to: 'js-node' },
-
-  // Backend · DB · Linux · Java · Go · .NET rich convergence
+  // Backend · HTTP · DB · Linux · Git · Docker · Node · Java · Go · .NET
+  { id: 'http->node', from: 'web-http', to: 'js-node' },
+  { id: 'http->spring', from: 'web-http', to: 'java-spring' },
+  { id: 'http->go-be', from: 'web-http', to: 'go-backend' },
+  { id: 'http->dotnet', from: 'web-http', to: 'cs-dotnet' },
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
   { id: 'sql->linux', from: 'sql-basic', to: 'linux-basic' },
   { id: 'sql-adv->node', from: 'sql-advanced', to: 'js-node' },
   { id: 'sql-adv->spring', from: 'sql-advanced', to: 'java-spring' },
   { id: 'sql-adv->dotnet', from: 'sql-advanced', to: 'cs-dotnet' },
   { id: 'sql-adv->go-be', from: 'sql-advanced', to: 'go-backend' },
+  { id: 'git->github', from: 'linux-git', to: 'linux-github' },
+  { id: 'linux->git', from: 'linux-basic', to: 'linux-git' },
   { id: 'linux->shell', from: 'linux-basic', to: 'linux-shell' },
   { id: 'shell->admin', from: 'linux-shell', to: 'linux-admin' },
+  { id: 'admin->docker', from: 'linux-admin', to: 'linux-docker' },
+  { id: 'github->docker', from: 'linux-github', to: 'linux-docker' },
   { id: 'linux->java', from: 'linux-basic', to: 'java-basic' },
   { id: 'linux->go', from: 'linux-basic', to: 'go-basic' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
@@ -441,34 +524,37 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
   { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
   { id: 'node->goal-be', from: 'js-node', to: 'goal-backend' },
-  { id: 'admin->goal-be', from: 'linux-admin', to: 'goal-backend' },
+  { id: 'docker->goal-be', from: 'linux-docker', to: 'goal-backend' },
   { id: 'spring->goal-be', from: 'java-spring', to: 'goal-backend' },
   { id: 'go-conc->goal-be', from: 'go-concurrency', to: 'goal-backend' },
   { id: 'dotnet->goal-be', from: 'cs-dotnet', to: 'goal-backend' },
 
-  // CS · Algorithms · Systems rich associations
-  { id: 'c->c-adv', from: 'c-basic', to: 'c-advanced' },
-  { id: 'c-adv->ds', from: 'c-advanced', to: 'c-datastruct' },
+  // CS · Algorithms · C (merged!) · C++ · Rust
+  { id: 'c->ds', from: 'c-basic', to: 'c-datastruct' },
   { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
-  { id: 'c-adv->cpp', from: 'c-advanced', to: 'cpp-basic' },
-  { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
+  { id: 'c->rust', from: 'c-basic', to: 'rust-basic' },
+  { id: 'c->algo', from: 'c-basic', to: 'py-algo' },
+  { id: 'ds->algo', from: 'c-datastruct', to: 'py-algo' },
   { id: 'ds->stl', from: 'c-datastruct', to: 'cpp-stl' },
+  { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
+  { id: 'algo->stl', from: 'py-algo', to: 'cpp-stl' },
   { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
-  { id: 'c-adv->rust', from: 'c-advanced', to: 'rust-basic' },
   { id: 'cpp->rust', from: 'cpp-basic', to: 'rust-basic' },
   { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
   { id: 'rust-adv->rust-sys', from: 'rust-advanced', to: 'rust-systems' },
+  { id: 'algo->goal-cs', from: 'py-algo', to: 'goal-cs' },
   { id: 'ds->goal-cs', from: 'c-datastruct', to: 'goal-cs' },
   { id: 'stl->goal-cs', from: 'cpp-stl', to: 'goal-cs' },
   { id: 'cpp-mod->goal-cs', from: 'cpp-modern', to: 'goal-cs' },
   { id: 'rust-sys->goal-cs', from: 'rust-systems', to: 'goal-cs' },
 
-  // OOP lineage & Game / Mobile / Embedded associations
+  // Game · Mobile · Embedded
   { id: 'c->arduino', from: 'c-basic', to: 'c-arduino' },
   { id: 'c->cs', from: 'c-basic', to: 'cs-basic' },
   { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
   { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet' },
   { id: 'cs->java', from: 'cs-basic', to: 'java-basic' },
+  { id: 'cs->swift', from: 'cs-basic', to: 'swift-basic' },
   { id: 'unity->goal-game', from: 'cs-unity', to: 'goal-game' },
   { id: 'cpp-mod->goal-game', from: 'cpp-modern', to: 'goal-game' },
   { id: 'swift->swiftui', from: 'swift-basic', to: 'swift-swiftui' },
@@ -476,6 +562,32 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'ios->goal-mobile', from: 'swift-ios', to: 'goal-mobile' },
   { id: 'arduino->goal-mobile', from: 'c-arduino', to: 'goal-mobile' },
 ];
+
+function renderNodeIcon(node: WorldNode, size: number) {
+  if (!node.customIcon) {
+    return <LanguageIcon language={node.lang} size={size} />;
+  }
+  switch (node.customIcon) {
+    case 'npm':
+      return <Package size={size} color="#cb3837" strokeWidth={2.2} />;
+    case 'http':
+      return <Globe size={size} color="#0284c7" strokeWidth={2.2} />;
+    case 'tailwind':
+      return <Wind size={size} color="#06b6d4" strokeWidth={2.2} />;
+    case 'nextjs':
+      return <Layers size={size} color="#0f172a" strokeWidth={2.2} />;
+    case 'fastapi':
+      return <Zap size={size} color="#059669" strokeWidth={2.2} />;
+    case 'git':
+      return <GitBranch size={size} color="#f05032" strokeWidth={2.2} />;
+    case 'github':
+      return <GitPullRequest size={size} color="#1e293b" strokeWidth={2.2} />;
+    case 'docker':
+      return <Box size={size} color="#0ea5e9" strokeWidth={2.2} />;
+    case 'algo':
+      return <Cpu size={size} color="#6366f1" strokeWidth={2.2} />;
+  }
+}
 
 export interface QuestWorldMapProps {
   isEn: boolean;
@@ -488,9 +600,7 @@ export interface QuestWorldMapProps {
 
 export default function LearningRouteTree({
   isEn,
-  selectedRoadmapId,
   progressByModule,
-  nextLevelByModule,
   onSelectRoadmap,
   onSwitchToList,
 }: QuestWorldMapProps) {
@@ -501,7 +611,6 @@ export default function LearningRouteTree({
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
 
-  // Strict hover-only state (either a course node ID or a King Goal ID like 'goal-ai')
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [pinnedGoalId, setPinnedGoalId] = useState<string | null>(null);
@@ -522,7 +631,7 @@ export default function LearningRouteTree({
       e.preventDefault();
       setHoveredId(null);
       const delta = e.deltaY < 0 ? 0.12 : -0.12;
-      setZoom((prev) => Math.max(0.52, Math.min(1.85, Number((prev + delta).toFixed(2)))));
+      setZoom((prev) => Math.max(0.48, Math.min(1.85, Number((prev + delta).toFixed(2)))));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -538,17 +647,13 @@ export default function LearningRouteTree({
     return m;
   }, []);
 
-  // Build adjacency lists for dynamic BFS backtracking / forward reachability (no rigid preset lines!)
-  const { incoming, outgoing } = useMemo(() => {
+  const incoming = useMemo(() => {
     const inc = new Map<string, WorldEdge[]>();
-    const out = new Map<string, WorldEdge[]>();
     for (const e of WORLD_EDGES) {
       if (!inc.has(e.to)) inc.set(e.to, []);
-      if (!out.has(e.from)) out.set(e.from, []);
       inc.get(e.to)!.push(e);
-      out.get(e.from)!.push(e);
     }
-    return { incoming: inc, outgoing: out };
+    return inc;
   }, []);
 
   const getModuleCompletionPct = (nodeId: string): number => {
@@ -558,25 +663,22 @@ export default function LearningRouteTree({
     return Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
   };
 
-  // Dynamic constellation trace:
-  // - Hovering/pinning a King Goal -> traces ALL prerequisite paths leading into that goal!
-  // - Hovering a course node -> traces direct ancestors back to start + direct forward connections & reachable King Goals!
+  // Highlighting rule:
+  // - Hovering ANY course node (including Python Basics) -> STRICTLY 1-hop immediate connected lines & neighbor nodes!
+  // - Hovering/pinning an outer King Goal node -> backward BFS tracing all paths into that destination goal!
   const focusId = hoveredId || pinnedGoalId;
   const trace = useMemo(() => {
     const litNodes = new Set<string>();
     const litEdges = new Set<string>();
-    const reachableGoals: KingGoalNode[] = [];
     let accent = '#0ea5e9';
 
     if (!focusId) {
-      return { litNodes, litEdges, reachableGoals, accent, isTracing: false };
+      return { litNodes, litEdges, accent, isTracing: false };
     }
 
     if (kingMap.has(focusId)) {
       const kg = kingMap.get(focusId)!;
       accent = kg.color;
-      reachableGoals.push(kg);
-      // BFS backward from King Goal to illuminate every valid road leading to this destination!
       const q = [focusId];
       litNodes.add(focusId);
       while (q.length > 0) {
@@ -589,51 +691,24 @@ export default function LearningRouteTree({
           }
         }
       }
-      return { litNodes, litEdges, reachableGoals, accent, isTracing: true };
+      return { litNodes, litEdges, accent, isTracing: true };
     }
 
-    // Focus is a course node: trace prerequisites backward + forward connections to King Goals
+    // Course node -> STRICT 1-HOP IMMEDIATE NEIGHBORS ONLY!
     litNodes.add(focusId);
     const entry = findCurriculumModuleById(focusId);
     if (entry) accent = DIFFICULTY_COLORS[entry.module.difficulty] || '#0ea5e9';
 
-    // Backward BFS (how to get here)
-    const qb = [focusId];
-    const seenB = new Set([focusId]);
-    while (qb.length > 0) {
-      const cur = qb.shift()!;
-      for (const e of incoming.get(cur) || []) {
+    for (const e of WORLD_EDGES) {
+      if (e.from === focusId || e.to === focusId) {
         litEdges.add(e.id);
         litNodes.add(e.from);
-        if (!seenB.has(e.from)) {
-          seenB.add(e.from);
-          qb.push(e.from);
-        }
-      }
-    }
-
-    // Forward BFS (where this course leads & which King Goals it unlocks!)
-    const qf = [focusId];
-    const seenF = new Set([focusId]);
-    const goalSeen = new Set<string>();
-    while (qf.length > 0) {
-      const cur = qf.shift()!;
-      for (const e of outgoing.get(cur) || []) {
-        litEdges.add(e.id);
         litNodes.add(e.to);
-        if (kingMap.has(e.to) && !goalSeen.has(e.to)) {
-          goalSeen.add(e.to);
-          reachableGoals.push(kingMap.get(e.to)!);
-        }
-        if (!seenF.has(e.to) && !kingMap.has(e.to)) {
-          seenF.add(e.to);
-          qf.push(e.to);
-        }
       }
     }
 
-    return { litNodes, litEdges, reachableGoals, accent, isTracing: true };
-  }, [focusId, kingMap, incoming, outgoing]);
+    return { litNodes, litEdges, accent, isTracing: true };
+  }, [focusId, kingMap, incoming]);
 
   const getEdgePath = (edge: WorldEdge): string => {
     const a = pointMap.get(edge.from);
@@ -655,8 +730,9 @@ export default function LearningRouteTree({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, a, aside')) return;
+    if ((e.target as HTMLElement).closest('button, a')) return;
     setHoveredId(null);
+    if (pinnedGoalId) setPinnedGoalId(null);
     dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y, moved: false };
     setIsDragging(true);
   };
@@ -687,7 +763,7 @@ export default function LearningRouteTree({
     setLockedNotice(
       isEn
         ? `${title} is coming soon. Start from Python Basics!`
-        : `${title} 과정은 오픈 준비 중입니다. Python 베이직부터 정복해보세요!`
+        : `${title} 과정은 오픈 준비 중입니다. Python 베이직부터 시작해보세요!`
     );
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     noticeTimerRef.current = setTimeout(() => setLockedNotice(null), 2600);
@@ -697,8 +773,7 @@ export default function LearningRouteTree({
     if (dragRef.current?.moved) return;
     setPinnedGoalId((prev) => (prev === goal.id ? null : goal.id));
     onSelectRoadmap(goal.roadmapId);
-    // Automatically zoom out slightly if zoomed way in so the full path to the King Goal is visible
-    if (zoom > 0.95) {
+    if (zoom > 0.92) {
       setZoom(FULL_ZOOM);
       setPan({ x: 0, y: 0 });
     }
@@ -728,16 +803,6 @@ export default function LearningRouteTree({
     if (top + cardH > window.innerHeight - 14) top = window.innerHeight - cardH - 14;
     return { left, top };
   }, [hoverPos]);
-
-  const pyMod = findCurriculumModuleById('py-basic')?.module;
-  const pyPct = getModuleCompletionPct('py-basic');
-  const pyNext = nextLevelByModule['py-basic'] || 1;
-
-  // Compute left-panel step summary for current focus (King Goal or Hovered Course)
-  const panelGoal =
-    (hoveredKing || (pinnedGoalId ? kingMap.get(pinnedGoalId) : null)) ||
-    trace.reachableGoals[0] ||
-    null;
 
   return (
     <div
@@ -773,7 +838,7 @@ export default function LearningRouteTree({
       `}</style>
 
       {/* =====================================================================
-          1. INTERACTIVE CONSTELLATION WORLD CANVAS
+          1. FULL-BLEED INTERACTIVE CONSTELLATION WORLD CANVAS (NO CLUTTER!)
           ===================================================================== */}
       <div
         style={{
@@ -788,7 +853,7 @@ export default function LearningRouteTree({
         }}
       >
         <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
-          {/* SVG Layer: Associative Constellation Arrows + Strictly Hover-Only Rotating Ring */}
+          {/* SVG Directional Edges */}
           <svg
             width={WORLD_W}
             height={WORLD_H}
@@ -840,8 +905,8 @@ export default function LearningRouteTree({
               const d = getEdgePath(edge);
 
               let stroke = '#cbd5e1';
-              let strokeWidth = 1.25;
-              let opacity = trace.isTracing ? 0.22 : 0.62;
+              let strokeWidth = 1.2;
+              let opacity = trace.isTracing ? 0.2 : 0.6;
               let marker = 'url(#const-arr-muted)';
 
               if (isCompletedRoad) {
@@ -855,10 +920,9 @@ export default function LearningRouteTree({
                 opacity = 0.85;
                 marker = 'url(#const-arr-lit)';
               } else if (isLit) {
-                // Subtle, clear contrast when tracing paths (never overblown neon)
                 stroke = trace.accent;
                 strokeWidth = 2.1;
-                opacity = 0.68;
+                opacity = 0.72;
                 marker = 'url(#const-arr-lit)';
               }
 
@@ -878,7 +942,7 @@ export default function LearningRouteTree({
             })}
           </svg>
 
-          {/* All 39 Course Nodes: Unstarted = Grayscale -> Hover = Soft Color (dimmer than active) -> Active/Done = Vivid Full Color */}
+          {/* All 47 Course Nodes */}
           {WORLD_NODES.map((node) => {
             const entry = findCurriculumModuleById(node.id);
             const mod = entry?.module;
@@ -886,7 +950,7 @@ export default function LearningRouteTree({
             const diffColor = mod ? DIFFICULTY_COLORS[mod.difficulty] : '#94a3b8';
             const pct = getModuleCompletionPct(node.id);
             const isDone = pct === 100;
-            const isActive = pct > 0 || !locked; // Unlocked/started or completed = vivid color!
+            const isActive = pct > 0 || !locked;
             const isHov = hoveredId === node.id;
             const isLit = trace.isTracing && trace.litNodes.has(node.id);
 
@@ -898,10 +962,6 @@ export default function LearningRouteTree({
             const dashOffset = innerCirc * (1 - pct / 100);
             const iconSize = node.r >= 30 ? 28 : node.r >= 22 ? 20 : 16;
 
-            // 3-tier color & brightness hierarchy:
-            // Tier 1 (Completed / Actively learning): Full vibrant color, opacity 1
-            // Tier 2 (Unstarted + Hovered or in traced path): Gentle muted color, softer than active
-            // Tier 3 (Unstarted + Idle): Full grayscale, calm subdued presence
             let filterStyle = 'grayscale(1) contrast(0.92)';
             let nodeOpacity = trace.isTracing ? 0.34 : 0.68;
             let borderColor = '#94a3b8';
@@ -918,14 +978,13 @@ export default function LearningRouteTree({
               borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isHov) {
-              // Softly lit with gentle color — intentionally less bright than active/completed nodes!
               filterStyle = 'grayscale(0.28) saturate(0.75) brightness(0.97)';
               nodeOpacity = 0.88;
               borderColor = `${diffColor}bb`;
               bgColor = '#ffffff';
             } else if (isLit) {
               filterStyle = 'grayscale(0.55) saturate(0.65)';
-              nodeOpacity = 0.78;
+              nodeOpacity = 0.8;
               borderColor = `${diffColor}88`;
               bgColor = '#ffffff';
             }
@@ -944,7 +1003,7 @@ export default function LearningRouteTree({
                   transition: 'opacity 0.2s ease',
                 }}
               >
-                {/* Strictly Hover-Only Slow Rotating Orbit Ring — pixel-exact concentric with circle */}
+                {/* Strictly Hover-Only Rotating Orbit Ring */}
                 {isHov && (
                   <svg
                     width={orbitSize}
@@ -1010,7 +1069,7 @@ export default function LearningRouteTree({
                     zIndex: 2,
                   }}
                 >
-                  {/* Inner Round Progress Ring — 100% centered inside padding box */}
+                  {/* Inner Round Progress Ring */}
                   <svg
                     viewBox={`0 0 ${diameter} ${diameter}`}
                     style={{
@@ -1046,7 +1105,7 @@ export default function LearningRouteTree({
                   </svg>
 
                   <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <LanguageIcon language={node.lang} size={iconSize} />
+                    {renderNodeIcon(node, iconSize)}
                   </div>
 
                   {isDone && (
@@ -1093,7 +1152,6 @@ export default function LearningRouteTree({
                   )}
                 </button>
 
-                {/* Label positioned strictly BELOW the circle without shifting circle center */}
                 <span
                   style={{
                     position: 'absolute',
@@ -1116,15 +1174,15 @@ export default function LearningRouteTree({
             );
           })}
 
-          {/* 6 Outer Perimeter "King" Destination Nodes (AI, Frontend, Backend, CS, Game, Mobile/IoT) */}
+          {/* 6 Outer Perimeter "King" Destination Nodes */}
           {KING_GOALS.map((goal) => {
             const isHov = hoveredId === goal.id;
             const isPinned = pinnedGoalId === goal.id;
-            const isReachedByTrace = trace.isTracing && trace.litNodes.has(goal.id);
+            const isReached = trace.isTracing && trace.litNodes.has(goal.id);
             const diameter = goal.r * 2;
             const orbitSize = diameter + 22;
             const orbitR = goal.r + 7;
-            const isHighlighted = isHov || isPinned || isReachedByTrace;
+            const isHighlighted = isHov || isPinned || isReached;
 
             return (
               <div
@@ -1136,7 +1194,7 @@ export default function LearningRouteTree({
                   width: `${diameter}px`,
                   height: `${diameter}px`,
                   zIndex: isHov || isPinned ? 18 : 8,
-                  opacity: isHighlighted ? 0.94 : trace.isTracing ? 0.36 : 0.78,
+                  opacity: isHighlighted ? 0.94 : trace.isTracing ? 0.34 : 0.78,
                   transition: 'opacity 0.2s ease',
                 }}
               >
@@ -1184,11 +1242,7 @@ export default function LearningRouteTree({
                     width: '100%',
                     height: '100%',
                     borderRadius: '999px',
-                    background: isPinned
-                      ? `${goal.color}1e`
-                      : isHighlighted
-                      ? '#ffffff'
-                      : '#f8fafc',
+                    background: isPinned ? `${goal.color}1e` : isHighlighted ? '#ffffff' : '#f8fafc',
                     border: `${isPinned || isHov ? 3 : 2.2}px solid ${isHighlighted ? goal.color : '#94a3b8'}`,
                     boxSizing: 'border-box',
                     boxShadow: isHighlighted
@@ -1255,222 +1309,10 @@ export default function LearningRouteTree({
       </div>
 
       {/* =====================================================================
-          2. FLOATING LEFT GOAL & PATH PANEL (DYNAMICALLY SYNCED ON HOVER)
-          ===================================================================== */}
-      <aside
-        style={{
-          position: 'absolute',
-          left: '18px',
-          top: '18px',
-          width: '264px',
-          maxWidth: 'calc(100vw - 36px)',
-          borderRadius: '20px',
-          background: 'rgba(255, 255, 255, 0.94)',
-          backdropFilter: 'blur(10px)',
-          border: '1.5px solid #cbd5e1',
-          boxShadow: '0 10px 30px -8px rgba(15, 23, 42, 0.12)',
-          padding: '14px 15px',
-          zIndex: 25,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0f172a' }}>
-            {isEn ? 'Destination Goals' : '목표별 학습 지도'}
-          </span>
-          {pinnedGoalId && (
-            <button
-              type="button"
-              onClick={() => setPinnedGoalId(null)}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                color: '#0284c7',
-                fontSize: '0.7rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                padding: 0,
-              }}
-            >
-              {isEn ? 'Clear' : '선택 해제'}
-            </button>
-          )}
-        </div>
-
-        {/* 6 King Goal Quick Selectors */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-          {KING_GOALS.map((g) => {
-            const isSelected = pinnedGoalId === g.id || hoveredId === g.id;
-            const isReachable = hoveredCourse !== null && trace.reachableGoals.some((rg) => rg.id === g.id);
-            return (
-              <button
-                key={g.id}
-                type="button"
-                onMouseEnter={() => setHoveredId(g.id)}
-                onMouseLeave={() => setHoveredId((prev) => (prev === g.id ? null : prev))}
-                onClick={() => handleKingClick(g)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 8px',
-                  borderRadius: '11px',
-                  background: isSelected || isReachable ? `${g.color}18` : '#f8fafc',
-                  border: isSelected
-                    ? `1.6px solid ${g.color}`
-                    : isReachable
-                    ? `1.3px solid ${g.color}70`
-                    : '1px solid #e2e8f0',
-                  color: isSelected || isReachable ? '#0f172a' : '#475569',
-                  fontSize: '0.72rem',
-                  fontWeight: isSelected || isReachable ? 800 : 600,
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  transition: 'all 0.14s ease',
-                }}
-              >
-                <span style={{ fontSize: '0.9rem', flexShrink: 0 }}>{g.icon}</span>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {isEn ? g.label_en : g.label_ko}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Dynamic Live Path Readout */}
-        <div
-          style={{
-            padding: '10px 11px',
-            borderRadius: '12px',
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
-            fontSize: '0.73rem',
-            color: '#475569',
-            lineHeight: 1.45,
-          }}
-        >
-          {hoveredCourse ? (
-            <>
-              <div style={{ fontWeight: 800, color: '#0f172a', marginBottom: '3px' }}>
-                {isEn ? hoveredCourse.label_en : hoveredCourse.label_ko}
-              </div>
-              {trace.reachableGoals.length > 0 ? (
-                <div>
-                  {isEn ? 'Connects to: ' : '연결 목표: '}
-                  <strong style={{ color: '#0f172a' }}>
-                    {trace.reachableGoals.map((rg) => (isEn ? rg.label_en : rg.label_ko)).join(', ')}
-                  </strong>
-                </div>
-              ) : (
-                <div>{isEn ? hoveredCourse.short_en : hoveredCourse.short_ko}</div>
-              )}
-            </>
-          ) : panelGoal ? (
-            <>
-              <div style={{ fontWeight: 800, color: panelGoal.color, marginBottom: '3px' }}>
-                {panelGoal.icon} {isEn ? panelGoal.label_en : panelGoal.label_ko}
-              </div>
-              <div>{isEn ? panelGoal.short_en : panelGoal.short_ko}</div>
-            </>
-          ) : (
-            <div>
-              {isEn
-                ? 'Hover any course or outer goal to reveal every connected path.'
-                : '노드나 외곽 목표에 마우스를 올리면 연결된 모든 갈래길이 표시됩니다.'}
-            </div>
-          )}
-        </div>
-
-        {/* Direct Starter CTA */}
-        <Link
-          href={pyMod?.practiceUrl || '/practice/python_basic'}
-          style={{
-            textDecoration: 'none',
-            padding: '9px 12px',
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, #059669 0%, #0ea5e9 100%)',
-            color: '#ffffff',
-            fontSize: '0.78rem',
-            fontWeight: 800,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            boxShadow: '0 4px 12px rgba(14, 165, 233, 0.24)',
-          }}
-        >
-          <Play size={12} fill="#ffffff" />
-          <span>
-            {pyPct > 0
-              ? isEn
-                ? `Continue Python (Lv.${pyNext})`
-                : `Python 베이직 Lv.${pyNext} 이어하기`
-              : isEn
-              ? 'Start Python Basics'
-              : 'Python 베이직 시작하기'}
-          </span>
-          <ArrowRight size={12} />
-        </Link>
-
-        {/* Minimal Footer: Color Status Legend + List View Switch */}
-        <div
-          style={{
-            paddingTop: '8px',
-            borderTop: '1px solid #e2e8f0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '6px',
-          }}
-        >
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.67rem', fontWeight: 700, color: '#64748b' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#94a3b8' }} />
-              {isEn ? 'Unstarted' : '미시작'}
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#0ea5e9' }} />
-              {isEn ? 'Active' : '진행중'}
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#059669' }} />
-              {isEn ? 'Done' : '완료'}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onSwitchToList}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '4px 8px',
-              borderRadius: '8px',
-              background: '#f1f5f9',
-              border: '1px solid #cbd5e1',
-              color: '#334155',
-              fontSize: '0.69rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            <List size={12} />
-            <span>{isEn ? 'List' : '목록'}</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* =====================================================================
-          3. STRICTLY HOVER-ONLY COMPACT MAP CARD (MINIMAL 2-3 LINES!)
+          2. STRICTLY HOVER-ONLY COMPACT 3-LINE MAP CARD
           ===================================================================== */}
       {hoveredCourse && hoveredCourseEntry && (() => {
-        const { track, module } = hoveredCourseEntry;
+        const { module } = hoveredCourseEntry;
         const locked = Boolean(module.isLocked);
         const diffColor = DIFFICULTY_COLORS[module.difficulty] || '#10b981';
         const pct = getModuleCompletionPct(module.id);
@@ -1493,7 +1335,7 @@ export default function LearningRouteTree({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                <LanguageIcon language={track.id} size={18} />
+                {renderNodeIcon(hoveredCourse, 17)}
                 <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {isEn ? hoveredCourse.label_en : hoveredCourse.label_ko}
                 </span>
@@ -1577,8 +1419,41 @@ export default function LearningRouteTree({
         </div>
       )}
 
+      {/* Whisper-quiet bottom-left status legend pill */}
+      <div
+        style={{
+          position: 'absolute',
+          left: '18px',
+          bottom: '18px',
+          zIndex: 25,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '7px 13px',
+          borderRadius: '999px',
+          background: 'rgba(255, 255, 255, 0.9)',
+          border: '1px solid #cbd5e1',
+          fontSize: '0.7rem',
+          fontWeight: 700,
+          color: '#64748b',
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#94a3b8' }} />
+          {isEn ? 'Unstarted' : '미시작'}
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#0ea5e9' }} />
+          {isEn ? 'In Progress' : '진행 중'}
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#059669' }} />
+          {isEn ? 'Completed' : '완료'}
+        </span>
+      </div>
+
       {/* =====================================================================
-          4. BOTTOM-RIGHT ZOOM & VIEW CONTROLS
+          3. BOTTOM-RIGHT COMPACT ZOOM + FULL MAP + LIST CONTROLS
           ===================================================================== */}
       <div
         style={{
@@ -1599,7 +1474,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Zoom out"
-          onClick={() => setZoom((z) => Math.max(0.52, Number((z - 0.16).toFixed(2))))}
+          onClick={() => setZoom((z) => Math.max(0.48, Number((z - 0.16).toFixed(2))))}
           style={{
             width: '28px',
             height: '28px',
@@ -1659,10 +1534,30 @@ export default function LearningRouteTree({
           {zoom > 1.0
             ? isEn
               ? 'Full Map'
-              : '전체 맵 보기'
+              : '전체 맵'
             : isEn
             ? 'Focus Start'
             : '출발지 확대'}
+        </button>
+        <button
+          type="button"
+          onClick={onSwitchToList}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '6px 10px',
+            borderRadius: '9px',
+            background: '#f1f5f9',
+            border: '1px solid #cbd5e1',
+            color: '#334155',
+            fontSize: '0.73rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          <List size={12} />
+          <span>{isEn ? 'List' : '목록'}</span>
         </button>
         <button
           type="button"
