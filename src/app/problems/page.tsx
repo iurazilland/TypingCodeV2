@@ -679,17 +679,17 @@ export default function ProblemsPage() {
                     idx < pagedProblems.length - 1
                       ? '1px solid rgba(148, 163, 184, 0.2)'
                       : 'none',
-                  background: isSolved ? 'rgba(236, 253, 245, 0.35)' : 'rgba(15, 23, 42, 0.88)',
+                  background: isSolved ? 'rgba(16, 185, 129, 0.08)' : 'rgba(15, 23, 42, 0.88)',
                   cursor: 'pointer',
                   transition: 'background-color 0.12s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#f1f5f9';
+                  e.currentTarget.style.backgroundColor = 'rgba(56, 189, 248, 0.12)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = isSolved
-                    ? 'rgba(236, 253, 245, 0.35)'
-                    : '#ffffff';
+                    ? 'rgba(16, 185, 129, 0.08)'
+                    : 'rgba(15, 23, 42, 0.88)';
                 }}
               >
                 {/* Col 1: Status */}

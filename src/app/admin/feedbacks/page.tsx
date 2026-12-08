@@ -1725,9 +1725,9 @@ export default function AdminFeedbacksPage() {
                 <div
                   style={{
                     borderRadius: '18px',
-                    border: '2px solid #0891b2',
+                    border: '2px solid #22d3ee',
                     background:
-                      'linear-gradient(180deg, rgba(236, 254, 255, 0.55) 0%, #ffffff 100%)',
+                      'linear-gradient(180deg, rgba(14, 165, 233, 0.14) 0%, rgba(15, 23, 42, 0.9) 100%)',
                     padding: '22px',
                     marginBottom: '24px',
                   }}

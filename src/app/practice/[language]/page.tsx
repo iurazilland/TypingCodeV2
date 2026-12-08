@@ -606,7 +606,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                     style={{
                       padding: '16px 24px',
                       background: hasActiveLevel
-                        ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(255, 255, 255, 0.95) 100%)'
+                        ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.9) 100%)'
                         : 'rgba(30, 41, 59, 0.72)',
                       borderBottom: '1.5px solid rgba(148, 163, 184, 0.26)',
                       display: 'flex',
