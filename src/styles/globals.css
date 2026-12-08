@@ -1046,7 +1046,7 @@ button {
 
 .ranking-top3-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   align-items: end;
 }
@@ -1147,6 +1147,9 @@ button {
   .ranking-top3-grid {
     grid-template-columns: 1fr;
     align-items: stretch;
+  }
+  .ranking-podium-plinth {
+    height: 30px !important;
   }
   .ranking-podium-1 {
     order: 1;

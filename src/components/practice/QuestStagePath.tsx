@@ -519,21 +519,6 @@ export default function QuestStagePath({
                     )}
                   </g>
 
-                  {/* Subtle chapter watermark behind the S-curve */}
-                  <text
-                    x={CENTER_X}
-                    y={canvasH / 2}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fill={theme.light}
-                    opacity={0.09}
-                    fontSize={96}
-                    fontWeight={900}
-                    style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
-                  >
-                    {String(section.sectionNumber).padStart(2, '0')}
-                  </text>
-
                   {/* Connecting S-Curve Trails */}
                   {points.slice(0, -1).map((p1, idx) => {
                     const p2 = points[idx + 1];

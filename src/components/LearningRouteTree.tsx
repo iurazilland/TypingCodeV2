@@ -558,50 +558,50 @@ function renderNodeIcon(node: WorldNode, size: number) {
   }
 }
 
-// Language-grouped soft gradient territories (zero hard outlines; seamlessly blended like a painted atlas!)
+// Rich cartographic language-territory map (deeper atlas tones, smoothly blended with zero harsh outlines!)
 const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
-  { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#2563eb' },
-  { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#0d9488' },
-  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#ea580c' },
-  { x: 2470, y: 265, ko: 'GO', en: 'GO', color: '#0284c7' },
-  { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#ca8a04' },
-  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#ea580c' },
-  { x: 1245, y: 1685, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#9333ea' },
-  { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#4f46e5' },
-  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#c2410c' },
-  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#e11d48' },
-  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#059669' },
+  { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#1d4ed8' },
+  { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#0f766e' },
+  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#b45309' },
+  { x: 2470, y: 265, ko: 'GO', en: 'GO', color: '#0369a1' },
+  { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#a16207' },
+  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#c2410c' },
+  { x: 1245, y: 1685, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#7e22ce' },
+  { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#3730a3' },
+  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#9a3412' },
+  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#be123c' },
+  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#047857' },
 ];
 
-// Each language territory is composed of soft blobs anchored directly to its real node positions,
-// blurred together via SVG feGaussianBlur so borders melt smoothly with zero harsh edges!
+// Saturated atlas territory regions anchored to each language family's real nodes,
+// softly feathered together (stdDeviation=46) so every territory reads clearly like a real map!
 const LANGUAGE_TERRITORY_BLOBS: { cx: number; cy: number; rx: number; ry: number; color: string; opacity: number }[] = [
-  // Python (center hub -> AI top -> FastAPI right)
-  { cx: 1340, cy: 860, rx: 225, ry: 215, color: '#60a5fa', opacity: 0.42 },
-  { cx: 1340, cy: 430, rx: 195, ry: 220, color: '#3b82f6', opacity: 0.36 },
-  { cx: 1940, cy: 710, rx: 280, ry: 135, color: '#60a5fa', opacity: 0.3 },
-  // SQL (bridge between Python & Backend)
-  { cx: 1725, cy: 575, rx: 205, ry: 125, color: '#2dd4bf', opacity: 0.4 },
-  // Java (upper-right)
-  { cx: 2005, cy: 345, rx: 245, ry: 155, color: '#fb923c', opacity: 0.34 },
-  // Go (far upper-right)
-  { cx: 2435, cy: 545, rx: 175, ry: 245, color: '#38bdf8', opacity: 0.38 },
-  // JavaScript / TS / React / Next.js / Node (lower-right JS ecosystem — warm JS yellow!)
-  { cx: 2195, cy: 1165, rx: 355, ry: 265, color: '#facc15', opacity: 0.36 },
-  { cx: 2225, cy: 965, rx: 195, ry: 140, color: '#fde047', opacity: 0.32 },
-  // HTML · CSS · Responsive · Tailwind (bottom-right web design — warm peach-orange)
-  { cx: 1805, cy: 1345, rx: 265, ry: 235, color: '#fb923c', opacity: 0.32 },
-  // C# · Unity · ASP.NET Core (bottom — violet purple)
-  { cx: 1225, cy: 1475, rx: 265, ry: 175, color: '#c084fc', opacity: 0.38 },
-  // C · C++ · Algorithms (lower-left — indigo blue)
-  { cx: 790, cy: 1245, rx: 345, ry: 285, color: '#818cf8', opacity: 0.36 },
-  { cx: 920, cy: 995, rx: 185, ry: 155, color: '#818cf8', opacity: 0.3 },
-  // Rust (far-left — warm terracotta orange)
-  { cx: 525, cy: 970, rx: 245, ry: 125, color: '#fb923c', opacity: 0.36 },
-  // Swift · Mobile (upper-left — rose pink)
-  { cx: 625, cy: 615, rx: 265, ry: 155, color: '#fb7185', opacity: 0.34 },
-  // Linux · Git · GitHub · Docker (top-left — fresh emerald mint)
-  { cx: 915, cy: 375, rx: 295, ry: 265, color: '#34d399', opacity: 0.38 },
+  // Python (center hub -> AI top -> FastAPI right) — Royal Cobalt
+  { cx: 1340, cy: 860, rx: 220, ry: 210, color: '#3b82f6', opacity: 0.44 },
+  { cx: 1340, cy: 430, rx: 185, ry: 215, color: '#2563eb', opacity: 0.4 },
+  { cx: 1940, cy: 710, rx: 270, ry: 130, color: '#3b82f6', opacity: 0.34 },
+  // SQL (bridge between Python & Backend) — Deep Teal
+  { cx: 1725, cy: 575, rx: 195, ry: 120, color: '#0d9488', opacity: 0.44 },
+  // Java (upper-right) — Warm Amber Terracotta
+  { cx: 2005, cy: 345, rx: 235, ry: 150, color: '#d97706', opacity: 0.38 },
+  // Go (far upper-right) — Ocean Cyan
+  { cx: 2435, cy: 545, rx: 170, ry: 235, color: '#0284c7', opacity: 0.42 },
+  // JavaScript / TS / React / Next.js / Node — Rich JS Golden Ochre
+  { cx: 2195, cy: 1165, rx: 345, ry: 255, color: '#eab308', opacity: 0.42 },
+  { cx: 2225, cy: 965, rx: 190, ry: 135, color: '#ca8a04', opacity: 0.34 },
+  // HTML · CSS · Responsive · Tailwind — Burnt Coral Orange
+  { cx: 1805, cy: 1345, rx: 255, ry: 225, color: '#ea580c', opacity: 0.38 },
+  // C# · Unity · ASP.NET Core — Royal Violet
+  { cx: 1225, cy: 1475, rx: 255, ry: 170, color: '#9333ea', opacity: 0.4 },
+  // C · C++ · Algorithms — Deep Indigo
+  { cx: 790, cy: 1245, rx: 335, ry: 275, color: '#4f46e5', opacity: 0.4 },
+  { cx: 920, cy: 995, rx: 175, ry: 145, color: '#4338ca', opacity: 0.34 },
+  // Rust — Deep Rust Copper
+  { cx: 525, cy: 970, rx: 235, ry: 120, color: '#c2410c', opacity: 0.4 },
+  // Swift · Mobile — Crimson Rose
+  { cx: 625, cy: 615, rx: 255, ry: 150, color: '#e11d48', opacity: 0.38 },
+  // Linux · Git · GitHub · Docker — Deep Forest Emerald
+  { cx: 915, cy: 375, rx: 285, ry: 255, color: '#059669', opacity: 0.42 },
 ];
 
 export interface QuestWorldMapProps {
@@ -998,10 +998,10 @@ export default function LearningRouteTree({
         width: '100%',
         height: 'calc(100vh - 68px)',
         minHeight: '620px',
-        backgroundColor: '#eef5fb',
+        backgroundColor: '#d7e5f2',
         backgroundImage:
-          'radial-gradient(rgba(148, 163, 184, 0.34) 1px, transparent 1px), linear-gradient(160deg, #f4f9fe 0%, #edf4fb 55%, #f2f6fc 100%)',
-        backgroundSize: '30px 30px, 100% 100%',
+          'linear-gradient(rgba(71, 85, 105, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(71, 85, 105, 0.08) 1px, transparent 1px), linear-gradient(160deg, #dce9f5 0%, #cfe0f0 55%, #d6e4f2 100%)',
+        backgroundSize: '84px 84px, 84px 84px, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: 'none',
@@ -1079,13 +1079,13 @@ export default function LearningRouteTree({
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
           >
             <defs>
-              {/* Smooth Gaussian blur melts adjacent language territories seamlessly with zero harsh outlines */}
+              {/* Structured Gaussian blur feathers territories smoothly with zero harsh borders while keeping map regions bold */}
               <filter id="territory-soft-blend" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="72" />
+                <feGaussianBlur stdDeviation="46" />
               </filter>
             </defs>
 
-            {/* 1. Seamlessly blended pastel gradient territories per language family */}
+            {/* 1. Richly saturated gradient map territories per language family */}
             <g filter="url(#territory-soft-blend)">
               {LANGUAGE_TERRITORY_BLOBS.map((b, idx) => (
                 <ellipse
@@ -1100,20 +1100,58 @@ export default function LearningRouteTree({
               ))}
             </g>
 
-            {/* 2. Subtle cartographic grid rings & minimalist compass rose */}
-            <g fill="none" stroke="#64748b">
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1} strokeDasharray="4 10" opacity={0.22} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1} strokeDasharray="5 12" opacity={0.18} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1} strokeDasharray="6 14" opacity={0.16} />
-              <g transform="translate(210, 1580)" opacity={0.46}>
-                <circle cx={0} cy={0} r={42} strokeWidth={1.1} strokeDasharray="3 5" />
-                <circle cx={0} cy={0} r={26} strokeWidth={0.9} />
-                <path d="M 0 -50 L 7 -7 L 50 0 L 7 7 L 0 50 L -7 7 L -50 0 L -7 -7 Z" fill="#64748b" fillOpacity={0.18} stroke="#475569" strokeWidth={1} />
-                <text x={0} y={-56} textAnchor="middle" fill="#475569" fontSize={12} fontWeight={900} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
+            {/* 2. Authentic cartographic map frame, coordinate grid indices, rings & compass rose */}
+            <g fill="none" stroke="#475569">
+              {/* Outer atlas coordinate border */}
+              <rect x={44} y={44} width={WORLD_W - 88} height={WORLD_H - 88} rx={16} strokeWidth={1.4} opacity={0.26} />
+              <rect x={54} y={54} width={WORLD_W - 108} height={WORLD_H - 108} rx={12} strokeWidth={0.8} strokeDasharray="6 8" opacity={0.2} />
+
+              {/* Atlas coordinate indices along top & left map edges (A-F / 1-4) */}
+              {['A', 'B', 'C', 'D', 'E', 'F'].map((col, i) => (
+                <text
+                  key={col}
+                  x={260 + i * 432}
+                  y={76}
+                  textAnchor="middle"
+                  fill="#475569"
+                  stroke="none"
+                  opacity={0.42}
+                  fontSize={13}
+                  fontWeight={800}
+                  style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
+                >
+                  {col}
+                </text>
+              ))}
+              {['1', '2', '3', '4'].map((row, i) => (
+                <text
+                  key={row}
+                  x={76}
+                  y={250 + i * 420}
+                  textAnchor="middle"
+                  fill="#475569"
+                  stroke="none"
+                  opacity={0.42}
+                  fontSize={13}
+                  fontWeight={800}
+                  style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
+                >
+                  {row}
+                </text>
+              ))}
+
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1.1} strokeDasharray="4 10" opacity={0.28} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1.1} strokeDasharray="5 12" opacity={0.22} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1.1} strokeDasharray="6 14" opacity={0.18} />
+              <g transform="translate(210, 1580)" opacity={0.62}>
+                <circle cx={0} cy={0} r={44} strokeWidth={1.3} strokeDasharray="3 5" />
+                <circle cx={0} cy={0} r={28} strokeWidth={1} />
+                <path d="M 0 -54 L 7 -7 L 54 0 L 7 7 L 0 54 L -7 7 L -54 0 L -7 -7 Z" fill="#334155" fillOpacity={0.22} stroke="#334155" strokeWidth={1.1} />
+                <text x={0} y={-60} textAnchor="middle" fill="#334155" fontSize={13} fontWeight={900} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
               </g>
             </g>
 
-            {/* 3. Language-territory map typography labels */}
+            {/* 3. Crisp cartographic territory typography labels */}
             <g style={{ userSelect: 'none' }}>
               {TERRITORY_LABELS.map((lb) => (
                 <text
@@ -1122,7 +1160,7 @@ export default function LearningRouteTree({
                   y={lb.y}
                   textAnchor="middle"
                   fill={lb.color}
-                  opacity={0.46}
+                  opacity={0.72}
                   fontSize={22}
                   fontWeight={900}
                   letterSpacing="0.18em"
