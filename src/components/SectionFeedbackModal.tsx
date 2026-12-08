@@ -74,22 +74,27 @@ export const FEEDBACK_TAGS = [
   {
     id: 'good_flow',
     labelKo: '단계 흐름 적절',
-    labelEn: 'Good step flow',
+    labelEn: 'Smooth step flow',
   },
   {
-    id: 'need_more_examples',
-    labelKo: '예제 보충 필요',
-    labelEn: 'Need examples',
+    id: 'helpful_examples',
+    labelKo: '예제 이해 쉬움',
+    labelEn: 'Helpful examples',
   },
   {
-    id: 'too_many_questions',
-    labelKo: '문제 분량 많음',
-    labelEn: 'Too many steps',
+    id: 'good_pacing',
+    labelKo: '문제 분량 적절',
+    labelEn: 'Good pacing',
   },
   {
-    id: 'confusing_prompt',
-    labelKo: '지문·안내 혼동',
-    labelEn: 'Confusing prompt',
+    id: 'concept_understood',
+    labelKo: '개념 이해 도움',
+    labelEn: 'Built understanding',
+  },
+  {
+    id: 'fun_practice',
+    labelKo: '타이핑 연습 재미',
+    labelEn: 'Fun to practice',
   },
 ];
 
@@ -118,11 +123,7 @@ export default function SectionFeedbackModal({
 
   if (!isOpen) return null;
 
-  const canSubmit =
-    rating >= 1 &&
-    difficulty !== null &&
-    selectedTags.length > 0 &&
-    !isSubmitting;
+  const canSubmit = rating >= 1 && difficulty !== null && !isSubmitting;
 
   const toggleTag = (tagId: string) => {
     setSelectedTags((prev) =>
@@ -132,7 +133,7 @@ export default function SectionFeedbackModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!difficulty || selectedTags.length === 0 || rating < 1) return;
+    if (!difficulty || rating < 1) return;
 
     setIsSubmitting(true);
     await submitSectionFeedback({
@@ -336,10 +337,10 @@ export default function SectionFeedbackModal({
                   }}
                 >
                   <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#1e293b' }}>
-                    {isEn ? '3. Evaluation' : '3. 평가 항목'}
+                    {isEn ? '3. Highlights' : '3. 좋았던 점'}
                   </span>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0284c7' }}>
-                    {isEn ? 'Select 1+' : '복수 선택'}
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8' }}>
+                    {isEn ? 'Optional · Multi' : '선택 · 복수 가능'}
                   </span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '7px' }}>
@@ -389,7 +390,7 @@ export default function SectionFeedbackModal({
                 <textarea
                   rows={2}
                   maxLength={500}
-                  placeholder={isEn ? 'Optional feedback' : '개선 의견 입력'}
+                  placeholder={isEn ? 'Share your thoughts' : '자유롭게 의견을 남겨주세요'}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   style={{
