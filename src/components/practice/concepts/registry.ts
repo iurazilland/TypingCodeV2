@@ -12,7 +12,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean' | 'if_stmt' | 'for_loop';
+  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean' | 'if_stmt' | 'for_loop' | 'while_loop';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -85,6 +85,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 6.6s 5-line manual typing + 5.6s 2-line for loop + 6.4s range(5) -> i arrow = 20.6s
     sceneDurations: [2000, 6600, 5600, 6400],
   },
+  while_loop: {
+    id: 'while_loop',
+    titleKo: 'while 조건 반복문',
+    titleEn: 'while Conditional Loops',
+    badge: 'while :',
+    // 2.0s title + 6.4s True repeats / False stops + 5.6s missing n += 1 -> infinite loop + 5.4s summary = 19.4s
+    sceneDurations: [2000, 6400, 5600, 5400],
+  },
 };
 
 /**
@@ -101,6 +109,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
     if (levelNum === 21) return CONCEPT_REGISTRY.boolean;
     if (levelNum === 26) return CONCEPT_REGISTRY.if_stmt;
     if (levelNum === 31) return CONCEPT_REGISTRY.for_loop;
+    if (levelNum === 36) return CONCEPT_REGISTRY.while_loop;
   }
   return null;
 }
