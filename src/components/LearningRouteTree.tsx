@@ -558,8 +558,8 @@ function renderNodeIcon(node: WorldNode, size: number) {
   }
 }
 
-// Per-language territory colors — every node casts a wide soft circular color field,
-// so nearby nodes of the same/related language automatically fuse into organic map territories!
+// Per-language territory colors — every node projects a continuous Soft-Voronoi color field,
+// filling 100% of the map with zero empty gaps while smoothly blending borders between languages.
 const ZONE_PALETTE: Record<string, string> = {
   python: '#3b82f6',     // Royal Cobalt
   sql: '#0d9488',        // Deep Teal
@@ -580,6 +580,99 @@ function getNodeZoneKey(node: WorldNode): string {
   if (node.id === 'web-http') return 'http';
   if (node.id === 'py-algo') return 'cpp';
   return ZONE_PALETTE[node.lang] ? node.lang : 'python';
+}
+
+// Gapless Soft-Voronoi territory field (padded far beyond WORLD_W/H so 50% zoom shows zero edge)
+const TERRITORY_PAD_X = 1400;
+const TERRITORY_PAD_Y = 900;
+const TERRITORY_SPAN_W = WORLD_W + TERRITORY_PAD_X * 2;
+const TERRITORY_SPAN_H = WORLD_H + TERRITORY_PAD_Y * 2;
+const TERRITORY_COLS = 274;
+const TERRITORY_ROWS = 178;
+
+function paintTerritoryField(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const zoneKeys = Object.keys(ZONE_PALETTE);
+  const zoneCount = zoneKeys.length;
+  const zoneIndexByKey: Record<string, number> = {};
+  const zoneR = new Float32Array(zoneCount);
+  const zoneG = new Float32Array(zoneCount);
+  const zoneB = new Float32Array(zoneCount);
+  zoneKeys.forEach((key, idx) => {
+    zoneIndexByKey[key] = idx;
+    const v = parseInt(ZONE_PALETTE[key].slice(1), 16);
+    zoneR[idx] = (v >> 16) & 255;
+    zoneG[idx] = (v >> 8) & 255;
+    zoneB[idx] = v & 255;
+  });
+
+  const nodeCount = WORLD_NODES.length;
+  const nodeX = new Float32Array(nodeCount);
+  const nodeY = new Float32Array(nodeCount);
+  const nodeZone = new Uint8Array(nodeCount);
+  for (let i = 0; i < nodeCount; i++) {
+    nodeX[i] = WORLD_NODES[i].x;
+    nodeY[i] = WORLD_NODES[i].y;
+    nodeZone[i] = zoneIndexByKey[getNodeZoneKey(WORLD_NODES[i])] ?? 0;
+  }
+
+  const img = ctx.createImageData(TERRITORY_COLS, TERRITORY_ROWS);
+  const data = img.data;
+  const minD2 = new Float32Array(zoneCount);
+  const minD = new Float32Array(zoneCount);
+  const feather = 56; // uniform ~115px smooth gradient blend across every territory boundary
+  const stepX = TERRITORY_SPAN_W / TERRITORY_COLS;
+  const stepY = TERRITORY_SPAN_H / TERRITORY_ROWS;
+
+  let p = 0;
+  for (let row = 0; row < TERRITORY_ROWS; row++) {
+    const wy = -TERRITORY_PAD_Y + (row + 0.5) * stepY;
+    for (let col = 0; col < TERRITORY_COLS; col++) {
+      const wx = -TERRITORY_PAD_X + (col + 0.5) * stepX;
+
+      minD2.fill(1e12);
+      for (let i = 0; i < nodeCount; i++) {
+        const dx = wx - nodeX[i];
+        const dy = wy - nodeY[i];
+        const d2 = dx * dx + dy * dy;
+        const z = nodeZone[i];
+        if (d2 < minD2[z]) minD2[z] = d2;
+      }
+
+      let bestD = 1e9;
+      for (let z = 0; z < zoneCount; z++) {
+        const d = Math.sqrt(minD2[z]);
+        minD[z] = d;
+        if (d < bestD) bestD = d;
+      }
+
+      let sumW = 0;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      for (let z = 0; z < zoneCount; z++) {
+        const delta = minD[z] - bestD;
+        if (delta > 360) continue;
+        const w = Math.exp(-delta / feather);
+        sumW += w;
+        r += w * zoneR[z];
+        g += w * zoneG[z];
+        b += w * zoneB[z];
+      }
+
+      const invW = 1 / sumW;
+      // Continuous coverage everywhere (0.29 outer -> 0.37 near nodes) so no blank pockets remain
+      const alpha = 0.29 + 0.08 * Math.exp(-bestD / 260);
+      data[p++] = Math.round(r * invW);
+      data[p++] = Math.round(g * invW);
+      data[p++] = Math.round(b * invW);
+      data[p++] = Math.round(alpha * 255);
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
 }
 
 const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
@@ -629,8 +722,15 @@ export default function LearningRouteTree({
   const [sfxEnabled, setSfxEnabled] = useState<boolean>(true);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const territoryCanvasRef = useRef<HTMLCanvasElement>(null);
   const hasUserInteractedRef = useRef<boolean>(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    if (territoryCanvasRef.current) {
+      paintTerritoryField(territoryCanvasRef.current);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -990,9 +1090,9 @@ export default function LearningRouteTree({
         width: '100%',
         height: 'calc(100vh - 68px)',
         minHeight: '620px',
-        backgroundColor: '#d7e5f2',
+        backgroundColor: '#edf2f7',
         backgroundImage:
-          'linear-gradient(rgba(71, 85, 105, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(71, 85, 105, 0.08) 1px, transparent 1px), linear-gradient(160deg, #dce9f5 0%, #cfe0f0 55%, #d6e4f2 100%)',
+          'linear-gradient(rgba(71, 85, 105, 0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(71, 85, 105, 0.085) 1px, transparent 1px), linear-gradient(160deg, #f1f5f9 0%, #e8eff7 55%, #edf2f8 100%)',
         backgroundSize: '84px 84px, 84px 84px, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
@@ -1063,41 +1163,28 @@ export default function LearningRouteTree({
         }}
       >
         <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
-          {/* Soft Gradient Language-Territory Atlas Map + Animated Quest Lines */}
+          {/* 1. Gapless Soft-Voronoi Per-Node Territory Field (100% coverage, smooth gradient borders) */}
+          <canvas
+            ref={territoryCanvasRef}
+            width={TERRITORY_COLS}
+            height={TERRITORY_ROWS}
+            style={{
+              position: 'absolute',
+              left: `${-TERRITORY_PAD_X}px`,
+              top: `${-TERRITORY_PAD_Y}px`,
+              width: `${TERRITORY_SPAN_W}px`,
+              height: `${TERRITORY_SPAN_H}px`,
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Cartographic Map Frame, Labels & Animated Quest Lines */}
           <svg
             width={WORLD_W}
             height={WORLD_H}
             viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
           >
-            <defs>
-              {Object.entries(ZONE_PALETTE).map(([key, color]) => (
-                <radialGradient key={key} id={`node-zone-${key}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor={color} stopOpacity={0.34} />
-                  <stop offset="46%" stopColor={color} stopOpacity={0.21} />
-                  <stop offset="76%" stopColor={color} stopOpacity={0.07} />
-                  <stop offset="100%" stopColor={color} stopOpacity={0} />
-                </radialGradient>
-              ))}
-            </defs>
-
-            {/* 1. Per-node wide circular color fields — neighboring same-language nodes naturally fuse into organic map zones */}
-            <g>
-              {WORLD_NODES.map((node) => {
-                const zoneKey = getNodeZoneKey(node);
-                const auraR = node.r >= 30 ? 255 : 210;
-                return (
-                  <circle
-                    key={`zone-${node.id}`}
-                    cx={node.x}
-                    cy={node.y}
-                    r={auraR}
-                    fill={`url(#node-zone-${zoneKey})`}
-                  />
-                );
-              })}
-            </g>
-
             {/* 2. Authentic cartographic map frame, coordinate grid indices, rings & compass rose */}
             <g fill="none" stroke="#475569">
               {/* Outer atlas coordinate border */}
