@@ -648,10 +648,10 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
   const img = ctx.createImageData(TERRITORY_COLS, TERRITORY_ROWS);
   const data = img.data;
   const minD = new Float32Array(zoneCount);
-  const feather = 56; // ~115px smooth gradient between neighboring language zones
+  const feather = 72; // softer ~145px cosmic nebula blend between neighboring language zones
   const envelopeTau = 94; // smooth-min distance tightly follows real node clusters
-  const fadeStart = 115; // full gapless coverage everywhere inside the node layout
-  const fadeSpan = 140; // gentle 140px smoothstep fade-out past outer nodes
+  const fadeStart = 110; // seamless coverage everywhere inside the node layout
+  const fadeSpan = 190; // ultra-gentle 190px smoothstep fade-out past outer nodes
   const stepX = TERRITORY_SPAN_W / TERRITORY_COLS;
   const stepY = TERRITORY_SPAN_H / TERRITORY_ROWS;
 
@@ -704,8 +704,8 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
       }
 
       const invW = 1 / sumW;
-      // Subtle atmospheric nebula tint over the night sky so stars, white constellation lines & node difficulty rings pop clearly
-      const alpha = (0.18 + 0.08 * Math.exp(-bestD / 260)) * outerFade;
+      // Whisper-soft cosmic nebula mist over the deep starfield so stars, white lines & nodes shine first
+      const alpha = (0.085 + 0.045 * Math.exp(-bestD / 260)) * outerFade;
       data[p++] = Math.round(r * invW);
       data[p++] = Math.round(g * invW);
       data[p++] = Math.round(b * invW);
@@ -1312,7 +1312,7 @@ export default function LearningRouteTree({
                   strokeWidth={4.5}
                   strokeLinejoin="round"
                   paintOrder="stroke"
-                  opacity={0.9}
+                  opacity={0.76}
                   fontSize={22}
                   fontWeight={900}
                   letterSpacing="0.22em"
