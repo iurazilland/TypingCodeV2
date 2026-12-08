@@ -426,11 +426,11 @@ export function ConceptMotionModal({
                   : 'background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-          {/* Top-Center Mascot Speech Bubble + Docked 3D Mascot (Option A) */}
+          {/* Top Fixed-Size Comic Speech Bubble + Original Top-Right 92x92 3D Mascot */}
           {sceneMeta.mascot && (() => {
             const isAlert = sceneMeta.mascot.mood === 'tired';
             const bubbleBg = isAlert ? '#fff5f5' : '#ffffff';
-            const bubbleBorder = isAlert ? '#f87171' : 'rgba(15, 23, 42, 0.08)';
+            const bubbleBorder = isAlert ? '#f87171' : 'rgba(15, 23, 42, 0.1)';
             const hasSpeech = Boolean(sceneMeta.mascot.speech);
 
             return (
@@ -438,14 +438,15 @@ export function ConceptMotionModal({
                 key={`mascot-${sceneIndex}-${sceneCycleKey}`}
                 style={{
                   position: 'absolute',
-                  top: '46px',
-                  left: '24px',
-                  right: '24px',
+                  top: '54px',
+                  left: '28px',
+                  right: '20px',
+                  height: '92px',
                   zIndex: 25,
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: hasSpeech ? 'center' : 'flex-end',
-                  gap: '14px',
+                  justifyContent: 'flex-end',
+                  gap: '18px',
                   pointerEvents: 'none',
                 }}
               >
@@ -455,44 +456,50 @@ export function ConceptMotionModal({
                     className="cm-bubble-pop"
                     style={{
                       position: 'relative',
-                      maxWidth: '500px',
-                      padding: '11px 22px',
-                      borderRadius: '18px',
+                      flex: 1,
+                      height: '76px',
+                      boxSizing: 'border-box',
+                      padding: '0 26px',
+                      borderRadius: '22px',
                       background: bubbleBg,
-                      border: `2.5px solid ${bubbleBorder}`,
-                      boxShadow: '0 10px 26px rgba(15, 23, 42, 0.22)',
+                      border: `3px solid ${bubbleBorder}`,
+                      boxShadow: '0 12px 28px rgba(15, 23, 42, 0.24)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
                       color: '#0f172a',
                       fontWeight: 900,
-                      fontSize: '1.08rem',
-                      lineHeight: 1.32,
+                      fontSize: '1.26rem',
+                      lineHeight: 1.28,
                       letterSpacing: '-0.02em',
-                      textAlign: 'center',
+                      transformOrigin: 'right center',
                     }}
                   >
-                    {renderSpeechText(sceneMeta.mascot.speech!)}
-                    {/* Comic Speech Tail pointing right toward the mascot */}
+                    <span>{renderSpeechText(sceneMeta.mascot.speech!)}</span>
+                    {/* Curved Comic Speech Tail emerging directly from the right-side mascot */}
                     <svg
-                      width="13"
-                      height="18"
-                      viewBox="0 0 13 18"
+                      width="22"
+                      height="30"
+                      viewBox="0 0 22 30"
                       aria-hidden="true"
                       style={{
                         position: 'absolute',
-                        right: '-11px',
+                        right: '-20px',
                         top: '50%',
                         transform: 'translateY(-50%)',
                         overflow: 'visible',
                       }}
                     >
                       <path
-                        d="M 0 2 L 11 9 L 0 16 Z"
+                        d="M -3 3 C 6 6, 13 10, 21 15 C 13 19, 6 22, -3 27 Z"
                         fill={bubbleBg}
                       />
                       <path
-                        d="M 1 2 L 11 9 L 1 16"
+                        d="M 1 4 C 8 7, 14 10.5, 21 15 C 14 18.8, 8 21.5, 1 26"
                         fill="none"
                         stroke={bubbleBorder}
-                        strokeWidth="2.5"
+                        strokeWidth="3"
                         strokeLinejoin="round"
                         strokeLinecap="round"
                       />
@@ -504,13 +511,13 @@ export function ConceptMotionModal({
                   <div
                     className="cm-bubble-pop"
                     style={{
-                      width: '78px',
-                      height: '78px',
+                      width: '92px',
+                      height: '92px',
                       borderRadius: '999px',
                       overflow: 'hidden',
-                      border: '3.5px solid #ffffff',
+                      border: '4px solid #ffffff',
                       background: '#b8ebe4',
-                      boxShadow: '0 10px 24px rgba(15, 23, 42, 0.28)',
+                      boxShadow: '0 12px 26px rgba(15, 23, 42, 0.28)',
                     }}
                   >
                     <img
@@ -534,8 +541,8 @@ export function ConceptMotionModal({
                         top: '-6px',
                         right: '-6px',
                         zIndex: 26,
-                        minWidth: '32px',
-                        height: '32px',
+                        minWidth: '34px',
+                        height: '34px',
                         padding: '0 6px',
                         borderRadius: '999px',
                         background: sceneMeta.mascot.badgeBg || '#4BB4E6',
@@ -544,10 +551,10 @@ export function ConceptMotionModal({
                         fontWeight: 900,
                         fontSize:
                           sceneMeta.mascot.badge.length > 2
-                            ? '0.64rem'
+                            ? '0.68rem'
                             : sceneMeta.mascot.badge.length > 1
-                              ? '0.74rem'
-                              : '0.96rem',
+                              ? '0.78rem'
+                              : '1.02rem',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
