@@ -1156,8 +1156,8 @@ export default function LearningRouteTree({
         minHeight: '620px',
         backgroundColor: '#080e1d',
         backgroundImage:
-          'radial-gradient(circle at 50% 48%, rgba(30, 58, 138, 0.24) 0%, transparent 62%), linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px), linear-gradient(165deg, #070d1b 0%, #0d162a 52%, #091122 100%)',
-        backgroundSize: '100% 100%, 84px 84px, 84px 84px, 100% 100%',
+          'radial-gradient(circle at 50% 48%, rgba(30, 58, 138, 0.24) 0%, transparent 62%), linear-gradient(165deg, #070d1b 0%, #0d162a 52%, #091122 100%)',
+        backgroundSize: '100% 100%, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: 'none',

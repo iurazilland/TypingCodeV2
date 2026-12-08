@@ -234,12 +234,12 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
         minHeight: 'calc(100vh - 68px)',
         backgroundColor: isDarkPath ? '#0b1222' : 'transparent',
         backgroundImage: isDarkPath
-          ? 'radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px), radial-gradient(ellipse 60% 42% at 14% 14%, rgba(56, 189, 248, 0.16), transparent 62%), radial-gradient(ellipse 55% 42% at 86% 26%, rgba(139, 92, 246, 0.16), transparent 62%), radial-gradient(ellipse 50% 42% at 20% 84%, rgba(16, 185, 129, 0.12), transparent 62%), linear-gradient(180deg, #090f1d 0%, #0f172a 52%, #111827 100%)'
+          ? 'radial-gradient(ellipse 60% 42% at 14% 14%, rgba(56, 189, 248, 0.16), transparent 62%), radial-gradient(ellipse 55% 42% at 86% 26%, rgba(139, 92, 246, 0.16), transparent 62%), radial-gradient(ellipse 50% 42% at 20% 84%, rgba(16, 185, 129, 0.12), transparent 62%), linear-gradient(180deg, #090f1d 0%, #0f172a 52%, #111827 100%)'
           : 'none',
         backgroundSize: isDarkPath
-          ? '32px 32px, 100% 100%, 100% 100%, 100% 100%, 100% 100%'
+          ? '100% 100%, 100% 100%, 100% 100%, 100% 100%'
           : undefined,
-        backgroundAttachment: isDarkPath ? 'scroll, fixed, fixed, fixed, fixed' : undefined,
+        backgroundAttachment: isDarkPath ? 'fixed, fixed, fixed, fixed' : undefined,
       }}
     >
       {/* Sticky Unified Quest HUD Header */}
