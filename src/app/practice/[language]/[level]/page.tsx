@@ -2660,11 +2660,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter') {
         e.preventDefault();
+        e.stopPropagation();
         setWrongAnswerModal(null);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [wrongAnswerModal]);
 
   // Stable callback for TypingStage (regular curriculum does NOT measure typing speed/CPM)
@@ -6838,7 +6839,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           {terminalErrorText}
                         </pre>
                       )}
-                      {isErrorShown && renderSampleIoBox('10px')}
+                      {!isSuccess && renderSampleIoBox('10px')}
                     </div>
                   );
                 }
