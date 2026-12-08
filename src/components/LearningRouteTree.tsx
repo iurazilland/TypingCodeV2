@@ -560,21 +560,21 @@ function renderNodeIcon(node: WorldNode, size: number) {
 
 // Per-language territory colors — every node projects a continuous Soft-Voronoi color field,
 // filling 100% of the map with zero empty gaps while smoothly blending borders between languages.
-// Luminous cosmic nebula territory colors — vibrant non-pastel hues glowing over the dark star-atlas
+// 11 distinct, non-overlapping cosmic nebula territory hues around the 360° star-atlas
 const ZONE_PALETTE: Record<string, string> = {
-  python: '#2563eb',     // Royal Sapphire Nebula
-  sql: '#0d9488',        // Deep Emerald-Teal
-  java: '#ea580c',       // Solar Amber-Orange
-  go: '#06b6d4',         // Astral Cyan
-  javascript: '#eab308', // Celestial Gold
-  web: '#f97316',        // Warm Coral Sunset
-  http: '#0ea5e9',       // Starlight Sky
-  csharp: '#9333ea',     // Cosmic Royal Violet
-  c: '#6366f1',          // Nebula Indigo
-  cpp: '#4f46e5',        // Deep Astral Indigo
-  rust: '#c2410c',       // Martian Copper
-  swift: '#e11d48',      // Supernova Crimson
-  linux: '#10b981',      // Aurora Emerald
+  python: '#1d4ed8',     // Deep Sapphire (Center & Top)
+  sql: '#0d9488',        // Seafoam Teal (Upper-Right Bridge)
+  java: '#d97706',       // Warm Amber (Upper-Right)
+  go: '#06b6d4',         // Ice Cyan (Far Upper-Right)
+  javascript: '#eab308', // Antique Gold (Mid-Right)
+  web: '#fb7185',        // Coral Peach (Lower-Right)
+  http: '#64748b',       // Silver Slate (API Bridge)
+  csharp: '#a21caf',     // Royal Plum (Bottom-Center)
+  c: '#4f46e5',          // Deep Indigo (fuses with C++)
+  cpp: '#4338ca',        // Astral Indigo (Bottom-Left)
+  rust: '#b91c1c',       // Brick Crimson (Far-Left)
+  swift: '#ec4899',      // Nebula Rose-Pink (Mid-Left)
+  linux: '#15803d',      // Deep Forest Pine (Top-Left)
 };
 
 // Deterministic starfield scattered across the celestial atlas (zero runtime randomness / SSR-safe)
@@ -705,8 +705,8 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
       }
 
       const invW = 1 / sumW;
-      // Rich cosmic nebula glow over dark sky: deep enough for glowing stars & lines to pop sharply
-      const alpha = (0.36 + 0.14 * Math.exp(-bestD / 260)) * outerFade;
+      // Subtle atmospheric nebula tint over the night sky so stars, white constellation lines & node difficulty rings pop clearly
+      const alpha = (0.18 + 0.08 * Math.exp(-bestD / 260)) * outerFade;
       data[p++] = Math.round(r * invW);
       data[p++] = Math.round(g * invW);
       data[p++] = Math.round(b * invW);
@@ -720,15 +720,15 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
 const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
   { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#93c5fd' },
   { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#5eead4' },
-  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#fdba74' },
+  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#fcd34d' },
   { x: 2445, y: 290, ko: 'GO', en: 'GO', color: '#67e8f9' },
   { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#fde047' },
-  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#fdba74' },
-  { x: 1245, y: 1620, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#d8b4fe' },
+  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#fda4af' },
+  { x: 1245, y: 1620, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#f0abfc' },
   { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#a5b4fc' },
-  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#fdba74' },
-  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#fda4af' },
-  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#6ee7b7' },
+  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#fca5a5' },
+  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#f9a8d4' },
+  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#86efac' },
 ];
 
 export interface QuestWorldMapProps {
@@ -926,11 +926,6 @@ export default function LearningRouteTree({
     if (!entry || entry.module.isLocked) return 0;
     const done = progressByModule[nodeId] || 0;
     return Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
-  };
-
-  const getNodeDifficultyColor = (nodeId: string): string => {
-    const entry = findCurriculumModuleById(nodeId);
-    return getStarDiffColor(entry?.module.difficulty);
   };
 
   // Recommended path nodes & edges for the selected top tab
@@ -1306,38 +1301,38 @@ export default function LearningRouteTree({
               const isRecEdge = recommendedTrace.edgeIds.has(edge.id);
               const d = getEdgePath(edge);
 
-              // Subtle ambient starlight constellation web across all edges
-              let stroke = 'rgba(226, 232, 240, 0.34)';
-              let strokeWidth = 1.25;
-              let opacity = hoverTrace.isHovering ? 0.1 : 0.42;
+              // Pure starlight-white constellation lines so difficulty colors live cleanly on nodes with zero color clash
+              let stroke = 'rgba(248, 250, 252, 0.28)';
+              let strokeWidth = 1.15;
+              let opacity = hoverTrace.isHovering ? 0.08 : 0.36;
               let strokeDasharray: string | undefined = undefined;
               let isAnimatedDash = false;
               let glowFilter: string | undefined = undefined;
 
               if (isCompletedRoad) {
-                stroke = '#34d399';
-                strokeWidth = 4.0;
+                stroke = '#ffffff';
+                strokeWidth = 3.6;
                 opacity = 1;
-                glowFilter = 'drop-shadow(0 0 8px rgba(52, 211, 153, 0.85))';
+                glowFilter = 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.85))';
               } else if (isProgressTrail) {
-                stroke = '#38bdf8';
-                strokeWidth = 3.4;
-                opacity = 0.98;
-                glowFilter = 'drop-shadow(0 0 7px rgba(56, 189, 248, 0.8))';
-              } else if (isHoverEdge) {
-                stroke = getNodeDifficultyColor(edge.to);
+                stroke = '#f8fafc';
                 strokeWidth = 2.9;
-                opacity = 0.96;
-                strokeDasharray = '7 7';
+                opacity = 0.94;
+                glowFilter = 'drop-shadow(0 0 6px rgba(248, 250, 252, 0.72))';
+              } else if (isHoverEdge) {
+                stroke = '#ffffff';
+                strokeWidth = 2.6;
+                opacity = 0.94;
+                strokeDasharray = '6 7';
                 isAnimatedDash = true;
-                glowFilter = `drop-shadow(0 0 6px ${stroke})`;
+                glowFilter = 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.75))';
               } else if (isRecEdge) {
-                stroke = getNodeDifficultyColor(edge.to);
-                strokeWidth = hoverTrace.isHovering ? 2.1 : 3.0;
-                opacity = hoverTrace.isHovering ? 0.28 : 0.92;
-                strokeDasharray = '7 7';
+                stroke = '#f8fafc';
+                strokeWidth = hoverTrace.isHovering ? 1.8 : 2.6;
+                opacity = hoverTrace.isHovering ? 0.22 : 0.86;
+                strokeDasharray = '6 7';
                 isAnimatedDash = !hoverTrace.isHovering;
-                glowFilter = hoverTrace.isHovering ? undefined : `drop-shadow(0 0 6px ${stroke})`;
+                glowFilter = hoverTrace.isHovering ? undefined : 'drop-shadow(0 0 5px rgba(248, 250, 252, 0.65))';
               }
 
               return (
@@ -1943,15 +1938,15 @@ export default function LearningRouteTree({
         </span>
         <span style={{ width: '1px', height: '11px', background: 'rgba(148, 163, 184, 0.3)' }} />
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#34d399' }} />
+          <span style={{ width: '9px', height: '9px', borderRadius: '999px', border: '2px solid #34d399', boxSizing: 'border-box' }} />
           {isEn ? 'Basic' : '입문'}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#38bdf8' }} />
+          <span style={{ width: '9px', height: '9px', borderRadius: '999px', border: '2px solid #38bdf8', boxSizing: 'border-box' }} />
           {isEn ? 'Mid' : '중급'}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#d8b4fe' }} />
+          <span style={{ width: '9px', height: '9px', borderRadius: '999px', border: '2px solid #d8b4fe', boxSizing: 'border-box' }} />
           {isEn ? 'Adv' : '심화'}
         </span>
       </div>
