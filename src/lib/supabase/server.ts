@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { getSupabaseEnv } from './env';
+import { toSessionCookieOptions } from './sessionCookie';
 
 export function createClient() {
   const cookieStore = cookies();
@@ -14,7 +15,7 @@ export function createClient() {
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, toSessionCookieOptions(options));
           });
         } catch {
           // Server Components cannot write cookies directly; middleware refreshes them.

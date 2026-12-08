@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { getSupabaseEnv } from '@/lib/supabase/env';
+import { toSessionCookieOptions } from '@/lib/supabase/sessionCookie';
 
 function sanitizeNextPath(rawNext: string | null): string {
   if (!rawNext || !rawNext.startsWith('/') || rawNext.startsWith('//')) {
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, toSessionCookieOptions(options));
         });
         Object.entries(headers).forEach(([headerKey, headerVal]) => {
           response.headers.set(headerKey, headerVal);

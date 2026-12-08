@@ -1,6 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSupabaseEnv, isSupabaseConfigured } from './env';
+import {
+  BROWSER_SESSION_MARKER_COOKIE,
+  toSessionCookieOptions,
+} from './sessionCookie';
 
 const PROTECTED_PREFIXES = [
   '/practice',
@@ -19,7 +23,7 @@ export function isProtectedPathname(pathname: string): boolean {
 
 function copySupabaseCookies(from: NextResponse, to: NextResponse): NextResponse {
   from.cookies.getAll().forEach((cookie) => {
-    to.cookies.set(cookie);
+    to.cookies.set(toSessionCookieOptions(cookie));
   });
   for (const header of ['cache-control', 'expires', 'pragma']) {
     const val = from.headers.get(header);
@@ -50,7 +54,7 @@ export async function updateSession(request: NextRequest) {
         });
         supabaseResponse = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => {
-          supabaseResponse.cookies.set(name, value, options);
+          supabaseResponse.cookies.set(name, value, toSessionCookieOptions(options));
         });
         Object.entries(headers).forEach(([headerKey, headerVal]) => {
           supabaseResponse.headers.set(headerKey, headerVal);
@@ -62,6 +66,28 @@ export async function updateSession(request: NextRequest) {
   // Verify JWT signature via getClaims() — never trust getSession() on server.
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
+
+  // Convert any legacy 400-day persistent Supabase cookies into browser-session cookies immediately
+  if (claims && request.cookies.get(BROWSER_SESSION_MARKER_COOKIE)?.value !== '1') {
+    const alreadySet = new Set(supabaseResponse.cookies.getAll().map((c) => c.name));
+    const secure = request.nextUrl.protocol === 'https:';
+    request.cookies.getAll().forEach((c) => {
+      if (c.name.startsWith('sb-') && !alreadySet.has(c.name)) {
+        supabaseResponse.cookies.set(c.name, c.value, {
+          path: '/',
+          sameSite: 'lax',
+          httpOnly: false,
+          secure,
+        });
+      }
+    });
+    supabaseResponse.cookies.set(BROWSER_SESSION_MARKER_COOKIE, '1', {
+      path: '/',
+      sameSite: 'lax',
+      httpOnly: true,
+      secure,
+    });
+  }
 
   const { pathname, search } = request.nextUrl;
 
