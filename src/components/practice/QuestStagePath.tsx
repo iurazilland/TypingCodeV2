@@ -877,12 +877,13 @@ export default function QuestStagePath({
                           pointerEvents: 'none',
                         }}
                       >
-                        {isBoss && (
-                          <span style={{ color: '#fde047', fontSize: '0.66rem', fontWeight: 900 }}>
-                            BOSS
+                        {isBoss ? (
+                          <span style={{ color: '#fde047', fontWeight: 900, letterSpacing: '0.06em' }}>
+                            CHALLENGE
                           </span>
+                        ) : (
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{shortLabel}</span>
                         )}
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{shortLabel}</span>
                       </div>
                     </div>
                   );
@@ -1003,7 +1004,7 @@ export default function QuestStagePath({
                     fontWeight: 900,
                   }}
                 >
-                  🏆 {isEn ? 'BOSS' : '종합'}
+                  🏆 CHALLENGE
                 </span>
               )}
               {hoveredLevel.hasConcept && (
