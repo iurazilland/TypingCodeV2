@@ -426,41 +426,30 @@ export function ConceptMotionModal({
                   : 'background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-          {/* Top Fixed-Size Comic Speech Bubble + Original Top-Right 92x92 3D Mascot */}
+          {/* Top Fixed-Size Speech Bubble (between concept badge & SFX toggle) + Original Top-Right 92x92 Mascot */}
           {sceneMeta.mascot && (() => {
             const isAlert = sceneMeta.mascot.mood === 'tired';
             const bubbleBg = isAlert ? '#fff5f5' : '#ffffff';
             const bubbleBorder = isAlert ? '#f87171' : 'rgba(15, 23, 42, 0.1)';
             const hasSpeech = Boolean(sceneMeta.mascot.speech);
+            const bubbleLeftPx = Math.max(106, Math.ceil(concept.badge.length * 7.6) + 46);
 
             return (
-              <div
-                key={`mascot-${sceneIndex}-${sceneCycleKey}`}
-                style={{
-                  position: 'absolute',
-                  top: '54px',
-                  left: '28px',
-                  right: '20px',
-                  height: '92px',
-                  zIndex: 25,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                  gap: '18px',
-                  pointerEvents: 'none',
-                }}
-              >
+              <>
                 {hasSpeech && (
                   <div
-                    key={`speech-${sceneIndex}-${sceneMeta.mascot.speech}`}
+                    key={`speech-${sceneIndex}-${sceneCycleKey}-${sceneMeta.mascot.speech}`}
                     className="cm-bubble-pop"
                     style={{
-                      position: 'relative',
-                      flex: 1,
-                      height: '76px',
+                      position: 'absolute',
+                      top: '12px',
+                      left: `${bubbleLeftPx}px`,
+                      right: '120px',
+                      height: '74px',
+                      zIndex: 25,
                       boxSizing: 'border-box',
-                      padding: '0 26px',
-                      borderRadius: '22px',
+                      padding: '0 22px',
+                      borderRadius: '20px 20px 10px 20px',
                       background: bubbleBg,
                       border: `3px solid ${bubbleBorder}`,
                       boxShadow: '0 12px 28px rgba(15, 23, 42, 0.24)',
@@ -470,33 +459,33 @@ export function ConceptMotionModal({
                       textAlign: 'center',
                       color: '#0f172a',
                       fontWeight: 900,
-                      fontSize: '1.26rem',
-                      lineHeight: 1.28,
+                      fontSize: '1.22rem',
+                      lineHeight: 1.26,
                       letterSpacing: '-0.02em',
-                      transformOrigin: 'right center',
+                      transformOrigin: 'right bottom',
+                      pointerEvents: 'none',
                     }}
                   >
                     <span>{renderSpeechText(sceneMeta.mascot.speech!)}</span>
-                    {/* Curved Comic Speech Tail emerging directly from the right-side mascot */}
+                    {/* 5 o'clock Comic Speech Tail pointing down-right toward the 92x92 mascot */}
                     <svg
-                      width="22"
-                      height="30"
-                      viewBox="0 0 22 30"
+                      width="40"
+                      height="26"
+                      viewBox="0 0 40 26"
                       aria-hidden="true"
                       style={{
                         position: 'absolute',
-                        right: '-20px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
+                        right: '-7px',
+                        bottom: '-19px',
                         overflow: 'visible',
                       }}
                     >
                       <path
-                        d="M -3 3 C 6 6, 13 10, 21 15 C 13 19, 6 22, -3 27 Z"
+                        d="M 11 4 L 23 4 C 25 11, 30 18, 38 23 C 27 21, 18 15, 11 7 Z"
                         fill={bubbleBg}
                       />
                       <path
-                        d="M 1 4 C 8 7, 14 10.5, 21 15 C 14 18.8, 8 21.5, 1 26"
+                        d="M 11 6.5 C 18 15, 27 21, 38 23 C 30 18, 25 11, 23 6.5"
                         fill="none"
                         stroke={bubbleBorder}
                         strokeWidth="3"
@@ -507,7 +496,16 @@ export function ConceptMotionModal({
                   </div>
                 )}
 
-                <div style={{ position: 'relative', flexShrink: 0 }}>
+                <div
+                  key={`mascot-${sceneIndex}-${sceneCycleKey}`}
+                  style={{
+                    position: 'absolute',
+                    top: '54px',
+                    right: '20px',
+                    zIndex: 26,
+                    pointerEvents: 'none',
+                  }}
+                >
                   <div
                     className="cm-bubble-pop"
                     style={{
@@ -540,7 +538,7 @@ export function ConceptMotionModal({
                         position: 'absolute',
                         top: '-6px',
                         right: '-6px',
-                        zIndex: 26,
+                        zIndex: 27,
                         minWidth: '34px',
                         height: '34px',
                         padding: '0 6px',
@@ -566,7 +564,7 @@ export function ConceptMotionModal({
                     </div>
                   )}
                 </div>
-              </div>
+              </>
             );
           })()}
 
