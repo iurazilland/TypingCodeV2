@@ -158,9 +158,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
       <div style={{ maxWidth: '640px', margin: '0 auto', padding: '72px 24px 100px' }}>
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '24px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             padding: '36px 28px',
             textAlign: 'center',
             boxShadow: '0 8px 24px rgba(15, 23, 42, 0.06)',
@@ -171,8 +171,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#f1f5f9',
-              border: '1.5px solid #cbd5e1',
+              background: 'rgba(30, 41, 59, 0.82)',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -181,10 +181,10 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
           >
             <Lock size={24} color="#64748b" />
           </div>
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', margin: '0 0 8px 0' }}>
+          <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 8px 0' }}>
             {isEn ? matchedModule.title_en : matchedModule.title_ko}
           </h1>
-          <p style={{ fontSize: '0.94rem', color: '#475569', margin: '0 0 24px 0', lineHeight: 1.55 }}>
+          <p style={{ fontSize: '0.94rem', color: '#94a3b8', margin: '0 0 24px 0', lineHeight: 1.55 }}>
             {isEn
               ? 'This curriculum is currently in preparation and will open sequentially.'
               : '현재 준비 중인 커리큘럼이며 순차적으로 오픈될 예정입니다.'}
@@ -195,9 +195,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
               style={{
                 padding: '10px 18px',
                 borderRadius: '12px',
-                background: '#f8fafc',
-                border: '1.5px solid #cbd5e1',
-                color: '#0f172a',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                color: '#f8fafc',
                 fontSize: '0.88rem',
                 fontWeight: 800,
                 textDecoration: 'none',
@@ -232,7 +232,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     <div
       style={{
         minHeight: 'calc(100vh - 68px)',
-        backgroundColor: isDarkPath ? '#0b1222' : '#e2eff6',
+        backgroundColor: isDarkPath ? '#0b1222' : 'transparent',
         backgroundImage: isDarkPath
           ? 'radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px), radial-gradient(ellipse 60% 42% at 14% 14%, rgba(56, 189, 248, 0.16), transparent 62%), radial-gradient(ellipse 55% 42% at 86% 26%, rgba(139, 92, 246, 0.16), transparent 62%), radial-gradient(ellipse 50% 42% at 20% 84%, rgba(16, 185, 129, 0.12), transparent 62%), linear-gradient(180deg, #090f1d 0%, #0f172a 52%, #111827 100%)'
           : 'none',
@@ -248,12 +248,10 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
           position: 'sticky',
           top: '68px',
           zIndex: 30,
-          background: isDarkPath ? 'rgba(11, 18, 34, 0.86)' : 'rgba(246, 250, 253, 0.9)',
+          background: 'rgba(11, 18, 34, 0.86)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: isDarkPath
-            ? '1px solid rgba(51, 65, 85, 0.75)'
-            : '1px solid rgba(203, 213, 225, 0.85)',
+          borderBottom: '1px solid rgba(51, 65, 85, 0.75)',
         }}
       >
         <div
@@ -278,9 +276,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 gap: '5px',
                 padding: '6px 11px',
                 borderRadius: '999px',
-                background: isDarkPath ? 'rgba(30, 41, 59, 0.9)' : '#ffffff',
-                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.8)' : '1px solid #cbd5e1',
-                color: isDarkPath ? '#e2e8f0' : '#334155',
+                background: isDarkPath ? 'rgba(30, 41, 59, 0.9)' : 'rgba(15, 23, 42, 0.88)',
+                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.8)' : '1px solid rgba(148, 163, 184, 0.26)',
+                color: isDarkPath ? '#e2e8f0' : '#cbd5e1',
                 fontSize: '0.78rem',
                 fontWeight: 800,
                 textDecoration: 'none',
@@ -297,8 +295,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   width: '34px',
                   height: '34px',
                   borderRadius: '10px',
-                  background: isDarkPath ? 'rgba(30, 41, 59, 0.95)' : '#ffffff',
-                  border: isDarkPath ? '1.5px solid rgba(71, 85, 105, 0.85)' : '1.5px solid #cbd5e1',
+                  background: isDarkPath ? 'rgba(30, 41, 59, 0.95)' : 'rgba(15, 23, 42, 0.88)',
+                  border: isDarkPath ? '1.5px solid rgba(71, 85, 105, 0.85)' : '1.5px solid rgba(148, 163, 184, 0.26)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -314,7 +312,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                       margin: 0,
                       fontSize: '0.96rem',
                       fontWeight: 900,
-                      color: isDarkPath ? '#f8fafc' : '#0f172a',
+                      color: isDarkPath ? '#f8fafc' : '#f8fafc',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -355,8 +353,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 gap: '8px',
                 padding: '6px 12px',
                 borderRadius: '999px',
-                background: isDarkPath ? 'rgba(30, 41, 59, 0.9)' : '#ffffff',
-                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.8)' : '1px solid #cbd5e1',
+                background: isDarkPath ? 'rgba(30, 41, 59, 0.9)' : 'rgba(15, 23, 42, 0.88)',
+                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.8)' : '1px solid rgba(148, 163, 184, 0.26)',
               }}
             >
               <div
@@ -364,7 +362,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   width: '58px',
                   height: '6px',
                   borderRadius: '999px',
-                  background: isDarkPath ? '#334155' : '#e2e8f0',
+                  background: isDarkPath ? '#334155' : 'rgba(51, 65, 85, 0.65)',
                   overflow: 'hidden',
                 }}
               >
@@ -383,7 +381,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.75rem',
                   fontWeight: 800,
-                  color: isDarkPath ? '#f1f5f9' : '#0f172a',
+                  color: isDarkPath ? '#f1f5f9' : '#f8fafc',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -421,7 +419,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 alignItems: 'center',
                 padding: '3px',
                 borderRadius: '999px',
-                background: isDarkPath ? 'rgba(30, 41, 59, 0.95)' : '#e2e8f0',
+                background: isDarkPath ? 'rgba(30, 41, 59, 0.95)' : 'rgba(51, 65, 85, 0.65)',
                 border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.7)' : 'none',
                 gap: '2px',
               }}
@@ -437,7 +435,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   borderRadius: '999px',
                   border: 'none',
                   background: isDarkPath ? '#0ea5e9' : 'transparent',
-                  color: isDarkPath ? '#ffffff' : '#475569',
+                  color: isDarkPath ? '#ffffff' : '#94a3b8',
                   fontSize: '0.74rem',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -457,8 +455,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   padding: '4px 10px',
                   borderRadius: '999px',
                   border: 'none',
-                  background: !isDarkPath ? '#ffffff' : 'transparent',
-                  color: !isDarkPath ? '#0f172a' : '#94a3b8',
+                  background: !isDarkPath ? 'rgba(15, 23, 42, 0.88)' : 'transparent',
+                  color: !isDarkPath ? '#f8fafc' : '#94a3b8',
                   fontSize: '0.74rem',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -482,7 +480,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   borderRadius: '999px',
                   border: '1px solid rgba(71, 85, 105, 0.8)',
                   background: 'rgba(30, 41, 59, 0.9)',
-                  color: sfxEnabled ? '#38bdf8' : '#64748b',
+                  color: sfxEnabled ? '#38bdf8' : '#94a3b8',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -518,7 +516,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
               padding: '24px 28px',
               borderRadius: '24px',
               background: 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)',
-              border: '2px solid #bae6fd',
+              border: '2px solid rgba(56, 189, 248, 0.35)',
               boxShadow: '0 8px 24px -4px rgba(8, 145, 178, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04)',
               marginBottom: '28px',
               display: 'flex',
@@ -535,8 +533,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   width: '56px',
                   height: '56px',
                   borderRadius: '16px',
-                  background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -549,16 +547,16 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
+                  <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f8fafc' }}>
                     {isEn ? matchedModule.title_en : matchedModule.title_ko}
                   </span>
                   <span
                     style={{
                       padding: '3px 10px',
                       borderRadius: '10px',
-                      background: '#ffffff',
-                      color: '#334155',
-                      border: '1.5px solid #cbd5e1',
+                      background: 'rgba(15, 23, 42, 0.88)',
+                      color: '#cbd5e1',
+                      border: '1.5px solid rgba(148, 163, 184, 0.26)',
                       fontSize: '0.78rem',
                       fontWeight: 800,
                       letterSpacing: '0.03em',
@@ -568,7 +566,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   </span>
                 </div>
                 <p style={{
-                  color: '#475569',
+                  color: '#94a3b8',
                   fontSize: '0.9rem',
                   lineHeight: 1.55,
                   margin: 0,
@@ -593,9 +591,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 <div
                   key={section.id}
                   style={{
-                    background: '#ffffff',
+                    background: 'rgba(15, 23, 42, 0.88)',
                     borderRadius: '20px',
-                    border: hasActiveLevel ? '2px solid #0284c7' : '1.5px solid #cbd5e1',
+                    border: hasActiveLevel ? '2px solid #0284c7' : '1.5px solid rgba(148, 163, 184, 0.26)',
                     boxShadow: hasActiveLevel
                       ? '0 10px 25px -4px rgba(2, 132, 199, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05)'
                       : '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
@@ -609,8 +607,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                       padding: '16px 24px',
                       background: hasActiveLevel
                         ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(255, 255, 255, 0.95) 100%)'
-                        : '#f8fafc',
-                      borderBottom: '1.5px solid #cbd5e1',
+                        : 'rgba(30, 41, 59, 0.72)',
+                      borderBottom: '1.5px solid rgba(148, 163, 184, 0.26)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -623,9 +621,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                         style={{
                           padding: '4px 10px',
                           borderRadius: '8px',
-                          background: isSectionComplete ? '#dcfce7' : hasActiveLevel ? '#e0f2fe' : '#f1f5f9',
-                          color: isSectionComplete ? '#15803d' : hasActiveLevel ? '#0284c7' : '#64748b',
-                          border: `1.5px solid ${isSectionComplete ? '#86efac' : hasActiveLevel ? '#7dd3fc' : '#e2e8f0'}`,
+                          background: isSectionComplete ? '#dcfce7' : hasActiveLevel ? '#e0f2fe' : 'rgba(30, 41, 59, 0.82)',
+                          color: isSectionComplete ? '#15803d' : hasActiveLevel ? '#38bdf8' : '#94a3b8',
+                          border: `1.5px solid ${isSectionComplete ? '#86efac' : hasActiveLevel ? '#7dd3fc' : 'rgba(148, 163, 184, 0.2)'}`,
                           fontFamily: 'var(--font-mono)',
                           fontSize: '0.76rem',
                           fontWeight: 800,
@@ -636,13 +634,13 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                           ? `SECTION ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`
                           : `섹션 ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`}
                       </span>
-                      <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                      <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
                         {isEn ? section.title_en : section.title_ko}
                       </h2>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: isSectionComplete ? '#15803d' : '#64748b' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: isSectionComplete ? '#15803d' : '#94a3b8' }}>
                         {sectionClearedCount} / {totalSectionLevels} {isEn ? 'Cleared' : '완료'}
                       </span>
                       {isSectionComplete && (
@@ -690,10 +688,10 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            borderBottom: isLast ? 'none' : '1px solid #f1f5f9',
+                            borderBottom: isLast ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
                             background: isCurrent
-                              ? (isHovered ? '#e0f2fe' : '#f0f9ff')
-                              : (isHovered && !isLocked ? '#f8fafc' : '#ffffff'),
+                              ? (isHovered ? '#e0f2fe' : 'rgba(14, 165, 233, 0.14)')
+                              : (isHovered && !isLocked ? 'rgba(30, 41, 59, 0.72)' : 'rgba(15, 23, 42, 0.88)'),
                             opacity: isLocked ? 0.6 : 1,
                             transition: 'all 0.15s ease',
                             cursor: isLocked ? 'not-allowed' : 'pointer',
@@ -738,8 +736,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                                 fontWeight: 800,
                                 padding: '3px 8px',
                                 borderRadius: '6px',
-                                background: isCurrent ? '#0284c7' : isCleared ? '#e0f2fe' : '#f1f5f9',
-                                color: isCurrent ? '#ffffff' : isCleared ? '#0369a1' : isLocked ? '#94a3b8' : '#334155',
+                                background: isCurrent ? '#0284c7' : isCleared ? '#e0f2fe' : 'rgba(30, 41, 59, 0.82)',
+                                color: isCurrent ? '#ffffff' : isCleared ? '#38bdf8' : isLocked ? '#94a3b8' : '#cbd5e1',
                                 flexShrink: 0,
                               }}
                             >
@@ -753,7 +751,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                               style={{
                                 fontSize: '0.96rem',
                                 fontWeight: isCurrent ? 800 : 700,
-                                color: isLocked ? '#64748b' : '#0f172a',
+                                color: isLocked ? '#94a3b8' : '#f8fafc',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
@@ -775,9 +773,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                                     width: '24px',
                                     height: '24px',
                                     borderRadius: '7px',
-                                    background: isLocked ? '#f1f5f9' : '#f0fdfa',
+                                    background: isLocked ? 'rgba(30, 41, 59, 0.82)' : '#f0fdfa',
                                     color: isLocked ? '#94a3b8' : '#0d9488',
-                                    border: isLocked ? '1px solid #e2e8f0' : '1px solid #99f6e4',
+                                    border: isLocked ? '1px solid rgba(148, 163, 184, 0.2)' : '1px solid #99f6e4',
                                     flexShrink: 0,
                                   }}
                                 >
@@ -812,8 +810,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                                   padding: '5px 12px',
                                   borderRadius: '10px',
                                   background: '#e0f2fe',
-                                  color: '#0284c7',
-                                  border: '1px solid #bae6fd',
+                                  color: '#38bdf8',
+                                  border: '1px solid rgba(56, 189, 248, 0.35)',
                                   fontSize: '0.78rem',
                                   fontWeight: 700,
                                   display: 'inline-flex',
@@ -829,7 +827,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                                 style={{
                                   padding: '5px 10px',
                                   borderRadius: '10px',
-                                  background: '#f1f5f9',
+                                  background: 'rgba(30, 41, 59, 0.82)',
                                   color: '#94a3b8',
                                   fontSize: '0.76rem',
                                   fontWeight: 600,
@@ -846,9 +844,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                                 style={{
                                   padding: '5px 12px',
                                   borderRadius: '10px',
-                                  background: '#f8fafc',
-                                  color: '#0284c7',
-                                  border: '1px solid #bae6fd',
+                                  background: 'rgba(30, 41, 59, 0.72)',
+                                  color: '#38bdf8',
+                                  border: '1px solid rgba(56, 189, 248, 0.35)',
                                   fontSize: '0.76rem',
                                   fontWeight: 700,
                                   display: 'inline-flex',

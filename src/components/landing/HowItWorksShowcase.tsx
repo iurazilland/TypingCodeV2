@@ -66,8 +66,8 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
               width: '100%',
               height: '126px',
               borderRadius: '14px',
-              background: '#f8fafc',
-              border: '1px solid #eef2f6',
+              background: 'rgba(9, 15, 30, 0.85)',
+              border: '1px solid rgba(148, 163, 184, 0.2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -83,7 +83,7 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
               style={{
                 fontSize: '1.04rem',
                 fontWeight: 800,
-                color: '#0f172a',
+                color: '#f8fafc',
                 letterSpacing: '-0.02em',
                 margin: '0 0 6px 0',
                 wordBreak: 'keep-all',
@@ -94,7 +94,7 @@ export default function HowItWorksShowcase({ isEn }: HowItWorksShowcaseProps) {
             <p
               style={{
                 fontSize: '0.86rem',
-                color: '#64748b',
+                color: '#94a3b8',
                 lineHeight: 1.55,
                 margin: 0,
                 wordBreak: 'keep-all',
@@ -139,15 +139,15 @@ function CardMicroAnimation({
             fontFamily: 'var(--font-mono)',
             fontSize: '0.8rem',
             fontWeight: 800,
-            color: '#0f172a',
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            color: '#f8fafc',
+            background: '#141822',
+            border: '1px solid rgba(148, 163, 184, 0.25)',
             borderRadius: '9px',
             padding: '6px 10px',
             whiteSpace: 'nowrap',
           }}
         >
-          score = <span style={{ color: '#06b6d4' }}>100</span>
+          score = <span style={{ color: '#38bdf8' }}>100</span>
         </div>
 
         {/* Animated Open-Flap Variable Box */}
@@ -217,8 +217,8 @@ function CardMicroAnimation({
               width: '68px',
               height: '44px',
               borderRadius: '9px',
-              background: isStored ? '#ecfeff' : '#ffffff',
-              border: isStored ? '2px solid #06b6d4' : '1.5px solid #94a3b8',
+              background: isStored ? 'rgba(6, 182, 212, 0.2)' : '#141822',
+              border: isStored ? '2px solid #38bdf8' : '1.5px solid #475569',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -232,7 +232,7 @@ function CardMicroAnimation({
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.62rem',
                 fontWeight: 700,
-                color: '#64748b',
+                color: '#94a3b8',
                 lineHeight: 1,
               }}
             >
@@ -243,8 +243,8 @@ function CardMicroAnimation({
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.82rem',
                 fontWeight: 900,
-                color: '#0891b2',
-                opacity: isStored ? 1 : 0.25,
+                color: '#38bdf8',
+                opacity: isStored ? 1 : 0.3,
                 transition: 'opacity 0.22s ease',
                 lineHeight: 1.2,
               }}

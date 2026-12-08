@@ -258,11 +258,11 @@ export default function AdminConsolePage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#e2eff6',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#475569',
+          color: '#94a3b8',
           fontWeight: 700,
         }}
       >
@@ -281,7 +281,7 @@ export default function AdminConsolePage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#e2eff6',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -292,9 +292,9 @@ export default function AdminConsolePage() {
           style={{
             maxWidth: '520px',
             width: '100%',
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '20px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             boxShadow: '0 20px 40px -15px rgba(15, 23, 42, 0.08)',
             padding: '32px',
             textAlign: 'center',
@@ -305,12 +305,12 @@ export default function AdminConsolePage() {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(248, 113, 113, 0.38)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#dc2626',
+              color: '#f87171',
               marginBottom: '16px',
             }}
           >
@@ -320,7 +320,7 @@ export default function AdminConsolePage() {
             style={{
               fontSize: '1.35rem',
               fontWeight: 900,
-              color: '#0f172a',
+              color: '#f8fafc',
               margin: '0 0 10px',
             }}
           >
@@ -329,7 +329,7 @@ export default function AdminConsolePage() {
           <p
             style={{
               fontSize: '0.9rem',
-              color: '#475569',
+              color: '#94a3b8',
               lineHeight: 1.6,
               margin: '0 0 18px',
             }}
@@ -365,9 +365,9 @@ export default function AdminConsolePage() {
     <main
       style={{
         minHeight: 'calc(100vh - 70px)',
-        background: '#e2eff6',
+        background: 'transparent',
         padding: '32px 20px 80px',
-        color: '#0f172a',
+        color: '#f8fafc',
       }}
     >
       <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
@@ -390,9 +390,9 @@ export default function AdminConsolePage() {
                 gap: '6px',
                 padding: '4px 11px',
                 borderRadius: '999px',
-                background: '#fffbeb',
-                border: '1px solid #fde68a',
-                color: '#b45309',
+                background: 'rgba(245, 158, 11, 0.14)',
+                border: '1px solid rgba(251, 191, 36, 0.35)',
+                color: '#fbbf24',
                 fontSize: '0.75rem',
                 fontWeight: 800,
                 marginBottom: '8px',
@@ -409,7 +409,7 @@ export default function AdminConsolePage() {
                 fontWeight: 900,
                 letterSpacing: '-0.02em',
                 margin: 0,
-                color: '#0f172a',
+                color: '#f8fafc',
               }}
             >
               {isEn
@@ -419,7 +419,7 @@ export default function AdminConsolePage() {
             <p
               style={{
                 fontSize: '0.9rem',
-                color: '#64748b',
+                color: '#94a3b8',
                 margin: '4px 0 0',
                 fontWeight: 500,
               }}
@@ -438,9 +438,9 @@ export default function AdminConsolePage() {
               gap: '7px',
               padding: '9px 16px',
               borderRadius: '12px',
-              border: '1.5px solid #cbd5e1',
-              background: '#ffffff',
-              color: '#0f172a',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
+              background: 'rgba(15, 23, 42, 0.88)',
+              color: '#f8fafc',
               fontSize: '0.86rem',
               fontWeight: 800,
               cursor: isLoading ? 'wait' : 'pointer',
@@ -449,7 +449,7 @@ export default function AdminConsolePage() {
             <RefreshCw
               size={15}
               style={{
-                color: '#0891b2',
+                color: '#38bdf8',
                 animation: isLoading ? 'spin 1s linear infinite' : 'none',
               }}
             />
@@ -476,8 +476,8 @@ export default function AdminConsolePage() {
               padding: '18px 22px',
               borderRadius: '18px',
               background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
-              border: '1.5px solid #6ee7b7',
-              color: '#065f46',
+              border: '1.5px solid rgba(52, 211, 153, 0.42)',
+              color: '#6ee7b7',
               textDecoration: 'none',
               boxShadow: '0 8px 20px -8px rgba(5, 150, 105, 0.15)',
             }}
@@ -566,12 +566,12 @@ export default function AdminConsolePage() {
               padding: '12px 16px',
               borderRadius: '14px',
               marginBottom: '20px',
-              background: banner.type === 'success' ? '#ecfdf5' : '#fef2f2',
+              background: banner.type === 'success' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
               border:
                 banner.type === 'success'
-                  ? '1.5px solid #6ee7b7'
+                  ? '1.5px solid rgba(52, 211, 153, 0.42)'
                   : '1.5px solid #fca5a5',
-              color: banner.type === 'success' ? '#065f46' : '#991b1b',
+              color: banner.type === 'success' ? '#6ee7b7' : '#991b1b',
               fontSize: '0.86rem',
               fontWeight: 700,
             }}
@@ -611,14 +611,14 @@ export default function AdminConsolePage() {
         >
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 전체 가입 회원 (1인 1Row)
               </span>
               <Users size={18} color="#0891b2" />
@@ -626,21 +626,21 @@ export default function AdminConsolePage() {
             <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>
               {stats.totalUsers}명
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#0891b2', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#38bdf8', fontWeight: 700 }}>
               이메일 등록 완료: {stats.withEmail}명
             </div>
           </div>
 
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 총 클리어 레벨 합계
               </span>
               <Award size={18} color="#059669" />
@@ -648,21 +648,21 @@ export default function AdminConsolePage() {
             <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>
               {stats.totalCleared}회
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#059669', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#34d399', fontWeight: 700 }}>
               과정 완주 회원: {stats.completedUsers}명
             </div>
           </div>
 
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 B2B · B2G 기관 / 학급
               </span>
               <Building2 size={18} color="#d97706" />
@@ -670,21 +670,21 @@ export default function AdminConsolePage() {
             <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>
               {stats.orgCount}개 기관 / {stats.classCount}개 반
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#d97706', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#fbbf24', fontWeight: 700 }}>
               강사 LMS 연동 활성화됨
             </div>
           </div>
 
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 누적 섹션 설문 피드백
               </span>
               <MessageSquareText size={18} color="#4f46e5" />
@@ -692,7 +692,7 @@ export default function AdminConsolePage() {
             <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>
               {stats.feedbackCount}건
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#4f46e5', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#818cf8', fontWeight: 700 }}>
               설문 대시보드에서 상세 열람 가능
             </div>
           </div>
@@ -717,9 +717,9 @@ export default function AdminConsolePage() {
               border:
                 activeTab === 'users'
                   ? '1.5px solid #0891b2'
-                  : '1.5px solid #cbd5e1',
-              background: activeTab === 'users' ? '#0891b2' : '#ffffff',
-              color: activeTab === 'users' ? '#ffffff' : '#334155',
+                  : '1.5px solid rgba(148, 163, 184, 0.26)',
+              background: activeTab === 'users' ? '#0891b2' : 'rgba(15, 23, 42, 0.88)',
+              color: activeTab === 'users' ? '#ffffff' : '#cbd5e1',
               fontSize: '0.88rem',
               fontWeight: 800,
               cursor: 'pointer',
@@ -737,9 +737,9 @@ export default function AdminConsolePage() {
               border:
                 activeTab === 'orgs'
                   ? '1.5px solid #0891b2'
-                  : '1.5px solid #cbd5e1',
-              background: activeTab === 'orgs' ? '#0891b2' : '#ffffff',
-              color: activeTab === 'orgs' ? '#ffffff' : '#334155',
+                  : '1.5px solid rgba(148, 163, 184, 0.26)',
+              background: activeTab === 'orgs' ? '#0891b2' : 'rgba(15, 23, 42, 0.88)',
+              color: activeTab === 'orgs' ? '#ffffff' : '#cbd5e1',
               fontSize: '0.88rem',
               fontWeight: 800,
               cursor: 'pointer',
@@ -757,9 +757,9 @@ export default function AdminConsolePage() {
               border:
                 activeTab === 'billing'
                   ? '1.5px solid #0891b2'
-                  : '1.5px solid #cbd5e1',
-              background: activeTab === 'billing' ? '#0891b2' : '#ffffff',
-              color: activeTab === 'billing' ? '#ffffff' : '#334155',
+                  : '1.5px solid rgba(148, 163, 184, 0.26)',
+              background: activeTab === 'billing' ? '#0891b2' : 'rgba(15, 23, 42, 0.88)',
+              color: activeTab === 'billing' ? '#ffffff' : '#cbd5e1',
               fontSize: '0.88rem',
               fontWeight: 800,
               cursor: 'pointer',
@@ -777,9 +777,9 @@ export default function AdminConsolePage() {
               border:
                 activeTab === 'curriculum'
                   ? '1.5px solid #0891b2'
-                  : '1.5px solid #cbd5e1',
-              background: activeTab === 'curriculum' ? '#0891b2' : '#ffffff',
-              color: activeTab === 'curriculum' ? '#ffffff' : '#334155',
+                  : '1.5px solid rgba(148, 163, 184, 0.26)',
+              background: activeTab === 'curriculum' ? '#0891b2' : 'rgba(15, 23, 42, 0.88)',
+              color: activeTab === 'curriculum' ? '#ffffff' : '#cbd5e1',
               fontSize: '0.88rem',
               fontWeight: 800,
               cursor: 'pointer',
@@ -797,9 +797,9 @@ export default function AdminConsolePage() {
               border:
                 activeTab === 'problems'
                   ? '1.5px solid #0891b2'
-                  : '1.5px solid #cbd5e1',
-              background: activeTab === 'problems' ? '#0891b2' : '#ffffff',
-              color: activeTab === 'problems' ? '#ffffff' : '#334155',
+                  : '1.5px solid rgba(148, 163, 184, 0.26)',
+              background: activeTab === 'problems' ? '#0891b2' : 'rgba(15, 23, 42, 0.88)',
+              color: activeTab === 'problems' ? '#ffffff' : '#cbd5e1',
               fontSize: '0.88rem',
               fontWeight: 800,
               cursor: 'pointer',
@@ -822,9 +822,9 @@ export default function AdminConsolePage() {
         ) : activeTab === 'users' ? (
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '20px',
-              border: '1.5px solid #cbd5e1',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               overflow: 'hidden',
               boxShadow: '0 12px 28px -10px rgba(15, 23, 42, 0.06)',
             }}
@@ -833,8 +833,8 @@ export default function AdminConsolePage() {
             <div
               style={{
                 padding: '16px 20px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc',
+                borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(30, 41, 59, 0.72)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -862,13 +862,13 @@ export default function AdminConsolePage() {
                     width: '100%',
                     padding: '9px 12px 9px 34px',
                     borderRadius: '10px',
-                    border: '1px solid #cbd5e1',
-                    background: '#ffffff',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
+                    background: 'rgba(15, 23, 42, 0.88)',
                     fontSize: '0.84rem',
                   }}
                 />
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 700 }}>
                 검색 결과: {filteredUsers.length}명
               </div>
             </div>
@@ -884,9 +884,9 @@ export default function AdminConsolePage() {
                 <thead>
                   <tr
                     style={{
-                      background: '#f1f5f9',
-                      borderBottom: '1px solid #cbd5e1',
-                      color: '#334155',
+                      background: 'rgba(30, 41, 59, 0.82)',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.26)',
+                      color: '#cbd5e1',
                       fontWeight: 800,
                       textAlign: 'left',
                     }}
@@ -913,7 +913,7 @@ export default function AdminConsolePage() {
                         style={{
                           padding: '44px 20px',
                           textAlign: 'center',
-                          color: '#64748b',
+                          color: '#94a3b8',
                           fontWeight: 700,
                         }}
                       >
@@ -927,7 +927,7 @@ export default function AdminConsolePage() {
                         style={{
                           padding: '44px 20px',
                           textAlign: 'center',
-                          color: '#64748b',
+                          color: '#94a3b8',
                           fontWeight: 700,
                         }}
                       >
@@ -946,8 +946,8 @@ export default function AdminConsolePage() {
                         <tr
                           key={u.id}
                           style={{
-                            borderBottom: '1px solid #e2e8f0',
-                            background: idx % 2 === 0 ? '#ffffff' : '#fcfdfe',
+                            borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
+                            background: idx % 2 === 0 ? 'rgba(15, 23, 42, 0.88)' : '#fcfdfe',
                           }}
                         >
                           <td style={{ padding: '12px 14px' }}>
@@ -959,10 +959,10 @@ export default function AdminConsolePage() {
                                 alt={u.display_name}
                               />
                               <div>
-                                <div style={{ fontWeight: 800, color: '#0f172a' }}>
+                                <div style={{ fontWeight: 800, color: '#f8fafc' }}>
                                   {u.display_name}
                                 </div>
-                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                                   {u.username ? `@${u.username}` : '아이디 미설정'}
                                 </div>
                               </div>
@@ -985,13 +985,13 @@ export default function AdminConsolePage() {
                                     ? '#fef3c7'
                                     : u.role === 'instructor'
                                     ? '#d1fae5'
-                                    : '#f1f5f9',
+                                    : 'rgba(30, 41, 59, 0.82)',
                                 color:
                                   u.role === 'super_admin' || isAdminUser(u, null)
-                                    ? '#b45309'
+                                    ? '#fbbf24'
                                     : u.role === 'instructor'
-                                    ? '#065f46'
-                                    : '#475569',
+                                    ? '#6ee7b7'
+                                    : '#94a3b8',
                               }}
                             >
                               {isAdminUser(u, null) ? 'admin' : u.role}
@@ -999,25 +999,25 @@ export default function AdminConsolePage() {
                           </td>
 
                           <td style={{ padding: '12px 14px' }}>
-                            <div style={{ fontWeight: 800, color: '#0891b2' }}>
+                            <div style={{ fontWeight: 800, color: '#38bdf8' }}>
                               Lv.{u.current_level || 1} 학습중
                             </div>
-                            <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                            <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
                               완료: {pyCleared} / {PYTHON_TOTAL_LEVELS} 레벨 ({u.active_curriculum_id})
                             </div>
                           </td>
 
                           <td style={{ padding: '12px 14px' }}>
-                            <div style={{ fontWeight: 800, color: '#0f172a' }}>
+                            <div style={{ fontWeight: 800, color: '#f8fafc' }}>
                               {(u.activity_score || 0).toLocaleString()} pt
                             </div>
-                            <div style={{ fontSize: '0.74rem', color: '#ea580c', fontWeight: 700 }}>
+                            <div style={{ fontSize: '0.74rem', color: '#fb923c', fontWeight: 700 }}>
                               <Flame size={11} style={{ display: 'inline', marginRight: '2px' }} />
                               연속 {u.current_streak || 0}일 (누적 {u.total_attendance_days || 0}일)
                             </div>
                           </td>
 
-                          <td style={{ padding: '12px 14px', color: '#64748b', fontSize: '0.78rem' }}>
+                          <td style={{ padding: '12px 14px', color: '#94a3b8', fontSize: '0.78rem' }}>
                             {formatKstDate(u.created_at)}
                           </td>
 
@@ -1027,9 +1027,9 @@ export default function AdminConsolePage() {
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  border: '1px solid #cbd5e1',
+                                  border: '1px solid rgba(148, 163, 184, 0.26)',
                                   borderRadius: '8px',
-                                  background: '#ffffff',
+                                  background: 'rgba(15, 23, 42, 0.88)',
                                   padding: '2px 6px',
                                 }}
                               >
@@ -1037,7 +1037,7 @@ export default function AdminConsolePage() {
                                   style={{
                                     fontSize: '0.74rem',
                                     fontWeight: 800,
-                                    color: '#64748b',
+                                    color: '#94a3b8',
                                     marginRight: '4px',
                                   }}
                                 >
@@ -1060,7 +1060,7 @@ export default function AdminConsolePage() {
                                     outline: 'none',
                                     fontSize: '0.82rem',
                                     fontWeight: 800,
-                                    color: '#0f172a',
+                                    color: '#f8fafc',
                                   }}
                                 />
                               </div>
@@ -1094,8 +1094,8 @@ export default function AdminConsolePage() {
                                   padding: '6px 9px',
                                   borderRadius: '8px',
                                   border: '1px solid #fca5a5',
-                                  background: '#fef2f2',
-                                  color: '#dc2626',
+                                  background: 'rgba(239, 68, 68, 0.14)',
+                                  color: '#f87171',
                                   fontSize: '0.75rem',
                                   fontWeight: 800,
                                   cursor: isUpdatingThis ? 'wait' : 'pointer',
@@ -1121,9 +1121,9 @@ export default function AdminConsolePage() {
             <form
               onSubmit={handleCreateOrganization}
               style={{
-                background: '#ffffff',
+                background: 'rgba(15, 23, 42, 0.88)',
                 borderRadius: '18px',
-                border: '1.5px solid #cbd5e1',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
                 padding: '20px',
                 display: 'flex',
                 flexWrap: 'wrap',
@@ -1144,7 +1144,7 @@ export default function AdminConsolePage() {
                   flex: '1 1 240px',
                   padding: '9px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
                   fontSize: '0.85rem',
                 }}
               />
@@ -1154,7 +1154,7 @@ export default function AdminConsolePage() {
                 style={{
                   padding: '9px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
                   fontSize: '0.85rem',
                   fontWeight: 700,
                 }}
@@ -1165,7 +1165,7 @@ export default function AdminConsolePage() {
                 <option value="government">공공기관 (Gov / B2G)</option>
               </select>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#475569' }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                   최대 좌석:
                 </span>
                 <input
@@ -1178,7 +1178,7 @@ export default function AdminConsolePage() {
                     width: '80px',
                     padding: '9px 10px',
                     borderRadius: '10px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
                     fontSize: '0.85rem',
                     fontWeight: 800,
                   }}
@@ -1216,9 +1216,9 @@ export default function AdminConsolePage() {
             >
               <div
                 style={{
-                  background: '#ffffff',
+                  background: 'rgba(15, 23, 42, 0.88)',
                   borderRadius: '18px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
                   padding: '20px',
                 }}
               >
@@ -1226,7 +1226,7 @@ export default function AdminConsolePage() {
                   등록된 기관 목록 ({organizations.length})
                 </h3>
                 {organizations.length === 0 ? (
-                  <div style={{ color: '#64748b', fontSize: '0.85rem', padding: '16px 0' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.85rem', padding: '16px 0' }}>
                     등록된 기관이 없습니다. 상단 폼에서 학교/학원/기관을 추가할 수 있습니다.
                   </div>
                 ) : (
@@ -1237,16 +1237,16 @@ export default function AdminConsolePage() {
                         style={{
                           padding: '12px 14px',
                           borderRadius: '12px',
-                          background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
+                          background: 'rgba(30, 41, 59, 0.72)',
+                          border: '1px solid rgba(148, 163, 184, 0.2)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                         }}
                       >
                         <div>
-                          <div style={{ fontWeight: 800, color: '#0f172a' }}>{org.name}</div>
-                          <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '2px' }}>
+                          <div style={{ fontWeight: 800, color: '#f8fafc' }}>{org.name}</div>
+                          <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '2px' }}>
                             유형: {org.org_type} • 계약 좌석: {org.max_seats}석
                           </div>
                         </div>
@@ -1254,8 +1254,8 @@ export default function AdminConsolePage() {
                           style={{
                             padding: '3px 9px',
                             borderRadius: '999px',
-                            background: '#ecfdf5',
-                            color: '#047857',
+                            background: 'rgba(16, 185, 129, 0.14)',
+                            color: '#34d399',
                             fontSize: '0.74rem',
                             fontWeight: 800,
                           }}
@@ -1270,9 +1270,9 @@ export default function AdminConsolePage() {
 
               <div
                 style={{
-                  background: '#ffffff',
+                  background: 'rgba(15, 23, 42, 0.88)',
                   borderRadius: '18px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
                   padding: '20px',
                 }}
               >
@@ -1292,7 +1292,7 @@ export default function AdminConsolePage() {
                     style={{
                       fontSize: '0.8rem',
                       fontWeight: 800,
-                      color: '#059669',
+                      color: '#34d399',
                       textDecoration: 'none',
                     }}
                   >
@@ -1300,7 +1300,7 @@ export default function AdminConsolePage() {
                   </Link>
                 </div>
                 {classrooms.length === 0 ? (
-                  <div style={{ color: '#64748b', fontSize: '0.85rem', padding: '16px 0' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.85rem', padding: '16px 0' }}>
                     개설된 학급이 없습니다. 강사용 LMS 리더보드 페이지에서 학급을 개설해 보세요.
                   </div>
                 ) : (
@@ -1311,16 +1311,16 @@ export default function AdminConsolePage() {
                         style={{
                           padding: '12px 14px',
                           borderRadius: '12px',
-                          background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
+                          background: 'rgba(30, 41, 59, 0.72)',
+                          border: '1px solid rgba(148, 163, 184, 0.2)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                         }}
                       >
                         <div>
-                          <div style={{ fontWeight: 800, color: '#0f172a' }}>{cls.name}</div>
-                          <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '2px' }}>
+                          <div style={{ fontWeight: 800, color: '#f8fafc' }}>{cls.name}</div>
+                          <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '2px' }}>
                             {cls.description || '설명 없음'}
                           </div>
                         </div>
@@ -1328,9 +1328,9 @@ export default function AdminConsolePage() {
                           style={{
                             padding: '4px 9px',
                             borderRadius: '8px',
-                            background: '#ecfdf5',
-                            border: '1px solid #a7f3d0',
-                            color: '#065f46',
+                            background: 'rgba(16, 185, 129, 0.14)',
+                            border: '1px solid rgba(52, 211, 153, 0.38)',
+                            color: '#6ee7b7',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '0.76rem',
                             fontWeight: 800,

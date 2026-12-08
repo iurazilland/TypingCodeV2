@@ -503,11 +503,11 @@ export default function InstructorLmsLeaderboardPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#e2eff6',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#475569',
+          color: '#94a3b8',
           fontWeight: 700,
         }}
       >
@@ -526,7 +526,7 @@ export default function InstructorLmsLeaderboardPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#e2eff6',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -537,9 +537,9 @@ export default function InstructorLmsLeaderboardPage() {
           style={{
             maxWidth: '520px',
             width: '100%',
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '20px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             boxShadow: '0 20px 40px -15px rgba(15, 23, 42, 0.08)',
             padding: '32px',
             textAlign: 'center',
@@ -550,12 +550,12 @@ export default function InstructorLmsLeaderboardPage() {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(248, 113, 113, 0.38)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#dc2626',
+              color: '#f87171',
               marginBottom: '16px',
             }}
           >
@@ -565,7 +565,7 @@ export default function InstructorLmsLeaderboardPage() {
             style={{
               fontSize: '1.35rem',
               fontWeight: 900,
-              color: '#0f172a',
+              color: '#f8fafc',
               margin: '0 0 10px',
             }}
           >
@@ -574,7 +574,7 @@ export default function InstructorLmsLeaderboardPage() {
           <p
             style={{
               fontSize: '0.9rem',
-              color: '#475569',
+              color: '#94a3b8',
               lineHeight: 1.6,
               margin: '0 0 18px',
             }}
@@ -610,9 +610,9 @@ export default function InstructorLmsLeaderboardPage() {
     <main
       style={{
         minHeight: 'calc(100vh - 70px)',
-        background: '#e2eff6',
+        background: 'transparent',
         padding: '32px 20px 80px',
-        color: '#0f172a',
+        color: '#f8fafc',
       }}
     >
       <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
@@ -635,9 +635,9 @@ export default function InstructorLmsLeaderboardPage() {
                 gap: '6px',
                 padding: '4px 11px',
                 borderRadius: '999px',
-                background: '#ecfdf5',
-                border: '1px solid #a7f3d0',
-                color: '#047857',
+                background: 'rgba(16, 185, 129, 0.14)',
+                border: '1px solid rgba(52, 211, 153, 0.38)',
+                color: '#34d399',
                 fontSize: '0.75rem',
                 fontWeight: 800,
                 marginBottom: '8px',
@@ -654,7 +654,7 @@ export default function InstructorLmsLeaderboardPage() {
                 fontWeight: 900,
                 letterSpacing: '-0.02em',
                 margin: 0,
-                color: '#0f172a',
+                color: '#f8fafc',
               }}
             >
               {isEn
@@ -664,7 +664,7 @@ export default function InstructorLmsLeaderboardPage() {
             <p
               style={{
                 fontSize: '0.9rem',
-                color: '#64748b',
+                color: '#94a3b8',
                 margin: '4px 0 0',
                 fontWeight: 500,
               }}
@@ -684,9 +684,9 @@ export default function InstructorLmsLeaderboardPage() {
                 gap: '7px',
                 padding: '9px 15px',
                 borderRadius: '12px',
-                border: '1.5px solid #fde68a',
-                background: '#fffbeb',
-                color: '#b45309',
+                border: '1.5px solid rgba(251, 191, 36, 0.35)',
+                background: 'rgba(245, 158, 11, 0.14)',
+                color: '#fbbf24',
                 fontSize: '0.84rem',
                 fontWeight: 800,
                 textDecoration: 'none',
@@ -705,7 +705,7 @@ export default function InstructorLmsLeaderboardPage() {
                 padding: '9px 15px',
                 borderRadius: '12px',
                 border: '1.5px solid #c7d2fe',
-                background: '#eef2ff',
+                background: 'rgba(99, 102, 241, 0.16)',
                 color: '#4338ca',
                 fontSize: '0.84rem',
                 fontWeight: 800,
@@ -726,9 +726,9 @@ export default function InstructorLmsLeaderboardPage() {
                 gap: '7px',
                 padding: '9px 15px',
                 borderRadius: '12px',
-                border: '1.5px solid #cbd5e1',
-                background: '#ffffff',
-                color: '#0f172a',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#f8fafc',
                 fontSize: '0.84rem',
                 fontWeight: 800,
                 cursor: isLoadingData ? 'wait' : 'pointer',
@@ -737,7 +737,7 @@ export default function InstructorLmsLeaderboardPage() {
               <RefreshCw
                 size={15}
                 style={{
-                  color: '#0891b2',
+                  color: '#38bdf8',
                   animation: isLoadingData ? 'spin 1s linear infinite' : 'none',
                 }}
               />
@@ -757,12 +757,12 @@ export default function InstructorLmsLeaderboardPage() {
               padding: '12px 16px',
               borderRadius: '14px',
               marginBottom: '20px',
-              background: banner.type === 'success' ? '#ecfdf5' : '#fef2f2',
+              background: banner.type === 'success' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
               border:
                 banner.type === 'success'
-                  ? '1.5px solid #6ee7b7'
+                  ? '1.5px solid rgba(52, 211, 153, 0.42)'
                   : '1.5px solid #fca5a5',
-              color: banner.type === 'success' ? '#065f46' : '#991b1b',
+              color: banner.type === 'success' ? '#6ee7b7' : '#991b1b',
               fontSize: '0.86rem',
               fontWeight: 700,
             }}
@@ -794,9 +794,9 @@ export default function InstructorLmsLeaderboardPage() {
         {/* Classroom Selector & Create Classroom Bar */}
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '18px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             padding: '16px 20px',
             marginBottom: '20px',
             display: 'flex',
@@ -826,7 +826,7 @@ export default function InstructorLmsLeaderboardPage() {
                 style={{
                   fontSize: '0.82rem',
                   fontWeight: 800,
-                  color: '#475569',
+                  color: '#94a3b8',
                   marginRight: '4px',
                 }}
               >
@@ -841,10 +841,10 @@ export default function InstructorLmsLeaderboardPage() {
                   border:
                     selectedClassroomId === 'all'
                       ? '1.5px solid #0891b2'
-                      : '1px solid #cbd5e1',
+                      : '1px solid rgba(148, 163, 184, 0.26)',
                   background:
-                    selectedClassroomId === 'all' ? '#ecfeff' : '#f8fafc',
-                  color: selectedClassroomId === 'all' ? '#0e7490' : '#334155',
+                    selectedClassroomId === 'all' ? 'rgba(14, 165, 233, 0.14)' : 'rgba(30, 41, 59, 0.72)',
+                  color: selectedClassroomId === 'all' ? '#38bdf8' : '#cbd5e1',
                   fontSize: '0.84rem',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -865,9 +865,9 @@ export default function InstructorLmsLeaderboardPage() {
                       borderRadius: '10px',
                       border: isSel
                         ? '1.5px solid #059669'
-                        : '1px solid #cbd5e1',
-                      background: isSel ? '#ecfdf5' : '#f8fafc',
-                      color: isSel ? '#047857' : '#334155',
+                        : '1px solid rgba(148, 163, 184, 0.26)',
+                      background: isSel ? 'rgba(16, 185, 129, 0.14)' : 'rgba(30, 41, 59, 0.72)',
+                      color: isSel ? '#34d399' : '#cbd5e1',
                       fontSize: '0.84rem',
                       fontWeight: 800,
                       cursor: 'pointer',
@@ -882,8 +882,8 @@ export default function InstructorLmsLeaderboardPage() {
                         fontSize: '0.72rem',
                         padding: '2px 6px',
                         borderRadius: '6px',
-                        background: isSel ? '#d1fae5' : '#e2e8f0',
-                        color: isSel ? '#065f46' : '#475569',
+                        background: isSel ? '#d1fae5' : 'rgba(51, 65, 85, 0.65)',
+                        color: isSel ? '#6ee7b7' : '#94a3b8',
                         fontFamily: 'var(--font-mono)',
                       }}
                     >
@@ -927,8 +927,8 @@ export default function InstructorLmsLeaderboardPage() {
                 gap: '10px',
                 padding: '14px',
                 borderRadius: '12px',
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
               }}
             >
               <input
@@ -941,7 +941,7 @@ export default function InstructorLmsLeaderboardPage() {
                   flex: '1 1 240px',
                   padding: '9px 12px',
                   borderRadius: '9px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
                   fontSize: '0.85rem',
                 }}
               />
@@ -954,7 +954,7 @@ export default function InstructorLmsLeaderboardPage() {
                   flex: '1 1 220px',
                   padding: '9px 12px',
                   borderRadius: '9px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
                   fontSize: '0.85rem',
                 }}
               />
@@ -989,8 +989,8 @@ export default function InstructorLmsLeaderboardPage() {
                 gap: '10px',
                 padding: '12px 14px',
                 borderRadius: '12px',
-                background: '#ecfdf5',
-                border: '1px solid #a7f3d0',
+                background: 'rgba(16, 185, 129, 0.14)',
+                border: '1px solid rgba(52, 211, 153, 0.38)',
               }}
             >
               <div
@@ -1000,7 +1000,7 @@ export default function InstructorLmsLeaderboardPage() {
                   gap: '8px',
                   fontSize: '0.84rem',
                   fontWeight: 800,
-                  color: '#065f46',
+                  color: '#6ee7b7',
                 }}
               >
                 <UserPlus size={16} />
@@ -1029,8 +1029,8 @@ export default function InstructorLmsLeaderboardPage() {
                   style={{
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #6ee7b7',
-                    background: '#ffffff',
+                    border: '1px solid rgba(52, 211, 153, 0.42)',
+                    background: 'rgba(15, 23, 42, 0.88)',
                     fontSize: '0.83rem',
                     minWidth: '210px',
                   }}
@@ -1043,8 +1043,8 @@ export default function InstructorLmsLeaderboardPage() {
                   style={{
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #6ee7b7',
-                    background: '#ffffff',
+                    border: '1px solid rgba(52, 211, 153, 0.42)',
+                    background: 'rgba(15, 23, 42, 0.88)',
                     fontSize: '0.83rem',
                     minWidth: '180px',
                   }}
@@ -1082,9 +1082,9 @@ export default function InstructorLmsLeaderboardPage() {
           {/* Card 1 */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -1097,18 +1097,18 @@ export default function InstructorLmsLeaderboardPage() {
                 marginBottom: '8px',
               }}
             >
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 조회 중인 학생 수
               </span>
               <Users size={18} color="#0891b2" />
             </div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0f172a' }}>
+            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#f8fafc' }}>
               {kpi.total}
-              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#64748b', marginLeft: '4px' }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#94a3b8', marginLeft: '4px' }}>
                 명
               </span>
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#0891b2', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#38bdf8', fontWeight: 700 }}>
               113레벨 전 과정 완주자: {kpi.completedUsers}명
             </div>
           </div>
@@ -1116,9 +1116,9 @@ export default function InstructorLmsLeaderboardPage() {
           {/* Card 2 */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -1131,18 +1131,18 @@ export default function InstructorLmsLeaderboardPage() {
                 marginBottom: '8px',
               }}
             >
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 평균 완료 레벨 (Python 기초)
               </span>
               <Award size={18} color="#059669" />
             </div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0f172a' }}>
+            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#f8fafc' }}>
               {kpi.avgCleared}
-              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#64748b', marginLeft: '4px' }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#94a3b8', marginLeft: '4px' }}>
                 / {PYTHON_TOTAL_LEVELS} 레벨 ({kpi.avgPct}%)
               </span>
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#059669', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#34d399', fontWeight: 700 }}>
               비누적 JSONB 실시간 집계
             </div>
           </div>
@@ -1150,9 +1150,9 @@ export default function InstructorLmsLeaderboardPage() {
           {/* Card 3 */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -1165,18 +1165,18 @@ export default function InstructorLmsLeaderboardPage() {
                 marginBottom: '8px',
               }}
             >
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 평균 연속 출석 스트릭
               </span>
               <Flame size={18} color="#ea580c" />
             </div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0f172a' }}>
+            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#f8fafc' }}>
               🔥 {kpi.avgStreak}
-              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#64748b', marginLeft: '4px' }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#94a3b8', marginLeft: '4px' }}>
                 일
               </span>
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#ea580c', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#fb923c', fontWeight: 700 }}>
               반 최장 연속 출석 기록: {kpi.maxStreak}일
             </div>
           </div>
@@ -1184,9 +1184,9 @@ export default function InstructorLmsLeaderboardPage() {
           {/* Card 4 */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -1199,7 +1199,7 @@ export default function InstructorLmsLeaderboardPage() {
                 marginBottom: '8px',
               }}
             >
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}>
                 리더보드 1위 & 최고 타수
               </span>
               <Trophy size={18} color="#d97706" />
@@ -1208,7 +1208,7 @@ export default function InstructorLmsLeaderboardPage() {
               style={{
                 fontSize: '1.3rem',
                 fontWeight: 900,
-                color: '#0f172a',
+                color: '#f8fafc',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -1216,7 +1216,7 @@ export default function InstructorLmsLeaderboardPage() {
             >
               🥇 {kpi.topStudentName} ({kpi.topScore.toLocaleString()} pt)
             </div>
-            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#d97706', fontWeight: 700 }}>
+            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#fbbf24', fontWeight: 700 }}>
               ⚡ 반 최고 코드타자: {kpi.maxCpm} CPM
             </div>
           </div>
@@ -1225,9 +1225,9 @@ export default function InstructorLmsLeaderboardPage() {
         {/* Search & Sort Controls + LMS Leaderboard Table */}
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '20px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             overflow: 'hidden',
             boxShadow: '0 12px 28px -10px rgba(15, 23, 42, 0.06)',
           }}
@@ -1236,13 +1236,13 @@ export default function InstructorLmsLeaderboardPage() {
           <div
             style={{
               padding: '16px 20px',
-              borderBottom: '1px solid #e2e8f0',
+              borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '12px',
-              background: '#f8fafc',
+              background: 'rgba(30, 41, 59, 0.72)',
             }}
           >
             <div
@@ -1271,8 +1271,8 @@ export default function InstructorLmsLeaderboardPage() {
                   width: '100%',
                   padding: '9px 12px 9px 34px',
                   borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(15, 23, 42, 0.88)',
                   fontSize: '0.84rem',
                 }}
               />
@@ -1297,9 +1297,9 @@ export default function InstructorLmsLeaderboardPage() {
                     border:
                       sortBy === tab.id
                         ? '1.5px solid #0891b2'
-                        : '1px solid #cbd5e1',
-                    background: sortBy === tab.id ? '#ecfeff' : '#ffffff',
-                    color: sortBy === tab.id ? '#0e7490' : '#475569',
+                        : '1px solid rgba(148, 163, 184, 0.26)',
+                    background: sortBy === tab.id ? 'rgba(14, 165, 233, 0.14)' : 'rgba(15, 23, 42, 0.88)',
+                    color: sortBy === tab.id ? '#38bdf8' : '#94a3b8',
                     fontSize: '0.8rem',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -1323,9 +1323,9 @@ export default function InstructorLmsLeaderboardPage() {
               <thead>
                 <tr
                   style={{
-                    background: '#f1f5f9',
-                    borderBottom: '1px solid #cbd5e1',
-                    color: '#334155',
+                    background: 'rgba(30, 41, 59, 0.82)',
+                    borderBottom: '1px solid rgba(148, 163, 184, 0.26)',
+                    color: '#cbd5e1',
                     fontWeight: 800,
                     textAlign: 'left',
                   }}
@@ -1356,7 +1356,7 @@ export default function InstructorLmsLeaderboardPage() {
                       style={{
                         padding: '44px 20px',
                         textAlign: 'center',
-                        color: '#64748b',
+                        color: '#94a3b8',
                         fontWeight: 700,
                       }}
                     >
@@ -1370,7 +1370,7 @@ export default function InstructorLmsLeaderboardPage() {
                       style={{
                         padding: '44px 20px',
                         textAlign: 'center',
-                        color: '#64748b',
+                        color: '#94a3b8',
                         fontWeight: 700,
                       }}
                     >
@@ -1401,8 +1401,8 @@ export default function InstructorLmsLeaderboardPage() {
                       <tr
                         key={s.student_id}
                         style={{
-                          borderBottom: '1px solid #e2e8f0',
-                          background: idx % 2 === 0 ? '#ffffff' : '#fcfdfe',
+                          borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
+                          background: idx % 2 === 0 ? 'rgba(15, 23, 42, 0.88)' : '#fcfdfe',
                         }}
                       >
                         {/* Rank */}
@@ -1445,7 +1445,7 @@ export default function InstructorLmsLeaderboardPage() {
                                   alignItems: 'center',
                                   gap: '6px',
                                   fontWeight: 800,
-                                  color: '#0f172a',
+                                  color: '#f8fafc',
                                 }}
                               >
                                 <span>{s.display_name}</span>
@@ -1455,9 +1455,9 @@ export default function InstructorLmsLeaderboardPage() {
                                       fontSize: '0.72rem',
                                       padding: '1px 7px',
                                       borderRadius: '999px',
-                                      background: '#ecfdf5',
-                                      border: '1px solid #6ee7b7',
-                                      color: '#047857',
+                                      background: 'rgba(16, 185, 129, 0.14)',
+                                      border: '1px solid rgba(52, 211, 153, 0.42)',
+                                      color: '#34d399',
                                       fontWeight: 800,
                                     }}
                                   >
@@ -1468,7 +1468,7 @@ export default function InstructorLmsLeaderboardPage() {
                               <div
                                 style={{
                                   fontSize: '0.75rem',
-                                  color: '#64748b',
+                                  color: '#94a3b8',
                                   marginTop: '2px',
                                 }}
                               >
@@ -1495,9 +1495,9 @@ export default function InstructorLmsLeaderboardPage() {
                                 width: 'fit-content',
                                 padding: '2px 8px',
                                 borderRadius: '6px',
-                                background: '#f1f5f9',
-                                border: '1px solid #cbd5e1',
-                                color: '#334155',
+                                background: 'rgba(30, 41, 59, 0.82)',
+                                border: '1px solid rgba(148, 163, 184, 0.26)',
+                                color: '#cbd5e1',
                                 fontSize: '0.74rem',
                                 fontWeight: 800,
                               }}
@@ -1509,7 +1509,7 @@ export default function InstructorLmsLeaderboardPage() {
                                 style={{
                                   fontSize: '0.8rem',
                                   fontWeight: 800,
-                                  color: '#b45309',
+                                  color: '#fbbf24',
                                 }}
                               >
                                 🏆 Python 기초 완주 완료
@@ -1519,7 +1519,7 @@ export default function InstructorLmsLeaderboardPage() {
                                 style={{
                                   fontSize: '0.8rem',
                                   fontWeight: 800,
-                                  color: '#0891b2',
+                                  color: '#38bdf8',
                                 }}
                               >
                                 📍 Python 기초 · Lv.{s.current_level || 1} 학습중
@@ -1540,17 +1540,17 @@ export default function InstructorLmsLeaderboardPage() {
                               marginBottom: '5px',
                             }}
                           >
-                            <span style={{ color: '#0f172a' }}>
+                            <span style={{ color: '#f8fafc' }}>
                               {pyClearedCount} / {PYTHON_TOTAL_LEVELS} 레벨
                             </span>
-                            <span style={{ color: '#0891b2' }}>{pct}%</span>
+                            <span style={{ color: '#38bdf8' }}>{pct}%</span>
                           </div>
                           <div
                             style={{
                               width: '100%',
                               height: '8px',
                               borderRadius: '999px',
-                              background: '#e2e8f0',
+                              background: 'rgba(51, 65, 85, 0.65)',
                               overflow: 'hidden',
                             }}
                           >
@@ -1572,7 +1572,7 @@ export default function InstructorLmsLeaderboardPage() {
                           <div
                             style={{
                               fontWeight: 800,
-                              color: '#ea580c',
+                              color: '#fb923c',
                               fontSize: '0.84rem',
                             }}
                           >
@@ -1581,7 +1581,7 @@ export default function InstructorLmsLeaderboardPage() {
                           <div
                             style={{
                               fontSize: '0.74rem',
-                              color: '#64748b',
+                              color: '#94a3b8',
                               marginTop: '2px',
                             }}
                           >
@@ -1595,7 +1595,7 @@ export default function InstructorLmsLeaderboardPage() {
                           <div
                             style={{
                               fontWeight: 900,
-                              color: '#0f172a',
+                              color: '#f8fafc',
                               fontSize: '0.88rem',
                             }}
                           >
@@ -1604,7 +1604,7 @@ export default function InstructorLmsLeaderboardPage() {
                           <div
                             style={{
                               fontSize: '0.74rem',
-                              color: '#0284c7',
+                              color: '#38bdf8',
                               fontWeight: 700,
                               marginTop: '2px',
                               display: 'inline-flex',
@@ -1631,9 +1631,9 @@ export default function InstructorLmsLeaderboardPage() {
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid rgba(148, 163, 184, 0.26)',
                                 borderRadius: '8px',
-                                background: '#ffffff',
+                                background: 'rgba(15, 23, 42, 0.88)',
                                 padding: '2px 6px',
                               }}
                             >
@@ -1641,7 +1641,7 @@ export default function InstructorLmsLeaderboardPage() {
                                 style={{
                                   fontSize: '0.74rem',
                                   fontWeight: 800,
-                                  color: '#64748b',
+                                  color: '#94a3b8',
                                   marginRight: '4px',
                                 }}
                               >
@@ -1664,7 +1664,7 @@ export default function InstructorLmsLeaderboardPage() {
                                   outline: 'none',
                                   fontSize: '0.82rem',
                                   fontWeight: 800,
-                                  color: '#0f172a',
+                                  color: '#f8fafc',
                                 }}
                               />
                             </div>
@@ -1701,8 +1701,8 @@ export default function InstructorLmsLeaderboardPage() {
                                 padding: '6px 9px',
                                 borderRadius: '8px',
                                 border: '1px solid #fca5a5',
-                                background: '#fef2f2',
-                                color: '#dc2626',
+                                background: 'rgba(239, 68, 68, 0.14)',
+                                color: '#f87171',
                                 fontSize: '0.75rem',
                                 fontWeight: 800,
                                 cursor: isUpdatingThis ? 'wait' : 'pointer',
@@ -1725,9 +1725,9 @@ export default function InstructorLmsLeaderboardPage() {
                                 style={{
                                   padding: '6px 8px',
                                   borderRadius: '8px',
-                                  border: '1px solid #cbd5e1',
-                                  background: '#f8fafc',
-                                  color: '#64748b',
+                                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                                  background: 'rgba(30, 41, 59, 0.72)',
+                                  color: '#94a3b8',
                                   fontSize: '0.74rem',
                                   fontWeight: 700,
                                   cursor: 'pointer',

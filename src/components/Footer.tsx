@@ -20,15 +20,16 @@ export default function Footer() {
     return null;
   }
 
-  const isHomeLanding = pathname === '/';
-  const linkColor = isHomeLanding ? '#525252' : '#475569';
-  const copyrightColor = isHomeLanding ? '#737373' : '#94a3b8';
-  const borderColor = isHomeLanding ? 'rgba(0, 0, 0, 0.08)' : '#cbd5e1';
-  const bgColor = isHomeLanding ? '#ffffff' : '#e2eff6';
+  const linkColor = '#cbd5e1';
+  const copyrightColor = '#64748b';
+  const borderColor = 'rgba(148, 163, 184, 0.16)';
+  const bgColor = 'rgba(7, 13, 27, 0.92)';
 
   return (
     <footer style={{
       background: bgColor,
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
       borderTop: `1px solid ${borderColor}`,
       padding: '28px 24px',
       transition: 'background-color 0.2s ease, border-color 0.2s ease',
@@ -43,39 +44,26 @@ export default function Footer() {
         gap: '16px',
       }}>
         <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-          <div style={
-            isHomeLanding
-              ? {
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '8px',
-                  background: '#06b6d4',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }
-              : {
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '14px',
-                  flexShrink: 0,
-                }
-          }>
-            {isHomeLanding ? <Keyboard size={14} color="#ffffff" strokeWidth={2.2} /> : '⌨️'}
+          <div style={{
+            width: '28px',
+            height: '28px',
+            borderRadius: '8px',
+            background: 'linear-gradient(135deg, #06b6d4, #2563eb)',
+            boxShadow: '0 4px 12px rgba(6, 182, 212, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}>
+            <Keyboard size={14} color="#ffffff" strokeWidth={2.2} />
           </div>
           <span style={{
             fontSize: '1.1rem',
             fontWeight: 800,
             letterSpacing: '-0.4px',
-            color: '#0f172a',
+            color: '#f8fafc',
           }}>
-            Typing<span style={{ color: isHomeLanding ? '#06b6d4' : '#0891b2' }}>Code</span>
+            Typing<span style={{ color: '#38bdf8' }}>Code</span>
           </span>
         </Link>
 
@@ -102,7 +90,7 @@ export default function Footer() {
                 fontWeight: 600,
                 transition: 'color 0.15s ease',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#0891b2'; }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = linkColor; }}
             >
               {isEn ? item.en : item.ko}
@@ -120,7 +108,7 @@ export default function Footer() {
         maxWidth: '1240px',
         margin: '16px auto 0',
         paddingTop: '14px',
-        borderTop: '1px solid rgba(148, 163, 184, 0.3)',
+        borderTop: '1px solid rgba(148, 163, 184, 0.14)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -130,13 +118,13 @@ export default function Footer() {
         color: '#64748b',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <Link href="/terms" style={{ color: '#475569', textDecoration: 'none', fontWeight: 700 }}>
+          <Link href="/terms" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 700 }}>
             {isEn ? 'Terms of Service' : '이용약관'}
           </Link>
-          <Link href="/privacy" style={{ color: '#475569', textDecoration: 'none', fontWeight: 700 }}>
+          <Link href="/privacy" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 700 }}>
             {isEn ? 'Privacy Policy' : '개인정보처리방침'}
           </Link>
-          <Link href="/refund" style={{ color: '#475569', textDecoration: 'none', fontWeight: 700 }}>
+          <Link href="/refund" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 700 }}>
             {isEn ? 'Refund Policy' : '결제·환불정책'}
           </Link>
         </div>

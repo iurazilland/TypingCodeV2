@@ -342,9 +342,9 @@ export default function AdminFeedbacksPage() {
             gap: '4px',
             padding: '4px 10px',
             borderRadius: '999px',
-            background: '#ecfdf5',
-            border: '1px solid #a7f3d0',
-            color: '#047857',
+            background: 'rgba(16, 185, 129, 0.14)',
+            border: '1px solid rgba(52, 211, 153, 0.38)',
+            color: '#34d399',
             fontSize: '0.76rem',
             fontWeight: 800,
           }}
@@ -362,9 +362,9 @@ export default function AdminFeedbacksPage() {
             gap: '4px',
             padding: '4px 10px',
             borderRadius: '999px',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#b91c1c',
+            background: 'rgba(239, 68, 68, 0.14)',
+            border: '1px solid rgba(248, 113, 113, 0.38)',
+            color: '#fca5a5',
             fontSize: '0.76rem',
             fontWeight: 800,
           }}
@@ -382,8 +382,8 @@ export default function AdminFeedbacksPage() {
           padding: '4px 10px',
           borderRadius: '999px',
           background: '#eff6ff',
-          border: '1px solid #bfdbfe',
-          color: '#1d4ed8',
+          border: '1px solid rgba(96, 165, 250, 0.38)',
+          color: '#60a5fa',
           fontSize: '0.76rem',
           fontWeight: 800,
         }}
@@ -398,11 +398,11 @@ export default function AdminFeedbacksPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#e2eff6',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#475569',
+          color: '#94a3b8',
           fontWeight: 700,
         }}
       >
@@ -421,7 +421,7 @@ export default function AdminFeedbacksPage() {
       <main
         style={{
           minHeight: 'calc(100vh - 70px)',
-          background: '#e2eff6',
+          background: 'transparent',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -432,9 +432,9 @@ export default function AdminFeedbacksPage() {
           style={{
             maxWidth: '520px',
             width: '100%',
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '20px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             boxShadow: '0 20px 40px -15px rgba(15, 23, 42, 0.08)',
             padding: '32px',
             textAlign: 'center',
@@ -445,12 +445,12 @@ export default function AdminFeedbacksPage() {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(248, 113, 113, 0.38)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#dc2626',
+              color: '#f87171',
               marginBottom: '16px',
             }}
           >
@@ -460,7 +460,7 @@ export default function AdminFeedbacksPage() {
             style={{
               fontSize: '1.35rem',
               fontWeight: 900,
-              color: '#0f172a',
+              color: '#f8fafc',
               margin: '0 0 10px',
             }}
           >
@@ -469,7 +469,7 @@ export default function AdminFeedbacksPage() {
           <p
             style={{
               fontSize: '0.9rem',
-              color: '#475569',
+              color: '#94a3b8',
               lineHeight: 1.6,
               margin: '0 0 18px',
             }}
@@ -480,18 +480,18 @@ export default function AdminFeedbacksPage() {
           </p>
           <div
             style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              border: '1px solid rgba(148, 163, 184, 0.2)',
               borderRadius: '12px',
               padding: '12px 14px',
               fontSize: '0.8rem',
-              color: '#334155',
+              color: '#cbd5e1',
               textAlign: 'left',
               marginBottom: '20px',
               lineHeight: 1.55,
             }}
           >
-            <div style={{ fontWeight: 800, marginBottom: '4px', color: '#0f172a' }}>
+            <div style={{ fontWeight: 800, marginBottom: '4px', color: '#f8fafc' }}>
               💡 관리자 ID 추가 방법
             </div>
             <div>
@@ -500,7 +500,7 @@ export default function AdminFeedbacksPage() {
               <code>.env.local</code> 에{' '}
               <code>NEXT_PUBLIC_ADMIN_IDS={currentId}</code> 를 설정하세요.
             </div>
-            <div style={{ marginTop: '6px', color: '#64748b', fontSize: '0.75rem' }}>
+            <div style={{ marginTop: '6px', color: '#94a3b8', fontSize: '0.75rem' }}>
               현재 등록된 관리자 ID: {getConfiguredAdminIds().join(', ')}
             </div>
           </div>
@@ -536,9 +536,9 @@ export default function AdminFeedbacksPage() {
     <main
       style={{
         minHeight: 'calc(100vh - 70px)',
-        background: '#e2eff6',
+        background: 'transparent',
         padding: '32px 20px 80px',
-        color: '#0f172a',
+        color: '#f8fafc',
       }}
     >
       <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
@@ -561,9 +561,9 @@ export default function AdminFeedbacksPage() {
                 gap: '6px',
                 padding: '4px 11px',
                 borderRadius: '999px',
-                background: '#eef2ff',
+                background: 'rgba(99, 102, 241, 0.16)',
                 border: '1px solid #c7d2fe',
-                color: '#4f46e5',
+                color: '#818cf8',
                 fontSize: '0.75rem',
                 fontWeight: 800,
                 marginBottom: '8px',
@@ -582,7 +582,7 @@ export default function AdminFeedbacksPage() {
                 fontWeight: 900,
                 letterSpacing: '-0.02em',
                 margin: 0,
-                color: '#0f172a',
+                color: '#f8fafc',
               }}
             >
               {isEn
@@ -592,7 +592,7 @@ export default function AdminFeedbacksPage() {
             <p
               style={{
                 fontSize: '0.9rem',
-                color: '#64748b',
+                color: '#94a3b8',
                 margin: '4px 0 0',
                 fontWeight: 500,
               }}
@@ -610,11 +610,11 @@ export default function AdminFeedbacksPage() {
               style={{
                 padding: '9px 14px',
                 borderRadius: '12px',
-                border: '1.5px solid #cbd5e1',
-                background: '#ffffff',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
                 fontSize: '0.86rem',
                 fontWeight: 700,
-                color: '#0f172a',
+                color: '#f8fafc',
                 cursor: 'pointer',
               }}
             >
@@ -638,9 +638,9 @@ export default function AdminFeedbacksPage() {
                 gap: '7px',
                 padding: '9px 16px',
                 borderRadius: '12px',
-                border: '1.5px solid #cbd5e1',
-                background: '#ffffff',
-                color: '#0f172a',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#f8fafc',
                 fontSize: '0.86rem',
                 fontWeight: 800,
                 cursor: isFetching ? 'wait' : 'pointer',
@@ -650,7 +650,7 @@ export default function AdminFeedbacksPage() {
               <RefreshCw
                 size={15}
                 style={{
-                  color: '#0891b2',
+                  color: '#38bdf8',
                   animation: isFetching ? 'spin 1s linear infinite' : 'none',
                 }}
               />
@@ -668,8 +668,8 @@ export default function AdminFeedbacksPage() {
               gap: '10px',
               padding: '12px 16px',
               borderRadius: '14px',
-              background: '#fffbeb',
-              border: '1px solid #fde68a',
+              background: 'rgba(245, 158, 11, 0.14)',
+              border: '1px solid rgba(251, 191, 36, 0.35)',
               color: '#92400e',
               fontSize: '0.82rem',
               marginBottom: '20px',
@@ -700,9 +700,9 @@ export default function AdminFeedbacksPage() {
           {/* Card 1: Total Responses */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -716,7 +716,7 @@ export default function AdminFeedbacksPage() {
               }}
             >
               <span
-                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}
               >
                 {isEn ? 'Total Survey Responses' : '누적 설문 응답 수'}
               </span>
@@ -725,8 +725,8 @@ export default function AdminFeedbacksPage() {
                   width: '34px',
                   height: '34px',
                   borderRadius: '10px',
-                  background: '#ecfeff',
-                  color: '#0891b2',
+                  background: 'rgba(14, 165, 233, 0.14)',
+                  color: '#38bdf8',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -739,7 +739,7 @@ export default function AdminFeedbacksPage() {
               style={{
                 fontSize: '1.85rem',
                 fontWeight: 900,
-                color: '#0f172a',
+                color: '#f8fafc',
                 lineHeight: 1.1,
               }}
             >
@@ -748,7 +748,7 @@ export default function AdminFeedbacksPage() {
                 style={{
                   fontSize: '0.95rem',
                   fontWeight: 700,
-                  color: '#64748b',
+                  color: '#94a3b8',
                   marginLeft: '4px',
                 }}
               >
@@ -759,7 +759,7 @@ export default function AdminFeedbacksPage() {
               style={{
                 marginTop: '8px',
                 fontSize: '0.78rem',
-                color: '#0891b2',
+                color: '#38bdf8',
                 fontWeight: 700,
               }}
             >
@@ -772,9 +772,9 @@ export default function AdminFeedbacksPage() {
           {/* Card 2: Average Rating */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -788,7 +788,7 @@ export default function AdminFeedbacksPage() {
               }}
             >
               <span
-                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}
               >
                 {isEn ? 'Average Satisfaction' : '평균 만족도 별점'}
               </span>
@@ -818,7 +818,7 @@ export default function AdminFeedbacksPage() {
                 style={{
                   fontSize: '1.85rem',
                   fontWeight: 900,
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   lineHeight: 1.1,
                 }}
               >
@@ -854,9 +854,9 @@ export default function AdminFeedbacksPage() {
           {/* Card 3: Difficulty Balance */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -870,7 +870,7 @@ export default function AdminFeedbacksPage() {
               }}
             >
               <span
-                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}
               >
                 {isEn ? 'Just-Right Difficulty' : '적정 난이도 체감 비율'}
               </span>
@@ -893,7 +893,7 @@ export default function AdminFeedbacksPage() {
               style={{
                 fontSize: '1.85rem',
                 fontWeight: 900,
-                color: '#1d4ed8',
+                color: '#60a5fa',
                 lineHeight: 1.1,
               }}
             >
@@ -902,7 +902,7 @@ export default function AdminFeedbacksPage() {
                 style={{
                   fontSize: '0.84rem',
                   fontWeight: 700,
-                  color: '#64748b',
+                  color: '#94a3b8',
                   marginLeft: '6px',
                 }}
               >
@@ -913,7 +913,7 @@ export default function AdminFeedbacksPage() {
               style={{
                 marginTop: '8px',
                 fontSize: '0.76rem',
-                color: '#64748b',
+                color: '#94a3b8',
                 fontWeight: 700,
               }}
             >
@@ -925,9 +925,9 @@ export default function AdminFeedbacksPage() {
           {/* Card 4: Written Comments */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '20px',
               boxShadow: '0 8px 20px -8px rgba(15, 23, 42, 0.05)',
             }}
@@ -941,7 +941,7 @@ export default function AdminFeedbacksPage() {
               }}
             >
               <span
-                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8' }}
               >
                 {isEn ? 'Written User Opinions' : '주관식 의견 작성 수'}
               </span>
@@ -950,8 +950,8 @@ export default function AdminFeedbacksPage() {
                   width: '34px',
                   height: '34px',
                   borderRadius: '10px',
-                  background: '#f5f3ff',
-                  color: '#7c3aed',
+                  background: 'rgba(139, 92, 246, 0.16)',
+                  color: '#a78bfa',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -964,7 +964,7 @@ export default function AdminFeedbacksPage() {
               style={{
                 fontSize: '1.85rem',
                 fontWeight: 900,
-                color: '#0f172a',
+                color: '#f8fafc',
                 lineHeight: 1.1,
               }}
             >
@@ -973,7 +973,7 @@ export default function AdminFeedbacksPage() {
                 style={{
                   fontSize: '0.95rem',
                   fontWeight: 700,
-                  color: '#64748b',
+                  color: '#94a3b8',
                   marginLeft: '4px',
                 }}
               >
@@ -984,7 +984,7 @@ export default function AdminFeedbacksPage() {
               style={{
                 marginTop: '8px',
                 fontSize: '0.78rem',
-                color: '#7c3aed',
+                color: '#a78bfa',
                 fontWeight: 700,
               }}
             >
@@ -1007,9 +1007,9 @@ export default function AdminFeedbacksPage() {
           {/* Left Chart: Section-by-Section Rating & Volume Bar Graph */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '20px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '22px',
               boxShadow: '0 10px 25px -10px rgba(15, 23, 42, 0.05)',
             }}
@@ -1028,7 +1028,7 @@ export default function AdminFeedbacksPage() {
                     fontSize: '1.05rem',
                     fontWeight: 900,
                     margin: 0,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                   }}
                 >
                   📊 {isEn ? 'Section Rating & Responses' : '섹션별 평균 별점 & 응답 수 그래프'}
@@ -1036,7 +1036,7 @@ export default function AdminFeedbacksPage() {
                 <p
                   style={{
                     fontSize: '0.76rem',
-                    color: '#64748b',
+                    color: '#94a3b8',
                     margin: '2px 0 0',
                   }}
                 >
@@ -1052,11 +1052,11 @@ export default function AdminFeedbacksPage() {
                   style={{
                     padding: '4px 10px',
                     borderRadius: '999px',
-                    border: '1px solid #cbd5e1',
-                    background: '#f8fafc',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
+                    background: 'rgba(30, 41, 59, 0.72)',
                     fontSize: '0.74rem',
                     fontWeight: 700,
-                    color: '#475569',
+                    color: '#94a3b8',
                     cursor: 'pointer',
                   }}
                 >
@@ -1098,8 +1098,8 @@ export default function AdminFeedbacksPage() {
                       borderRadius: '11px',
                       border: isSelected
                         ? '1.5px solid #0891b2'
-                        : '1px solid #f1f5f9',
-                      background: isSelected ? '#ecfeff' : '#f8fafc',
+                        : '1px solid rgba(148, 163, 184, 0.14)',
+                      background: isSelected ? 'rgba(14, 165, 233, 0.14)' : 'rgba(30, 41, 59, 0.72)',
                       cursor: 'pointer',
                       textAlign: 'left',
                       transition: 'all 0.15s ease',
@@ -1116,7 +1116,7 @@ export default function AdminFeedbacksPage() {
                         style={{
                           fontSize: '0.72rem',
                           fontWeight: 900,
-                          color: '#0891b2',
+                          color: '#38bdf8',
                           marginRight: '5px',
                         }}
                       >
@@ -1126,7 +1126,7 @@ export default function AdminFeedbacksPage() {
                         style={{
                           fontSize: '0.78rem',
                           fontWeight: 700,
-                          color: '#1e293b',
+                          color: '#f1f5f9',
                         }}
                         title={isEn ? sec.titleEn : sec.titleKo}
                       >
@@ -1139,7 +1139,7 @@ export default function AdminFeedbacksPage() {
                       style={{
                         height: '12px',
                         borderRadius: '999px',
-                        background: '#e2e8f0',
+                        background: 'rgba(51, 65, 85, 0.65)',
                         overflow: 'hidden',
                         position: 'relative',
                       }}
@@ -1182,8 +1182,8 @@ export default function AdminFeedbacksPage() {
                             style={{
                               padding: '2px 6px',
                               borderRadius: '6px',
-                              background: '#e2e8f0',
-                              color: '#334155',
+                              background: 'rgba(51, 65, 85, 0.65)',
+                              color: '#cbd5e1',
                               fontSize: '0.7rem',
                             }}
                           >
@@ -1207,9 +1207,9 @@ export default function AdminFeedbacksPage() {
             {/* Difficulty Distribution Card */}
             <div
               style={{
-                background: '#ffffff',
+                background: 'rgba(15, 23, 42, 0.88)',
                 borderRadius: '20px',
-                border: '1.5px solid #e2e8f0',
+                border: '1.5px solid rgba(148, 163, 184, 0.2)',
                 padding: '22px',
                 boxShadow: '0 10px 25px -10px rgba(15, 23, 42, 0.05)',
               }}
@@ -1219,7 +1219,7 @@ export default function AdminFeedbacksPage() {
                   fontSize: '1.05rem',
                   fontWeight: 900,
                   margin: '0 0 4px',
-                  color: '#0f172a',
+                  color: '#f8fafc',
                 }}
               >
                 🎯 {isEn ? 'Perceived Difficulty Breakdown' : '체감 난이도 분포 그래프'}
@@ -1227,7 +1227,7 @@ export default function AdminFeedbacksPage() {
               <p
                 style={{
                   fontSize: '0.76rem',
-                  color: '#64748b',
+                  color: '#94a3b8',
                   margin: '0 0 14px',
                 }}
               >
@@ -1241,7 +1241,7 @@ export default function AdminFeedbacksPage() {
                 style={{
                   height: '18px',
                   borderRadius: '999px',
-                  background: '#f1f5f9',
+                  background: 'rgba(30, 41, 59, 0.82)',
                   overflow: 'hidden',
                   display: 'flex',
                   marginBottom: '14px',
@@ -1291,9 +1291,9 @@ export default function AdminFeedbacksPage() {
                     label: isEn ? 'Easy' : '쉬웠어요',
                     count: kpi.easyCount,
                     pct: kpi.easyPct,
-                    color: '#047857',
-                    bg: '#ecfdf5',
-                    border: '#6ee7b7',
+                    color: '#34d399',
+                    bg: 'rgba(16, 185, 129, 0.16)',
+                    border: 'rgba(52, 211, 153, 0.42)',
                   },
                   {
                     key: 'just_right' as SectionDifficultyRating,
@@ -1301,9 +1301,9 @@ export default function AdminFeedbacksPage() {
                     label: isEn ? 'Just Right' : '딱 적당해요',
                     count: kpi.justRightCount,
                     pct: kpi.justRightPct,
-                    color: '#1d4ed8',
-                    bg: '#eff6ff',
-                    border: '#93c5fd',
+                    color: '#60a5fa',
+                    bg: 'rgba(59, 130, 246, 0.16)',
+                    border: 'rgba(96, 165, 250, 0.42)',
                   },
                   {
                     key: 'hard' as SectionDifficultyRating,
@@ -1311,9 +1311,9 @@ export default function AdminFeedbacksPage() {
                     label: isEn ? 'Hard' : '어려웠어요',
                     count: kpi.hardCount,
                     pct: kpi.hardPct,
-                    color: '#b91c1c',
-                    bg: '#fef2f2',
-                    border: '#fca5a5',
+                    color: '#fca5a5',
+                    bg: 'rgba(239, 68, 68, 0.16)',
+                    border: 'rgba(248, 113, 113, 0.42)',
                   },
                 ].map((d) => {
                   const active = selectedDifficulty === d.key;
@@ -1330,7 +1330,7 @@ export default function AdminFeedbacksPage() {
                         border: active
                           ? `2px solid ${d.color}`
                           : `1px solid ${d.border}`,
-                        background: active ? d.bg : '#ffffff',
+                        background: active ? d.bg : 'rgba(15, 23, 42, 0.88)',
                         cursor: 'pointer',
                         textAlign: 'center',
                       }}
@@ -1342,13 +1342,13 @@ export default function AdminFeedbacksPage() {
                         style={{
                           fontSize: '1.15rem',
                           fontWeight: 900,
-                          color: '#0f172a',
+                          color: '#f8fafc',
                           marginTop: '3px',
                         }}
                       >
                         {d.pct}%
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700 }}>
+                      <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700 }}>
                         {d.count}건
                       </div>
                     </button>
@@ -1360,9 +1360,9 @@ export default function AdminFeedbacksPage() {
             {/* Quick Feedback Tags Frequency Chart */}
             <div
               style={{
-                background: '#ffffff',
+                background: 'rgba(15, 23, 42, 0.88)',
                 borderRadius: '20px',
-                border: '1.5px solid #e2e8f0',
+                border: '1.5px solid rgba(148, 163, 184, 0.2)',
                 padding: '22px',
                 boxShadow: '0 10px 25px -10px rgba(15, 23, 42, 0.05)',
                 flex: 1,
@@ -1382,7 +1382,7 @@ export default function AdminFeedbacksPage() {
                       fontSize: '1.05rem',
                       fontWeight: 900,
                       margin: 0,
-                      color: '#0f172a',
+                      color: '#f8fafc',
                     }}
                   >
                     🏷️ {isEn ? 'Feedback Tag Frequency' : '빠른 피드백 태그 선택 빈도'}
@@ -1390,7 +1390,7 @@ export default function AdminFeedbacksPage() {
                   <p
                     style={{
                       fontSize: '0.76rem',
-                      color: '#64748b',
+                      color: '#94a3b8',
                       margin: '2px 0 0',
                     }}
                   >
@@ -1406,11 +1406,11 @@ export default function AdminFeedbacksPage() {
                     style={{
                       padding: '4px 10px',
                       borderRadius: '999px',
-                      border: '1px solid #cbd5e1',
-                      background: '#f8fafc',
+                      border: '1px solid rgba(148, 163, 184, 0.26)',
+                      background: 'rgba(30, 41, 59, 0.72)',
                       fontSize: '0.74rem',
                       fontWeight: 700,
-                      color: '#475569',
+                      color: '#94a3b8',
                       cursor: 'pointer',
                     }}
                   >
@@ -1434,8 +1434,8 @@ export default function AdminFeedbacksPage() {
                         borderRadius: '11px',
                         border: isSelected
                           ? '1.5px solid #6366f1'
-                          : '1px solid #e2e8f0',
-                        background: isSelected ? '#eef2ff' : '#f8fafc',
+                          : '1px solid rgba(148, 163, 184, 0.2)',
+                        background: isSelected ? 'rgba(99, 102, 241, 0.16)' : 'rgba(30, 41, 59, 0.72)',
                         cursor: 'pointer',
                         textAlign: 'left',
                       }}
@@ -1448,11 +1448,11 @@ export default function AdminFeedbacksPage() {
                           marginBottom: '5px',
                           fontSize: '0.8rem',
                           fontWeight: 700,
-                          color: '#1e293b',
+                          color: '#f1f5f9',
                         }}
                       >
                         <span>{isEn ? tg.labelEn : tg.labelKo}</span>
-                        <span style={{ fontWeight: 800, color: '#4f46e5' }}>
+                        <span style={{ fontWeight: 800, color: '#818cf8' }}>
                           {tg.count}건 ({tg.pct}%)
                         </span>
                       </div>
@@ -1460,7 +1460,7 @@ export default function AdminFeedbacksPage() {
                         style={{
                           height: '7px',
                           borderRadius: '999px',
-                          background: '#e2e8f0',
+                          background: 'rgba(51, 65, 85, 0.65)',
                           overflow: 'hidden',
                         }}
                       >
@@ -1485,9 +1485,9 @@ export default function AdminFeedbacksPage() {
         {/* Filter Bar & Individual Opinion Inspector */}
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '20px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             padding: '24px',
             boxShadow: '0 12px 30px -12px rgba(15, 23, 42, 0.06)',
           }}
@@ -1508,7 +1508,7 @@ export default function AdminFeedbacksPage() {
                   fontSize: '1.2rem',
                   fontWeight: 900,
                   margin: 0,
-                  color: '#0f172a',
+                  color: '#f8fafc',
                 }}
               >
                 💬 {isEn ? 'Inspect User Feedbacks One by One' : '사용자 설문 & 의견 하나씩 확인하기'}
@@ -1516,7 +1516,7 @@ export default function AdminFeedbacksPage() {
               <p
                 style={{
                   fontSize: '0.82rem',
-                  color: '#64748b',
+                  color: '#94a3b8',
                   margin: '3px 0 0',
                 }}
               >
@@ -1536,9 +1536,9 @@ export default function AdminFeedbacksPage() {
                   gap: '5px',
                   padding: '7px 13px',
                   borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
-                  background: '#f8fafc',
-                  color: '#334155',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(30, 41, 59, 0.72)',
+                  color: '#cbd5e1',
                   fontSize: '0.8rem',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -1559,12 +1559,12 @@ export default function AdminFeedbacksPage() {
               gap: '10px',
               padding: '14px',
               borderRadius: '14px',
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              border: '1px solid rgba(148, 163, 184, 0.2)',
               marginBottom: '22px',
             }}
           >
-            <Filter size={15} style={{ color: '#64748b' }} />
+            <Filter size={15} style={{ color: '#94a3b8' }} />
 
             {/* Section Selector */}
             <select
@@ -1577,11 +1577,11 @@ export default function AdminFeedbacksPage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: '10px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
                 fontSize: '0.82rem',
                 fontWeight: 700,
-                color: '#0f172a',
+                color: '#f8fafc',
               }}
             >
               <option value="all">{isEn ? 'All Sections' : '전체 섹션 (Sec 01~14)'}</option>
@@ -1604,11 +1604,11 @@ export default function AdminFeedbacksPage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: '10px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
                 fontSize: '0.82rem',
                 fontWeight: 700,
-                color: '#0f172a',
+                color: '#f8fafc',
               }}
             >
               <option value="all">{isEn ? 'All Difficulties' : '전체 난이도'}</option>
@@ -1628,11 +1628,11 @@ export default function AdminFeedbacksPage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: '10px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
                 fontSize: '0.82rem',
                 fontWeight: 700,
-                color: '#0f172a',
+                color: '#f8fafc',
               }}
             >
               <option value="all">{isEn ? 'All Ratings' : '전체 별점'}</option>
@@ -1650,9 +1650,9 @@ export default function AdminFeedbacksPage() {
                 borderRadius: '10px',
                 border: onlyWithComment
                   ? '1.5px solid #7c3aed'
-                  : '1px solid #cbd5e1',
-                background: onlyWithComment ? '#f5f3ff' : '#ffffff',
-                color: onlyWithComment ? '#6d28d9' : '#334155',
+                  : '1px solid rgba(148, 163, 184, 0.26)',
+                background: onlyWithComment ? 'rgba(139, 92, 246, 0.16)' : 'rgba(15, 23, 42, 0.88)',
+                color: onlyWithComment ? '#6d28d9' : '#cbd5e1',
                 fontSize: '0.82rem',
                 fontWeight: 800,
                 cursor: 'pointer',
@@ -1669,8 +1669,8 @@ export default function AdminFeedbacksPage() {
                 gap: '6px',
                 padding: '7px 12px',
                 borderRadius: '10px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
                 flex: '1 1 200px',
               }}
             >
@@ -1689,7 +1689,7 @@ export default function AdminFeedbacksPage() {
                   outline: 'none',
                   width: '100%',
                   fontSize: '0.82rem',
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   background: 'transparent',
                 }}
               />
@@ -1702,12 +1702,12 @@ export default function AdminFeedbacksPage() {
               style={{
                 padding: '48px 20px',
                 textAlign: 'center',
-                color: '#64748b',
-                border: '1.5px dashed #cbd5e1',
+                color: '#94a3b8',
+                border: '1.5px dashed rgba(148, 163, 184, 0.26)',
                 borderRadius: '16px',
               }}
             >
-              <div style={{ fontSize: '1rem', fontWeight: 800, color: '#334155' }}>
+              <div style={{ fontSize: '1rem', fontWeight: 800, color: '#cbd5e1' }}>
                 {isEn
                   ? 'No survey responses match the current filters.'
                   : '표시할 설문 응답이 없습니다.'}
@@ -1740,7 +1740,7 @@ export default function AdminFeedbacksPage() {
                       justifyContent: 'space-between',
                       gap: '12px',
                       paddingBottom: '14px',
-                      borderBottom: '1px solid #e2e8f0',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
                       marginBottom: '16px',
                     }}
                   >
@@ -1751,7 +1751,7 @@ export default function AdminFeedbacksPage() {
                         gap: '8px',
                         fontSize: '0.82rem',
                         fontWeight: 900,
-                        color: '#0891b2',
+                        color: '#38bdf8',
                       }}
                     >
                       <span>🔎 {isEn ? 'ONE-BY-ONE INSPECTOR' : '개별 의견 집중 확인'}</span>
@@ -1781,9 +1781,9 @@ export default function AdminFeedbacksPage() {
                           gap: '4px',
                           padding: '7px 13px',
                           borderRadius: '10px',
-                          border: '1px solid #cbd5e1',
-                          background: activeIndex <= 0 ? '#f1f5f9' : '#ffffff',
-                          color: activeIndex <= 0 ? '#94a3b8' : '#0f172a',
+                          border: '1px solid rgba(148, 163, 184, 0.26)',
+                          background: activeIndex <= 0 ? 'rgba(30, 41, 59, 0.82)' : 'rgba(15, 23, 42, 0.88)',
+                          color: activeIndex <= 0 ? '#94a3b8' : '#f8fafc',
                           fontSize: '0.8rem',
                           fontWeight: 800,
                           cursor: activeIndex <= 0 ? 'not-allowed' : 'pointer',
@@ -1806,15 +1806,15 @@ export default function AdminFeedbacksPage() {
                           gap: '4px',
                           padding: '7px 13px',
                           borderRadius: '10px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid rgba(148, 163, 184, 0.26)',
                           background:
                             activeIndex >= filteredItems.length - 1
-                              ? '#f1f5f9'
-                              : '#ffffff',
+                              ? 'rgba(30, 41, 59, 0.82)'
+                              : 'rgba(15, 23, 42, 0.88)',
                           color:
                             activeIndex >= filteredItems.length - 1
                               ? '#94a3b8'
-                              : '#0f172a',
+                              : '#f8fafc',
                           fontSize: '0.8rem',
                           fontWeight: 800,
                           cursor:
@@ -1852,7 +1852,7 @@ export default function AdminFeedbacksPage() {
                           style={{
                             fontWeight: 900,
                             fontSize: '1rem',
-                            color: '#0f172a',
+                            color: '#f8fafc',
                           }}
                         >
                           {currentFocusItem.display_name || '익명 학습자'}
@@ -1862,7 +1862,7 @@ export default function AdminFeedbacksPage() {
                                 marginLeft: '6px',
                                 fontSize: '0.82rem',
                                 fontWeight: 700,
-                                color: '#64748b',
+                                color: '#94a3b8',
                               }}
                             >
                               @{currentFocusItem.username}
@@ -1872,7 +1872,7 @@ export default function AdminFeedbacksPage() {
                         <div
                           style={{
                             fontSize: '0.78rem',
-                            color: '#64748b',
+                            color: '#94a3b8',
                             marginTop: '2px',
                           }}
                         >
@@ -1947,7 +1947,7 @@ export default function AdminFeedbacksPage() {
                               gap: '4px',
                               padding: '5px 11px',
                               borderRadius: '999px',
-                              background: '#eef2ff',
+                              background: 'rgba(99, 102, 241, 0.16)',
                               border: '1px solid #c7d2fe',
                               color: '#4338ca',
                               fontSize: '0.78rem',
@@ -1970,15 +1970,15 @@ export default function AdminFeedbacksPage() {
                       background:
                         currentFocusItem.comment &&
                         currentFocusItem.comment.trim()
-                          ? '#f8fafc'
-                          : '#f1f5f9',
-                      border: '1px solid #cbd5e1',
+                          ? 'rgba(30, 41, 59, 0.72)'
+                          : 'rgba(30, 41, 59, 0.82)',
+                      border: '1px solid rgba(148, 163, 184, 0.26)',
                       fontSize: '0.94rem',
                       lineHeight: 1.65,
                       color:
                         currentFocusItem.comment &&
                         currentFocusItem.comment.trim()
-                          ? '#0f172a'
+                          ? '#f8fafc'
                           : '#94a3b8',
                       fontWeight:
                         currentFocusItem.comment &&
@@ -2013,8 +2013,8 @@ export default function AdminFeedbacksPage() {
                         borderRadius: '14px',
                         border: isFocused
                           ? '1.5px solid #0891b2'
-                          : '1px solid #e2e8f0',
-                        background: isFocused ? '#f0fdff' : '#ffffff',
+                          : '1px solid rgba(148, 163, 184, 0.2)',
+                        background: isFocused ? '#f0fdff' : 'rgba(15, 23, 42, 0.88)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
                       }}
@@ -2039,7 +2039,7 @@ export default function AdminFeedbacksPage() {
                             style={{
                               fontSize: '0.74rem',
                               fontWeight: 900,
-                              color: '#64748b',
+                              color: '#94a3b8',
                               minWidth: '28px',
                             }}
                           >
@@ -2056,7 +2056,7 @@ export default function AdminFeedbacksPage() {
                               style={{
                                 fontWeight: 800,
                                 fontSize: '0.88rem',
-                                color: '#0f172a',
+                                color: '#f8fafc',
                               }}
                             >
                               {item.display_name || '익명 학습자'}
@@ -2066,7 +2066,7 @@ export default function AdminFeedbacksPage() {
                                 style={{
                                   marginLeft: '5px',
                                   fontSize: '0.78rem',
-                                  color: '#64748b',
+                                  color: '#94a3b8',
                                   fontWeight: 700,
                                 }}
                               >
@@ -2088,8 +2088,8 @@ export default function AdminFeedbacksPage() {
                             style={{
                               padding: '3px 9px',
                               borderRadius: '8px',
-                              background: '#f1f5f9',
-                              color: '#334155',
+                              background: 'rgba(30, 41, 59, 0.82)',
+                              color: '#cbd5e1',
                               fontSize: '0.75rem',
                               fontWeight: 800,
                             }}
@@ -2146,9 +2146,9 @@ export default function AdminFeedbacksPage() {
                                     style={{
                                       padding: '2px 8px',
                                       borderRadius: '999px',
-                                      background: '#f8fafc',
-                                      border: '1px solid #e2e8f0',
-                                      color: '#475569',
+                                      background: 'rgba(30, 41, 59, 0.72)',
+                                      border: '1px solid rgba(148, 163, 184, 0.2)',
+                                      color: '#94a3b8',
                                       fontSize: '0.72rem',
                                       fontWeight: 700,
                                     }}
@@ -2167,12 +2167,12 @@ export default function AdminFeedbacksPage() {
                             <div
                               style={{
                                 fontSize: '0.86rem',
-                                color: '#1e293b',
+                                color: '#f1f5f9',
                                 fontWeight: 600,
-                                background: '#f0f9ff',
+                                background: 'rgba(14, 165, 233, 0.14)',
                                 padding: '9px 12px',
                                 borderRadius: '10px',
-                                border: '1px solid #bae6fd',
+                                border: '1px solid rgba(56, 189, 248, 0.35)',
                               }}
                             >
                               {item.comment}

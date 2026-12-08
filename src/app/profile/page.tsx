@@ -471,16 +471,16 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div style={{ maxWidth: '1080px', margin: '0 auto', padding: '60px 24px', color: '#64748b', fontWeight: 600 }}>
+      <div style={{ maxWidth: '1080px', margin: '0 auto', padding: '60px 24px', color: '#94a3b8', fontWeight: 600 }}>
         {isKo ? '내 정보를 불러오는 중...' : 'Loading your profile...'}
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '1120px', margin: '0 auto', padding: '28px 24px 90px', color: '#0f172a' }}>
+    <div style={{ maxWidth: '1120px', margin: '0 auto', padding: '28px 24px 90px', color: '#f8fafc' }}>
       {/* Minimal Header */}
-      <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: '0 0 22px', letterSpacing: '-0.02em' }}>
+      <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 22px', letterSpacing: '-0.02em' }}>
         {isKo ? '내 정보' : 'My Profile'}
       </h1>
 
@@ -495,20 +495,20 @@ export default function ProfilePage() {
       >
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             border: '1.5px solid rgba(234, 88, 12, 0.35)',
             borderRadius: '18px',
             padding: '18px 20px',
             boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#ea580c', fontSize: '0.8rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#fb923c', fontSize: '0.8rem', fontWeight: 800 }}>
             <Flame size={15} />
             <span>{isKo ? '연속 출석' : 'Streak'}</span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#0f172a' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#f8fafc' }}>
             {profile?.current_streak || 0}
-            <span style={{ fontSize: '0.9rem', color: '#64748b', marginLeft: '4px' }}>
+            <span style={{ fontSize: '0.9rem', color: '#94a3b8', marginLeft: '4px' }}>
               {isKo ? '일' : 'd'}
             </span>
           </div>
@@ -516,20 +516,20 @@ export default function ProfilePage() {
 
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             border: '1.5px solid rgba(2, 132, 199, 0.32)',
             borderRadius: '18px',
             padding: '18px 20px',
             boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#0284c7', fontSize: '0.8rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#38bdf8', fontSize: '0.8rem', fontWeight: 800 }}>
             <Calendar size={15} />
             <span>{isKo ? '누적 출석' : 'Attendance'}</span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#0f172a' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#f8fafc' }}>
             {profile?.total_attendance_days || 0}
-            <span style={{ fontSize: '0.9rem', color: '#64748b', marginLeft: '4px' }}>
+            <span style={{ fontSize: '0.9rem', color: '#94a3b8', marginLeft: '4px' }}>
               {isKo ? '일' : 'd'}
             </span>
           </div>
@@ -537,20 +537,20 @@ export default function ProfilePage() {
 
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             border: '1.5px solid rgba(5, 150, 105, 0.32)',
             borderRadius: '18px',
             padding: '18px 20px',
             boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#059669', fontSize: '0.8rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#34d399', fontSize: '0.8rem', fontWeight: 800 }}>
             <Trophy size={15} />
             <span>{isKo ? '완료 레벨' : 'Cleared'}</span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#0f172a' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#f8fafc' }}>
             {profile?.cleared_levels_count || 0}
-            <span style={{ fontSize: '0.9rem', color: '#64748b', marginLeft: '4px' }}>
+            <span style={{ fontSize: '0.9rem', color: '#94a3b8', marginLeft: '4px' }}>
               {isKo ? '개' : 'lvls'}
             </span>
           </div>
@@ -558,20 +558,20 @@ export default function ProfilePage() {
 
         <div
           style={{
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             border: '1.5px solid rgba(124, 58, 237, 0.32)',
             borderRadius: '18px',
             padding: '18px 20px',
             boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#7c3aed', fontSize: '0.8rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#a78bfa', fontSize: '0.8rem', fontWeight: 800 }}>
             <Zap size={15} />
             <span>{isKo ? '최고 타수' : 'Best CPM'}</span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#0f172a' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 900, marginTop: '6px', color: '#f8fafc' }}>
             {profile?.best_typing_cpm || 0}
-            <span style={{ fontSize: '0.9rem', color: '#64748b', marginLeft: '4px' }}>CPM</span>
+            <span style={{ fontSize: '0.9rem', color: '#94a3b8', marginLeft: '4px' }}>CPM</span>
           </div>
         </div>
       </div>
@@ -587,21 +587,21 @@ export default function ProfilePage() {
             marginBottom: '20px',
             background:
               statusBanner.type === 'success'
-                ? '#ecfdf5'
-                : '#fef2f2',
+                ? 'rgba(16, 185, 129, 0.14)'
+                : 'rgba(239, 68, 68, 0.14)',
             border:
               statusBanner.type === 'success'
-                ? '1.5px solid #a7f3d0'
-                : '1.5px solid #fecaca',
-            color: statusBanner.type === 'success' ? '#047857' : '#b91c1c',
+                ? '1.5px solid rgba(52, 211, 153, 0.38)'
+                : '1.5px solid rgba(248, 113, 113, 0.38)',
+            color: statusBanner.type === 'success' ? '#34d399' : '#fca5a5',
             fontSize: '0.86rem',
             fontWeight: 700,
           }}
         >
           {statusBanner.type === 'success' ? (
-            <CheckCircle2 size={17} style={{ color: '#059669', flexShrink: 0 }} />
+            <CheckCircle2 size={17} style={{ color: '#34d399', flexShrink: 0 }} />
           ) : (
-            <AlertCircle size={17} style={{ color: '#dc2626', flexShrink: 0 }} />
+            <AlertCircle size={17} style={{ color: '#f87171', flexShrink: 0 }} />
           )}
           <span>{statusBanner.text}</span>
         </div>
@@ -620,14 +620,14 @@ export default function ProfilePage() {
         {/* Left Card: Avatar Preset & Custom Upload */}
         <div
           style={{
-            background: '#ffffff',
-            border: '1.5px solid #cbd5e1',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             borderRadius: '22px',
             padding: '24px',
             boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
           }}
         >
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a', margin: '0 0 16px' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 16px' }}>
             {isKo ? '프로필 이미지' : 'Profile Image'}
           </h2>
 
@@ -639,8 +639,8 @@ export default function ProfilePage() {
               gap: '16px',
               padding: '14px 16px',
               borderRadius: '16px',
-              background: '#f8fafc',
-              border: '1.5px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               marginBottom: '18px',
               flexWrap: 'wrap',
             }}
@@ -674,7 +674,7 @@ export default function ProfilePage() {
                   borderRadius: '10px',
                   background: 'rgba(8, 145, 178, 0.12)',
                   border: '1.5px solid rgba(8, 145, 178, 0.35)',
-                  color: '#0891b2',
+                  color: '#38bdf8',
                   fontSize: '0.8rem',
                   fontWeight: 800,
                   cursor: isUploadingAvatar ? 'not-allowed' : 'pointer',
@@ -702,9 +702,9 @@ export default function ProfilePage() {
                   gap: '5px',
                   padding: '8px 12px',
                   borderRadius: '10px',
-                  background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
-                  color: '#475569',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                  color: '#94a3b8',
                   fontSize: '0.8rem',
                   fontWeight: 700,
                   opacity: avatarUrl ? 1 : 0.45,
@@ -718,7 +718,7 @@ export default function ProfilePage() {
           </div>
 
           {/* 12 Built-in Presets Grid (Fixed 2px border -> zero click wobble) */}
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569', marginBottom: '10px' }}>
+          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8', marginBottom: '10px' }}>
             {isKo ? '기본 아이콘' : 'Default Icons'}
           </div>
           <div
@@ -743,10 +743,10 @@ export default function ProfilePage() {
                     transform: 'none',
                     background: isSelected
                       ? 'rgba(8, 145, 178, 0.12)'
-                      : '#f8fafc',
+                      : 'rgba(30, 41, 59, 0.72)',
                     border: isSelected
                       ? '2px solid #0891b2'
-                      : '2px solid #e2e8f0',
+                      : '2px solid rgba(148, 163, 184, 0.2)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -756,7 +756,7 @@ export default function ProfilePage() {
                   }}
                 >
                   <UserAvatar avatarPreset={preset.id} size={44} />
-                  <span style={{ fontSize: '0.73rem', fontWeight: 800, color: isSelected ? '#0891b2' : '#475569' }}>
+                  <span style={{ fontSize: '0.73rem', fontWeight: 800, color: isSelected ? '#38bdf8' : '#94a3b8' }}>
                     {isKo ? preset.labelKo : preset.labelEn}
                   </span>
                 </button>
@@ -768,8 +768,8 @@ export default function ProfilePage() {
         {/* Right Card: Account Fields */}
         <div
           style={{
-            background: '#ffffff',
-            border: '1.5px solid #cbd5e1',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             borderRadius: '22px',
             padding: '24px',
             display: 'flex',
@@ -780,22 +780,22 @@ export default function ProfilePage() {
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+            <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
               {isKo ? '계정 정보' : 'Account'}
             </h2>
 
             {/* Email (Read-only) */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#64748b', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8', marginBottom: '6px' }}>
                 {isKo ? '이메일' : 'Email'}
               </label>
               <div
                 style={{
                   padding: '11px 14px',
                   borderRadius: '12px',
-                  background: '#f1f5f9',
-                  border: '1.5px solid #e2e8f0',
-                  color: '#64748b',
+                  background: 'rgba(30, 41, 59, 0.82)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.2)',
+                  color: '#94a3b8',
                   fontSize: '0.9rem',
                   fontWeight: 600,
                 }}
@@ -806,7 +806,7 @@ export default function ProfilePage() {
 
             {/* Login ID */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '6px' }}>
                 {isKo ? '아이디' : 'ID'}
               </label>
               {profile?.username ? (
@@ -814,9 +814,9 @@ export default function ProfilePage() {
                   style={{
                     padding: '11px 14px',
                     borderRadius: '12px',
-                    background: '#f0f9ff',
-                    border: '1.5px solid #bae6fd',
-                    color: '#0f172a',
+                    background: 'rgba(14, 165, 233, 0.14)',
+                    border: '1.5px solid rgba(56, 189, 248, 0.35)',
+                    color: '#f8fafc',
                     fontSize: '0.9rem',
                     fontWeight: 800,
                   }}
@@ -829,7 +829,7 @@ export default function ProfilePage() {
                     <div style={{ position: 'relative', flex: 1 }}>
                       <AtSign
                         size={16}
-                        style={{ position: 'absolute', left: '13px', top: '13px', color: '#64748b' }}
+                        style={{ position: 'absolute', left: '13px', top: '13px', color: '#94a3b8' }}
                       />
                       <input
                         type="text"
@@ -846,9 +846,9 @@ export default function ProfilePage() {
                           width: '100%',
                           padding: '11px 14px 11px 38px',
                           borderRadius: '12px',
-                          background: '#f8fafc',
-                          border: '1.5px solid #cbd5e1',
-                          color: '#0f172a',
+                          background: 'rgba(30, 41, 59, 0.72)',
+                          border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                          color: '#f8fafc',
                           fontSize: '0.88rem',
                           outline: 'none',
                         }}
@@ -863,7 +863,7 @@ export default function ProfilePage() {
                         borderRadius: '12px',
                         background: 'rgba(8, 145, 178, 0.12)',
                         border: '1.5px solid rgba(8, 145, 178, 0.35)',
-                        color: '#0891b2',
+                        color: '#38bdf8',
                         fontSize: '0.8rem',
                         fontWeight: 800,
                         cursor: newUsername.length < 4 ? 'not-allowed' : 'pointer',
@@ -874,12 +874,12 @@ export default function ProfilePage() {
                     </button>
                   </div>
                   {usernameStatus === 'available' && (
-                    <div style={{ fontSize: '0.75rem', color: '#059669', marginTop: '5px', fontWeight: 700 }}>
+                    <div style={{ fontSize: '0.75rem', color: '#34d399', marginTop: '5px', fontWeight: 700 }}>
                       {isKo ? '사용 가능한 아이디입니다.' : 'Available.'}
                     </div>
                   )}
                   {usernameStatus === 'taken' && (
-                    <div style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '5px', fontWeight: 700 }}>
+                    <div style={{ fontSize: '0.75rem', color: '#f87171', marginTop: '5px', fontWeight: 700 }}>
                       {isKo ? '이미 사용 중인 아이디입니다.' : 'Already taken.'}
                     </div>
                   )}
@@ -889,13 +889,13 @@ export default function ProfilePage() {
 
             {/* Editable Nickname */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '6px' }}>
                 {isKo ? '닉네임' : 'Nickname'}
               </label>
               <div style={{ position: 'relative' }}>
                 <User
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '13px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '13px', color: '#94a3b8' }}
                 />
                 <input
                   type="text"
@@ -918,9 +918,9 @@ export default function ProfilePage() {
                     width: '100%',
                     padding: '11px 14px 11px 40px',
                     borderRadius: '12px',
-                    background: '#f8fafc',
-                    border: '1.5px solid #cbd5e1',
-                    color: '#0f172a',
+                    background: 'rgba(30, 41, 59, 0.72)',
+                    border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                    color: '#f8fafc',
                     fontSize: '0.92rem',
                     fontWeight: 600,
                     outline: 'none',
@@ -931,7 +931,7 @@ export default function ProfilePage() {
 
             {/* Primary Language */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '6px' }}>
                 {isKo ? '주력 언어' : 'Language'}
               </label>
               <select
@@ -941,16 +941,16 @@ export default function ProfilePage() {
                   width: '100%',
                   padding: '11px 14px',
                   borderRadius: '12px',
-                  background: '#f8fafc',
-                  border: '1.5px solid #cbd5e1',
-                  color: '#0f172a',
+                  background: 'rgba(30, 41, 59, 0.72)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                  color: '#f8fafc',
                   fontSize: '0.92rem',
                   fontWeight: 600,
                   outline: 'none',
                 }}
               >
                 {PRIMARY_LANG_OPTIONS.map((langOpt) => (
-                  <option key={langOpt} value={langOpt} style={{ background: '#ffffff', color: '#0f172a' }}>
+                  <option key={langOpt} value={langOpt} style={{ background: '#0f172a', color: '#f8fafc' }}>
                     {langOpt}
                   </option>
                 ))}
@@ -980,9 +980,9 @@ export default function ProfilePage() {
                 fontSize: '0.92rem',
                 fontWeight: 800,
                 borderRadius: '14px',
-                background: '#f8fafc',
-                border: '1.5px solid #cbd5e1',
-                color: '#334155',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                color: '#cbd5e1',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -991,7 +991,7 @@ export default function ProfilePage() {
                 transition: 'background-color 0.15s ease, border-color 0.15s ease',
               }}
             >
-              <Lock size={15} style={{ color: '#0891b2' }} />
+              <Lock size={15} style={{ color: '#38bdf8' }} />
               <span>{isKo ? '비밀번호 변경' : 'Change Password'}</span>
             </button>
 
@@ -1052,8 +1052,8 @@ export default function ProfilePage() {
             style={{
               width: '100%',
               maxWidth: '420px',
-              background: '#ffffff',
-              border: '1.5px solid #cbd5e1',
+              background: 'rgba(15, 23, 42, 0.88)',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               borderRadius: '22px',
               padding: '24px',
               boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.22)',
@@ -1068,8 +1068,8 @@ export default function ProfilePage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Lock size={18} style={{ color: '#0891b2' }} />
-                <h2 style={{ fontSize: '1.12rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                <Lock size={18} style={{ color: '#38bdf8' }} />
+                <h2 style={{ fontSize: '1.12rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
                   {isKo ? '비밀번호 변경' : 'Change Password'}
                 </h2>
               </div>
@@ -1082,9 +1082,9 @@ export default function ProfilePage() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '10px',
-                  border: '1px solid #e2e8f0',
-                  background: '#f8fafc',
-                  color: '#64748b',
+                  border: '1px solid rgba(148, 163, 184, 0.2)',
+                  background: 'rgba(30, 41, 59, 0.72)',
+                  color: '#94a3b8',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1096,7 +1096,7 @@ export default function ProfilePage() {
             </div>
 
             {isOAuthOnlyUser && (
-              <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>
+              <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>
                 {isKo
                   ? '소셜 로그인 계정에 비밀번호를 새로 설정할 수 있습니다.'
                   : 'You can set a password for your social-login account.'}
@@ -1112,14 +1112,14 @@ export default function ProfilePage() {
                   padding: '10px 12px',
                   borderRadius: '12px',
                   marginBottom: '14px',
-                  background: '#fef2f2',
-                  border: '1.5px solid #fecaca',
-                  color: '#b91c1c',
+                  background: 'rgba(239, 68, 68, 0.14)',
+                  border: '1.5px solid rgba(248, 113, 113, 0.38)',
+                  color: '#fca5a5',
                   fontSize: '0.82rem',
                   fontWeight: 700,
                 }}
               >
-                <AlertCircle size={15} style={{ color: '#dc2626', flexShrink: 0 }} />
+                <AlertCircle size={15} style={{ color: '#f87171', flexShrink: 0 }} />
                 <span>{passwordModalError}</span>
               </div>
             )}
@@ -1130,11 +1130,11 @@ export default function ProfilePage() {
             >
               {!isOAuthOnlyUser && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '6px' }}>
                     {isKo ? '현재 비밀번호' : 'Current Password'}
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <Lock size={15} style={{ position: 'absolute', left: '13px', top: '13px', color: '#64748b' }} />
+                    <Lock size={15} style={{ position: 'absolute', left: '13px', top: '13px', color: '#94a3b8' }} />
                     <input
                       type="password"
                       required
@@ -1146,9 +1146,9 @@ export default function ProfilePage() {
                         width: '100%',
                         padding: '11px 14px 11px 38px',
                         borderRadius: '12px',
-                        background: '#f8fafc',
-                        border: '1.5px solid #cbd5e1',
-                        color: '#0f172a',
+                        background: 'rgba(30, 41, 59, 0.72)',
+                        border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                        color: '#f8fafc',
                         fontSize: '0.88rem',
                         outline: 'none',
                       }}
@@ -1158,11 +1158,11 @@ export default function ProfilePage() {
               )}
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '6px' }}>
                   {isKo ? '새 비밀번호' : 'New Password'}
                 </label>
                 <div style={{ position: 'relative' }}>
-                  <Lock size={15} style={{ position: 'absolute', left: '13px', top: '13px', color: '#64748b' }} />
+                  <Lock size={15} style={{ position: 'absolute', left: '13px', top: '13px', color: '#94a3b8' }} />
                   <input
                     type="password"
                     required
@@ -1175,9 +1175,9 @@ export default function ProfilePage() {
                       width: '100%',
                       padding: '11px 14px 11px 38px',
                       borderRadius: '12px',
-                      background: '#f8fafc',
-                      border: '1.5px solid #cbd5e1',
-                      color: '#0f172a',
+                      background: 'rgba(30, 41, 59, 0.72)',
+                      border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                      color: '#f8fafc',
                       fontSize: '0.88rem',
                       outline: 'none',
                     }}
@@ -1186,11 +1186,11 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '6px' }}>
                   {isKo ? '새 비밀번호 확인' : 'Confirm New Password'}
                 </label>
                 <div style={{ position: 'relative' }}>
-                  <Lock size={15} style={{ position: 'absolute', left: '13px', top: '13px', color: '#64748b' }} />
+                  <Lock size={15} style={{ position: 'absolute', left: '13px', top: '13px', color: '#94a3b8' }} />
                   <input
                     type="password"
                     required
@@ -1203,9 +1203,9 @@ export default function ProfilePage() {
                       width: '100%',
                       padding: '11px 14px 11px 38px',
                       borderRadius: '12px',
-                      background: '#f8fafc',
-                      border: '1.5px solid #cbd5e1',
-                      color: '#0f172a',
+                      background: 'rgba(30, 41, 59, 0.72)',
+                      border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                      color: '#f8fafc',
                       fontSize: '0.88rem',
                       outline: 'none',
                     }}
@@ -1228,9 +1228,9 @@ export default function ProfilePage() {
                   style={{
                     height: '44px',
                     borderRadius: '12px',
-                    border: '1.5px solid #cbd5e1',
-                    background: '#f8fafc',
-                    color: '#475569',
+                    border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                    background: 'rgba(30, 41, 59, 0.72)',
+                    color: '#94a3b8',
                     fontSize: '0.88rem',
                     fontWeight: 800,
                     cursor: isChangingPassword ? 'not-allowed' : 'pointer',
@@ -1278,15 +1278,15 @@ export default function ProfilePage() {
       {courseSummaries.length > 0 && (
         <div
           style={{
-            background: '#ffffff',
-            border: '1.5px solid #cbd5e1',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             borderRadius: '22px',
             padding: '24px',
             marginBottom: '24px',
             boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
           }}
         >
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a', margin: '0 0 14px' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 14px' }}>
             {isKo ? '학습 진도' : 'Progress'}
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px' }}>
@@ -1299,22 +1299,22 @@ export default function ProfilePage() {
                   style={{
                     padding: '13px 15px',
                     borderRadius: '14px',
-                    background: '#f8fafc',
-                    border: '1.5px solid #cbd5e1',
+                    background: 'rgba(30, 41, 59, 0.72)',
+                    border: '1.5px solid rgba(148, 163, 184, 0.26)',
                     textDecoration: 'none',
-                    color: '#0f172a',
+                    color: '#f8fafc',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: '6px', color: '#0f172a' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.88rem', marginBottom: '6px', color: '#f8fafc' }}>
                     {c.title}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: '#94a3b8', fontWeight: 600, marginBottom: '6px' }}>
                     <span>
                       {c.cleared} / {c.total}
                     </span>
-                    <span style={{ color: '#0284c7', fontWeight: 800 }}>{pct}%</span>
+                    <span style={{ color: '#38bdf8', fontWeight: 800 }}>{pct}%</span>
                   </div>
-                  <div style={{ height: '6px', borderRadius: '3px', background: '#e2e8f0', overflow: 'hidden' }}>
+                  <div style={{ height: '6px', borderRadius: '3px', background: 'rgba(51, 65, 85, 0.65)', overflow: 'hidden' }}>
                     <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #0891b2, #10b981)' }} />
                   </div>
                 </Link>
@@ -1331,8 +1331,8 @@ export default function ProfilePage() {
       <div
         id="achievements-section"
         style={{
-          background: '#ffffff',
-          border: '1.5px solid #cbd5e1',
+          background: 'rgba(15, 23, 42, 0.88)',
+          border: '1.5px solid rgba(148, 163, 184, 0.26)',
           borderRadius: '22px',
           padding: '24px',
           boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
@@ -1349,8 +1349,8 @@ export default function ProfilePage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <Award size={19} style={{ color: '#d97706' }} />
-            <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+            <Award size={19} style={{ color: '#fbbf24' }} />
+            <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
               {isKo ? '업적 (뱃지)' : 'Achievements (Badges)'}
             </h2>
             <span
@@ -1382,12 +1382,12 @@ export default function ProfilePage() {
                 border:
                   selectedBadge === 'auto'
                     ? '1.5px solid #0891b2'
-                    : '1.5px solid #cbd5e1',
+                    : '1.5px solid rgba(148, 163, 184, 0.26)',
                 background:
                   selectedBadge === 'auto'
                     ? 'rgba(8, 145, 178, 0.12)'
-                    : '#f8fafc',
-                color: selectedBadge === 'auto' ? '#0891b2' : '#475569',
+                    : 'rgba(30, 41, 59, 0.72)',
+                color: selectedBadge === 'auto' ? '#38bdf8' : '#94a3b8',
                 fontSize: '0.75rem',
                 fontWeight: 800,
                 cursor: isEquippingBadge ? 'wait' : 'pointer',
@@ -1399,9 +1399,9 @@ export default function ProfilePage() {
               style={{
                 padding: '4px 10px',
                 borderRadius: '10px',
-                background: '#fffbeb',
-                border: '1px solid #fcd34d',
-                color: '#d97706',
+                background: 'rgba(245, 158, 11, 0.14)',
+                border: '1px solid rgba(251, 191, 36, 0.38)',
+                color: '#fbbf24',
                 fontSize: '0.78rem',
                 fontWeight: 800,
               }}
@@ -1411,7 +1411,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>
+        <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>
           {isKo
             ? '획득한 업적(뱃지) 카드를 클릭하면 리더보드와 내 프로필에 표시되는 대표 업적으로 즉시 장착됩니다.'
             : 'Click any unlocked achievement badge card below to equip it as your representative title on the leaderboard.'}
@@ -1448,11 +1448,11 @@ export default function ProfilePage() {
                   borderRadius: '10px',
                   border: isTabActive
                     ? '1.5px solid #0891b2'
-                    : '1.5px solid #cbd5e1',
+                    : '1.5px solid rgba(148, 163, 184, 0.26)',
                   background: isTabActive
                     ? 'rgba(8, 145, 178, 0.12)'
-                    : '#f8fafc',
-                  color: isTabActive ? '#0891b2' : '#475569',
+                    : 'rgba(30, 41, 59, 0.72)',
+                  color: isTabActive ? '#38bdf8' : '#94a3b8',
                   fontSize: '0.78rem',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -1466,8 +1466,8 @@ export default function ProfilePage() {
                     borderRadius: '999px',
                     background: isTabActive
                       ? 'rgba(8, 145, 178, 0.16)'
-                      : '#e2e8f0',
-                    color: isTabActive ? '#0891b2' : '#64748b',
+                      : 'rgba(51, 65, 85, 0.65)',
+                    color: isTabActive ? '#38bdf8' : '#94a3b8',
                   }}
                 >
                   {catUnlocked}/{catBadges.length}
@@ -1517,13 +1517,13 @@ export default function ProfilePage() {
                   background: isEquipped
                     ? `${badge.color}10`
                     : badge.unlocked
-                    ? '#ffffff'
-                    : '#f8fafc',
+                    ? 'rgba(15, 23, 42, 0.88)'
+                    : 'rgba(30, 41, 59, 0.72)',
                   border: isEquipped
                     ? `2px solid ${badge.color}`
                     : badge.unlocked
                     ? `2px solid ${badge.color}55`
-                    : '2px solid #e2e8f0',
+                    : '2px solid rgba(148, 163, 184, 0.2)',
                   opacity: badge.unlocked ? 1 : 0.6,
                   display: 'flex',
                   flexDirection: 'column',
@@ -1548,12 +1548,12 @@ export default function ProfilePage() {
                         ? badge.color
                         : badge.unlocked
                         ? `${badge.color}18`
-                        : '#e2e8f0',
+                        : 'rgba(51, 65, 85, 0.65)',
                       color: isEquipped
                         ? '#ffffff'
                         : badge.unlocked
                         ? badge.color
-                        : '#64748b',
+                        : '#94a3b8',
                     }}
                   >
                     {isEquipped
@@ -1571,10 +1571,10 @@ export default function ProfilePage() {
                       : `🔒 ${badge.progressText}`}
                   </span>
                 </div>
-                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0f172a', lineHeight: 1.3 }}>
+                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#f8fafc', lineHeight: 1.3 }}>
                   {isKo ? badge.titleKo : badge.titleEn}
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#64748b', lineHeight: 1.35, fontWeight: 600 }}>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8', lineHeight: 1.35, fontWeight: 600 }}>
                   {isKo ? badge.descKo : badge.descEn}
                 </div>
               </button>

@@ -33,58 +33,58 @@ const SPEED_FILTER_TABS: ReadonlyArray<{
   { id: 'sql', labelKo: 'SQL', labelEn: 'SQL' },
 ];
 
-// Equal-size Top-3 cards floating cleanly above ONE unified stepped Gold / Silver / Bronze podium
+// Equal-size Top-3 cosmic glass cards floating cleanly above ONE unified stepped Gold / Silver / Bronze podium
 const MEDAL_STYLES = [
   {
     rank: 1,
     podiumClass: 'ranking-podium-1',
     tierLabelKo: 'GOLD',
     tierLabelEn: 'GOLD',
-    bg: '#fef08a',
-    border: '#eab308',
-    cardBorder: '2px solid #eab308',
-    text: '#854d0e',
-    scoreColor: '#b45309',
+    bg: 'rgba(250, 204, 21, 0.18)',
+    border: '#facc15',
+    cardBorder: '2px solid rgba(250, 204, 21, 0.78)',
+    text: '#fde047',
+    scoreColor: '#fde047',
     plinthHeight: '92px',
     plinthRadius: '14px 14px 0 0',
-    plinthBg: 'linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%)',
+    plinthBg: 'linear-gradient(180deg, #fde047 0%, #eab308 55%, #a16207 100%)',
     plinthTopLine: '#fef9c3',
     plinthBorder: '#ca8a04',
-    plinthText: '#713f12',
+    plinthText: '#422006',
     plinthZ: 3,
-    plinthShadow: '0 -2px 14px rgba(234, 179, 8, 0.25), 0 10px 22px -6px rgba(15, 23, 42, 0.18), inset 0 -4px 10px rgba(0, 0, 0, 0.14)',
-    shadow: '0 12px 26px -8px rgba(234, 179, 8, 0.28), 0 4px 10px rgba(15, 23, 42, 0.05)',
+    plinthShadow: '0 -4px 22px rgba(250, 204, 21, 0.35), 0 12px 28px -6px rgba(2, 6, 23, 0.7), inset 0 -4px 10px rgba(0, 0, 0, 0.2)',
+    shadow: '0 14px 32px -8px rgba(250, 204, 21, 0.32), 0 6px 16px rgba(2, 6, 23, 0.55)',
   },
   {
     rank: 2,
     podiumClass: 'ranking-podium-2',
     tierLabelKo: 'SILVER',
     tierLabelEn: 'SILVER',
-    bg: '#f1f5f9',
-    border: '#94a3b8',
-    cardBorder: '2px solid #94a3b8',
-    text: '#334155',
-    scoreColor: '#334155',
+    bg: 'rgba(203, 213, 225, 0.16)',
+    border: '#cbd5e1',
+    cardBorder: '2px solid rgba(203, 213, 225, 0.65)',
+    text: '#e2e8f0',
+    scoreColor: '#e2e8f0',
     plinthHeight: '60px',
     plinthRadius: '14px 0 0 12px',
-    plinthBg: 'linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 55%, #94a3b8 100%)',
-    plinthTopLine: '#ffffff',
+    plinthBg: 'linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%)',
+    plinthTopLine: '#f8fafc',
     plinthBorder: '#94a3b8',
-    plinthText: '#334155',
+    plinthText: '#0f172a',
     plinthZ: 2,
-    plinthShadow: '0 10px 20px -8px rgba(15, 23, 42, 0.16), inset -4px -4px 10px rgba(0, 0, 0, 0.08)',
-    shadow: '0 10px 22px -8px rgba(100, 116, 139, 0.24), 0 4px 10px rgba(15, 23, 42, 0.05)',
+    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset -4px -4px 10px rgba(0, 0, 0, 0.16)',
+    shadow: '0 12px 26px -8px rgba(148, 163, 184, 0.26), 0 6px 14px rgba(2, 6, 23, 0.55)',
   },
   {
     rank: 3,
     podiumClass: 'ranking-podium-3',
     tierLabelKo: 'BRONZE',
     tierLabelEn: 'BRONZE',
-    bg: '#ffedd5',
-    border: '#d97706',
-    cardBorder: '2px solid #d97706',
-    text: '#9a3412',
-    scoreColor: '#9a3412',
+    bg: 'rgba(251, 146, 60, 0.18)',
+    border: '#fb923c',
+    cardBorder: '2px solid rgba(251, 146, 60, 0.72)',
+    text: '#fdba74',
+    scoreColor: '#fdba74',
     plinthHeight: '38px',
     plinthRadius: '0 14px 12px 0',
     plinthBg: 'linear-gradient(180deg, #fdba74 0%, #d97706 55%, #9a3412 100%)',
@@ -92,8 +92,8 @@ const MEDAL_STYLES = [
     plinthBorder: '#b45309',
     plinthText: '#ffffff',
     plinthZ: 2,
-    plinthShadow: '0 10px 20px -8px rgba(15, 23, 42, 0.16), inset 4px -4px 10px rgba(0, 0, 0, 0.1)',
-    shadow: '0 8px 18px -8px rgba(180, 83, 9, 0.24), 0 4px 10px rgba(15, 23, 42, 0.05)',
+    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset 4px -4px 10px rgba(0, 0, 0, 0.18)',
+    shadow: '0 10px 24px -8px rgba(217, 119, 6, 0.28), 0 6px 14px rgba(2, 6, 23, 0.55)',
   },
 ] as const;
 
@@ -110,21 +110,21 @@ function formatSpeedLangLabel(raw: string): string {
 function getLangPillStyle(lang: string): { bg: string; border: string; color: string } {
   const lower = lang.toLowerCase();
   if (lower.includes('python')) {
-    return { bg: '#eff6ff', border: '#bfdbfe', color: '#1d4ed8' };
+    return { bg: 'rgba(59, 130, 246, 0.16)', border: 'rgba(96, 165, 250, 0.42)', color: '#93c5fd' };
   }
   if (lower.includes('web') || lower.includes('js') || lower.includes('javascript')) {
-    return { bg: '#fffbeb', border: '#fde68a', color: '#b45309' };
+    return { bg: 'rgba(234, 179, 8, 0.16)', border: 'rgba(250, 204, 21, 0.42)', color: '#fde047' };
   }
   if (lower.includes('c')) {
-    return { bg: '#ecfeff', border: '#a5f3fc', color: '#0e7490' };
+    return { bg: 'rgba(6, 182, 212, 0.16)', border: 'rgba(34, 211, 238, 0.42)', color: '#67e8f9' };
   }
   if (lower.includes('java')) {
-    return { bg: '#fef2f2', border: '#fecaca', color: '#b91c1c' };
+    return { bg: 'rgba(249, 115, 22, 0.16)', border: 'rgba(251, 146, 60, 0.42)', color: '#fdba74' };
   }
   if (lower.includes('sql')) {
-    return { bg: '#ecfdf5', border: '#a7f3d0', color: '#047857' };
+    return { bg: 'rgba(16, 185, 129, 0.16)', border: 'rgba(52, 211, 153, 0.42)', color: '#6ee7b7' };
   }
-  return { bg: '#f1f5f9', border: '#e2e8f0', color: '#475569' };
+  return { bg: 'rgba(148, 163, 184, 0.16)', border: 'rgba(148, 163, 184, 0.35)', color: '#cbd5e1' };
 }
 
 interface SpeedLeaderEntry extends UserProfile {
@@ -148,15 +148,6 @@ function RankingPageContent() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [dbError, setDbError] = useState<string | null>(null);
-
-  // Sync #e2eff6 background on /ranking (matching /languages)
-  useEffect(() => {
-    const prevBg = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = '#e2eff6';
-    return () => {
-      document.body.style.backgroundColor = prevBg;
-    };
-  }, []);
 
   const fetchLeaderboards = useCallback(
     async (langFilter: SpeedLangFilter, silent = false) => {
@@ -439,7 +430,7 @@ function RankingPageContent() {
   })();
 
   return (
-    <div style={{ background: '#e2eff6', minHeight: 'calc(100vh - 70px)', color: '#0f172a' }}>
+    <div style={{ background: 'transparent', minHeight: 'calc(100vh - 70px)', color: '#f8fafc' }}>
       <div
         style={{
           maxWidth: '1340px',
@@ -463,7 +454,7 @@ function RankingPageContent() {
               style={{
                 fontSize: '1.7rem',
                 fontWeight: 800,
-                color: '#0f172a',
+                color: '#f8fafc',
                 margin: 0,
                 letterSpacing: '-0.03em',
                 wordBreak: 'keep-all',
@@ -480,9 +471,9 @@ function RankingPageContent() {
                 gap: '4px',
                 padding: '4px',
                 borderRadius: '9999px',
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
-                boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
+                background: 'rgba(15, 23, 42, 0.84)',
+                border: '1px solid rgba(148, 163, 184, 0.24)',
+                boxShadow: '0 4px 16px rgba(2, 6, 23, 0.4)',
               }}
             >
               <button
@@ -495,8 +486,8 @@ function RankingPageContent() {
                   padding: '7px 16px',
                   borderRadius: '9999px',
                   border: 'none',
-                  background: activeTab === 'learning' ? '#06b6d4' : 'transparent',
-                  color: activeTab === 'learning' ? '#ffffff' : '#475569',
+                  background: activeTab === 'learning' ? 'linear-gradient(135deg, #0ea5e9, #2563eb)' : 'transparent',
+                  color: activeTab === 'learning' ? '#ffffff' : '#94a3b8',
                   fontWeight: 700,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
@@ -517,8 +508,8 @@ function RankingPageContent() {
                   padding: '7px 16px',
                   borderRadius: '9999px',
                   border: 'none',
-                  background: activeTab === 'speed' ? '#06b6d4' : 'transparent',
-                  color: activeTab === 'speed' ? '#ffffff' : '#475569',
+                  background: activeTab === 'speed' ? 'linear-gradient(135deg, #0ea5e9, #2563eb)' : 'transparent',
+                  color: activeTab === 'speed' ? '#ffffff' : '#94a3b8',
                   fontWeight: 700,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
@@ -545,9 +536,9 @@ function RankingPageContent() {
                       style={{
                         padding: '7px 14px',
                         borderRadius: '9999px',
-                        border: active ? '1px solid #0f172a' : '1px solid #e2e8f0',
-                        background: active ? '#0f172a' : '#ffffff',
-                        color: active ? '#ffffff' : '#475569',
+                        border: active ? '1px solid #38bdf8' : '1px solid rgba(148, 163, 184, 0.24)',
+                        background: active ? 'rgba(56, 189, 248, 0.2)' : 'rgba(15, 23, 42, 0.8)',
+                        color: active ? '#ffffff' : '#cbd5e1',
                         fontSize: '0.82rem',
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -571,9 +562,9 @@ function RankingPageContent() {
                 width: '36px',
                 height: '36px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#475569',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.82)',
+                color: '#cbd5e1',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -605,8 +596,8 @@ function RankingPageContent() {
                         <div className="ranking-podium-card-wrap">
                           <div
                             style={{
-                              background: '#ffffff',
-                              border: '1.5px dashed #cbd5e1',
+                              background: 'rgba(15, 23, 42, 0.72)',
+                              border: '1.5px dashed rgba(148, 163, 184, 0.34)',
                               borderRadius: '18px',
                               padding: '18px 16px',
                               display: 'flex',
@@ -672,8 +663,10 @@ function RankingPageContent() {
                       <div className="ranking-podium-card-wrap">
                         <div
                           style={{
-                            background: isMe ? '#f0fbfe' : '#ffffff',
-                            border: isMe ? '2px solid #06b6d4' : medal.cardBorder,
+                            background: isMe ? 'rgba(14, 116, 144, 0.28)' : 'rgba(15, 23, 42, 0.88)',
+                            backdropFilter: 'blur(12px)',
+                            WebkitBackdropFilter: 'blur(12px)',
+                            border: isMe ? '2px solid #38bdf8' : medal.cardBorder,
                             borderRadius: '18px',
                             boxShadow: medal.shadow,
                             height: '186px',
@@ -712,7 +705,7 @@ function RankingPageContent() {
                                 fontSize: '0.64rem',
                                 padding: '2px 7px',
                                 borderRadius: '9999px',
-                                background: '#06b6d4',
+                                background: '#0ea5e9',
                                 color: '#ffffff',
                                 fontWeight: 800,
                                 flexShrink: 0,
@@ -740,7 +733,7 @@ function RankingPageContent() {
                                 fontVariantNumeric: 'tabular-nums',
                                 fontSize: '1.38rem',
                                 fontWeight: 800,
-                                color: isMe ? '#0891b2' : medal.scoreColor,
+                                color: isMe ? '#38bdf8' : medal.scoreColor,
                                 letterSpacing: '-0.02em',
                                 lineHeight: 1.12,
                               }}
@@ -748,14 +741,14 @@ function RankingPageContent() {
                               {activeTab === 'learning' ? (
                                 <>
                                   {entry.activity_score.toLocaleString()}{' '}
-                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748b' }}>
+                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
                                     PT
                                   </span>
                                 </>
                               ) : (
                                 <>
                                   {speedEntry.display_cpm}{' '}
-                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748b' }}>
+                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
                                     CPM
                                   </span>
                                 </>
@@ -767,7 +760,7 @@ function RankingPageContent() {
                                 marginTop: '4px',
                                 fontSize: '0.76rem',
                                 fontWeight: 600,
-                                color: '#64748b',
+                                color: '#94a3b8',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -787,7 +780,7 @@ function RankingPageContent() {
                         {/* Bottom Row: Display Name (ID) + Achievement Badge */}
                         <div
                           style={{
-                            borderTop: '1px solid #f1f5f9',
+                            borderTop: '1px solid rgba(148, 163, 184, 0.16)',
                             paddingTop: '9px',
                             display: 'flex',
                             flexDirection: 'column',
@@ -800,7 +793,7 @@ function RankingPageContent() {
                             style={{
                               fontSize: '0.96rem',
                               fontWeight: 800,
-                              color: '#0f172a',
+                              color: '#f8fafc',
                               maxWidth: '100%',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -871,11 +864,13 @@ function RankingPageContent() {
             {/* Ranked Table Card (#4+ or Loading/Empty State) */}
             <div
               style={{
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
+                background: 'rgba(15, 23, 42, 0.84)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1px solid rgba(148, 163, 184, 0.22)',
                 borderRadius: '18px',
                 overflowX: 'auto',
-                boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
+                boxShadow: '0 12px 32px rgba(2, 6, 23, 0.45)',
               }}
             >
               {activeTab === 'learning' ? (
@@ -885,11 +880,11 @@ function RankingPageContent() {
                       display: 'grid',
                       gridTemplateColumns: '64px 2.1fr 84px 86px 1.2fr 104px',
                       padding: '13px 22px',
-                      background: '#f8fafc',
-                      borderBottom: '1px solid #e2e8f0',
+                      background: 'rgba(30, 41, 59, 0.65)',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
                       fontSize: '0.76rem',
                       fontWeight: 700,
-                      color: '#64748b',
+                      color: '#94a3b8',
                       letterSpacing: '0.02em',
                       textTransform: 'uppercase',
                     }}
@@ -903,19 +898,19 @@ function RankingPageContent() {
                   </div>
 
                   {isLoading ? (
-                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
+                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#94a3b8', fontWeight: 600 }}>
                       {isKo ? '불러오는 중...' : 'Loading...'}
                     </div>
                   ) : dbError ? (
-                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#dc2626', fontWeight: 600 }}>
+                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#f87171', fontWeight: 600 }}>
                       {dbError}
                     </div>
                   ) : learningLeaders.length === 0 ? (
-                    <div style={{ padding: '48px 24px', textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
+                    <div style={{ padding: '48px 24px', textAlign: 'center', color: '#94a3b8', fontWeight: 600 }}>
                       {isKo ? '등록된 학습 기록이 없습니다.' : 'No learning records yet.'}
                     </div>
                   ) : restLeaders.length === 0 ? (
-                    <div style={{ padding: '26px 24px', textAlign: 'center', color: '#64748b', fontSize: '0.86rem', fontWeight: 600 }}>
+                    <div style={{ padding: '26px 24px', textAlign: 'center', color: '#94a3b8', fontSize: '0.86rem', fontWeight: 600 }}>
                       {isKo
                         ? `현재 상위 ${learningLeaders.length}명이 리더보드에 등록되어 있습니다.`
                         : `Showing all ${learningLeaders.length} ranked learners above.`}
@@ -938,10 +933,10 @@ function RankingPageContent() {
                             gridTemplateColumns: '64px 2.1fr 84px 86px 1.2fr 104px',
                             padding: '13px 22px',
                             borderBottom:
-                              idx === restLeaders.length - 1 ? 'none' : '1px solid #f1f5f9',
+                              idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
                             alignItems: 'center',
                             fontSize: '0.88rem',
-                            background: isMe ? '#ecfeff' : '#ffffff',
+                            background: isMe ? 'rgba(56, 189, 248, 0.14)' : 'transparent',
                           }}
                         >
                           <div
@@ -949,7 +944,7 @@ function RankingPageContent() {
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 800,
-                              color: isMe ? '#0891b2' : '#64748b',
+                              color: isMe ? '#38bdf8' : '#94a3b8',
                             }}
                           >
                             #{rank}
@@ -969,7 +964,7 @@ function RankingPageContent() {
                                   alignItems: 'center',
                                   gap: '6px',
                                   fontWeight: 700,
-                                  color: '#0f172a',
+                                  color: '#f8fafc',
                                 }}
                               >
                                 <span
@@ -987,7 +982,7 @@ function RankingPageContent() {
                                       fontSize: '0.64rem',
                                       padding: '1px 7px',
                                       borderRadius: '9999px',
-                                      background: '#06b6d4',
+                                      background: '#0ea5e9',
                                       color: '#ffffff',
                                       fontWeight: 800,
                                       flexShrink: 0,
@@ -1016,7 +1011,7 @@ function RankingPageContent() {
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 700,
-                              color: '#334155',
+                              color: '#cbd5e1',
                             }}
                           >
                             {entry.cleared_levels_count}
@@ -1029,7 +1024,7 @@ function RankingPageContent() {
                               alignItems: 'center',
                               justifyContent: 'flex-end',
                               gap: '4px',
-                              color: entry.current_streak > 0 ? '#ea580c' : '#94a3b8',
+                              color: entry.current_streak > 0 ? '#fb923c' : '#64748b',
                               fontWeight: 700,
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
@@ -1047,7 +1042,7 @@ function RankingPageContent() {
                               style={{
                                 height: '6px',
                                 borderRadius: '9999px',
-                                background: isMe ? '#cffafe' : '#e2e8f0',
+                                background: 'rgba(148, 163, 184, 0.2)',
                                 overflow: 'hidden',
                               }}
                             >
@@ -1056,7 +1051,7 @@ function RankingPageContent() {
                                   width: `${barPct}%`,
                                   height: '100%',
                                   borderRadius: '9999px',
-                                  background: '#06b6d4',
+                                  background: 'linear-gradient(90deg, #0ea5e9, #38bdf8)',
                                 }}
                               />
                             </div>
@@ -1066,7 +1061,7 @@ function RankingPageContent() {
                             style={{
                               textAlign: 'right',
                               fontWeight: 800,
-                              color: '#0f172a',
+                              color: '#f8fafc',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                             }}
@@ -1085,11 +1080,11 @@ function RankingPageContent() {
                       display: 'grid',
                       gridTemplateColumns: '64px 2.1fr 96px 88px 1.15fr 104px',
                       padding: '13px 22px',
-                      background: '#f8fafc',
-                      borderBottom: '1px solid #e2e8f0',
+                      background: 'rgba(30, 41, 59, 0.65)',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
                       fontSize: '0.76rem',
                       fontWeight: 700,
-                      color: '#64748b',
+                      color: '#94a3b8',
                       letterSpacing: '0.02em',
                       textTransform: 'uppercase',
                     }}
@@ -1103,19 +1098,19 @@ function RankingPageContent() {
                   </div>
 
                   {isLoading ? (
-                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
+                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#94a3b8', fontWeight: 600 }}>
                       {isKo ? '불러오는 중...' : 'Loading...'}
                     </div>
                   ) : dbError ? (
-                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#dc2626', fontWeight: 600 }}>
+                    <div style={{ padding: '44px 24px', textAlign: 'center', color: '#f87171', fontWeight: 600 }}>
                       {dbError}
                     </div>
                   ) : speedLeaders.length === 0 ? (
-                    <div style={{ padding: '48px 24px', textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
+                    <div style={{ padding: '48px 24px', textAlign: 'center', color: '#94a3b8', fontWeight: 600 }}>
                       {isKo ? '등록된 코드타자 기록이 없습니다.' : 'No code typing records yet.'}
                     </div>
                   ) : restLeaders.length === 0 ? (
-                    <div style={{ padding: '26px 24px', textAlign: 'center', color: '#64748b', fontSize: '0.86rem', fontWeight: 600 }}>
+                    <div style={{ padding: '26px 24px', textAlign: 'center', color: '#94a3b8', fontSize: '0.86rem', fontWeight: 600 }}>
                       {isKo
                         ? `현재 상위 ${speedLeaders.length}명이 리더보드에 등록되어 있습니다.`
                         : `Showing all ${speedLeaders.length} ranked typists above.`}
@@ -1139,10 +1134,10 @@ function RankingPageContent() {
                             gridTemplateColumns: '64px 2.1fr 96px 88px 1.15fr 104px',
                             padding: '13px 22px',
                             borderBottom:
-                              idx === restLeaders.length - 1 ? 'none' : '1px solid #f1f5f9',
+                              idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
                             alignItems: 'center',
                             fontSize: '0.88rem',
-                            background: isMe ? '#ecfeff' : '#ffffff',
+                            background: isMe ? 'rgba(56, 189, 248, 0.14)' : 'transparent',
                           }}
                         >
                           <div
@@ -1150,7 +1145,7 @@ function RankingPageContent() {
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 800,
-                              color: isMe ? '#0891b2' : '#64748b',
+                              color: isMe ? '#38bdf8' : '#94a3b8',
                             }}
                           >
                             #{rank}
@@ -1167,7 +1162,7 @@ function RankingPageContent() {
                               <div
                                 style={{
                                   fontWeight: 700,
-                                  color: '#0f172a',
+                                  color: '#f8fafc',
                                   display: 'flex',
                                   alignItems: 'center',
                                   gap: '6px',
@@ -1188,7 +1183,7 @@ function RankingPageContent() {
                                       fontSize: '0.64rem',
                                       padding: '1px 7px',
                                       borderRadius: '9999px',
-                                      background: '#06b6d4',
+                                      background: '#0ea5e9',
                                       color: '#ffffff',
                                       fontWeight: 800,
                                       flexShrink: 0,
@@ -1225,7 +1220,7 @@ function RankingPageContent() {
                             style={{
                               textAlign: 'right',
                               fontWeight: 700,
-                              color: '#059669',
+                              color: '#34d399',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                             }}
@@ -1238,7 +1233,7 @@ function RankingPageContent() {
                               style={{
                                 height: '6px',
                                 borderRadius: '9999px',
-                                background: isMe ? '#cffafe' : '#e2e8f0',
+                                background: 'rgba(148, 163, 184, 0.2)',
                                 overflow: 'hidden',
                               }}
                             >
@@ -1247,7 +1242,7 @@ function RankingPageContent() {
                                   width: `${barPct}%`,
                                   height: '100%',
                                   borderRadius: '9999px',
-                                  background: '#06b6d4',
+                                  background: 'linear-gradient(90deg, #0ea5e9, #38bdf8)',
                                 }}
                               />
                             </div>
@@ -1257,13 +1252,13 @@ function RankingPageContent() {
                             style={{
                               textAlign: 'right',
                               fontWeight: 800,
-                              color: '#0f172a',
+                              color: '#f8fafc',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                             }}
                           >
                             {entry.display_cpm}{' '}
-                            <span style={{ fontSize: '0.72rem', color: '#64748b' }}>CPM</span>
+                            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>CPM</span>
                           </div>
                         </div>
                       );
@@ -1279,13 +1274,16 @@ function RankingPageContent() {
             {/* Card 1: My Standing */}
             <div
               style={{
-                background: '#ecfeff',
-                border: '1.5px solid #a5f3fc',
+                background: 'linear-gradient(155deg, rgba(15, 23, 42, 0.92), rgba(14, 116, 144, 0.24))',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1.5px solid rgba(56, 189, 248, 0.36)',
                 borderRadius: '18px',
                 padding: '17px 15px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '13px',
+                boxShadow: '0 14px 32px rgba(2, 6, 23, 0.5)',
               }}
             >
               <div
@@ -1295,10 +1293,10 @@ function RankingPageContent() {
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0f172a' }}>
+                <span style={{ fontSize: '0.94rem', fontWeight: 800, color: '#f8fafc' }}>
                   {isKo ? '내 순위' : 'My Standing'}
                 </span>
-                <Trophy size={15} color="#0891b2" />
+                <Trophy size={15} color="#38bdf8" />
               </div>
 
               {user && profile ? (
@@ -1317,7 +1315,7 @@ function RankingPageContent() {
                           style={{
                             fontSize: '0.9rem',
                             fontWeight: 800,
-                            color: '#0f172a',
+                            color: '#f8fafc',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -1332,8 +1330,8 @@ function RankingPageContent() {
                             fontFamily: 'var(--font-mono)',
                             padding: '1px 7px',
                             borderRadius: '9999px',
-                            background: myRankIndex >= 0 ? '#06b6d4' : '#e2e8f0',
-                            color: myRankIndex >= 0 ? '#ffffff' : '#475569',
+                            background: myRankIndex >= 0 ? '#0ea5e9' : 'rgba(148, 163, 184, 0.22)',
+                            color: myRankIndex >= 0 ? '#ffffff' : '#cbd5e1',
                           }}
                         >
                           {myRankIndex >= 0 ? `#${myRankIndex + 1}` : isKo ? '순위 외' : 'Unranked'}
@@ -1357,8 +1355,8 @@ function RankingPageContent() {
                               fontWeight: 700,
                               padding: '2px 8px',
                               borderRadius: '9999px',
-                              background: '#ffffff',
-                              border: '1px solid #cffafe',
+                              background: 'rgba(15, 23, 42, 0.85)',
+                              border: '1px solid rgba(56, 189, 248, 0.35)',
                               color: myBadge.color,
                               textDecoration: 'none',
                               maxWidth: '100%',
@@ -1374,7 +1372,7 @@ function RankingPageContent() {
                     </div>
                   </div>
 
-                  {/* 2x2 Compact White Stat Grid */}
+                  {/* 2x2 Compact Cosmic Stat Grid */}
                   {activeTab === 'learning' ? (
                     <div
                       style={{
@@ -1404,13 +1402,13 @@ function RankingPageContent() {
                         <div
                           key={stat.label}
                           style={{
-                            background: '#ffffff',
-                            border: '1px solid #cffafe',
+                            background: 'rgba(15, 23, 42, 0.78)',
+                            border: '1px solid rgba(148, 163, 184, 0.2)',
                             borderRadius: '12px',
                             padding: '9px 10px',
                           }}
                         >
-                          <div style={{ fontSize: '0.69rem', fontWeight: 600, color: '#64748b' }}>
+                          <div style={{ fontSize: '0.69rem', fontWeight: 600, color: '#94a3b8' }}>
                             {stat.label}
                           </div>
                           <div
@@ -1418,7 +1416,7 @@ function RankingPageContent() {
                               marginTop: '3px',
                               fontSize: '1.08rem',
                               fontWeight: 800,
-                              color: '#0f172a',
+                              color: '#f8fafc',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                             }}
@@ -1471,13 +1469,13 @@ function RankingPageContent() {
                         <div
                           key={stat.label}
                           style={{
-                            background: '#ffffff',
-                            border: '1px solid #cffafe',
+                            background: 'rgba(15, 23, 42, 0.78)',
+                            border: '1px solid rgba(148, 163, 184, 0.2)',
                             borderRadius: '12px',
                             padding: '9px 10px',
                           }}
                         >
-                          <div style={{ fontSize: '0.69rem', fontWeight: 600, color: '#64748b' }}>
+                          <div style={{ fontSize: '0.69rem', fontWeight: 600, color: '#94a3b8' }}>
                             {stat.label}
                           </div>
                           <div
@@ -1485,7 +1483,7 @@ function RankingPageContent() {
                               marginTop: '3px',
                               fontSize: '1.02rem',
                               fontWeight: 800,
-                              color: '#0f172a',
+                              color: '#f8fafc',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               overflow: 'hidden',
@@ -1523,7 +1521,7 @@ function RankingPageContent() {
                       margin: 0,
                       fontSize: '0.82rem',
                       lineHeight: 1.55,
-                      color: '#334155',
+                      color: '#cbd5e1',
                       wordBreak: 'keep-all',
                     }}
                   >
@@ -1543,18 +1541,20 @@ function RankingPageContent() {
             {nextRankInfo && (
               <div
                 style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
+                  background: 'rgba(15, 23, 42, 0.84)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(148, 163, 184, 0.22)',
                   borderRadius: '16px',
                   padding: '15px 16px',
-                  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+                  boxShadow: '0 10px 24px rgba(2, 6, 23, 0.45)',
                 }}
               >
                 <div
                   style={{
                     fontSize: '0.84rem',
                     fontWeight: 800,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                     marginBottom: '10px',
                   }}
                 >
@@ -1565,7 +1565,7 @@ function RankingPageContent() {
                   style={{
                     height: '6px',
                     borderRadius: '9999px',
-                    background: '#e2e8f0',
+                    background: 'rgba(148, 163, 184, 0.2)',
                     overflow: 'hidden',
                     marginBottom: '8px',
                   }}
@@ -1575,7 +1575,7 @@ function RankingPageContent() {
                       width: `${nextRankInfo.pct}%`,
                       height: '100%',
                       borderRadius: '9999px',
-                      background: '#06b6d4',
+                      background: 'linear-gradient(90deg, #0ea5e9, #38bdf8)',
                       transition: 'width 0.25s ease',
                     }}
                   />
@@ -1585,7 +1585,7 @@ function RankingPageContent() {
                   style={{
                     fontSize: '0.78rem',
                     fontWeight: 600,
-                    color: '#475569',
+                    color: '#cbd5e1',
                     fontFamily: 'var(--font-mono)',
                     wordBreak: 'keep-all',
                   }}

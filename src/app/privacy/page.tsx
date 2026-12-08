@@ -8,17 +8,17 @@ export default function PrivacyPage() {
   const isEn = language === 'en';
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#e2eff6', padding: '48px 20px 80px' }}>
-      <article style={{ maxWidth: '820px', margin: '0 auto', background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '36px 32px', color: '#334155', lineHeight: 1.75 }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#0f172a', marginTop: 0 }}>
+    <div style={{ minHeight: 'calc(100vh - 70px)', background: 'transparent', padding: '48px 20px 80px' }}>
+      <article style={{ maxWidth: '820px', margin: '0 auto', background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1px solid rgba(148, 163, 184, 0.2)', padding: '36px 32px', color: '#cbd5e1', lineHeight: 1.75 }}>
+        <h1 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#f8fafc', marginTop: 0 }}>
           {isEn ? 'Privacy Policy' : '개인정보처리방침'}
         </h1>
-        <p style={{ fontSize: '0.84rem', color: '#64748b', marginBottom: '28px' }}>
+        <p style={{ fontSize: '0.84rem', color: '#94a3b8', marginBottom: '28px' }}>
           {isEn ? 'Effective Date: December 1, 2026' : '시행일: 2026년 12월 1일'}
         </p>
 
         <section style={{ marginBottom: '22px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '1. Data We Collect' : '1. 수집하는 개인정보 항목'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         </section>
 
         <section style={{ marginBottom: '22px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '2. Payment Information Security' : '2. 결제 정보 보관 및 보안'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         </section>
 
         <section style={{ marginBottom: '22px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '3. Retention & Deletion' : '3. 보유 기간 및 파기'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>

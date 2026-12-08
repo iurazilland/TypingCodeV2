@@ -26,21 +26,21 @@ import {
 import type { UserSpeedRecordRow } from '@/lib/supabase/types';
 
 // ============================================================================
-// Multi-Language VS Code Light+ Line Tokenizer (Python / JS / C / Java / SQL)
-// Crisp high-contrast tokens tailored for #ffffff Light Zen Arena Editor
+// Multi-Language VS Code Cosmic Dark+ Line Tokenizer (Python / JS / C / Java / SQL)
+// Crisp high-contrast tokens tailored for Dark Cosmic Zen Arena Editor
 // ============================================================================
 const VSCODE_LIGHT_PLUS = {
-  keyword: '#7c3aed',
-  constant: '#0284c7',
-  builtin: '#b45309',
-  string: '#c2410c',
-  number: '#059669',
-  comment: '#16a34a',
-  bracket: '#2563eb',
-  operator: '#334155',
-  identifier: '#0f172a',
-  default: '#0f172a',
-  error: '#dc2626',
+  keyword: '#c084fc',
+  constant: '#38bdf8',
+  builtin: '#fbbf24',
+  string: '#fb923c',
+  number: '#34d399',
+  comment: '#64748b',
+  bracket: '#60a5fa',
+  operator: '#cbd5e1',
+  identifier: '#f8fafc',
+  default: '#f8fafc',
+  error: '#fca5a5',
 } as const;
 
 interface CodeToken {
@@ -207,7 +207,7 @@ export default function CodeTypingPage() {
   // Sync #e2eff6 background on /code-typing (matching /languages)
   useEffect(() => {
     const prevBg = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = '#e2eff6';
+    document.body.style.backgroundColor = '';
     return () => {
       document.body.style.backgroundColor = prevBg;
     };
@@ -699,9 +699,9 @@ export default function CodeTypingPage() {
                   style={{
                     padding: '7px 14px',
                     borderRadius: '9999px',
-                    border: active ? '1px solid #06b6d4' : '1px solid #e2e8f0',
-                    background: active ? '#06b6d4' : '#ffffff',
-                    color: active ? '#ffffff' : '#475569',
+                    border: active ? '1px solid #06b6d4' : '1px solid rgba(148, 163, 184, 0.2)',
+                    background: active ? '#06b6d4' : 'rgba(15, 23, 42, 0.88)',
+                    color: active ? '#ffffff' : '#94a3b8',
                     fontSize: '0.82rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -729,9 +729,9 @@ export default function CodeTypingPage() {
                 maxWidth: '240px',
                 padding: '0 14px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#0f172a',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#f8fafc',
                 fontSize: '0.82rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -759,9 +759,9 @@ export default function CodeTypingPage() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#475569',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#94a3b8',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -780,9 +780,9 @@ export default function CodeTypingPage() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#475569',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#94a3b8',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -801,9 +801,9 @@ export default function CodeTypingPage() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#475569',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#94a3b8',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -822,9 +822,9 @@ export default function CodeTypingPage() {
                 width: '34px',
                 height: '34px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#475569',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#94a3b8',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -840,9 +840,9 @@ export default function CodeTypingPage() {
                 height: '34px',
                 padding: '0 14px',
                 borderRadius: '9999px',
-                border: '1px solid #e2e8f0',
-                background: '#ffffff',
-                color: '#0f172a',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: '#f8fafc',
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 textDecoration: 'none',
@@ -862,7 +862,7 @@ export default function CodeTypingPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flexShrink: 0 }}>
           <div className="typing-zen-hud">
             <div>
-              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#94a3b8' }}>
                 {isKo ? '속도' : 'Speed'}
               </div>
               <div
@@ -878,12 +878,12 @@ export default function CodeTypingPage() {
                 }}
               >
                 {stats.cpm}{' '}
-                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0891b2' }}>CPM</span>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#38bdf8' }}>CPM</span>
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#94a3b8' }}>
                 {isKo ? '정확도' : 'Accuracy'}
               </div>
               <div
@@ -893,7 +893,7 @@ export default function CodeTypingPage() {
                   fontVariantNumeric: 'tabular-nums',
                   fontSize: '1.52rem',
                   fontWeight: 800,
-                  color: '#059669',
+                  color: '#34d399',
                   letterSpacing: '-0.02em',
                   lineHeight: 1.15,
                 }}
@@ -904,7 +904,7 @@ export default function CodeTypingPage() {
             </div>
 
             <div>
-              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#94a3b8' }}>
                 {isKo ? '시간' : 'Time'}
               </div>
               <div
@@ -914,7 +914,7 @@ export default function CodeTypingPage() {
                   fontVariantNumeric: 'tabular-nums',
                   fontSize: '1.52rem',
                   fontWeight: 800,
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   letterSpacing: '-0.02em',
                   lineHeight: 1.15,
                 }}
@@ -924,7 +924,7 @@ export default function CodeTypingPage() {
             </div>
 
             <div>
-              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#64748b' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#94a3b8' }}>
                 {isKo ? '최고 기록' : 'Personal Best'}
               </div>
               <div
@@ -934,7 +934,7 @@ export default function CodeTypingPage() {
                   fontVariantNumeric: 'tabular-nums',
                   fontSize: '1.52rem',
                   fontWeight: 800,
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   letterSpacing: '-0.02em',
                   lineHeight: 1.15,
                 }}
@@ -942,7 +942,7 @@ export default function CodeTypingPage() {
                 {personalBest ? (
                   <>
                     {personalBest.best_cpm}{' '}
-                    <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#64748b' }}>CPM</span>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#94a3b8' }}>CPM</span>
                   </>
                 ) : (
                   <span style={{ color: '#94a3b8' }}>-</span>
@@ -957,7 +957,7 @@ export default function CodeTypingPage() {
               height: '4px',
               width: '100%',
               borderRadius: '9999px',
-              background: '#e2e8f0',
+              background: 'rgba(51, 65, 85, 0.65)',
               overflow: 'hidden',
             }}
           >
@@ -979,8 +979,8 @@ export default function CodeTypingPage() {
           style={{
             flex: '1 1 auto',
             minHeight: '210px',
-            background: '#ffffff',
-            border: isCompleted ? '1.5px solid #10b981' : '1px solid #e2e8f0',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: isCompleted ? '1.5px solid #10b981' : '1px solid rgba(148, 163, 184, 0.2)',
             borderRadius: '18px',
             boxShadow: '0 4px 20px -6px rgba(15, 23, 42, 0.06)',
             display: 'flex',
@@ -1024,8 +1024,8 @@ export default function CodeTypingPage() {
             style={{
               height: '38px',
               padding: '0 18px',
-              background: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -1036,10 +1036,10 @@ export default function CodeTypingPage() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
               <Code2 size={13} color={isCompleted ? '#059669' : '#06b6d4'} />
-              <span style={{ color: '#0f172a', fontWeight: 700 }}>{currentSnippet.fileName}</span>
+              <span style={{ color: '#f8fafc', fontWeight: 700 }}>{currentSnippet.fileName}</span>
               <span
                 style={{
-                  color: '#64748b',
+                  color: '#94a3b8',
                   fontFamily: 'var(--font-sans)',
                   fontSize: '0.74rem',
                   fontWeight: 600,
@@ -1051,15 +1051,15 @@ export default function CodeTypingPage() {
                 · {isKo ? currentSnippet.titleKo : currentSnippet.titleEn}
               </span>
               {isCompleted && (
-                <span style={{ color: '#059669', fontWeight: 800, marginLeft: '4px' }}>
+                <span style={{ color: '#34d399', fontWeight: 800, marginLeft: '4px' }}>
                   {isKo ? '✓ 완주' : '✓ Done'}
                 </span>
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#64748b', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#94a3b8', flexShrink: 0 }}>
               {!isFocused && !isCompleted && (
-                <span style={{ color: '#0891b2', fontFamily: 'var(--font-sans)', fontWeight: 600 }}>
+                <span style={{ color: '#38bdf8', fontFamily: 'var(--font-sans)', fontWeight: 600 }}>
                   {isKo ? '클릭하여 입력' : 'Click to focus'}
                 </span>
               )}
@@ -1076,13 +1076,13 @@ export default function CodeTypingPage() {
               minHeight: 0,
               overflowY: 'auto',
               padding: '18px 0 22px',
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               fontFamily: 'var(--font-mono), monospace',
               fontVariantLigatures: 'none',
               fontFeatureSettings: '"liga" 0, "calt" 0',
               fontSize: '1.16rem',
               lineHeight: 1.85,
-              color: '#0f172a',
+              color: '#f8fafc',
               position: 'relative',
             }}
           >
@@ -1090,7 +1090,7 @@ export default function CodeTypingPage() {
               const targetLineText = targetLines[lineIdx] || '';
               const userLineText = userLines[lineIdx] !== undefined ? userLines[lineIdx] : null;
               const isCursorOnThisLine = !isCompleted && cursorLine === lineIdx;
-              const rowBg = isCursorOnThisLine ? '#f0fbfe' : '#ffffff';
+              const rowBg = isCursorOnThisLine ? 'rgba(56, 189, 248, 0.12)' : '#0f172a';
 
               return (
                 <div
@@ -1126,7 +1126,7 @@ export default function CodeTypingPage() {
                       justifyContent: 'flex-end',
                       paddingRight: '16px',
                       userSelect: 'none',
-                      color: isCursorOnThisLine ? '#0891b2' : '#94a3b8',
+                      color: isCursorOnThisLine ? '#38bdf8' : '#94a3b8',
                       fontSize: '0.84rem',
                       fontWeight: isCursorOnThisLine ? 700 : 500,
                       cursor: 'pointer',
@@ -1159,7 +1159,7 @@ export default function CodeTypingPage() {
                         hiddenInputRef.current?.focus();
                       }}
                       style={{
-                        color: 'rgba(15, 23, 42, 0.28)',
+                        color: 'rgba(226, 232, 240, 0.28)',
                         userSelect: 'none',
                         whiteSpace: 'pre',
                         fontFamily: 'inherit',
@@ -1237,7 +1237,7 @@ export default function CodeTypingPage() {
                                   style={{
                                     display: 'inline-block',
                                     color: isCharError ? VSCODE_LIGHT_PLUS.error : syntaxColor,
-                                    background: isCharError ? '#fee2e2' : rowBg,
+                                    background: isCharError ? 'rgba(239, 68, 68, 0.28)' : rowBg,
                                     fontWeight:
                                       token &&
                                       (token.type === 'keyword' || token.type === 'builtin')
@@ -1276,7 +1276,7 @@ export default function CodeTypingPage() {
                             userLineText.length >= targetLineText.length && (
                               <span
                                 style={{
-                                  color: '#0891b2',
+                                  color: '#38bdf8',
                                   fontSize: '0.84em',
                                   marginLeft: '5px',
                                   userSelect: 'none',
@@ -1301,7 +1301,7 @@ export default function CodeTypingPage() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#f0fdf4',
+              background: 'rgba(16, 185, 129, 0.14)',
               border: '1.5px solid #86efac',
               borderRadius: '14px',
               padding: '12px 18px',
@@ -1331,7 +1331,7 @@ export default function CodeTypingPage() {
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0f172a' }}>
+                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#f8fafc' }}>
                     {isKo ? '완주 완료' : 'Complete'}
                   </span>
                   {isNewRecord && (
@@ -1357,7 +1357,7 @@ export default function CodeTypingPage() {
                 <div
                   style={{
                     fontSize: '0.8rem',
-                    color: '#334155',
+                    color: '#cbd5e1',
                     marginTop: '2px',
                     fontWeight: 700,
                     fontFamily: 'var(--font-mono)',
@@ -1375,9 +1375,9 @@ export default function CodeTypingPage() {
                 style={{
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  background: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  color: '#334155',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                  color: '#cbd5e1',
                   fontSize: '0.82rem',
                   fontWeight: 700,
                   cursor: 'pointer',

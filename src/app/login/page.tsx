@@ -630,10 +630,10 @@ function LoginPageContent() {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '12px 14px 12px 42px',
-    background: '#f8fafc',
-    border: '1.5px solid #cbd5e1',
+    background: 'rgba(30, 41, 59, 0.72)',
+    border: '1.5px solid rgba(148, 163, 184, 0.26)',
     borderRadius: '12px',
-    color: '#0f172a',
+    color: '#f8fafc',
     fontSize: '0.92rem',
     outline: 'none',
     transition: 'border-color 0.15s ease, background-color 0.15s ease',
@@ -653,12 +653,12 @@ function LoginPageContent() {
         style={{
           width: '100%',
           maxWidth: mode === 'signup' ? '520px' : '460px',
-          background: '#ffffff',
-          border: '1.5px solid #cbd5e1',
+          background: 'rgba(15, 23, 42, 0.88)',
+          border: '1.5px solid rgba(148, 163, 184, 0.26)',
           borderRadius: '26px',
           padding: '36px 32px',
           boxShadow: '0 16px 40px -8px rgba(15, 23, 42, 0.1)',
-          color: '#0f172a',
+          color: '#f8fafc',
           transition: 'max-width 0.2s ease',
         }}
       >
@@ -670,7 +670,7 @@ function LoginPageContent() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              color: '#64748b',
+              color: '#94a3b8',
               fontSize: '0.82rem',
               fontWeight: 700,
               textDecoration: 'none',
@@ -686,7 +686,7 @@ function LoginPageContent() {
           style={{
             fontSize: '1.5rem',
             fontWeight: 800,
-            color: '#0f172a',
+            color: '#f8fafc',
             margin: '0 0 22px',
             textAlign: 'center',
           }}
@@ -713,15 +713,15 @@ function LoginPageContent() {
               gap: '9px',
               padding: '10px 14px',
               borderRadius: '12px',
-              background: '#f0f9ff',
-              border: '1px solid #bae6fd',
-              color: '#0369a1',
+              background: 'rgba(14, 165, 233, 0.14)',
+              border: '1px solid rgba(56, 189, 248, 0.35)',
+              color: '#38bdf8',
               fontSize: '0.83rem',
               fontWeight: 600,
               marginBottom: '18px',
             }}
           >
-            <AlertCircle size={16} style={{ flexShrink: 0, color: '#0284c7' }} />
+            <AlertCircle size={16} style={{ flexShrink: 0, color: '#38bdf8' }} />
             <span>
               {isKo
                 ? '로그인이 필요한 서비스입니다.'
@@ -739,16 +739,16 @@ function LoginPageContent() {
               gap: '9px',
               padding: '11px 14px',
               borderRadius: '12px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
-              color: '#b91c1c',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(248, 113, 113, 0.38)',
+              color: '#fca5a5',
               fontSize: '0.83rem',
               fontWeight: 600,
               lineHeight: 1.45,
               marginBottom: '18px',
             }}
           >
-            <AlertCircle size={16} style={{ flexShrink: 0, color: '#dc2626' }} />
+            <AlertCircle size={16} style={{ flexShrink: 0, color: '#f87171' }} />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -761,16 +761,16 @@ function LoginPageContent() {
               gap: '9px',
               padding: '11px 14px',
               borderRadius: '12px',
-              background: '#ecfdf5',
-              border: '1px solid #a7f3d0',
-              color: '#047857',
+              background: 'rgba(16, 185, 129, 0.14)',
+              border: '1px solid rgba(52, 211, 153, 0.38)',
+              color: '#34d399',
               fontSize: '0.83rem',
               fontWeight: 600,
               lineHeight: 1.45,
               marginBottom: '18px',
             }}
           >
-            <CheckCircle2 size={16} style={{ flexShrink: 0, color: '#059669' }} />
+            <CheckCircle2 size={16} style={{ flexShrink: 0, color: '#34d399' }} />
             <span>{infoMessage}</span>
           </div>
         )}
@@ -786,7 +786,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -795,7 +795,7 @@ function LoginPageContent() {
               <div style={{ position: 'relative' }}>
                 <Lock
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                 />
                 <input
                   type="password"
@@ -806,8 +806,8 @@ function LoginPageContent() {
                   value={resetPassword}
                   onChange={(e) => setResetPassword(e.target.value)}
                   style={inputStyle}
-                  onFocus={(e) => (e.target.style.borderColor = '#0891b2')}
-                  onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+                  onFocus={(e) => (e.target.style.borderColor = '#38bdf8')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(148, 163, 184, 0.28)')}
                 />
               </div>
             </div>
@@ -818,7 +818,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -827,7 +827,7 @@ function LoginPageContent() {
               <div style={{ position: 'relative' }}>
                 <Lock
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                 />
                 <input
                   type="password"
@@ -838,8 +838,8 @@ function LoginPageContent() {
                   value={resetConfirmPassword}
                   onChange={(e) => setResetConfirmPassword(e.target.value)}
                   style={inputStyle}
-                  onFocus={(e) => (e.target.style.borderColor = '#0891b2')}
-                  onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+                  onFocus={(e) => (e.target.style.borderColor = '#38bdf8')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(148, 163, 184, 0.28)')}
                 />
               </div>
             </div>
@@ -885,7 +885,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -894,7 +894,7 @@ function LoginPageContent() {
               <div style={{ position: 'relative' }}>
                 <User
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                 />
                 <input
                   type="text"
@@ -904,8 +904,8 @@ function LoginPageContent() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   style={inputStyle}
-                  onFocus={(e) => (e.target.style.borderColor = '#0891b2')}
-                  onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+                  onFocus={(e) => (e.target.style.borderColor = '#38bdf8')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(148, 163, 184, 0.28)')}
                 />
               </div>
             </div>
@@ -916,7 +916,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -925,7 +925,7 @@ function LoginPageContent() {
               <div style={{ position: 'relative' }}>
                 <Lock
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                 />
                 <input
                   type="password"
@@ -935,8 +935,8 @@ function LoginPageContent() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   style={inputStyle}
-                  onFocus={(e) => (e.target.style.borderColor = '#0891b2')}
-                  onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+                  onFocus={(e) => (e.target.style.borderColor = '#38bdf8')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(148, 163, 184, 0.28)')}
                 />
               </div>
               <div
@@ -953,7 +953,7 @@ function LoginPageContent() {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#0284c7',
+                    color: '#38bdf8',
                     fontSize: '0.78rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -1007,7 +1007,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -1023,12 +1023,12 @@ function LoginPageContent() {
                     border:
                       signupAccountType === 'student'
                         ? '2px solid #0891b2'
-                        : '1.5px solid #cbd5e1',
+                        : '1.5px solid rgba(148, 163, 184, 0.26)',
                     background:
                       signupAccountType === 'student'
                         ? 'rgba(8, 145, 178, 0.08)'
-                        : '#f8fafc',
-                    color: '#0f172a',
+                        : 'rgba(30, 41, 59, 0.72)',
+                    color: '#f8fafc',
                     cursor: 'pointer',
                     textAlign: 'left',
                     transition: 'all 0.15s ease',
@@ -1041,7 +1041,7 @@ function LoginPageContent() {
                       gap: '7px',
                       fontWeight: 800,
                       fontSize: '0.88rem',
-                      color: signupAccountType === 'student' ? '#0e7490' : '#0f172a',
+                      color: signupAccountType === 'student' ? '#38bdf8' : '#f8fafc',
                     }}
                   >
                     <User size={16} />
@@ -1050,7 +1050,7 @@ function LoginPageContent() {
                   <div
                     style={{
                       fontSize: '0.74rem',
-                      color: '#64748b',
+                      color: '#94a3b8',
                       marginTop: '4px',
                       lineHeight: 1.35,
                       fontWeight: 600,
@@ -1071,12 +1071,12 @@ function LoginPageContent() {
                     border:
                       signupAccountType === 'instructor'
                         ? '2px solid #059669'
-                        : '1.5px solid #cbd5e1',
+                        : '1.5px solid rgba(148, 163, 184, 0.26)',
                     background:
                       signupAccountType === 'instructor'
                         ? 'rgba(5, 150, 105, 0.09)'
-                        : '#f8fafc',
-                    color: '#0f172a',
+                        : 'rgba(30, 41, 59, 0.72)',
+                    color: '#f8fafc',
                     cursor: 'pointer',
                     textAlign: 'left',
                     transition: 'all 0.15s ease',
@@ -1089,7 +1089,7 @@ function LoginPageContent() {
                       gap: '7px',
                       fontWeight: 800,
                       fontSize: '0.88rem',
-                      color: signupAccountType === 'instructor' ? '#047857' : '#0f172a',
+                      color: signupAccountType === 'instructor' ? '#34d399' : '#f8fafc',
                     }}
                   >
                     <GraduationCap size={16} />
@@ -1098,7 +1098,7 @@ function LoginPageContent() {
                   <div
                     style={{
                       fontSize: '0.74rem',
-                      color: '#64748b',
+                      color: '#94a3b8',
                       marginTop: '4px',
                       lineHeight: 1.35,
                       fontWeight: 600,
@@ -1117,8 +1117,8 @@ function LoginPageContent() {
               <div
                 style={{
                   borderRadius: '16px',
-                  background: 'linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 100%)',
-                  border: '1.5px solid #6ee7b7',
+                  background: 'linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.86) 100%)',
+                  border: '1.5px solid rgba(52, 211, 153, 0.42)',
                   padding: '16px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1140,7 +1140,7 @@ function LoginPageContent() {
                       gap: '6px',
                       fontWeight: 900,
                       fontSize: '0.88rem',
-                      color: '#065f46',
+                      color: '#6ee7b7',
                     }}
                   >
                     <Sparkles size={15} color="#059669" />
@@ -1169,7 +1169,7 @@ function LoginPageContent() {
                     margin: 0,
                     paddingLeft: '18px',
                     fontSize: '0.78rem',
-                    color: '#065f46',
+                    color: '#6ee7b7',
                     lineHeight: 1.55,
                     fontWeight: 600,
                   }}
@@ -1185,7 +1185,7 @@ function LoginPageContent() {
                 {/* Assigned Alphanumeric Invite Code Box */}
                 <div
                   style={{
-                    background: '#ffffff',
+                    background: 'rgba(15, 23, 42, 0.88)',
                     borderRadius: '12px',
                     border: '1.5px solid #34d399',
                     padding: '11px 14px',
@@ -1200,7 +1200,7 @@ function LoginPageContent() {
                       style={{
                         fontSize: '0.73rem',
                         fontWeight: 800,
-                        color: '#047857',
+                        color: '#34d399',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '4px',
@@ -1219,7 +1219,7 @@ function LoginPageContent() {
                         fontSize: '1.22rem',
                         fontWeight: 900,
                         letterSpacing: '0.12em',
-                        color: '#0f172a',
+                        color: '#f8fafc',
                         marginTop: '2px',
                       }}
                     >
@@ -1243,9 +1243,9 @@ function LoginPageContent() {
                         gap: '4px',
                         padding: '6px 10px',
                         borderRadius: '8px',
-                        border: '1px solid #a7f3d0',
-                        background: '#ecfdf5',
-                        color: '#065f46',
+                        border: '1px solid rgba(52, 211, 153, 0.38)',
+                        background: 'rgba(16, 185, 129, 0.14)',
+                        color: '#6ee7b7',
                         fontSize: '0.75rem',
                         fontWeight: 800,
                         cursor: 'pointer',
@@ -1268,9 +1268,9 @@ function LoginPageContent() {
                         justifyContent: 'center',
                         padding: '6px 8px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        background: '#f8fafc',
-                        color: '#475569',
+                        border: '1px solid rgba(148, 163, 184, 0.26)',
+                        background: 'rgba(30, 41, 59, 0.72)',
+                        color: '#94a3b8',
                         cursor: 'pointer',
                       }}
                     >
@@ -1287,11 +1287,11 @@ function LoginPageContent() {
                     style={{
                       padding: '9px 10px',
                       borderRadius: '10px',
-                      border: '1px solid #6ee7b7',
-                      background: '#ffffff',
+                      border: '1px solid rgba(52, 211, 153, 0.42)',
+                      background: 'rgba(15, 23, 42, 0.88)',
                       fontSize: '0.8rem',
                       fontWeight: 700,
-                      color: '#0f172a',
+                      color: '#f8fafc',
                     }}
                   >
                     <option value="school">학교 (B2G)</option>
@@ -1303,7 +1303,7 @@ function LoginPageContent() {
                   <div style={{ position: 'relative' }}>
                     <Building2
                       size={15}
-                      style={{ position: 'absolute', left: '11px', top: '11px', color: '#059669' }}
+                      style={{ position: 'absolute', left: '11px', top: '11px', color: '#34d399' }}
                     />
                     <input
                       type="text"
@@ -1319,8 +1319,8 @@ function LoginPageContent() {
                         width: '100%',
                         padding: '9px 12px 9px 34px',
                         borderRadius: '10px',
-                        border: '1px solid #6ee7b7',
-                        background: '#ffffff',
+                        border: '1px solid rgba(52, 211, 153, 0.42)',
+                        background: 'rgba(15, 23, 42, 0.88)',
                         fontSize: '0.83rem',
                       }}
                     />
@@ -1342,8 +1342,8 @@ function LoginPageContent() {
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '10px',
-                      border: '1px solid #6ee7b7',
-                      background: '#ffffff',
+                      border: '1px solid rgba(52, 211, 153, 0.42)',
+                      background: 'rgba(15, 23, 42, 0.88)',
                       fontSize: '0.83rem',
                     }}
                   />
@@ -1356,7 +1356,7 @@ function LoginPageContent() {
                     gap: '7px',
                     fontSize: '0.77rem',
                     fontWeight: 700,
-                    color: '#065f46',
+                    color: '#6ee7b7',
                     cursor: 'pointer',
                   }}
                 >
@@ -1378,8 +1378,8 @@ function LoginPageContent() {
               <div
                 style={{
                   borderRadius: '12px',
-                  background: '#f8fafc',
-                  border: '1px solid #cbd5e1',
+                  background: 'rgba(30, 41, 59, 0.72)',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
                   padding: '10px 12px',
                   display: 'flex',
                   alignItems: 'center',
@@ -1387,7 +1387,7 @@ function LoginPageContent() {
                   gap: '10px',
                 }}
               >
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#cbd5e1' }}>
                   🏫 강사님께 받은 <strong>학급 초대코드</strong>가 있나요? (선택)
                 </div>
                 <input
@@ -1404,8 +1404,8 @@ function LoginPageContent() {
                     width: '130px',
                     padding: '6px 10px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#ffffff',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
+                    background: 'rgba(15, 23, 42, 0.88)',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.82rem',
                     fontWeight: 800,
@@ -1423,7 +1423,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -1433,7 +1433,7 @@ function LoginPageContent() {
                 <div style={{ position: 'relative', flex: 1 }}>
                   <AtSign
                     size={16}
-                    style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                    style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                   />
                   <input
                     type="text"
@@ -1464,7 +1464,7 @@ function LoginPageContent() {
                     borderRadius: '12px',
                     background: 'rgba(8, 145, 178, 0.12)',
                     border: '1.5px solid rgba(8, 145, 178, 0.35)',
-                    color: '#0891b2',
+                    color: '#38bdf8',
                     fontSize: '0.82rem',
                     fontWeight: 800,
                     cursor: loginId.length < 4 ? 'not-allowed' : 'pointer',
@@ -1482,17 +1482,17 @@ function LoginPageContent() {
                 </button>
               </div>
               {idCheckStatus === 'available' && (
-                <div style={{ fontSize: '0.76rem', color: '#059669', marginTop: '5px', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.76rem', color: '#34d399', marginTop: '5px', fontWeight: 700 }}>
                   {isKo ? '사용 가능한 아이디입니다.' : 'Available.'}
                 </div>
               )}
               {idCheckStatus === 'taken' && (
-                <div style={{ fontSize: '0.76rem', color: '#dc2626', marginTop: '5px', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.76rem', color: '#f87171', marginTop: '5px', fontWeight: 700 }}>
                   {isKo ? '이미 사용 중인 아이디입니다.' : 'Already taken.'}
                 </div>
               )}
               {idCheckStatus === 'invalid' && (
-                <div style={{ fontSize: '0.76rem', color: '#d97706', marginTop: '5px', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.76rem', color: '#fbbf24', marginTop: '5px', fontWeight: 700 }}>
                   {isKo
                     ? '특수기호 없이 영문 소문자, 숫자 4~20자로 입력해 주세요.'
                     : 'Use 4–20 lowercase letters or numbers (no symbols).'}
@@ -1507,7 +1507,7 @@ function LoginPageContent() {
                   display: 'block',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
@@ -1516,7 +1516,7 @@ function LoginPageContent() {
               <div style={{ position: 'relative' }}>
                 <User
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                 />
                 <input
                   type="text"
@@ -1542,7 +1542,7 @@ function LoginPageContent() {
 
             {/* 3. Built-in Default Profile Icon Picker */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '8px' }}>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '8px' }}>
                 {isKo ? '프로필 아이콘' : 'Profile Icon'}
               </label>
               <div
@@ -1552,8 +1552,8 @@ function LoginPageContent() {
                   gap: '8px',
                   padding: '10px',
                   borderRadius: '14px',
-                  background: '#f8fafc',
-                  border: '1.5px solid #e2e8f0',
+                  background: 'rgba(30, 41, 59, 0.72)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.2)',
                 }}
               >
                 {AVATAR_PRESETS.map((preset) => {
@@ -1568,10 +1568,10 @@ function LoginPageContent() {
                         padding: '6px',
                         borderRadius: '12px',
                         boxSizing: 'border-box',
-                        background: selected ? 'rgba(8, 145, 178, 0.14)' : '#ffffff',
+                        background: selected ? 'rgba(8, 145, 178, 0.14)' : 'rgba(15, 23, 42, 0.88)',
                         border: selected
                           ? '2px solid #0891b2'
-                          : '2px solid #e2e8f0',
+                          : '2px solid rgba(148, 163, 184, 0.2)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -1596,19 +1596,19 @@ function LoginPageContent() {
                   gap: '5px',
                   fontSize: '0.82rem',
                   fontWeight: 700,
-                  color: '#334155',
+                  color: '#cbd5e1',
                   marginBottom: '6px',
                 }}
               >
                 <span>{isKo ? '이메일' : 'Email'}</span>
-                <span style={{ color: '#dc2626', fontSize: '0.76rem', fontWeight: 800 }}>
+                <span style={{ color: '#f87171', fontSize: '0.76rem', fontWeight: 800 }}>
                   {isKo ? '(필수)' : '(Required)'}
                 </span>
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail
                   size={16}
-                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }}
+                  style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}
                 />
                 <input
                   type="email"
@@ -1629,17 +1629,17 @@ function LoginPageContent() {
                 />
               </div>
               {emailCheckStatus === 'available' && (
-                <div style={{ fontSize: '0.76rem', color: '#059669', marginTop: '5px', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.76rem', color: '#34d399', marginTop: '5px', fontWeight: 700 }}>
                   {isKo ? '사용 가능한 이메일입니다.' : 'Email is available.'}
                 </div>
               )}
               {emailCheckStatus === 'taken' && (
-                <div style={{ fontSize: '0.76rem', color: '#dc2626', marginTop: '5px', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.76rem', color: '#f87171', marginTop: '5px', fontWeight: 700 }}>
                   {isKo ? '이미 가입된 이메일입니다.' : 'This email is already registered.'}
                 </div>
               )}
               {emailCheckStatus === 'invalid' && (
-                <div style={{ fontSize: '0.76rem', color: '#d97706', marginTop: '5px', fontWeight: 700 }}>
+                <div style={{ fontSize: '0.76rem', color: '#fbbf24', marginTop: '5px', fontWeight: 700 }}>
                   {isKo ? '유효한 이메일 형식을 입력해 주세요.' : 'Please enter a valid email address.'}
                 </div>
               )}
@@ -1653,7 +1653,7 @@ function LoginPageContent() {
                     display: 'block',
                     fontSize: '0.82rem',
                     fontWeight: 700,
-                    color: '#334155',
+                    color: '#cbd5e1',
                     marginBottom: '6px',
                   }}
                 >
@@ -1662,7 +1662,7 @@ function LoginPageContent() {
                 <div style={{ position: 'relative' }}>
                   <Lock
                     size={16}
-                    style={{ position: 'absolute', left: '13px', top: '14px', color: '#64748b' }}
+                    style={{ position: 'absolute', left: '13px', top: '14px', color: '#94a3b8' }}
                   />
                   <input
                     type="password"
@@ -1683,7 +1683,7 @@ function LoginPageContent() {
                     display: 'block',
                     fontSize: '0.82rem',
                     fontWeight: 700,
-                    color: '#334155',
+                    color: '#cbd5e1',
                     marginBottom: '6px',
                   }}
                 >
@@ -1692,7 +1692,7 @@ function LoginPageContent() {
                 <div style={{ position: 'relative' }}>
                   <Lock
                     size={16}
-                    style={{ position: 'absolute', left: '13px', top: '14px', color: '#64748b' }}
+                    style={{ position: 'absolute', left: '13px', top: '14px', color: '#94a3b8' }}
                   />
                   <input
                     type="password"
@@ -1714,7 +1714,7 @@ function LoginPageContent() {
                 alignItems: 'center',
                 gap: '8px',
                 fontSize: '0.8rem',
-                color: '#475569',
+                color: '#94a3b8',
                 fontWeight: 500,
                 cursor: 'pointer',
               }}
@@ -1776,11 +1776,11 @@ function LoginPageContent() {
               marginBottom: '12px',
             }}
           >
-            <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
-            <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>
+            <div style={{ flex: 1, height: '1px', background: 'rgba(51, 65, 85, 0.65)' }} />
+            <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>
               {isKo ? '소셜 로그인' : 'Social'}
             </span>
-            <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }} />
+            <div style={{ flex: 1, height: '1px', background: 'rgba(51, 65, 85, 0.65)' }} />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -1791,9 +1791,9 @@ function LoginPageContent() {
               style={{
                 padding: '11px',
                 borderRadius: '12px',
-                background: '#f8fafc',
-                border: '1.5px solid #cbd5e1',
-                color: '#0f172a',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                color: '#f8fafc',
                 fontSize: '0.85rem',
                 fontWeight: 700,
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
@@ -1820,9 +1820,9 @@ function LoginPageContent() {
               style={{
                 padding: '11px',
                 borderRadius: '12px',
-                background: '#f8fafc',
-                border: '1.5px solid #cbd5e1',
-                color: '#0f172a',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                color: '#f8fafc',
                 fontSize: '0.85rem',
                 fontWeight: 700,
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
@@ -1850,10 +1850,10 @@ function LoginPageContent() {
           style={{
             marginTop: '20px',
             paddingTop: '16px',
-            borderTop: '1px solid #e2e8f0',
+            borderTop: '1px solid rgba(148, 163, 184, 0.2)',
             textAlign: 'center',
             fontSize: '0.85rem',
-            color: '#475569',
+            color: '#94a3b8',
             fontWeight: 500,
           }}
         >
@@ -1870,7 +1870,7 @@ function LoginPageContent() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#0284c7',
+                  color: '#38bdf8',
                   fontWeight: 800,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
@@ -1894,7 +1894,7 @@ function LoginPageContent() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#0284c7',
+                  color: '#38bdf8',
                   fontWeight: 800,
                   fontSize: '0.85rem',
                   cursor: 'pointer',

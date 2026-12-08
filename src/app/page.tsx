@@ -65,13 +65,6 @@ export default function HomePage() {
   const [demoPhase, setDemoPhase] = useState<'typing' | 'pressing' | 'output'>('typing');
   const [visibleOutputCount, setVisibleOutputCount] = useState(0);
 
-  useEffect(() => {
-    document.body.style.backgroundColor = '#ffffff';
-    return () => {
-      document.body.style.backgroundColor = '';
-    };
-  }, []);
-
   const currentDemo = HERO_DEMOS[demoIdx];
 
   useEffect(() => {
@@ -181,8 +174,8 @@ export default function HomePage() {
   return (
     <div
       style={{
-        background: '#ffffff',
-        color: '#0f172a',
+        background: 'transparent',
+        color: '#f8fafc',
         minHeight: '100vh',
         marginTop: '-70px',
         paddingTop: '70px',
@@ -195,7 +188,8 @@ export default function HomePage() {
       <section
         className="compc-screen-band"
         style={{
-          background: '#ffffff',
+          background:
+            'radial-gradient(ellipse 70% 55% at 50% 34%, rgba(14, 165, 233, 0.14) 0%, transparent 72%)',
           textAlign: 'center',
           paddingLeft: '24px',
           paddingRight: '24px',
@@ -217,7 +211,7 @@ export default function HomePage() {
             alignItems: 'center',
           }}
         >
-          <div style={{ color: '#0f172a', whiteSpace: 'nowrap' }}>
+          <div style={{ color: '#f8fafc', whiteSpace: 'nowrap' }}>
             {LINE_1_CHARS.map((char, idx) => (
               <span
                 key={`l1-${idx}`}
@@ -239,7 +233,7 @@ export default function HomePage() {
                 key={`l2a-${idx}`}
                 style={{
                   display: 'inline-block',
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   animation:
                     'kineticWaveCharLine1 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite',
                   animationDelay: `${idx * 0.03}s`,
@@ -253,7 +247,7 @@ export default function HomePage() {
                 key={`l2b-${idx}`}
                 style={{
                   display: 'inline-block',
-                  color: '#06b6d4',
+                  color: '#38bdf8',
                   animation:
                     'kineticWaveCharLine2 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite',
                   animationDelay: `${(LINE_2_PREFIX.length + idx) * 0.03}s`,
@@ -268,7 +262,7 @@ export default function HomePage() {
         <p
           style={{
             fontSize: 'clamp(0.98rem, 1.7vw, 1.08rem)',
-            color: '#475569',
+            color: '#94a3b8',
             lineHeight: 1.6,
             margin: '0 auto 36px',
             maxWidth: '520px',
@@ -285,13 +279,19 @@ export default function HomePage() {
           style={{
             maxWidth: '720px',
             margin: '0 auto',
-            background: '#ffffff',
-            border: isRunSuccess ? '1.5px solid #6ee7b7' : '1.5px solid #e2e8f0',
+            background: 'rgba(15, 23, 42, 0.84)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            border: isRunSuccess
+              ? '1.5px solid rgba(52, 211, 153, 0.7)'
+              : '1.5px solid rgba(148, 163, 184, 0.24)',
             borderRadius: '20px',
             padding: '18px',
-            boxShadow: '0 14px 36px -14px rgba(15, 23, 42, 0.1)',
+            boxShadow: isRunSuccess
+              ? '0 18px 46px -12px rgba(16, 185, 129, 0.28), 0 8px 24px rgba(2, 6, 23, 0.55)'
+              : '0 18px 46px -12px rgba(2, 6, 23, 0.65)',
             textAlign: 'left',
-            transition: 'border-color 0.22s ease',
+            transition: 'border-color 0.22s ease, box-shadow 0.22s ease',
           }}
         >
           {/* Studio Top Guide Bar: Mascot + Auto Demo Caption (Left) | Start Python Free CTA (Right) */}
@@ -314,7 +314,7 @@ export default function HomePage() {
                   height: '46px',
                   borderRadius: '14px',
                   objectFit: 'cover',
-                  border: '1.5px solid #cffafe',
+                  border: '1.5px solid rgba(56, 189, 248, 0.45)',
                   flexShrink: 0,
                 }}
               />
@@ -322,7 +322,7 @@ export default function HomePage() {
                 style={{
                   fontSize: 'clamp(1.02rem, 1.55vw, 1.14rem)',
                   fontWeight: 800,
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   letterSpacing: '-0.02em',
                   wordBreak: 'keep-all',
                 }}
@@ -604,15 +604,15 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          2. WHY TYPINGCODE: PALE ICE-CYAN BAND + ORIGINAL ILLUSTRATIONS
+          2. WHY TYPINGCODE: COSMIC NEBULA BAND + ORIGINAL ILLUSTRATIONS
           =================================================================== */}
       <section
         id="why-typingcode"
         className="compc-screen-band"
         style={{
-          background: '#f0fbfe',
-          borderTop: '1px solid #dcf4fa',
-          borderBottom: '1px solid #dcf4fa',
+          background: 'rgba(13, 22, 42, 0.62)',
+          borderTop: '1px solid rgba(148, 163, 184, 0.14)',
+          borderBottom: '1px solid rgba(148, 163, 184, 0.14)',
           paddingLeft: '24px',
           paddingRight: '24px',
         }}
@@ -622,7 +622,7 @@ export default function HomePage() {
             style={{
               fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
               fontWeight: 800,
-              color: '#0f172a',
+              color: '#f8fafc',
               letterSpacing: '-0.03em',
               margin: '0 0 40px 0',
               wordBreak: 'keep-all',
@@ -633,20 +633,20 @@ export default function HomePage() {
               : '블록코딩은 쉬운데, 코딩은 왜 어려울까요?'}
           </h2>
 
-          {/* Original 2 Illustrations in Clean Comp C White Frames with Cyan Arrow */}
+          {/* Original 2 Illustrations in Cosmic Dark Glass Frames with Cyan Arrow */}
           <div className="compc-compare-with-arrow" style={{ marginBottom: '32px' }}>
             {/* Card 1: Block Coding Illustration */}
             <div
               style={{
-                background: '#ffffff',
-                border: '1.5px solid #dbeafe',
+                background: 'rgba(15, 23, 42, 0.86)',
+                border: '1.5px solid rgba(148, 163, 184, 0.22)',
                 borderRadius: '20px',
                 overflow: 'hidden',
                 textAlign: 'left',
-                boxShadow: '0 8px 24px -12px rgba(6, 182, 212, 0.14)',
+                boxShadow: '0 14px 36px -12px rgba(2, 6, 23, 0.6)',
               }}
             >
-              <div style={{ width: '100%', height: '240px', overflow: 'hidden', background: '#f0f9ff' }}>
+              <div style={{ width: '100%', height: '240px', overflow: 'hidden', background: '#0f172a' }}>
                 <img
                   src="/images/block_coding_fun.jpg"
                   alt={isEn ? 'Block coding is easy and fun' : '블록코딩은 쉽고 재밌습니다'}
@@ -658,7 +658,7 @@ export default function HomePage() {
                   style={{
                     fontSize: '1.14rem',
                     fontWeight: 800,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                     margin: '0 0 8px 0',
                     letterSpacing: '-0.02em',
                     wordBreak: 'keep-all',
@@ -669,7 +669,7 @@ export default function HomePage() {
                 <p
                   style={{
                     fontSize: '0.9rem',
-                    color: '#475569',
+                    color: '#94a3b8',
                     lineHeight: 1.62,
                     margin: 0,
                     wordBreak: 'keep-all',
@@ -696,12 +696,12 @@ export default function HomePage() {
                   width: '44px',
                   height: '44px',
                   borderRadius: '9999px',
-                  background: '#06b6d4',
+                  background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 6px 16px -4px rgba(6, 182, 212, 0.4)',
+                  boxShadow: '0 0 22px rgba(56, 189, 248, 0.5)',
                 }}
               >
                 <ArrowRight size={20} strokeWidth={2.6} />
@@ -711,12 +711,12 @@ export default function HomePage() {
             {/* Card 2: Real Coding Illustration */}
             <div
               style={{
-                background: '#ffffff',
-                border: '1.5px solid #dbeafe',
+                background: 'rgba(15, 23, 42, 0.86)',
+                border: '1.5px solid rgba(148, 163, 184, 0.22)',
                 borderRadius: '20px',
                 overflow: 'hidden',
                 textAlign: 'left',
-                boxShadow: '0 8px 24px -12px rgba(6, 182, 212, 0.14)',
+                boxShadow: '0 14px 36px -12px rgba(2, 6, 23, 0.6)',
               }}
             >
               <div style={{ width: '100%', height: '240px', overflow: 'hidden', background: '#0e121a' }}>
@@ -731,7 +731,7 @@ export default function HomePage() {
                   style={{
                     fontSize: '1.14rem',
                     fontWeight: 800,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                     margin: '0 0 8px 0',
                     letterSpacing: '-0.02em',
                     wordBreak: 'keep-all',
@@ -742,7 +742,7 @@ export default function HomePage() {
                 <p
                   style={{
                     fontSize: '0.9rem',
-                    color: '#475569',
+                    color: '#94a3b8',
                     lineHeight: 1.62,
                     margin: 0,
                     wordBreak: 'keep-all',
@@ -758,11 +758,11 @@ export default function HomePage() {
 
           <div
             style={{
-              background: '#ffffff',
-              border: '1.5px solid #a5f3fc',
+              background: 'rgba(15, 23, 42, 0.86)',
+              border: '1.5px solid rgba(56, 189, 248, 0.34)',
               borderRadius: '20px',
               padding: '32px 28px',
-              boxShadow: '0 10px 28px -12px rgba(6, 182, 212, 0.16)',
+              boxShadow: '0 14px 36px -12px rgba(14, 165, 233, 0.22)',
               marginTop: '32px',
             }}
           >
@@ -770,7 +770,7 @@ export default function HomePage() {
               style={{
                 fontSize: 'clamp(1.26rem, 2.2vw, 1.56rem)',
                 fontWeight: 800,
-                color: '#0f172a',
+                color: '#f8fafc',
                 letterSpacing: '-0.025em',
                 lineHeight: 1.4,
                 margin: '0 0 10px 0',
@@ -785,7 +785,7 @@ export default function HomePage() {
               style={{
                 fontSize: 'clamp(1rem, 1.5vw, 1.14rem)',
                 fontWeight: 600,
-                color: '#475569',
+                color: '#cbd5e1',
                 lineHeight: 1.6,
                 margin: 0,
                 wordBreak: 'keep-all',
@@ -796,9 +796,9 @@ export default function HomePage() {
                   TypingCode bridges blocks and real code naturally{' '}
                   <span
                     style={{
-                      color: '#0891b2',
+                      color: '#38bdf8',
                       fontWeight: 800,
-                      background: '#ecfeff',
+                      background: 'rgba(56, 189, 248, 0.16)',
                       padding: '2px 8px',
                       borderRadius: '8px',
                     }}
@@ -812,9 +812,9 @@ export default function HomePage() {
                   블록코딩과 실전 코딩 사이의 간극을{' '}
                   <span
                     style={{
-                      color: '#0891b2',
+                      color: '#38bdf8',
                       fontWeight: 800,
-                      background: '#ecfeff',
+                      background: 'rgba(56, 189, 248, 0.16)',
                       padding: '2px 9px',
                       borderRadius: '8px',
                     }}
@@ -830,13 +830,13 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          3. HOW YOU LEARN: PURE WHITE BAND + 4 ANIMATED CARDS ROW
+          3. HOW YOU LEARN: TRANSPARENT STARFIELD + 4 ANIMATED CARDS ROW
           =================================================================== */}
       <section
         id="how-you-learn"
         className="compc-screen-band"
         style={{
-          background: '#ffffff',
+          background: 'transparent',
           paddingLeft: '24px',
           paddingRight: '24px',
         }}
@@ -847,7 +847,7 @@ export default function HomePage() {
               style={{
                 fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
                 fontWeight: 800,
-                color: '#0f172a',
+                color: '#f8fafc',
                 letterSpacing: '-0.03em',
                 margin: 0,
                 wordBreak: 'keep-all',
@@ -855,11 +855,11 @@ export default function HomePage() {
             >
               {isEn ? (
                 <>
-                  How You Learn on Typing<span style={{ color: '#06b6d4' }}>Code</span>
+                  How You Learn on Typing<span style={{ color: '#38bdf8' }}>Code</span>
                 </>
               ) : (
                 <>
-                  Typing<span style={{ color: '#06b6d4' }}>Code</span>는 이렇게 학습합니다
+                  Typing<span style={{ color: '#38bdf8' }}>Code</span>는 이렇게 학습합니다
                 </>
               )}
             </h2>
@@ -870,15 +870,15 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          4. LANGUAGES: SOFT COOL-NEUTRAL BAND + ORIGINAL SQUARE MARQUEE CARDS
+          4. LANGUAGES: COSMIC ORBIT BAND + SQUARE MARQUEE CARDS
           =================================================================== */}
       <section
         id="curriculum"
         className="compc-screen-band"
         style={{
-          background: '#f7f9fc',
-          borderTop: '1px solid #e2e8f0',
-          borderBottom: '1px solid #e2e8f0',
+          background: 'rgba(13, 22, 42, 0.62)',
+          borderTop: '1px solid rgba(148, 163, 184, 0.14)',
+          borderBottom: '1px solid rgba(148, 163, 184, 0.14)',
           paddingLeft: 0,
           paddingRight: 0,
           scrollMarginTop: '70px',
@@ -890,7 +890,7 @@ export default function HomePage() {
             style={{
               fontSize: 'clamp(1.65rem, 3.2vw, 2.25rem)',
               fontWeight: 800,
-              color: '#0f172a',
+              color: '#f8fafc',
               letterSpacing: '-0.03em',
               margin: 0,
               wordBreak: 'keep-all',
@@ -914,7 +914,7 @@ export default function HomePage() {
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#e2e8f0' }}>
               {isEn ? 'Beginner Foundation Track' : '초급 입문 트랙 · 13개 언어 기초 문법'}
             </span>
           </div>
@@ -929,7 +929,7 @@ export default function HomePage() {
                       style={{
                         fontSize: '0.7rem',
                         fontWeight: 700,
-                        color: '#64748b',
+                        color: '#94a3b8',
                         letterSpacing: '0.03em',
                         textTransform: 'uppercase',
                       }}
@@ -943,7 +943,7 @@ export default function HomePage() {
                       style={{
                         fontSize: '0.86rem',
                         fontWeight: 800,
-                        color: '#0f172a',
+                        color: '#f8fafc',
                         lineHeight: 1.25,
                         textAlign: 'center',
                         overflow: 'hidden',
@@ -958,7 +958,7 @@ export default function HomePage() {
                       <div
                         style={{
                           fontSize: '0.72rem',
-                          color: '#64748b',
+                          color: '#94a3b8',
                           lineHeight: 1.2,
                           textAlign: 'center',
                           overflow: 'hidden',
@@ -979,8 +979,8 @@ export default function HomePage() {
                       gap: '4px',
                       padding: '3px 9px',
                       borderRadius: '9999px',
-                      background: '#ecfeff',
-                      color: '#0891b2',
+                      background: 'rgba(52, 211, 153, 0.16)',
+                      color: '#34d399',
                       fontSize: '0.72rem',
                       fontWeight: 700,
                       fontFamily: 'var(--font-mono)',
@@ -1008,7 +1008,7 @@ export default function HomePage() {
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#e2e8f0' }}>
               {isEn
                 ? 'Intermediate & Advanced Practice Track'
                 : '중급 · 상급 실전 트랙 · 알고리즘 · OOP · 프레임워크'}
@@ -1025,7 +1025,7 @@ export default function HomePage() {
                       style={{
                         fontSize: '0.7rem',
                         fontWeight: 700,
-                        color: '#64748b',
+                        color: '#94a3b8',
                         letterSpacing: '0.03em',
                         textTransform: 'uppercase',
                       }}
@@ -1039,7 +1039,7 @@ export default function HomePage() {
                       style={{
                         fontSize: '0.86rem',
                         fontWeight: 800,
-                        color: '#0f172a',
+                        color: '#f8fafc',
                         lineHeight: 1.25,
                         textAlign: 'center',
                         overflow: 'hidden',
@@ -1054,7 +1054,7 @@ export default function HomePage() {
                       <div
                         style={{
                           fontSize: '0.72rem',
-                          color: '#64748b',
+                          color: '#94a3b8',
                           lineHeight: 1.2,
                           textAlign: 'center',
                           overflow: 'hidden',
@@ -1075,8 +1075,11 @@ export default function HomePage() {
                       gap: '4px',
                       padding: '3px 9px',
                       borderRadius: '9999px',
-                      background: '#f1f5f9',
-                      color: '#475569',
+                      background:
+                        item.difficulty === '심화'
+                          ? 'rgba(192, 132, 252, 0.16)'
+                          : 'rgba(56, 189, 248, 0.16)',
+                      color: item.difficulty === '심화' ? '#d8b4fe' : '#38bdf8',
                       fontSize: '0.72rem',
                       fontWeight: 700,
                       fontFamily: 'var(--font-mono)',
@@ -1097,7 +1100,7 @@ export default function HomePage() {
             <span>
               {isEn
                 ? `Explore all ${CURRICULUM_TRACKS.length} curriculums`
-                : `전체 ${CURRICULUM_TRACKS.length}개 언어 커리큘럼 보기`}
+                : `전체 ${CURRICULUM_TRACKS.length}개 언어 성도 탐색하기`}
             </span>
             <ArrowRight size={15} strokeWidth={2.4} />
           </Link>
@@ -1106,13 +1109,13 @@ export default function HomePage() {
       </section>
 
       {/* ===================================================================
-          5. CLOSING CTA: ARCHITECTURAL CYAN DOT-GRID CARD WITH MASCOT & PROOF
+          5. CLOSING CTA: COSMIC LAUNCHPAD CARD WITH MASCOT & PROOF
           =================================================================== */}
       <section
         id="free-starter"
         className="compc-screen-band-cta"
         style={{
-          background: '#ffffff',
+          background: 'transparent',
           paddingLeft: '24px',
           paddingRight: '24px',
         }}
@@ -1125,9 +1128,10 @@ export default function HomePage() {
             margin: '0 auto',
             padding: '52px 48px',
             borderRadius: '28px',
-            backgroundColor: '#ecfeff',
-            border: '1.5px solid #a5f3fc',
-            boxShadow: '0 16px 40px -18px rgba(6, 182, 212, 0.2)',
+            background:
+              'linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(14, 116, 144, 0.24) 65%, rgba(30, 58, 138, 0.34))',
+            border: '1.5px solid rgba(56, 189, 248, 0.34)',
+            boxShadow: '0 22px 54px -18px rgba(14, 165, 233, 0.32)',
           }}
         >
           {/* Left: Bold Offer + Primary & Secondary Pills */}
@@ -1136,7 +1140,7 @@ export default function HomePage() {
               style={{
                 fontSize: 'clamp(1.75rem, 3.2vw, 2.35rem)',
                 fontWeight: 800,
-                color: '#0f172a',
+                color: '#f8fafc',
                 letterSpacing: '-0.03em',
                 lineHeight: 1.24,
                 margin: '0 0 14px 0',
@@ -1146,20 +1150,20 @@ export default function HomePage() {
               {isEn ? (
                 <>
                   All beginner courses are{' '}
-                  <span style={{ color: '#0891b2' }}>100% free.</span>
+                  <span style={{ color: '#38bdf8' }}>100% free.</span>
                 </>
               ) : (
                 <>
                   모든 언어의 기초 단계는
                   <br />
-                  <span style={{ color: '#0891b2' }}>100% 무료</span>입니다.
+                  <span style={{ color: '#38bdf8' }}>100% 무료</span>입니다.
                 </>
               )}
             </h2>
             <p
               style={{
                 fontSize: '0.98rem',
-                color: '#334155',
+                color: '#cbd5e1',
                 lineHeight: 1.65,
                 margin: '0 0 28px 0',
                 maxWidth: '480px',
@@ -1192,11 +1196,11 @@ export default function HomePage() {
           {/* Right: 3D Mascot + Crisp Real Capability Cards */}
           <div
             style={{
-              background: '#ffffff',
-              border: '1.5px solid #bae6fd',
+              background: 'rgba(9, 15, 30, 0.82)',
+              border: '1.5px solid rgba(148, 163, 184, 0.24)',
               borderRadius: '20px',
               padding: '22px',
-              boxShadow: '0 10px 26px -12px rgba(6, 182, 212, 0.2)',
+              boxShadow: '0 14px 32px -12px rgba(2, 6, 23, 0.6)',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
@@ -1211,15 +1215,15 @@ export default function HomePage() {
                   height: '52px',
                   borderRadius: '15px',
                   objectFit: 'cover',
-                  border: '1.5px solid #cffafe',
+                  border: '1.5px solid rgba(56, 189, 248, 0.45)',
                   flexShrink: 0,
                 }}
               />
               <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0f172a' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#f8fafc' }}>
                   {isEn ? 'Ready in 10 seconds' : '지금 바로 첫 레벨 시작'}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>
                   {isEn ? 'No card or installation required' : '결제 정보·프로그램 설치 불필요'}
                 </div>
               </div>
@@ -1231,7 +1235,7 @@ export default function HomePage() {
                 flexDirection: 'column',
                 gap: '8px',
                 paddingTop: '12px',
-                borderTop: '1px solid #f1f5f9',
+                borderTop: '1px solid rgba(148, 163, 184, 0.16)',
               }}
             >
               {[
@@ -1241,12 +1245,12 @@ export default function HomePage() {
                   en: '113 Python basic levels & all intro tracks free',
                 },
                 {
-                  icon: <Terminal size={15} color="#06b6d4" strokeWidth={2.4} />,
+                  icon: <Terminal size={15} color="#38bdf8" strokeWidth={2.4} />,
                   ko: '브라우저 내 실시간 코드 실행 · 자동 채점',
                   en: 'Live in-browser execution & instant grading',
                 },
                 {
-                  icon: <Check size={15} color="#10b981" strokeWidth={3} />,
+                  icon: <Check size={15} color="#34d399" strokeWidth={3} />,
                   ko: '학원·학교 수업용 강사 LMS 리더보드 지원',
                   en: 'Instructor LMS dashboard for schools & academies',
                 },
@@ -1259,10 +1263,10 @@ export default function HomePage() {
                     gap: '10px',
                     padding: '8px 10px',
                     borderRadius: '10px',
-                    background: '#f8fafc',
+                    background: 'rgba(30, 41, 59, 0.65)',
                     fontSize: '0.83rem',
                     fontWeight: 700,
-                    color: '#334155',
+                    color: '#e2e8f0',
                     textAlign: 'left',
                   }}
                 >

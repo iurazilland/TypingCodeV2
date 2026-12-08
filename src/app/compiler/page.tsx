@@ -401,7 +401,7 @@ export default function CompilerPage() {
   const webSrcDoc = useMemo(() => buildWebPreviewDoc(code), [code]);
 
   return (
-    <div style={{ maxWidth: '1560px', margin: '0 auto', padding: '28px 36px 80px', color: '#0f172a' }}>
+    <div style={{ maxWidth: '1560px', margin: '0 auto', padding: '28px 36px 80px', color: '#f8fafc' }}>
       {/* Minimal Single-Row Header */}
       <div
         style={{
@@ -413,7 +413,7 @@ export default function CompilerPage() {
           gap: '14px',
         }}
       >
-        <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+        <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f8fafc', margin: 0, letterSpacing: '-0.02em' }}>
           {isKo ? '컴파일러' : 'Compiler'}
         </h1>
 
@@ -423,10 +423,10 @@ export default function CompilerPage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               padding: '4px',
               borderRadius: '13px',
-              border: '1.5px solid #cbd5e1',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
               overflowX: 'auto',
               maxWidth: '780px',
@@ -443,7 +443,7 @@ export default function CompilerPage() {
                   borderRadius: '9px',
                   border: 'none',
                   background: selectedLang === id ? 'rgba(8, 145, 178, 0.14)' : 'transparent',
-                  color: selectedLang === id ? '#0891b2' : '#475569',
+                  color: selectedLang === id ? '#38bdf8' : '#94a3b8',
                   fontWeight: selectedLang === id ? 800 : 600,
                   fontSize: '0.83rem',
                   cursor: 'pointer',
@@ -490,8 +490,8 @@ export default function CompilerPage() {
         {/* Left: Code Editor Pane */}
         <div
           style={{
-            background: '#ffffff',
-            border: '1.5px solid #cbd5e1',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
@@ -508,13 +508,13 @@ export default function CompilerPage() {
               flexWrap: 'wrap',
               gap: '8px',
               padding: '10px 16px',
-              background: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
               <Code2 size={15} color="#0891b2" />
-              <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f172a', fontFamily: 'var(--font-mono), monospace' }}>
+              <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'var(--font-mono), monospace' }}>
                 {snippetTitle.trim() ? snippetTitle : FILE_NAMES[selectedLang]}
               </span>
               {saveNotice && (
@@ -525,7 +525,7 @@ export default function CompilerPage() {
                     padding: '2px 7px',
                     borderRadius: '6px',
                     background: '#d1fae5',
-                    color: '#047857',
+                    color: '#34d399',
                   }}
                 >
                   {saveNotice}
@@ -541,9 +541,9 @@ export default function CompilerPage() {
                   style={{
                     padding: '5px 10px',
                     borderRadius: '8px',
-                    border: showStdin ? '1px solid rgba(8, 145, 178, 0.4)' : '1px solid #cbd5e1',
-                    background: showStdin ? 'rgba(8, 145, 178, 0.12)' : '#ffffff',
-                    color: showStdin ? '#0891b2' : '#475569',
+                    border: showStdin ? '1px solid rgba(8, 145, 178, 0.4)' : '1px solid rgba(148, 163, 184, 0.26)',
+                    background: showStdin ? 'rgba(8, 145, 178, 0.12)' : 'rgba(15, 23, 42, 0.88)',
+                    color: showStdin ? '#38bdf8' : '#94a3b8',
                     fontSize: '0.77rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -559,9 +559,9 @@ export default function CompilerPage() {
                 style={{
                   padding: '5px 10px',
                   borderRadius: '8px',
-                  border: showSaveBar ? '1px solid rgba(8, 145, 178, 0.4)' : '1px solid #cbd5e1',
-                  background: showSaveBar ? 'rgba(8, 145, 178, 0.12)' : '#ffffff',
-                  color: showSaveBar ? '#0891b2' : '#475569',
+                  border: showSaveBar ? '1px solid rgba(8, 145, 178, 0.4)' : '1px solid rgba(148, 163, 184, 0.26)',
+                  background: showSaveBar ? 'rgba(8, 145, 178, 0.12)' : 'rgba(15, 23, 42, 0.88)',
+                  color: showSaveBar ? '#38bdf8' : '#94a3b8',
                   fontSize: '0.77rem',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -583,9 +583,9 @@ export default function CompilerPage() {
                 style={{
                   padding: '5px 10px',
                   borderRadius: '8px',
-                  border: showSnippetsDrawer ? '1px solid rgba(8, 145, 178, 0.4)' : '1px solid #cbd5e1',
-                  background: showSnippetsDrawer ? 'rgba(8, 145, 178, 0.12)' : '#ffffff',
-                  color: showSnippetsDrawer ? '#0891b2' : '#475569',
+                  border: showSnippetsDrawer ? '1px solid rgba(8, 145, 178, 0.4)' : '1px solid rgba(148, 163, 184, 0.26)',
+                  background: showSnippetsDrawer ? 'rgba(8, 145, 178, 0.12)' : 'rgba(15, 23, 42, 0.88)',
+                  color: showSnippetsDrawer ? '#38bdf8' : '#94a3b8',
                   fontSize: '0.77rem',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -605,9 +605,9 @@ export default function CompilerPage() {
                 style={{
                   padding: '5px 9px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#475569',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  color: '#94a3b8',
                   fontSize: '0.77rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -625,9 +625,9 @@ export default function CompilerPage() {
                 style={{
                   padding: '5px 9px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#475569',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  color: '#94a3b8',
                   fontSize: '0.77rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -645,9 +645,9 @@ export default function CompilerPage() {
                 style={{
                   padding: '5px 9px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#475569',
+                  border: '1px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  color: '#94a3b8',
                   fontSize: '0.77rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -669,8 +669,8 @@ export default function CompilerPage() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: '10px 16px',
-                background: '#f1f5f9',
-                borderBottom: '1px solid #e2e8f0',
+                background: 'rgba(30, 41, 59, 0.82)',
+                borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
               }}
             >
               <input
@@ -689,9 +689,9 @@ export default function CompilerPage() {
                   flex: 1,
                   padding: '7px 11px',
                   borderRadius: '8px',
-                  border: '1.5px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#0f172a',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  color: '#f8fafc',
                   fontSize: '0.84rem',
                   fontWeight: 600,
                   outline: 'none',
@@ -722,9 +722,9 @@ export default function CompilerPage() {
                   style={{
                     padding: '7px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#ffffff',
-                    color: '#334155',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
+                    background: 'rgba(15, 23, 42, 0.88)',
+                    color: '#cbd5e1',
                     fontSize: '0.8rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -741,7 +741,7 @@ export default function CompilerPage() {
                   borderRadius: '7px',
                   border: 'none',
                   background: 'transparent',
-                  color: '#64748b',
+                  color: '#94a3b8',
                   cursor: 'pointer',
                   display: 'inline-flex',
                 }}
@@ -758,15 +758,15 @@ export default function CompilerPage() {
                 maxHeight: '210px',
                 overflowY: 'auto',
                 padding: '10px 16px',
-                background: '#f8fafc',
-                borderBottom: '1px solid #e2e8f0',
+                background: 'rgba(30, 41, 59, 0.72)',
+                borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '6px',
               }}
             >
               {savedSnippets.length === 0 ? (
-                <div style={{ padding: '12px 4px', fontSize: '0.83rem', color: '#64748b', fontWeight: 600, textAlign: 'center' }}>
+                <div style={{ padding: '12px 4px', fontSize: '0.83rem', color: '#94a3b8', fontWeight: 600, textAlign: 'center' }}>
                   저장된 코드가 없습니다.
                 </div>
               ) : (
@@ -783,11 +783,11 @@ export default function CompilerPage() {
                       background:
                         activeSnippetId === item.id
                           ? 'rgba(8, 145, 178, 0.1)'
-                          : '#ffffff',
+                          : 'rgba(15, 23, 42, 0.88)',
                       border:
                         activeSnippetId === item.id
                           ? '1.5px solid #0891b2'
-                          : '1px solid #e2e8f0',
+                          : '1px solid rgba(148, 163, 184, 0.2)',
                     }}
                   >
                     <button
@@ -812,8 +812,8 @@ export default function CompilerPage() {
                           fontWeight: 800,
                           padding: '2px 7px',
                           borderRadius: '6px',
-                          background: '#f1f5f9',
-                          color: '#0284c7',
+                          background: 'rgba(30, 41, 59, 0.82)',
+                          color: '#38bdf8',
                           textTransform: 'uppercase',
                           flexShrink: 0,
                         }}
@@ -824,7 +824,7 @@ export default function CompilerPage() {
                         style={{
                           fontSize: '0.85rem',
                           fontWeight: 700,
-                          color: '#0f172a',
+                          color: '#f8fafc',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -857,7 +857,7 @@ export default function CompilerPage() {
 
           {/* Multi-Line Stdin Area */}
           {showStdin && selectedLang !== 'web' && (
-            <div style={{ padding: '10px 16px', background: '#f1f5f9', borderBottom: '1px solid #e2e8f0' }}>
+            <div style={{ padding: '10px 16px', background: 'rgba(30, 41, 59, 0.82)', borderBottom: '1px solid rgba(148, 163, 184, 0.2)' }}>
               <textarea
                 placeholder="표준 입력값 (여러 줄 입력 가능)"
                 value={stdin}
@@ -867,9 +867,9 @@ export default function CompilerPage() {
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  border: '1.5px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#0f172a',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  color: '#f8fafc',
                   fontSize: '0.85rem',
                   lineHeight: 1.5,
                   fontFamily: "var(--font-mono), 'JetBrains Mono', monospace",
@@ -893,8 +893,8 @@ export default function CompilerPage() {
         {/* Right: Live Execution Output Pane */}
         <div
           style={{
-            background: '#ffffff',
-            border: '1.5px solid #cbd5e1',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
@@ -909,24 +909,24 @@ export default function CompilerPage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '10px 18px',
-              background: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
               <TerminalIcon size={15} color="#059669" />
-              <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f172a' }}>
+              <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#f8fafc' }}>
                 {selectedLang === 'web' ? '미리보기' : '실행 결과'}
               </span>
             </div>
 
             {selectedLang !== 'web' && executionTime !== null && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.77rem' }}>
-                <span style={{ color: exitCode === 0 ? '#059669' : '#dc2626', fontWeight: 800 }}>
+                <span style={{ color: exitCode === 0 ? '#34d399' : '#f87171', fontWeight: 800 }}>
                   {exitCode === 0 ? '● Exit 0' : `● Exit ${exitCode}`}
                 </span>
                 <span style={{ color: '#94a3b8' }}>·</span>
-                <span style={{ color: '#64748b', fontWeight: 600 }}>{executionTime}ms</span>
+                <span style={{ color: '#94a3b8', fontWeight: 600 }}>{executionTime}ms</span>
               </div>
             )}
           </div>
@@ -944,7 +944,7 @@ export default function CompilerPage() {
                   width: '100%',
                   minHeight: webLogs.length > 0 ? '390px' : '500px',
                   border: 'none',
-                  background: '#f8fafc',
+                  background: 'rgba(30, 41, 59, 0.72)',
                 }}
               />
               {webLogs.length > 0 && (
@@ -952,8 +952,8 @@ export default function CompilerPage() {
                   style={{
                     maxHeight: '130px',
                     overflowY: 'auto',
-                    borderTop: '1px solid #e2e8f0',
-                    background: '#f8fafc',
+                    borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+                    background: 'rgba(30, 41, 59, 0.72)',
                     padding: '10px 14px',
                     fontFamily: "var(--font-mono), 'JetBrains Mono', monospace",
                     fontSize: '0.8rem',
@@ -963,7 +963,7 @@ export default function CompilerPage() {
                     <div
                       key={idx}
                       style={{
-                        color: entry.level === 'error' ? '#dc2626' : '#0f172a',
+                        color: entry.level === 'error' ? '#f87171' : '#f8fafc',
                         padding: '2px 0',
                       }}
                     >
@@ -990,7 +990,7 @@ export default function CompilerPage() {
               }}
             >
               {isRunning && (
-                <div style={{ color: '#64748b', fontWeight: 600 }}>실행 중...</div>
+                <div style={{ color: '#94a3b8', fontWeight: 600 }}>실행 중...</div>
               )}
               {!isRunning && !stdout && !stderr && (
                 <div style={{ color: '#94a3b8', fontWeight: 500 }}>
@@ -998,18 +998,18 @@ export default function CompilerPage() {
                 </div>
               )}
               {stdout && (
-                <div style={{ color: '#0f172a', fontWeight: 600, marginBottom: stderr ? '14px' : 0 }}>
+                <div style={{ color: '#f8fafc', fontWeight: 600, marginBottom: stderr ? '14px' : 0 }}>
                   {stdout}
                 </div>
               )}
               {stderr && (
                 <div
                   style={{
-                    color: '#dc2626',
-                    background: '#fef2f2',
+                    color: '#f87171',
+                    background: 'rgba(239, 68, 68, 0.14)',
                     padding: '12px 14px',
                     borderRadius: '10px',
-                    border: '1px solid #fecaca',
+                    border: '1px solid rgba(248, 113, 113, 0.38)',
                     fontWeight: 600,
                   }}
                 >

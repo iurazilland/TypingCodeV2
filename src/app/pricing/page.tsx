@@ -186,7 +186,7 @@ export default function PricingPage() {
   };
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#e2eff6', padding: '44px 20px 80px' }}>
+    <div style={{ minHeight: 'calc(100vh - 70px)', background: 'transparent', padding: '44px 20px 80px' }}>
       <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
         {/* Test Period Open Banner */}
         {!entitlement.paywall_enabled && (
@@ -196,7 +196,7 @@ export default function PricingPage() {
               padding: '13px 18px',
               borderRadius: '14px',
               background: 'linear-gradient(135deg, #ecfeff 0%, #eff6ff 100%)',
-              border: '1px solid #bae6fd',
+              border: '1px solid rgba(56, 189, 248, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -217,7 +217,7 @@ export default function PricingPage() {
                 style={{
                   fontSize: '0.78rem',
                   fontWeight: 800,
-                  color: '#047857',
+                  color: '#34d399',
                   background: '#d1fae5',
                   padding: '4px 10px',
                   borderRadius: '999px',
@@ -239,7 +239,7 @@ export default function PricingPage() {
               padding: '5px 12px',
               borderRadius: '999px',
               background: '#e0f2fe',
-              color: '#0369a1',
+              color: '#38bdf8',
               fontSize: '0.78rem',
               fontWeight: 800,
               marginBottom: '12px',
@@ -248,10 +248,10 @@ export default function PricingPage() {
             <CreditCard size={14} />
             {isEn ? 'B2C & B2B Pricing' : '개인 · 기관 요금제'}
           </span>
-          <h1 style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.5rem)', fontWeight: 900, color: '#0f172a', margin: '0 0 12px', letterSpacing: '-0.03em' }}>
+          <h1 style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.5rem)', fontWeight: 900, color: '#f8fafc', margin: '0 0 12px', letterSpacing: '-0.03em' }}>
             {isEn ? 'Start Python Free, Upgrade Anytime' : '파이썬 기본과 문제풀이는 무료, 전체 강좌는 합리적으로'}
           </h1>
-          <p style={{ fontSize: '0.98rem', color: '#475569', maxWidth: '640px', margin: '0 auto', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '0.98rem', color: '#94a3b8', maxWidth: '640px', margin: '0 auto', lineHeight: 1.6 }}>
             {isEn
               ? 'Python Basic (113 levels) and 212 Coding Problems are always free. Save 20% with annual billing, or equip your school/academy starting at 20 seats.'
               : '파이썬 기본과정(113레벨)과 코딩 문제풀이(212문항)는 무료로 오픈됩니다. 연간 결제 시 20% 할인되며, 학원·학교 B2B는 기본 20인부터 시작합니다.'}
@@ -259,7 +259,7 @@ export default function PricingPage() {
 
           {/* Controls: Billing Cycle + Currency */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', marginTop: '24px' }}>
-            <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '12px', background: '#e2e8f0', gap: '4px' }}>
+            <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '12px', background: 'rgba(51, 65, 85, 0.65)', gap: '4px' }}>
               <button
                 type="button"
                 onClick={() => setCycle('monthly')}
@@ -270,8 +270,8 @@ export default function PricingPage() {
                   cursor: 'pointer',
                   fontWeight: 800,
                   fontSize: '0.86rem',
-                  background: cycle === 'monthly' ? '#ffffff' : 'transparent',
-                  color: cycle === 'monthly' ? '#0f172a' : '#475569',
+                  background: cycle === 'monthly' ? 'rgba(15, 23, 42, 0.88)' : 'transparent',
+                  color: cycle === 'monthly' ? '#f8fafc' : '#94a3b8',
                   boxShadow: cycle === 'monthly' ? '0 2px 6px rgba(15,23,42,0.08)' : 'none',
                 }}
               >
@@ -290,19 +290,19 @@ export default function PricingPage() {
                   cursor: 'pointer',
                   fontWeight: 800,
                   fontSize: '0.86rem',
-                  background: cycle === 'yearly' ? '#ffffff' : 'transparent',
-                  color: cycle === 'yearly' ? '#0f172a' : '#475569',
+                  background: cycle === 'yearly' ? 'rgba(15, 23, 42, 0.88)' : 'transparent',
+                  color: cycle === 'yearly' ? '#f8fafc' : '#94a3b8',
                   boxShadow: cycle === 'yearly' ? '0 2px 6px rgba(15,23,42,0.08)' : 'none',
                 }}
               >
                 <span>{isEn ? 'Yearly' : '연간 결제'}</span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#059669', background: '#d1fae5', padding: '2px 7px', borderRadius: '999px' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#34d399', background: '#d1fae5', padding: '2px 7px', borderRadius: '999px' }}>
                   -20%
                 </span>
               </button>
             </div>
 
-            <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '12px', background: '#e2e8f0', gap: '4px' }}>
+            <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '12px', background: 'rgba(51, 65, 85, 0.65)', gap: '4px' }}>
               {(['KRW', 'USD'] as BillingCurrency[]).map((cur) => (
                 <button
                   key={cur}
@@ -315,8 +315,8 @@ export default function PricingPage() {
                     cursor: 'pointer',
                     fontWeight: 800,
                     fontSize: '0.82rem',
-                    background: currency === cur ? '#0f172a' : 'transparent',
-                    color: currency === cur ? '#ffffff' : '#475569',
+                    background: currency === cur ? '#0ea5e9' : 'transparent',
+                    color: currency === cur ? '#ffffff' : '#94a3b8',
                   }}
                 >
                   {cur === 'KRW' ? 'KRW (₩)' : 'USD ($)'}
@@ -332,9 +332,9 @@ export default function PricingPage() {
               marginBottom: '22px',
               padding: '13px 16px',
               borderRadius: '12px',
-              background: banner.type === 'success' ? '#ecfdf5' : '#fef2f2',
-              border: `1px solid ${banner.type === 'success' ? '#6ee7b7' : '#fca5a5'}`,
-              color: banner.type === 'success' ? '#065f46' : '#991b1b',
+              background: banner.type === 'success' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
+              border: `1px solid ${banner.type === 'success' ? 'rgba(52, 211, 153, 0.42)' : '#fca5a5'}`,
+              color: banner.type === 'success' ? '#6ee7b7' : '#991b1b',
               fontSize: '0.88rem',
               fontWeight: 700,
               display: 'flex',
@@ -361,31 +361,31 @@ export default function PricingPage() {
           {/* 1. Free Plan */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '20px',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid rgba(148, 163, 184, 0.2)',
               padding: '28px 26px',
               display: 'flex',
               flexDirection: 'column',
               boxShadow: '0 4px 18px rgba(15, 23, 42, 0.04)',
             }}
           >
-            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#64748b', marginBottom: '6px' }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#94a3b8', marginBottom: '6px' }}>
               {isEn ? 'STARTER' : '무료 시작'}
             </div>
-            <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#f8fafc', margin: '0 0 8px' }}>
               {isEn ? 'Free' : '무료 플랜'}
             </h2>
-            <p style={{ fontSize: '0.86rem', color: '#64748b', margin: '0 0 20px', minHeight: '40px' }}>
+            <p style={{ fontSize: '0.86rem', color: '#94a3b8', margin: '0 0 20px', minHeight: '40px' }}>
               {isEn
                 ? 'Core Python foundation and full coding problem practice at zero cost.'
                 : '파이썬 기초 입문부터 실전 코딩 문제풀이까지 무료로 시작하세요.'}
             </p>
             <div style={{ marginBottom: '22px' }}>
-              <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#0f172a' }}>
+              <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#f8fafc' }}>
                 {currency === 'KRW' ? '₩0' : '$0'}
               </span>
-              <span style={{ fontSize: '0.88rem', color: '#64748b', marginLeft: '6px' }}>
+              <span style={{ fontSize: '0.88rem', color: '#94a3b8', marginLeft: '6px' }}>
                 / {isEn ? 'forever' : '영구 무료'}
               </span>
             </div>
@@ -404,7 +404,7 @@ export default function PricingPage() {
                     '코드타자 속도 연습 및 리더보드 참여',
                   ]
               ).map((feat, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', fontSize: '0.87rem', color: '#334155', lineHeight: 1.45 }}>
+                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', fontSize: '0.87rem', color: '#cbd5e1', lineHeight: 1.45 }}>
                   <Check size={16} color="#10b981" style={{ flexShrink: 0, marginTop: '2px' }} />
                   <span>{feat}</span>
                 </li>
@@ -417,9 +417,9 @@ export default function PricingPage() {
                 textAlign: 'center',
                 padding: '12px 16px',
                 borderRadius: '12px',
-                border: '1.5px solid #cbd5e1',
-                background: '#f8fafc',
-                color: '#0f172a',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(30, 41, 59, 0.72)',
+                color: '#f8fafc',
                 fontWeight: 800,
                 fontSize: '0.9rem',
                 textDecoration: 'none',
@@ -432,7 +432,7 @@ export default function PricingPage() {
           {/* 2. Pro B2C Plan */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '20px',
               border: '2px solid #0284c7',
               padding: '28px 26px',
@@ -457,27 +457,27 @@ export default function PricingPage() {
             >
               {isEn ? 'RECOMMENDED · B2C' : '추천 · 개인 Pro'}
             </div>
-            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0284c7', marginBottom: '6px' }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#38bdf8', marginBottom: '6px' }}>
               {isEn ? 'INDIVIDUAL ALL-ACCESS' : '개인 전체 강좌 구독'}
             </div>
-            <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#f8fafc', margin: '0 0 8px' }}>
               Pro
             </h2>
-            <p style={{ fontSize: '0.86rem', color: '#64748b', margin: '0 0 20px', minHeight: '40px' }}>
+            <p style={{ fontSize: '0.86rem', color: '#94a3b8', margin: '0 0 20px', minHeight: '40px' }}>
               {isEn
                 ? 'Unlock every language track, advanced curriculum, and upcoming multi-language block modes.'
                 : '파이썬 심화부터 C · C++ · Java · Web · SQL 등 모든 언어 강좌를 무제한으로 수강합니다.'}
             </p>
             <div style={{ marginBottom: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#0f172a' }}>
+                <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#f8fafc' }}>
                   {formatAmount(proEffectiveMonthly, currency)}
                 </span>
-                <span style={{ fontSize: '0.88rem', color: '#64748b' }}>
+                <span style={{ fontSize: '0.88rem', color: '#94a3b8' }}>
                   / {isEn ? 'mo' : '월'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: cycle === 'yearly' ? '#059669' : '#64748b', fontWeight: 700, marginTop: '4px' }}>
+              <div style={{ fontSize: '0.78rem', color: cycle === 'yearly' ? '#34d399' : '#94a3b8', fontWeight: 700, marginTop: '4px' }}>
                 {cycle === 'yearly'
                   ? isEn
                     ? `Billed annually at ${formatAmount(proCalc.amount, currency)} (20% off)`
@@ -504,7 +504,7 @@ export default function PricingPage() {
                     '다음 결제일 전 언제든 간편 해지 가능',
                   ]
               ).map((feat, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', fontSize: '0.87rem', color: '#334155', lineHeight: 1.45 }}>
+                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', fontSize: '0.87rem', color: '#cbd5e1', lineHeight: 1.45 }}>
                   <Check size={16} color="#0284c7" style={{ flexShrink: 0, marginTop: '2px' }} />
                   <span>{feat}</span>
                 </li>
@@ -667,15 +667,15 @@ export default function PricingPage() {
             marginTop: '34px',
             padding: '18px 22px',
             borderRadius: '16px',
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1px solid rgba(148, 163, 184, 0.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '14px',
             fontSize: '0.83rem',
-            color: '#475569',
+            color: '#94a3b8',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
@@ -687,13 +687,13 @@ export default function PricingPage() {
             </span>
           </div>
           <div style={{ display: 'flex', gap: '14px', fontWeight: 700 }}>
-            <Link href="/terms" style={{ color: '#0284c7', textDecoration: 'none' }}>
+            <Link href="/terms" style={{ color: '#38bdf8', textDecoration: 'none' }}>
               {isEn ? 'Terms' : '이용약관'}
             </Link>
-            <Link href="/privacy" style={{ color: '#0284c7', textDecoration: 'none' }}>
+            <Link href="/privacy" style={{ color: '#38bdf8', textDecoration: 'none' }}>
               {isEn ? 'Privacy' : '개인정보처리방침'}
             </Link>
-            <Link href="/refund" style={{ color: '#0284c7', textDecoration: 'none' }}>
+            <Link href="/refund" style={{ color: '#38bdf8', textDecoration: 'none' }}>
               {isEn ? 'Refund Policy' : '환불정책'}
             </Link>
           </div>
@@ -721,17 +721,17 @@ export default function PricingPage() {
             style={{
               width: '100%',
               maxWidth: '480px',
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '20px',
               padding: '26px 24px',
               boxShadow: '0 24px 60px rgba(15, 23, 42, 0.28)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: '#0f172a' }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900, color: '#f8fafc' }}>
                 {isEn ? 'B2B Group Inquiry (20+ Seats)' : 'B2B 기관 도입 문의 (기본 20인+)'}
               </h3>
-              <button type="button" onClick={() => setIsInquiryOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+              <button type="button" onClick={() => setIsInquiryOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}>
                 <X size={20} />
               </button>
             </div>
@@ -741,13 +741,13 @@ export default function PricingPage() {
                 placeholder={isEn ? 'Organization / Academy Name *' : '기관 / 학원 / 학교명 *'}
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem' }}
               />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <select
                   value={orgType}
                   onChange={(e) => setOrgType(e.target.value as any)}
-                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem' }}
                 >
                   <option value="academy">{isEn ? 'Academy' : '코딩 학원'}</option>
                   <option value="school">{isEn ? 'School / Univ' : '초·중·고 / 대학'}</option>
@@ -760,7 +760,7 @@ export default function PricingPage() {
                   max={10000}
                   value={b2bSeats}
                   onChange={(e) => setB2bSeats(Math.max(B2B_MIN_SEATS, Number(e.target.value) || B2B_MIN_SEATS))}
-                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem' }}
                 />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -769,13 +769,13 @@ export default function PricingPage() {
                   placeholder={isEn ? 'Contact Name *' : '담당자 성함 *'}
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem' }}
                 />
                 <input
                   placeholder={isEn ? 'Phone (Optional)' : '연락처 (선택)'}
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem' }}
                 />
               </div>
               <input
@@ -784,14 +784,14 @@ export default function PricingPage() {
                 placeholder={isEn ? 'Contact Email *' : '담당자 이메일 *'}
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem' }}
               />
               <textarea
                 rows={3}
                 placeholder={isEn ? 'Expected start date, billing preference (invoice/card), or questions...' : '도입 희망 시기, 결제 방식(세금계산서/카드), 요청사항 등을 남겨주세요.'}
                 value={inquiryMessage}
                 onChange={(e) => setInquiryMessage(e.target.value)}
-                style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem', resize: 'vertical' }}
+                style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.88rem', resize: 'vertical' }}
               />
               <button
                 type="submit"

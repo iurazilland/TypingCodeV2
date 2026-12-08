@@ -283,7 +283,7 @@ export default function ProblemsPage() {
         maxWidth: '1320px',
         margin: '0 auto',
         padding: '28px 36px 80px',
-        color: '#0f172a',
+        color: '#f8fafc',
       }}
     >
       {/* Top Header & Progress Dashboard */}
@@ -302,14 +302,14 @@ export default function ProblemsPage() {
             style={{
               fontSize: '1.7rem',
               fontWeight: 800,
-              color: '#0f172a',
+              color: '#f8fafc',
               margin: '0 0 4px',
               letterSpacing: '-0.02em',
             }}
           >
             {isKo ? '코딩 문제풀이' : 'Coding Problems'}
           </h1>
-          <p style={{ margin: 0, fontSize: '0.88rem', color: '#475569', fontWeight: 600 }}>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8', fontWeight: 600 }}>
             {isKo
               ? '문제를 선택하면 블록 조립 또는 타이핑 코딩 모드, 한 줄 디버깅, 메모리 시각화가 지원되는 풀이 스튜디오로 전환됩니다.'
               : 'Select a problem to enter the coding studio with Block/Typing mode toggle, step debugger, and memory visualizer.'}
@@ -335,8 +335,8 @@ export default function ProblemsPage() {
                 border:
                   diffFilter === tier.id
                     ? `2px solid ${tier.color}`
-                    : '1.5px solid #cbd5e1',
-                background: diffFilter === tier.id ? `${tier.color}12` : '#ffffff',
+                    : '1.5px solid rgba(148, 163, 184, 0.26)',
+                background: diffFilter === tier.id ? `${tier.color}12` : 'rgba(15, 23, 42, 0.88)',
                 cursor: 'pointer',
               }}
             >
@@ -353,7 +353,7 @@ export default function ProblemsPage() {
                 style={{
                   fontSize: '0.78rem',
                   fontWeight: 800,
-                  color: '#0f172a',
+                  color: '#f8fafc',
                   fontFamily: 'var(--font-mono), monospace',
                 }}
               >
@@ -369,9 +369,9 @@ export default function ProblemsPage() {
               gap: '7px',
               padding: '8px 15px',
               borderRadius: '12px',
-              background: '#ecfdf5',
+              background: 'rgba(16, 185, 129, 0.14)',
               border: '1.5px solid rgba(5, 150, 105, 0.35)',
-              color: '#059669',
+              color: '#34d399',
               fontSize: '0.84rem',
               fontWeight: 800,
             }}
@@ -389,8 +389,8 @@ export default function ProblemsPage() {
       {/* Filter & Search Bar Card */}
       <div
         style={{
-          background: '#ffffff',
-          border: '1.5px solid #cbd5e1',
+          background: 'rgba(15, 23, 42, 0.88)',
+          border: '1.5px solid rgba(148, 163, 184, 0.26)',
           borderRadius: '18px',
           padding: '16px 20px',
           marginBottom: '18px',
@@ -418,8 +418,8 @@ export default function ProblemsPage() {
                 gap: '4px',
                 padding: '4px',
                 borderRadius: '11px',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
               }}
             >
               {(
@@ -443,7 +443,7 @@ export default function ProblemsPage() {
                     border: 'none',
                     background:
                       diffFilter === tab.id ? '#0891b2' : 'transparent',
-                    color: diffFilter === tab.id ? '#ffffff' : '#475569',
+                    color: diffFilter === tab.id ? '#ffffff' : '#94a3b8',
                     fontSize: '0.81rem',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -461,8 +461,8 @@ export default function ProblemsPage() {
                 gap: '4px',
                 padding: '4px',
                 borderRadius: '11px',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'rgba(30, 41, 59, 0.72)',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
               }}
             >
               {(
@@ -487,7 +487,7 @@ export default function ProblemsPage() {
                       statusFilter === st.id
                         ? 'rgba(8, 145, 178, 0.14)'
                         : 'transparent',
-                    color: statusFilter === st.id ? '#0891b2' : '#475569',
+                    color: statusFilter === st.id ? '#38bdf8' : '#94a3b8',
                     fontSize: '0.8rem',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -507,8 +507,8 @@ export default function ProblemsPage() {
               gap: '8px',
               padding: '7px 13px',
               borderRadius: '11px',
-              background: '#f8fafc',
-              border: '1.5px solid #cbd5e1',
+              background: 'rgba(30, 41, 59, 0.72)',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               minWidth: '250px',
             }}
           >
@@ -529,7 +529,7 @@ export default function ProblemsPage() {
                 border: 'none',
                 outline: 'none',
                 background: 'transparent',
-                color: '#0f172a',
+                color: '#f8fafc',
                 fontSize: '0.84rem',
                 fontWeight: 600,
                 width: '100%',
@@ -546,14 +546,14 @@ export default function ProblemsPage() {
             gap: '6px',
             flexWrap: 'wrap',
             paddingTop: '8px',
-            borderTop: '1px solid #f1f5f9',
+            borderTop: '1px solid rgba(148, 163, 184, 0.14)',
           }}
         >
           <span
             style={{
               fontSize: '0.76rem',
               fontWeight: 800,
-              color: '#64748b',
+              color: '#94a3b8',
               marginRight: '4px',
             }}
           >
@@ -571,12 +571,12 @@ export default function ProblemsPage() {
               border:
                 categoryFilter === 'all'
                   ? '1.5px solid #0891b2'
-                  : '1px solid #cbd5e1',
+                  : '1px solid rgba(148, 163, 184, 0.26)',
               background:
                 categoryFilter === 'all'
                   ? 'rgba(8, 145, 178, 0.12)'
-                  : '#ffffff',
-              color: categoryFilter === 'all' ? '#0891b2' : '#475569',
+                  : 'rgba(15, 23, 42, 0.88)',
+              color: categoryFilter === 'all' ? '#38bdf8' : '#94a3b8',
               fontSize: '0.76rem',
               fontWeight: 800,
               cursor: 'pointer',
@@ -599,11 +599,11 @@ export default function ProblemsPage() {
                   borderRadius: '999px',
                   border: active
                     ? '1.5px solid #0891b2'
-                    : '1px solid #cbd5e1',
+                    : '1px solid rgba(148, 163, 184, 0.26)',
                   background: active
                     ? 'rgba(8, 145, 178, 0.12)'
-                    : '#ffffff',
-                  color: active ? '#0891b2' : '#475569',
+                    : 'rgba(15, 23, 42, 0.88)',
+                  color: active ? '#38bdf8' : '#94a3b8',
                   fontSize: '0.76rem',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -619,8 +619,8 @@ export default function ProblemsPage() {
       {/* Problem Directory Table */}
       <div
         style={{
-          background: '#ffffff',
-          border: '1.5px solid #cbd5e1',
+          background: 'rgba(15, 23, 42, 0.88)',
+          border: '1.5px solid rgba(148, 163, 184, 0.26)',
           borderRadius: '20px',
           overflow: 'hidden',
           boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
@@ -633,11 +633,11 @@ export default function ProblemsPage() {
             gridTemplateColumns: '90px 100px 1fr 130px 120px 130px',
             alignItems: 'center',
             padding: '13px 22px',
-            background: '#f8fafc',
-            borderBottom: '1.5px solid #e2e8f0',
+            background: 'rgba(30, 41, 59, 0.72)',
+            borderBottom: '1.5px solid rgba(148, 163, 184, 0.2)',
             fontSize: '0.78rem',
             fontWeight: 800,
-            color: '#475569',
+            color: '#94a3b8',
           }}
         >
           <div>{isKo ? '상태' : 'Status'}</div>
@@ -654,7 +654,7 @@ export default function ProblemsPage() {
             style={{
               padding: '48px 20px',
               textAlign: 'center',
-              color: '#64748b',
+              color: '#94a3b8',
               fontSize: '0.92rem',
               fontWeight: 700,
             }}
@@ -677,9 +677,9 @@ export default function ProblemsPage() {
                   padding: '15px 22px',
                   borderBottom:
                     idx < pagedProblems.length - 1
-                      ? '1px solid #e2e8f0'
+                      ? '1px solid rgba(148, 163, 184, 0.2)'
                       : 'none',
-                  background: isSolved ? 'rgba(236, 253, 245, 0.35)' : '#ffffff',
+                  background: isSolved ? 'rgba(236, 253, 245, 0.35)' : 'rgba(15, 23, 42, 0.88)',
                   cursor: 'pointer',
                   transition: 'background-color 0.12s ease',
                 }}
@@ -702,7 +702,7 @@ export default function ProblemsPage() {
                         gap: '4px',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#059669',
+                        color: '#34d399',
                         background: '#d1fae5',
                         padding: '3px 9px',
                         borderRadius: '999px',
@@ -731,7 +731,7 @@ export default function ProblemsPage() {
                     fontFamily: 'var(--font-mono), monospace',
                     fontSize: '0.86rem',
                     fontWeight: 800,
-                    color: '#0891b2',
+                    color: '#38bdf8',
                   }}
                 >
                   {formatProblemCode(p.id)}
@@ -751,7 +751,7 @@ export default function ProblemsPage() {
                     style={{
                       fontSize: '0.95rem',
                       fontWeight: 800,
-                      color: '#0f172a',
+                      color: '#f8fafc',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -769,8 +769,8 @@ export default function ProblemsPage() {
                       fontWeight: 700,
                       padding: '4px 10px',
                       borderRadius: '8px',
-                      background: '#f1f5f9',
-                      color: '#475569',
+                      background: 'rgba(30, 41, 59, 0.82)',
+                      color: '#94a3b8',
                     }}
                   >
                     {getProblemCategoryLabel(p.category, !isKo)}
@@ -804,12 +804,12 @@ export default function ProblemsPage() {
                       padding: '6px 12px',
                       borderRadius: '9px',
                       border: isSolved
-                        ? '1px solid #cbd5e1'
+                        ? '1px solid rgba(148, 163, 184, 0.26)'
                         : '1.5px solid #0891b2',
                       background: isSolved
-                        ? '#ffffff'
+                        ? 'rgba(15, 23, 42, 0.88)'
                         : 'rgba(8, 145, 178, 0.08)',
-                      color: isSolved ? '#475569' : '#0891b2',
+                      color: isSolved ? '#94a3b8' : '#38bdf8',
                       fontSize: '0.78rem',
                       fontWeight: 800,
                     }}
@@ -840,8 +840,8 @@ export default function ProblemsPage() {
               justifyContent: 'center',
               gap: '6px',
               padding: '14px 20px',
-              background: '#f8fafc',
-              borderTop: '1px solid #e2e8f0',
+              background: 'rgba(30, 41, 59, 0.72)',
+              borderTop: '1px solid rgba(148, 163, 184, 0.2)',
             }}
           >
             <button
@@ -851,9 +851,9 @@ export default function ProblemsPage() {
               style={{
                 padding: '6px 11px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
-                color: safePage <= 1 ? '#94a3b8' : '#0f172a',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: safePage <= 1 ? '#94a3b8' : '#f8fafc',
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
@@ -874,9 +874,9 @@ export default function ProblemsPage() {
                   border:
                     pageNum === safePage
                       ? '1.5px solid #0891b2'
-                      : '1px solid #cbd5e1',
-                  background: pageNum === safePage ? '#0891b2' : '#ffffff',
-                  color: pageNum === safePage ? '#ffffff' : '#475569',
+                      : '1px solid rgba(148, 163, 184, 0.26)',
+                  background: pageNum === safePage ? '#0891b2' : 'rgba(15, 23, 42, 0.88)',
+                  color: pageNum === safePage ? '#ffffff' : '#94a3b8',
                   fontSize: '0.8rem',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -893,9 +893,9 @@ export default function ProblemsPage() {
               style={{
                 padding: '6px 11px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
-                color: safePage >= totalPages ? '#94a3b8' : '#0f172a',
+                border: '1px solid rgba(148, 163, 184, 0.26)',
+                background: 'rgba(15, 23, 42, 0.88)',
+                color: safePage >= totalPages ? '#94a3b8' : '#f8fafc',
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',

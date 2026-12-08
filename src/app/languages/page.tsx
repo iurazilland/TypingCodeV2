@@ -119,7 +119,7 @@ export default function LanguagesPage() {
 
   // Soft ice-cyan body background
   useEffect(() => {
-    document.body.style.backgroundColor = '#e2eff6';
+    document.body.style.backgroundColor = '';
     return () => {
       document.body.style.backgroundColor = '';
     };
@@ -246,8 +246,8 @@ export default function LanguagesPage() {
                 width: '52px',
                 height: '52px',
                 borderRadius: '15px',
-                background: locked ? '#f1f5f9' : '#f8fafc',
-                border: '1.5px solid #cbd5e1',
+                background: locked ? 'rgba(30, 41, 59, 0.82)' : 'rgba(30, 41, 59, 0.72)',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -263,9 +263,9 @@ export default function LanguagesPage() {
                   style={{
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    background: locked ? '#e2e8f0' : `${diffColor}18`,
-                    color: locked ? '#64748b' : diffColor,
-                    border: locked ? '1px solid #cbd5e1' : `1px solid ${diffColor}45`,
+                    background: locked ? 'rgba(51, 65, 85, 0.65)' : `${diffColor}18`,
+                    color: locked ? '#94a3b8' : diffColor,
+                    border: locked ? '1px solid rgba(148, 163, 184, 0.26)' : `1px solid ${diffColor}45`,
                     fontSize: '0.72rem',
                     fontWeight: 800,
                   }}
@@ -276,16 +276,16 @@ export default function LanguagesPage() {
                   style={{
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    background: '#f1f5f9',
-                    color: '#475569',
-                    border: '1px solid #cbd5e1',
+                    background: 'rgba(30, 41, 59, 0.82)',
+                    color: '#94a3b8',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
                     fontSize: '0.72rem',
                     fontWeight: 700,
                   }}
                 >
                   {getShortTrackLabel(track)} · {getCategoryName(module.category, isEn)}
                 </span>
-                <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 700 }}>
                   {module.totalLevels}
                   {isEn ? ' Stages' : '단계'}
                 </span>
@@ -295,7 +295,7 @@ export default function LanguagesPage() {
                 style={{
                   fontSize: '1.08rem',
                   fontWeight: 800,
-                  color: locked ? '#334155' : '#0f172a',
+                  color: locked ? '#cbd5e1' : '#f8fafc',
                   margin: '0 0 6px 0',
                   lineHeight: 1.3,
                   wordBreak: 'keep-all',
@@ -314,10 +314,10 @@ export default function LanguagesPage() {
                       gap: '5px',
                       padding: '4px 10px',
                       borderRadius: '8px',
-                      background: locked ? '#f1f5f9' : '#f8fafc',
-                      border: '1px solid #e2e8f0',
+                      background: locked ? 'rgba(30, 41, 59, 0.82)' : 'rgba(30, 41, 59, 0.72)',
+                      border: '1px solid rgba(148, 163, 184, 0.2)',
                       fontSize: '0.75rem',
-                      color: locked ? '#64748b' : '#334155',
+                      color: locked ? '#94a3b8' : '#cbd5e1',
                       fontWeight: 600,
                     }}
                   >
@@ -349,9 +349,9 @@ export default function LanguagesPage() {
                   gap: '6px',
                   padding: '8px 14px',
                   borderRadius: '12px',
-                  background: '#f1f5f9',
-                  border: '1.5px solid #cbd5e1',
-                  color: '#64748b',
+                  background: 'rgba(30, 41, 59, 0.82)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
+                  color: '#94a3b8',
                   fontSize: '0.8rem',
                   fontWeight: 700,
                 }}
@@ -367,13 +367,13 @@ export default function LanguagesPage() {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     fontSize: '0.74rem',
-                    color: '#475569',
+                    color: '#94a3b8',
                     fontWeight: 700,
                     marginBottom: '5px',
                   }}
                 >
                   <span>{isEn ? 'Progress' : '달성률'}</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#0f172a' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#f8fafc' }}>
                     {completedLevels} / {module.totalLevels} ({progressPercent}%)
                   </span>
                 </div>
@@ -382,7 +382,7 @@ export default function LanguagesPage() {
                     width: '100%',
                     height: '6px',
                     borderRadius: '999px',
-                    background: '#e2e8f0',
+                    background: 'rgba(51, 65, 85, 0.65)',
                     overflow: 'hidden',
                     marginBottom: '10px',
                   }}
@@ -439,9 +439,9 @@ export default function LanguagesPage() {
             key={module.id}
             style={{
               padding: '20px 24px',
-              background: '#f8fafc',
+              background: 'rgba(30, 41, 59, 0.72)',
               borderRadius: '20px',
-              border: '1.5px solid #cbd5e1',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               opacity: 0.88,
             }}
           >
@@ -458,7 +458,7 @@ export default function LanguagesPage() {
             textDecoration: 'none',
             color: 'inherit',
             padding: '20px 24px',
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
             borderRadius: '20px',
             border: `2px solid ${diffColor}`,
             boxShadow: `0 8px 22px -4px ${diffColor}24, 0 2px 6px rgba(15, 23, 42, 0.04)`,
@@ -488,7 +488,7 @@ export default function LanguagesPage() {
               gap: '8px',
               marginBottom: '10px',
               paddingBottom: '8px',
-              borderBottom: '1px solid #e2e8f0',
+              borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
             }}
           >
             <span
@@ -498,8 +498,8 @@ export default function LanguagesPage() {
                 fontFamily: 'var(--font-mono)',
                 padding: '2px 7px',
                 borderRadius: '6px',
-                background: locked ? '#e2e8f0' : '#d1fae5',
-                color: locked ? '#475569' : '#047857',
+                background: locked ? 'rgba(51, 65, 85, 0.65)' : '#d1fae5',
+                color: locked ? '#94a3b8' : '#34d399',
               }}
             >
               {isEn ? `STEP ${String(orderNumber).padStart(2, '0')}` : `과정 ${String(orderNumber).padStart(2, '0')}`}
@@ -511,7 +511,7 @@ export default function LanguagesPage() {
                 gap: '5px',
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: '#475569',
+                color: '#94a3b8',
               }}
             >
               <LanguageIcon language={track.id} size={16} />
@@ -525,8 +525,8 @@ export default function LanguagesPage() {
                 style={{
                   padding: '2px 7px',
                   borderRadius: '6px',
-                  background: locked ? '#e2e8f0' : `${diffColor}18`,
-                  color: locked ? '#64748b' : diffColor,
+                  background: locked ? 'rgba(51, 65, 85, 0.65)' : `${diffColor}18`,
+                  color: locked ? '#94a3b8' : diffColor,
                   fontSize: '0.7rem',
                   fontWeight: 800,
                 }}
@@ -537,8 +537,8 @@ export default function LanguagesPage() {
                 style={{
                   padding: '2px 7px',
                   borderRadius: '6px',
-                  background: '#f1f5f9',
-                  color: '#475569',
+                  background: 'rgba(30, 41, 59, 0.82)',
+                  color: '#94a3b8',
                   fontSize: '0.7rem',
                   fontWeight: 700,
                 }}
@@ -546,7 +546,7 @@ export default function LanguagesPage() {
                 {getCategoryName(module.category, isEn)}
               </span>
             </div>
-            <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600 }}>
               {module.totalLevels}
               {isEn ? ' Stages' : '단계'}
             </span>
@@ -556,7 +556,7 @@ export default function LanguagesPage() {
             style={{
               fontSize: '0.96rem',
               fontWeight: 800,
-              color: locked ? '#334155' : '#0f172a',
+              color: locked ? '#cbd5e1' : '#f8fafc',
               marginBottom: '10px',
               lineHeight: 1.35,
               wordBreak: 'keep-all',
@@ -573,8 +573,8 @@ export default function LanguagesPage() {
               marginBottom: '12px',
               padding: '10px 12px',
               borderRadius: '12px',
-              background: locked ? '#f1f5f9' : '#f8fafc',
-              border: '1px solid #e2e8f0',
+              background: locked ? 'rgba(30, 41, 59, 0.82)' : 'rgba(30, 41, 59, 0.72)',
+              border: '1px solid rgba(148, 163, 184, 0.2)',
             }}
           >
             {module.skills.map((skill, idx) => (
@@ -585,7 +585,7 @@ export default function LanguagesPage() {
                   alignItems: 'center',
                   gap: '6px',
                   fontSize: '0.75rem',
-                  color: locked ? '#64748b' : '#334155',
+                  color: locked ? '#94a3b8' : '#cbd5e1',
                   fontWeight: 500,
                 }}
               >
@@ -596,14 +596,14 @@ export default function LanguagesPage() {
           </div>
         </div>
 
-        <div style={{ paddingTop: '10px', borderTop: '1px solid #e2e8f0' }}>
+        <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(148, 163, 184, 0.2)' }}>
           {locked ? (
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                color: '#64748b',
+                color: '#94a3b8',
                 fontSize: '0.74rem',
                 fontWeight: 700,
               }}
@@ -643,7 +643,7 @@ export default function LanguagesPage() {
                 </span>
                 <ArrowRight size={13} />
               </span>
-              <span style={{ fontSize: '0.7rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
                 {completedLevels}/{module.totalLevels}
               </span>
             </div>
@@ -661,9 +661,9 @@ export default function LanguagesPage() {
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            background: '#f8fafc',
+            background: 'rgba(30, 41, 59, 0.72)',
             borderRadius: '18px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid rgba(148, 163, 184, 0.26)',
             opacity: 0.85,
           }}
         >
@@ -683,7 +683,7 @@ export default function LanguagesPage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: '#ffffff',
+          background: 'rgba(15, 23, 42, 0.88)',
           borderRadius: '18px',
           border: `2px solid ${diffColor}`,
           boxShadow: `0 6px 18px -2px ${diffColor}22`,
@@ -728,9 +728,9 @@ export default function LanguagesPage() {
           ===================================================================== */}
       <div
         style={{
-          background: '#ffffff',
+          background: 'rgba(15, 23, 42, 0.88)',
           borderRadius: '24px',
-          border: '1.5px solid #cbd5e1',
+          border: '1.5px solid rgba(148, 163, 184, 0.26)',
           marginBottom: '28px',
           boxShadow: '0 6px 20px -4px rgba(15, 23, 42, 0.05)',
           overflow: 'hidden',
@@ -744,7 +744,7 @@ export default function LanguagesPage() {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '16px',
-            background: '#ffffff',
+            background: 'rgba(15, 23, 42, 0.88)',
           }}
         >
           <div
@@ -774,7 +774,7 @@ export default function LanguagesPage() {
                   width: '38px',
                   height: '38px',
                   borderRadius: '11px',
-                  background: '#ffffff',
+                  background: 'rgba(15, 23, 42, 0.88)',
                   border: `1.5px solid ${activeAccentColor}45`,
                   display: 'flex',
                   alignItems: 'center',
@@ -798,7 +798,7 @@ export default function LanguagesPage() {
                     gap: '5px',
                     fontSize: '0.67rem',
                     fontWeight: 800,
-                    color: '#059669',
+                    color: '#34d399',
                     marginBottom: '1px',
                   }}
                 >
@@ -816,7 +816,7 @@ export default function LanguagesPage() {
                   style={{
                     fontSize: 'clamp(1.06rem, 1.9vw, 1.26rem)',
                     fontWeight: 900,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                     letterSpacing: '-0.02em',
                     whiteSpace: 'nowrap',
                     lineHeight: 1.15,
@@ -858,7 +858,7 @@ export default function LanguagesPage() {
                 style={{
                   margin: 0,
                   fontSize: '0.86rem',
-                  color: '#64748b',
+                  color: '#94a3b8',
                   fontWeight: 500,
                 }}
               >
@@ -905,8 +905,8 @@ export default function LanguagesPage() {
             alignItems: 'center',
             gap: '8px',
             padding: '12px 26px 14px',
-            borderTop: '1px solid #e2e8f0',
-            background: '#ffffff',
+            borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+            background: 'rgba(15, 23, 42, 0.88)',
             overflowX: 'auto',
             scrollbarWidth: 'none',
           }}
@@ -925,9 +925,9 @@ export default function LanguagesPage() {
                     gap: '8px',
                     padding: '6px 11px',
                     borderRadius: '10px',
-                    background: isOpen ? '#ecfdf5' : '#f8fafc',
-                    border: isOpen ? '1.5px solid #6ee7b7' : '1px solid #e2e8f0',
-                    color: isOpen ? '#047857' : '#475569',
+                    background: isOpen ? 'rgba(16, 185, 129, 0.14)' : 'rgba(30, 41, 59, 0.72)',
+                    border: isOpen ? '1.5px solid rgba(52, 211, 153, 0.42)' : '1px solid rgba(148, 163, 184, 0.2)',
+                    color: isOpen ? '#34d399' : '#94a3b8',
                     fontSize: '0.78rem',
                     fontWeight: 800,
                     whiteSpace: 'nowrap',
@@ -999,9 +999,9 @@ export default function LanguagesPage() {
                     width: '42px',
                     height: '42px',
                     borderRadius: '14px',
-                    background: hasOpenCourse ? '#059669' : '#ffffff',
-                    border: hasOpenCourse ? '2px solid #059669' : '2px solid #cbd5e1',
-                    color: hasOpenCourse ? '#ffffff' : '#475569',
+                    background: hasOpenCourse ? '#059669' : 'rgba(15, 23, 42, 0.88)',
+                    border: hasOpenCourse ? '2px solid #059669' : '2px solid rgba(148, 163, 184, 0.26)',
+                    color: hasOpenCourse ? '#ffffff' : '#94a3b8',
                     fontFamily: 'var(--font-mono)',
                     fontWeight: 900,
                     fontSize: '0.9rem',
@@ -1054,13 +1054,13 @@ export default function LanguagesPage() {
                     style={{
                       fontSize: '1.12rem',
                       fontWeight: 800,
-                      color: '#0f172a',
+                      color: '#f8fafc',
                       margin: 0,
                     }}
                   >
                     {stage.title}
                   </h2>
-                  <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 500 }}>
+                  <span style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 500 }}>
                     {stage.subtitle}
                   </span>
                 </div>
@@ -1097,8 +1097,8 @@ export default function LanguagesPage() {
           marginTop: '34px',
           padding: '18px 24px',
           borderRadius: '20px',
-          background: '#ffffff',
-          border: '1.5px solid #bae6fd',
+          background: 'rgba(15, 23, 42, 0.88)',
+          border: '1.5px solid rgba(56, 189, 248, 0.35)',
           boxShadow: '0 6px 18px -6px rgba(14, 165, 233, 0.14)',
           display: 'flex',
           alignItems: 'center',
@@ -1113,8 +1113,8 @@ export default function LanguagesPage() {
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: '#f0f9ff',
-              border: '1.5px solid #bae6fd',
+              background: 'rgba(14, 165, 233, 0.14)',
+              border: '1.5px solid rgba(56, 189, 248, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1124,12 +1124,12 @@ export default function LanguagesPage() {
             <Network size={20} color="#0284c7" />
           </div>
           <div>
-            <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a' }}>
+            <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#f8fafc' }}>
               {isEn
                 ? 'Curious where these skills branch next?'
                 : '다음엔 어떤 진로로 뻗어나갈 수 있을까요?'}
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500, marginTop: '2px' }}>
+            <div style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 500, marginTop: '2px' }}>
               {isEn
                 ? 'Explore all interconnected courses and goal routes in one interactive map.'
                 : 'AI·웹·백엔드·코테·게임까지 서로 연결된 전체 학습 루트를 한눈에 확인해보세요.'}

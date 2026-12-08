@@ -9,17 +9,17 @@ export default function TermsPage() {
   const isEn = language === 'en';
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 70px)', background: '#e2eff6', padding: '48px 20px 80px' }}>
-      <article style={{ maxWidth: '820px', margin: '0 auto', background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '36px 32px', color: '#334155', lineHeight: 1.75 }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#0f172a', marginTop: 0 }}>
+    <div style={{ minHeight: 'calc(100vh - 70px)', background: 'transparent', padding: '48px 20px 80px' }}>
+      <article style={{ maxWidth: '820px', margin: '0 auto', background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1px solid rgba(148, 163, 184, 0.2)', padding: '36px 32px', color: '#cbd5e1', lineHeight: 1.75 }}>
+        <h1 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#f8fafc', marginTop: 0 }}>
           {isEn ? 'Terms of Service' : '이용약관'}
         </h1>
-        <p style={{ fontSize: '0.84rem', color: '#64748b', marginBottom: '28px' }}>
+        <p style={{ fontSize: '0.84rem', color: '#94a3b8', marginBottom: '28px' }}>
           {isEn ? 'Effective Date: December 1, 2026' : '시행일: 2026년 12월 1일'}
         </p>
 
         <section style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '1. Service Scope' : '제1조 (서비스 내용)'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>
@@ -30,7 +30,7 @@ export default function TermsPage() {
         </section>
 
         <section style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '2. Free & Paid Subscriptions (B2C / B2B)' : '제2조 (무료 및 유료 이용권)'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>
@@ -41,7 +41,7 @@ export default function TermsPage() {
         </section>
 
         <section style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '3. Account Sharing & B2B IP Policy' : '제3조 (계정 공유 금지 및 B2B 접속 정책)'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>
@@ -52,14 +52,14 @@ export default function TermsPage() {
         </section>
 
         <section style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#f8fafc' }}>
             {isEn ? '4. Cancellation & Refunds' : '제4조 (청약철회 및 환불)'}
           </h2>
           <p style={{ fontSize: '0.92rem' }}>
             {isEn ? (
-              <>Detailed cancellation and refund rules are governed by our <Link href="/refund" style={{ color: '#0284c7', fontWeight: 700 }}>Refund Policy</Link>.</>
+              <>Detailed cancellation and refund rules are governed by our <Link href="/refund" style={{ color: '#38bdf8', fontWeight: 700 }}>Refund Policy</Link>.</>
             ) : (
-              <>구독 해지, 청약철회 및 환불 기준은 별도의 <Link href="/refund" style={{ color: '#0284c7', fontWeight: 700 }}>환불정책</Link>에 따릅니다.</>
+              <>구독 해지, 청약철회 및 환불 기준은 별도의 <Link href="/refund" style={{ color: '#38bdf8', fontWeight: 700 }}>환불정책</Link>에 따릅니다.</>
             )}
           </p>
         </section>

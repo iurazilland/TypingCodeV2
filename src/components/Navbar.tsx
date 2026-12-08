@@ -67,8 +67,8 @@ export default function Navbar() {
     return null;
   }
 
-  // Unified Light Editorial Theme across all top-level pages (dark mode is strictly inside fullscreen /practice/[language]/[level])
-  const isLightPage = true;
+  // Unified Cosmic Star-Atlas Dark Theme across the entire site
+  const isLightPage = false;
 
   const displayName =
     profile?.display_name ||
@@ -167,7 +167,7 @@ export default function Navbar() {
                 whiteSpace: 'nowrap',
               }}
             >
-              Typing<span style={{ color: '#0891b2' }}>Code</span>
+              Typing<span style={{ color: '#38bdf8' }}>Code</span>
             </span>
           </Link>
         </div>
@@ -366,12 +366,14 @@ export default function Navbar() {
                     right: 0,
                     width: '240px',
                     borderRadius: '18px',
-                    background: '#ffffff',
-                    border: '1.5px solid #cbd5e1',
-                    boxShadow: '0 20px 44px -8px rgba(15, 23, 42, 0.16)',
+                    background: 'rgba(15, 23, 42, 0.96)',
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
+                    boxShadow: '0 22px 48px -8px rgba(2, 6, 23, 0.72)',
                     padding: '10px',
                     zIndex: 1100,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                   }}
                 >
                   <div
@@ -380,7 +382,7 @@ export default function Navbar() {
                       alignItems: 'center',
                       gap: '10px',
                       padding: '8px 10px 12px',
-                      borderBottom: '1px solid #e2e8f0',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
                       marginBottom: '6px',
                     }}
                   >
@@ -395,7 +397,7 @@ export default function Navbar() {
                         style={{
                           fontWeight: 800,
                           fontSize: '0.9rem',
-                          color: '#0f172a',
+                          color: '#f8fafc',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -406,7 +408,7 @@ export default function Navbar() {
                       <div
                         style={{
                           fontSize: '0.74rem',
-                          color: '#64748b',
+                          color: '#94a3b8',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -444,40 +446,40 @@ export default function Navbar() {
                       gridTemplateColumns: '1fr 1fr',
                       gap: '6px',
                       padding: '4px 6px 10px',
-                      borderBottom: '1px solid #e2e8f0',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
                       marginBottom: '6px',
                       fontSize: '0.74rem',
                     }}
                   >
                     <div
                       style={{
-                        background: '#f8fafc',
-                        border: '1px solid #e2e8f0',
+                        background: 'rgba(30, 41, 59, 0.72)',
+                        border: '1px solid rgba(148, 163, 184, 0.18)',
                         borderRadius: '9px',
                         padding: '7px 8px',
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ color: '#64748b' }}>
+                      <div style={{ color: '#94a3b8' }}>
                         {language === 'ko' ? '완료 레벨' : 'Cleared'}
                       </div>
-                      <div style={{ fontWeight: 800, color: '#0284c7', fontSize: '0.88rem' }}>
+                      <div style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.88rem' }}>
                         {profile?.cleared_levels_count || 0}
                       </div>
                     </div>
                     <div
                       style={{
-                        background: '#f8fafc',
-                        border: '1px solid #e2e8f0',
+                        background: 'rgba(30, 41, 59, 0.72)',
+                        border: '1px solid rgba(148, 163, 184, 0.18)',
                         borderRadius: '9px',
                         padding: '7px 8px',
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ color: '#64748b' }}>
+                      <div style={{ color: '#94a3b8' }}>
                         {language === 'ko' ? '연속 출석' : 'Streak'}
                       </div>
-                      <div style={{ fontWeight: 800, color: '#ea580c', fontSize: '0.88rem' }}>
+                      <div style={{ fontWeight: 800, color: '#fb923c', fontSize: '0.88rem' }}>
                         🔥 {profile?.current_streak || 0}
                         {language === 'ko' ? '일' : 'd'}
                       </div>
@@ -493,18 +495,18 @@ export default function Navbar() {
                       gap: '9px',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      color: '#0f172a',
+                      color: '#f1f5f9',
                       fontSize: '0.85rem',
                       fontWeight: 700,
                       textDecoration: 'none',
                       transition: 'background 0.15s ease',
                     }}
                     onMouseEnter={(e) =>
-                      (e.currentTarget.style.background = 'rgba(8, 145, 178, 0.1)')
+                      (e.currentTarget.style.background = 'rgba(56, 189, 248, 0.14)')
                     }
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
-                    <Settings size={15} style={{ color: '#0891b2' }} />
+                    <Settings size={15} style={{ color: '#38bdf8' }} />
                     <span>{language === 'ko' ? '내 정보' : 'My Profile'}</span>
                   </Link>
 
@@ -518,7 +520,7 @@ export default function Navbar() {
                         gap: '9px',
                         padding: '10px 12px',
                         borderRadius: '10px',
-                        color: '#0f172a',
+                        color: '#f1f5f9',
                         fontSize: '0.85rem',
                         fontWeight: 700,
                         textDecoration: 'none',
@@ -526,11 +528,11 @@ export default function Navbar() {
                         marginTop: '2px',
                       }}
                       onMouseEnter={(e) =>
-                        (e.currentTarget.style.background = 'rgba(16, 185, 129, 0.12)')
+                        (e.currentTarget.style.background = 'rgba(52, 211, 153, 0.14)')
                       }
                       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                     >
-                      <GraduationCap size={15} style={{ color: '#059669' }} />
+                      <GraduationCap size={15} style={{ color: '#34d399' }} />
                       <span>{language === 'ko' ? '강사용 LMS 리더보드' : 'Instructor LMS Board'}</span>
                     </Link>
                   )}
@@ -546,7 +548,7 @@ export default function Navbar() {
                           gap: '9px',
                           padding: '10px 12px',
                           borderRadius: '10px',
-                          color: '#0f172a',
+                          color: '#f1f5f9',
                           fontSize: '0.85rem',
                           fontWeight: 700,
                           textDecoration: 'none',
@@ -554,11 +556,11 @@ export default function Navbar() {
                           marginTop: '2px',
                         }}
                         onMouseEnter={(e) =>
-                          (e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)')
+                          (e.currentTarget.style.background = 'rgba(251, 191, 36, 0.14)')
                         }
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                       >
-                        <ShieldCheck size={15} style={{ color: '#d97706' }} />
+                        <ShieldCheck size={15} style={{ color: '#fbbf24' }} />
                         <span>{language === 'ko' ? '관리자 페이지' : 'Admin Console'}</span>
                       </Link>
 
@@ -571,7 +573,7 @@ export default function Navbar() {
                           gap: '9px',
                           padding: '10px 12px',
                           borderRadius: '10px',
-                          color: '#0f172a',
+                          color: '#f1f5f9',
                           fontSize: '0.85rem',
                           fontWeight: 700,
                           textDecoration: 'none',
@@ -579,11 +581,11 @@ export default function Navbar() {
                           marginTop: '2px',
                         }}
                         onMouseEnter={(e) =>
-                          (e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)')
+                          (e.currentTarget.style.background = 'rgba(129, 140, 248, 0.16)')
                         }
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                       >
-                        <BarChart3 size={15} style={{ color: '#6366f1' }} />
+                        <BarChart3 size={15} style={{ color: '#818cf8' }} />
                         <span>{language === 'ko' ? '설문 대시보드' : 'Survey Dashboard'}</span>
                       </Link>
                     </>
@@ -604,7 +606,7 @@ export default function Navbar() {
                       borderRadius: '10px',
                       background: 'transparent',
                       border: 'none',
-                      color: '#dc2626',
+                      color: '#f87171',
                       fontSize: '0.85rem',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -612,7 +614,7 @@ export default function Navbar() {
                       marginTop: '2px',
                     }}
                     onMouseEnter={(e) =>
-                      (e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)')
+                      (e.currentTarget.style.background = 'rgba(248, 113, 113, 0.14)')
                     }
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
@@ -683,10 +685,12 @@ export default function Navbar() {
             left: 0,
             right: 0,
             zIndex: 999,
-            background: 'rgba(255, 255, 255, 0.98)',
-            borderBottom: '1.5px solid #cbd5e1',
+            background: 'rgba(9, 15, 30, 0.97)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            borderBottom: '1px solid rgba(148, 163, 184, 0.22)',
             padding: '20px 24px',
-            boxShadow: '0 20px 40px -10px rgba(15, 23, 42, 0.15)',
+            boxShadow: '0 22px 44px -10px rgba(2, 6, 23, 0.72)',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
@@ -707,17 +711,17 @@ export default function Navbar() {
                   borderRadius: '12px',
                   fontSize: '1rem',
                   fontWeight: 700,
-                  color: item.isActive ? '#0891b2' : '#334155',
+                  color: item.isActive ? '#38bdf8' : '#e2e8f0',
                   background: item.isActive
-                    ? 'rgba(8, 145, 178, 0.1)'
-                    : '#f8fafc',
+                    ? 'rgba(56, 189, 248, 0.16)'
+                    : 'rgba(30, 41, 59, 0.65)',
                   border: item.isActive
-                    ? '1px solid rgba(8, 145, 178, 0.35)'
-                    : '1px solid #e2e8f0',
+                    ? '1px solid rgba(56, 189, 248, 0.42)'
+                    : '1px solid rgba(148, 163, 184, 0.2)',
                   textDecoration: 'none',
                 }}
               >
-                <Icon size={18} style={{ color: item.isActive ? '#0891b2' : '#64748b' }} />
+                <Icon size={18} style={{ color: item.isActive ? '#38bdf8' : '#94a3b8' }} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -736,13 +740,13 @@ export default function Navbar() {
                   borderRadius: '12px',
                   fontSize: '0.96rem',
                   fontWeight: 700,
-                  color: '#0f172a',
-                  background: '#f8fafc',
-                  border: '1px solid #cbd5e1',
+                  color: '#f1f5f9',
+                  background: 'rgba(30, 41, 59, 0.65)',
+                  border: '1px solid rgba(148, 163, 184, 0.2)',
                   textDecoration: 'none',
                 }}
               >
-                <Settings size={18} style={{ color: '#0891b2' }} />
+                <Settings size={18} style={{ color: '#38bdf8' }} />
                 <span>{language === 'ko' ? '내 정보' : 'My Profile'}</span>
               </Link>
               {isInstructor && (
@@ -757,13 +761,13 @@ export default function Navbar() {
                     borderRadius: '12px',
                     fontSize: '0.96rem',
                     fontWeight: 700,
-                    color: '#0f172a',
-                    background: '#ecfdf5',
-                    border: '1px solid #a7f3d0',
+                    color: '#a7f3d0',
+                    background: 'rgba(16, 185, 129, 0.14)',
+                    border: '1px solid rgba(52, 211, 153, 0.35)',
                     textDecoration: 'none',
                   }}
                 >
-                  <GraduationCap size={18} style={{ color: '#059669' }} />
+                  <GraduationCap size={18} style={{ color: '#34d399' }} />
                   <span>{language === 'ko' ? '강사용 LMS 리더보드' : 'Instructor LMS Board'}</span>
                 </Link>
               )}
@@ -780,13 +784,13 @@ export default function Navbar() {
                       borderRadius: '12px',
                       fontSize: '0.96rem',
                       fontWeight: 700,
-                      color: '#0f172a',
-                      background: '#fffbeb',
-                      border: '1px solid #fde68a',
+                      color: '#fde68a',
+                      background: 'rgba(245, 158, 11, 0.14)',
+                      border: '1px solid rgba(251, 191, 36, 0.35)',
                       textDecoration: 'none',
                     }}
                   >
-                    <ShieldCheck size={18} style={{ color: '#d97706' }} />
+                    <ShieldCheck size={18} style={{ color: '#fbbf24' }} />
                     <span>{language === 'ko' ? '관리자 페이지' : 'Admin Console'}</span>
                   </Link>
                   <Link
@@ -800,13 +804,13 @@ export default function Navbar() {
                       borderRadius: '12px',
                       fontSize: '0.96rem',
                       fontWeight: 700,
-                      color: '#0f172a',
-                      background: '#f5f3ff',
-                      border: '1px solid #c4b5fd',
+                      color: '#c7d2fe',
+                      background: 'rgba(99, 102, 241, 0.16)',
+                      border: '1px solid rgba(129, 140, 248, 0.35)',
                       textDecoration: 'none',
                     }}
                   >
-                    <BarChart3 size={18} style={{ color: '#6366f1' }} />
+                    <BarChart3 size={18} style={{ color: '#818cf8' }} />
                     <span>{language === 'ko' ? '설문 대시보드' : 'Survey Dashboard'}</span>
                   </Link>
                 </>
@@ -825,9 +829,9 @@ export default function Navbar() {
                   borderRadius: '12px',
                   fontSize: '0.96rem',
                   fontWeight: 700,
-                  color: '#dc2626',
-                  background: '#fef2f2',
-                  border: '1px solid #fecaca',
+                  color: '#fca5a5',
+                  background: 'rgba(239, 68, 68, 0.14)',
+                  border: '1px solid rgba(248, 113, 113, 0.32)',
                   cursor: 'pointer',
                 }}
               >
@@ -849,7 +853,7 @@ export default function Navbar() {
                 fontSize: '0.96rem',
                 fontWeight: 800,
                 color: '#ffffff',
-                background: '#0891b2',
+                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
                 textDecoration: 'none',
               }}
             >
