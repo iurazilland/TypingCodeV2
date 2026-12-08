@@ -561,19 +561,19 @@ function renderNodeIcon(node: WorldNode, size: number) {
 // Per-language territory colors — every node projects a continuous Soft-Voronoi color field,
 // filling 100% of the map with zero empty gaps while smoothly blending borders between languages.
 const ZONE_PALETTE: Record<string, string> = {
-  python: '#3b82f6',     // Royal Cobalt
-  sql: '#0d9488',        // Deep Teal
-  java: '#f97316',       // Warm Amber-Orange
-  go: '#06b6d4',         // Ocean Cyan
-  javascript: '#eab308', // JS Golden Ochre
-  web: '#fb923c',        // Warm Coral-Peach (blends smoothly into JS!)
-  http: '#0ea5e9',       // API Bridge Sky
-  csharp: '#9333ea',     // Royal Violet
-  c: '#6366f1',          // Indigo (fuses naturally with C++!)
-  cpp: '#4f46e5',        // Deep Indigo-Blue
-  rust: '#ea580c',       // Rust Terracotta
-  swift: '#f43f5e',      // Crimson Rose
-  linux: '#10b981',      // Forest Emerald
+  python: '#2563eb',     // Deep Royal Cobalt
+  sql: '#0f766e',        // Rich Deep Teal
+  java: '#ea580c',       // Rich Amber-Orange
+  go: '#0891b2',         // Deep Ocean Cyan
+  javascript: '#ca8a04', // Rich Golden Ochre
+  web: '#f97316',        // Vivid Coral-Orange (blends smoothly into JS!)
+  http: '#0284c7',       // Vivid API Sky
+  csharp: '#7e22ce',     // Deep Royal Violet
+  c: '#4f46e5',          // Rich Indigo (fuses naturally with C++!)
+  cpp: '#3730a3',        // Deep Indigo-Navy
+  rust: '#c2410c',       // Rich Rust Terracotta
+  swift: '#e11d48',      // Vivid Crimson Rose
+  linux: '#059669',      // Rich Forest Emerald
 };
 
 function getNodeZoneKey(node: WorldNode): string {
@@ -678,7 +678,7 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
       }
 
       const invW = 1 / sumW;
-      const alpha = (0.31 + 0.07 * Math.exp(-bestD / 260)) * outerFade;
+      const alpha = (0.48 + 0.11 * Math.exp(-bestD / 260)) * outerFade;
       data[p++] = Math.round(r * invW);
       data[p++] = Math.round(g * invW);
       data[p++] = Math.round(b * invW);
@@ -1259,7 +1259,11 @@ export default function LearningRouteTree({
                   y={lb.y}
                   textAnchor="middle"
                   fill={lb.color}
-                  opacity={0.72}
+                  stroke="rgba(255, 255, 255, 0.72)"
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                  opacity={0.86}
                   fontSize={22}
                   fontWeight={900}
                   letterSpacing="0.18em"
