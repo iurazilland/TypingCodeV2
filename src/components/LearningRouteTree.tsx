@@ -4,8 +4,9 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Box,
-  Check,
+  Compass,
   Cpu,
+  Crown,
   GitBranch,
   GitPullRequest,
   Globe,
@@ -16,6 +17,8 @@ import {
   Package,
   Plus,
   RotateCcw,
+  Volume2,
+  VolumeX,
   Wind,
   Zap,
 } from 'lucide-react';
@@ -559,6 +562,17 @@ function renderNodeIcon(node: WorldNode, size: number) {
   }
 }
 
+// Subtle cartographic region watermarks etched onto the dot-grid world canvas
+const REGION_WATERMARKS: { x: number; y: number; ko: string; en: string }[] = [
+  { x: 1340, y: 175, ko: 'AI · 데이터', en: 'AI · DATA' },
+  { x: 640, y: 120, ko: 'DEVOPS · 인프라', en: 'DEVOPS · INFRA' },
+  { x: 2230, y: 200, ko: '백엔드 · 서버', en: 'BACKEND · SERVER' },
+  { x: 2280, y: 1585, ko: '웹 프론트엔드', en: 'WEB FRONTEND' },
+  { x: 1250, y: 1685, ko: '게임 개발', en: 'GAME DEV' },
+  { x: 390, y: 1455, ko: '알고리즘 · 시스템', en: 'CS · SYSTEMS' },
+  { x: 470, y: 445, ko: '모바일 · 임베디드', en: 'MOBILE · IOT' },
+];
+
 export interface QuestWorldMapProps {
   isEn: boolean;
   selectedRoadmapId: string | null;
@@ -573,6 +587,7 @@ export default function LearningRouteTree({
   isEn,
   currentModuleId,
   progressByModule,
+  nextLevelByModule,
   onSelectRoadmap,
   onSwitchToList,
 }: QuestWorldMapProps) {
@@ -588,9 +603,89 @@ export default function LearningRouteTree({
   const [activeLineId, setActiveLineId] = useState<string>('starter');
   const [showOnboardingHint, setShowOnboardingHint] = useState<boolean>(true);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(true);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const hasUserInteractedRef = useRef<boolean>(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('quest_map_sfx');
+      if (saved === '0') setSfxEnabled(false);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Zero-dependency native Web Audio micro-SFX (hover tick, tab swish, start chime, locked thud)
+  const playTone = (kind: 'hover' | 'tab' | 'start' | 'locked') => {
+    if (!sfxEnabled || typeof window === 'undefined') return;
+    try {
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new Ctx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (kind === 'hover') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.04);
+        gain.gain.setValueAtTime(0.024, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } else if (kind === 'tab') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(740, now + 0.065);
+        gain.gain.setValueAtTime(0.032, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      } else if (kind === 'start') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(783.99, now + 0.065);
+        gain.gain.setValueAtTime(0.042, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(155, now + 0.08);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+    } catch {
+      // Ignore autoplay restrictions before first user gesture
+    }
+  };
+
+  const toggleSfx = () => {
+    setSfxEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('quest_map_sfx', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     return () => {
@@ -782,9 +877,11 @@ export default function LearningRouteTree({
     const entry = findCurriculumModuleById(node.id);
     if (!entry) return;
     if (!entry.module.isLocked) {
+      playTone('start');
       router.push(entry.module.practiceUrl);
       return;
     }
+    playTone('locked');
     const title = isEn ? node.label_en : node.label_ko;
     setLockedNotice(
       isEn
@@ -797,6 +894,7 @@ export default function LearningRouteTree({
 
   const handleSelectLine = (line: RecommendedLine) => {
     hasUserInteractedRef.current = true;
+    playTone('tab');
     setShowOnboardingHint(false);
     setActiveLineId(line.id);
     onSelectRoadmap(line.roadmapId);
@@ -815,6 +913,20 @@ export default function LearningRouteTree({
 
   const hoveredCourse = hoveredId ? courseMap.get(hoveredId) : null;
   const hoveredCourseEntry = hoveredId ? findCurriculumModuleById(hoveredId) : null;
+
+  const completedCourseCount = useMemo(() => {
+    let count = 0;
+    for (const n of WORLD_NODES) {
+      const entry = findCurriculumModuleById(n.id);
+      if (!entry || entry.module.isLocked) continue;
+      const done = progressByModule[n.id] || 0;
+      if (done >= entry.module.totalLevels) count += 1;
+    }
+    return count;
+  }, [progressByModule]);
+
+  const activeStudyNode = courseMap.get(focusStudyNodeId) || WORLD_NODES[0];
+  const activeStudyLevel = nextLevelByModule[focusStudyNodeId] || 1;
 
   const hoverCardPos = useMemo(() => {
     if (typeof window === 'undefined' || !hoverAnchor) {
@@ -868,8 +980,39 @@ export default function LearningRouteTree({
           from { transform: translate(-50%, -50%) rotate(0deg); }
           to { transform: translate(-50%, -50%) rotate(360deg); }
         }
+        @keyframes questDashFlow {
+          from { stroke-dashoffset: 26; }
+          to { stroke-dashoffset: 0; }
+        }
+        @keyframes questFloatBob {
+          0%, 100% { transform: translate(-50%, 0px); }
+          50% { transform: translate(-50%, -5px); }
+        }
+        @keyframes questPulseRing {
+          0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.7; }
+          75% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+          100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+        }
         .quest-orbit-ring-wrap {
           animation: questOrbitSpin 9s linear infinite;
+        }
+        .quest-dash-flow {
+          animation: questDashFlow 1.6s linear infinite;
+        }
+        .quest-player-pin {
+          animation: questFloatBob 2.4s ease-in-out infinite;
+        }
+        .quest-pulse-ring {
+          animation: questPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .quest-node-btn {
+          transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .quest-node-btn:hover {
+          transform: scale(1.11);
+        }
+        .quest-node-btn:active {
+          transform: scale(0.93);
         }
       `}</style>
 
@@ -889,13 +1032,41 @@ export default function LearningRouteTree({
         }}
       >
         <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
-          {/* Clean Curved Connection Lines (No Arrowheads!) */}
+          {/* Cartographic Compass Rings, Region Watermarks & Animated Quest Lines */}
           <svg
             width={WORLD_W}
             height={WORLD_H}
             viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
           >
+            {/* Subtle cartographic atlas rings centered behind the starter hub */}
+            <g opacity={0.22} fill="none" stroke="#94a3b8">
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1} strokeDasharray="4 10" />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1} strokeDasharray="5 12" />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1} strokeDasharray="6 14" />
+              <line x1={WORLD_W / 2 - 44} y1={WORLD_H / 2} x2={WORLD_W / 2 + 44} y2={WORLD_H / 2} strokeWidth={1} opacity={0.45} />
+              <line x1={WORLD_W / 2} y1={WORLD_H / 2 - 44} x2={WORLD_W / 2} y2={WORLD_H / 2 + 44} strokeWidth={1} opacity={0.45} />
+            </g>
+
+            {/* Ultra-subtle continent/region typography watermarks */}
+            <g style={{ userSelect: 'none' }}>
+              {REGION_WATERMARKS.map((wm) => (
+                <text
+                  key={wm.en}
+                  x={wm.x}
+                  y={wm.y}
+                  textAnchor="middle"
+                  fill="#64748b"
+                  opacity={0.18}
+                  fontSize={22}
+                  fontWeight={900}
+                  letterSpacing="0.2em"
+                >
+                  {isEn ? wm.en : wm.ko}
+                </text>
+              ))}
+            </g>
+
             {WORLD_EDGES.map((edge) => {
               const pa = courseMap.has(edge.from) ? getModuleCompletionPct(edge.from) : 0;
               const pb = courseMap.has(edge.to) ? getModuleCompletionPct(edge.to) : 0;
@@ -909,29 +1080,32 @@ export default function LearningRouteTree({
               let strokeWidth = 1.6;
               let opacity = 0;
               let strokeDasharray: string | undefined = undefined;
+              let isAnimatedDash = false;
 
               if (isCompletedRoad) {
-                // Completed nodes stay linked with a crisp solid line
+                // Completed nodes stay linked with a crisp solid emerald road
                 stroke = '#059669';
-                strokeWidth = 3.4;
-                opacity = 0.95;
+                strokeWidth = 3.6;
+                opacity = 0.96;
               } else if (isProgressTrail) {
                 // Active transition from a completed course into an in-progress course (solid line)
                 stroke = '#0284c7';
                 strokeWidth = 2.6;
                 opacity = 0.88;
               } else if (isHoverEdge) {
-                // Same-language family preview -> soft dashed line colored by destination difficulty
+                // Same-language family preview -> softly flowing dashed line
                 stroke = getNodeDifficultyColor(edge.to);
                 strokeWidth = 2.2;
                 opacity = 0.56;
                 strokeDasharray = '6 7';
+                isAnimatedDash = true;
               } else if (isRecEdge) {
-                // Selected top-tab recommended curriculum preview -> soft dashed line
+                // Selected top-tab recommended curriculum preview -> softly flowing dashed line
                 stroke = getNodeDifficultyColor(edge.to);
-                strokeWidth = hoverTrace.isHovering ? 1.9 : 2.4;
-                opacity = hoverTrace.isHovering ? 0.18 : 0.52;
+                strokeWidth = hoverTrace.isHovering ? 1.9 : 2.5;
+                opacity = hoverTrace.isHovering ? 0.18 : 0.54;
                 strokeDasharray = '6 7';
+                isAnimatedDash = !hoverTrace.isHovering;
               }
 
               if (opacity === 0) return null;
@@ -946,7 +1120,11 @@ export default function LearningRouteTree({
                   strokeDasharray={strokeDasharray}
                   strokeLinecap="round"
                   opacity={opacity}
-                  style={{ transition: 'stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease' }}
+                  className={isAnimatedDash ? 'quest-dash-flow' : undefined}
+                  style={{
+                    filter: isCompletedRoad ? 'drop-shadow(0 0 5px rgba(5, 150, 105, 0.35))' : undefined,
+                    transition: 'stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease',
+                  }}
                 />
               );
             })}
@@ -1019,6 +1197,74 @@ export default function LearningRouteTree({
                   zIndex: isHov ? 20 : isDone || isActive ? 10 : isLit ? 6 : 3,
                 }}
               >
+                {/* Expanding RPG Pulse Halo + Floating "HERE" Player Pin on Active Study Node */}
+                {node.id === focusStudyNodeId && (
+                  <>
+                    <div
+                      className="quest-pulse-ring"
+                      style={{
+                        position: 'absolute',
+                        left: '50%',
+                        top: '50%',
+                        width: `${diameter + 14}px`,
+                        height: `${diameter + 14}px`,
+                        borderRadius: '999px',
+                        border: `2.2px solid ${isDone ? '#10b981' : '#0ea5e9'}`,
+                        pointerEvents: 'none',
+                        zIndex: 0,
+                      }}
+                    />
+                    {!isHov && (
+                      <div
+                        className="quest-player-pin"
+                        style={{
+                          position: 'absolute',
+                          bottom: 'calc(100% + 10px)',
+                          left: '50%',
+                          zIndex: 14,
+                          pointerEvents: 'none',
+                          display: 'inline-flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '3px 9px',
+                            borderRadius: '999px',
+                            background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                            color: '#ffffff',
+                            fontSize: '0.66rem',
+                            fontWeight: 900,
+                            letterSpacing: '0.02em',
+                            whiteSpace: 'nowrap',
+                            boxShadow: '0 6px 14px -3px rgba(37, 99, 235, 0.45)',
+                            border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                          }}
+                        >
+                          <span>🚀</span>
+                          <span>
+                            {isEn ? `HERE · Lv.${activeStudyLevel}` : `현재 위치 · Lv.${activeStudyLevel}`}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            width: 0,
+                            height: 0,
+                            borderLeft: '5px solid transparent',
+                            borderRight: '5px solid transparent',
+                            borderTop: '5px solid #2563eb',
+                            marginTop: '-1px',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
+
                 {/* Strictly Hover-Only Rotating Orbit Ring */}
                 {isHov && (
                   <svg
@@ -1050,8 +1296,10 @@ export default function LearningRouteTree({
 
                 <button
                   type="button"
+                  className="quest-node-btn"
                   onMouseEnter={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
+                    if (hoveredId !== node.id) playTone('hover');
                     setHoveredId(node.id);
                     setHoverAnchor({
                       cx: rect.left + rect.width / 2,
@@ -1071,11 +1319,11 @@ export default function LearningRouteTree({
                     border: `${isDone ? 3 : isActive ? 2.5 : isHov ? 2.2 : 1.8}px solid ${borderColor}`,
                     boxSizing: 'border-box',
                     boxShadow: isDone
-                      ? '0 6px 20px -4px rgba(5, 150, 105, 0.44)'
+                      ? '0 0 0 4px rgba(16, 185, 129, 0.18), 0 8px 22px -4px rgba(5, 150, 105, 0.48)'
                       : isActive
-                        ? `0 6px 18px -4px ${diffColor}40`
+                        ? `0 6px 18px -4px ${diffColor}42`
                         : isHov
-                          ? '0 4px 12px -2px rgba(15, 23, 42, 0.14)'
+                          ? '0 6px 16px -3px rgba(15, 23, 42, 0.16)'
                           : '0 1px 4px rgba(15, 23, 42, 0.06)',
                     display: 'flex',
                     alignItems: 'center',
@@ -1083,8 +1331,6 @@ export default function LearningRouteTree({
                     cursor: 'pointer',
                     padding: 0,
                     filter: filterStyle,
-                    transform: isHov ? 'scale(1.06)' : 'scale(1)',
-                    transition: 'transform 0.16s ease, filter 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease',
                     zIndex: 2,
                   }}
                 >
@@ -1131,21 +1377,22 @@ export default function LearningRouteTree({
                     <span
                       style={{
                         position: 'absolute',
-                        right: '-3px',
-                        top: '-3px',
-                        width: '18px',
-                        height: '18px',
+                        right: '-4px',
+                        top: '-4px',
+                        width: '20px',
+                        height: '20px',
                         borderRadius: '999px',
-                        background: '#059669',
+                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                         border: '2px solid #ffffff',
                         color: '#ffffff',
+                        boxShadow: '0 3px 10px rgba(245, 158, 11, 0.45)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         zIndex: 4,
                       }}
                     >
-                      <Check size={10} strokeWidth={3} />
+                      <Crown size={10} strokeWidth={2.6} />
                     </span>
                   )}
 
@@ -1280,6 +1527,48 @@ export default function LearningRouteTree({
           🔒 {lockedNotice}
         </div>
       )}
+
+      {/* Compact Top-Left RPG Exploration HUD Pill (Click to jump to active study node) */}
+      <button
+        type="button"
+        onClick={() => {
+          hasUserInteractedRef.current = true;
+          playTone('tab');
+          setZoom(START_ZOOM);
+          setPan(getPanForNode(focusStudyNodeId, START_ZOOM));
+        }}
+        title={isEn ? 'Jump to active study node' : '현재 학습 노드로 이동'}
+        style={{
+          position: 'absolute',
+          left: '18px',
+          top: '66px',
+          zIndex: 24,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '6px 12px',
+          borderRadius: '999px',
+          background: 'rgba(255, 255, 255, 0.88)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
+          border: '1px solid rgba(203, 213, 225, 0.9)',
+          boxShadow: '0 6px 18px -6px rgba(15, 23, 42, 0.1)',
+          cursor: 'pointer',
+          color: '#334155',
+          fontSize: '0.73rem',
+          fontWeight: 800,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <Compass size={14} color="#0ea5e9" />
+        <span style={{ color: '#0f172a' }}>
+          {isEn ? `Cleared ${completedCourseCount}/${WORLD_NODES.length}` : `정복 ${completedCourseCount}/${WORLD_NODES.length}`}
+        </span>
+        <span style={{ width: '1px', height: '11px', background: '#cbd5e1' }} />
+        <span style={{ color: '#0284c7' }}>
+          {isEn ? activeStudyNode.label_en : activeStudyNode.label_ko} · Lv.{activeStudyLevel}
+        </span>
+      </button>
 
       {/* Top-Center Ultra-Slim Recommended 1-Line Curriculum Bar (Default: 코딩 첫걸음) */}
       <div
@@ -1512,6 +1801,26 @@ export default function LearningRouteTree({
         >
           <List size={12} />
           <span>{isEn ? 'List' : '목록'}</span>
+        </button>
+        <button
+          type="button"
+          aria-label={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+          title={sfxEnabled ? (isEn ? 'Sound On' : '효과음 켜짐') : isEn ? 'Sound Off' : '효과음 꺼짐'}
+          onClick={toggleSfx}
+          style={{
+            width: '28px',
+            height: '28px',
+            borderRadius: '8px',
+            border: 'none',
+            background: 'transparent',
+            color: sfxEnabled ? '#0284c7' : '#94a3b8',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
         </button>
         <button
           type="button"
