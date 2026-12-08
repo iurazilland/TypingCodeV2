@@ -6602,56 +6602,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
               {(() => {
                 if (isTourOpen) {
-                  if (tourRunTriggered) {
-                    return (
-                      <div style={{ margin: '8px 0 0 0' }}>
-                        <pre
-                          className="cm-zoom-ring"
-                          style={{
-                            margin: 0,
-                            padding: 0,
-                            fontFamily: 'inherit',
-                            fontSize: '0.96rem',
-                            fontWeight: 800,
-                            color: '#f8fafc',
-                            lineHeight: 1.6,
-                          }}
-                        >
-                          10
-                        </pre>
-                      </div>
-                    );
-                  }
+                  if (!tourRunTriggered) return null;
                   return (
-                    <div
-                      style={{
-                        marginTop: '10px',
-                        padding: '8px 11px',
-                        borderRadius: '8px',
-                        border: '1px dashed rgba(148, 163, 184, 0.28)',
-                        background: 'rgba(15, 23, 42, 0.42)',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: '0.68rem',
-                          fontWeight: 800,
-                          color: 'rgba(148, 163, 184, 0.8)',
-                          marginBottom: '4px',
-                          letterSpacing: '0.02em',
-                          userSelect: 'none',
-                        }}
-                      >
-                        {isEn ? 'Expected Output' : '출력 예제'}
-                      </div>
+                    <div style={{ margin: '8px 0 0 0' }}>
                       <pre
+                        className="cm-zoom-ring"
                         style={{
                           margin: 0,
                           padding: 0,
                           fontFamily: 'inherit',
-                          fontSize: '0.86rem',
-                          color: 'rgba(226, 232, 240, 0.56)',
-                          lineHeight: 1.55,
+                          fontSize: '0.96rem',
+                          fontWeight: 800,
+                          color: '#f8fafc',
+                          lineHeight: 1.6,
                         }}
                       >
                         10
@@ -6660,149 +6623,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   );
                 }
 
-                const isPredictQuiz =
-                  currentQuestion.type === 'quiz' ||
-                  currentQuestion.kind === 'predict_output';
-                const sampleInputPreview = !isPredictQuiz && problemStudio
-                  ? currentQuestion.testCases?.[0]?.input ?? ''
-                  : '';
-                const expectedPreview = !isPredictQuiz
-                  ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
-                  : '';
-                const hasSampleIo = Boolean(sampleInputPreview || expectedPreview);
-
-                const renderSampleIoBox = (marginTop: string = '10px') => {
-                  if (!hasSampleIo) return null;
-                  if (problemStudio && sampleInputPreview) {
-                    return (
-                      <div
-                        style={{
-                          marginTop,
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '8px',
-                        }}
-                      >
-                        <div
-                          style={{
-                            padding: '8px 11px',
-                            borderRadius: '8px',
-                            border: '1px dashed rgba(56, 189, 248, 0.34)',
-                            background: 'rgba(15, 23, 42, 0.42)',
-                            minWidth: 0,
-                          }}
-                        >
-                          <div
-                            style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 800,
-                              color: '#38bdf8',
-                              marginBottom: '4px',
-                              letterSpacing: '0.02em',
-                              userSelect: 'none',
-                            }}
-                          >
-                            {isEn ? 'Input Example' : '입력 예제'}
-                          </div>
-                          <pre
-                            style={{
-                              margin: 0,
-                              padding: 0,
-                              fontFamily: 'inherit',
-                              fontSize: '0.84rem',
-                              color: 'rgba(226, 232, 240, 0.82)',
-                              whiteSpace: 'pre-wrap',
-                              wordBreak: 'break-word',
-                              lineHeight: 1.55,
-                            }}
-                          >
-                            {sampleInputPreview}
-                          </pre>
-                        </div>
-
-                        <div
-                          style={{
-                            padding: '8px 11px',
-                            borderRadius: '8px',
-                            border: '1px dashed rgba(148, 163, 184, 0.28)',
-                            background: 'rgba(15, 23, 42, 0.42)',
-                            minWidth: 0,
-                          }}
-                        >
-                          <div
-                            style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 800,
-                              color: 'rgba(148, 163, 184, 0.8)',
-                              marginBottom: '4px',
-                              letterSpacing: '0.02em',
-                              userSelect: 'none',
-                            }}
-                          >
-                            {isEn ? 'Expected Output' : '출력 예제'}
-                          </div>
-                          <pre
-                            style={{
-                              margin: 0,
-                              padding: 0,
-                              fontFamily: 'inherit',
-                              fontSize: '0.84rem',
-                              color: 'rgba(226, 232, 240, 0.62)',
-                              whiteSpace: 'pre-wrap',
-                              wordBreak: 'break-word',
-                              lineHeight: 1.55,
-                            }}
-                          >
-                            {expectedPreview}
-                          </pre>
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div
-                      style={{
-                        marginTop,
-                        padding: '8px 11px',
-                        borderRadius: '8px',
-                        border: '1px dashed rgba(148, 163, 184, 0.28)',
-                        background: 'rgba(15, 23, 42, 0.38)',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: '0.68rem',
-                          fontWeight: 800,
-                          color: 'rgba(148, 163, 184, 0.72)',
-                          marginBottom: '4px',
-                          letterSpacing: '0.02em',
-                          userSelect: 'none',
-                        }}
-                      >
-                        {isEn ? 'Expected Output' : '출력 예제'}
-                      </div>
-                      <pre
-                        style={{
-                          margin: 0,
-                          padding: 0,
-                          fontFamily: 'inherit',
-                          fontSize: '0.86rem',
-                          color: 'rgba(226, 232, 240, 0.56)',
-                          whiteSpace: 'pre-wrap',
-                          wordBreak: 'break-word',
-                          lineHeight: 1.55,
-                        }}
-                      >
-                        {expectedPreview}
-                      </pre>
-                    </div>
-                  );
-                };
-
                 if (!isWaitingForInput) {
                   if (!terminalOutput && !terminalErrorText) {
-                    return renderSampleIoBox('10px');
+                    return null;
                   }
 
                   return (
@@ -6839,7 +6662,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           {terminalErrorText}
                         </pre>
                       )}
-                      {!isSuccess && renderSampleIoBox('10px')}
                     </div>
                   );
                 }
@@ -6931,6 +6753,159 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               })()}
               <div ref={terminalEndRef} />
             </div>
+
+            {/* Docked Bottom Expected Output (and Input Example in Problem Studio) Footer */}
+            {(() => {
+              const isPredictQuiz =
+                currentQuestion.type === 'quiz' ||
+                currentQuestion.kind === 'predict_output';
+              const sampleInputPreview =
+                !isTourOpen && !isPredictQuiz && problemStudio
+                  ? currentQuestion.testCases?.[0]?.input ?? ''
+                  : '';
+              const expectedPreview = isTourOpen
+                ? '10'
+                : !isPredictQuiz
+                  ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
+                  : '';
+              if (!sampleInputPreview && !expectedPreview) return null;
+
+              const isMatched = (isTourOpen && tourRunTriggered) || (!isTourOpen && isSuccess);
+
+              return (
+                <div
+                  style={{
+                    flexShrink: 0,
+                    padding: '9px 14px 10px',
+                    background: '#0f172a',
+                    borderTop: isMatched
+                      ? '1px solid rgba(16, 185, 129, 0.35)'
+                      : '1px solid rgba(148, 163, 184, 0.16)',
+                    maxHeight: '116px',
+                    overflowY: 'auto',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  {problemStudio && sampleInputPreview ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: '8px',
+                          border: '1px dashed rgba(56, 189, 248, 0.34)',
+                          background: 'rgba(15, 23, 42, 0.65)',
+                          minWidth: 0,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 800,
+                            color: '#38bdf8',
+                            marginBottom: '3px',
+                            letterSpacing: '0.02em',
+                            userSelect: 'none',
+                          }}
+                        >
+                          {isEn ? 'Input Example' : '입력 예제'}
+                        </div>
+                        <pre
+                          style={{
+                            margin: 0,
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '0.84rem',
+                            color: 'rgba(226, 232, 240, 0.85)',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          {sampleInputPreview}
+                        </pre>
+                      </div>
+
+                      <div
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: '8px',
+                          border: isMatched
+                            ? '1px dashed rgba(16, 185, 129, 0.45)'
+                            : '1px dashed rgba(148, 163, 184, 0.28)',
+                          background: 'rgba(15, 23, 42, 0.65)',
+                          minWidth: 0,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 800,
+                            color: isMatched ? '#34d399' : 'rgba(148, 163, 184, 0.82)',
+                            marginBottom: '3px',
+                            letterSpacing: '0.02em',
+                            userSelect: 'none',
+                          }}
+                        >
+                          {isEn ? 'Expected Output' : '출력 예제'}
+                        </div>
+                        <pre
+                          style={{
+                            margin: 0,
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '0.84rem',
+                            color: isMatched ? '#a7f3d0' : 'rgba(226, 232, 240, 0.72)',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          {expectedPreview}
+                        </pre>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        padding: '7px 10px',
+                        borderRadius: '8px',
+                        border: isMatched
+                          ? '1px dashed rgba(16, 185, 129, 0.45)'
+                          : '1px dashed rgba(148, 163, 184, 0.28)',
+                        background: 'rgba(15, 23, 42, 0.65)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 800,
+                          color: isMatched ? '#34d399' : 'rgba(148, 163, 184, 0.82)',
+                          marginBottom: '3px',
+                          letterSpacing: '0.02em',
+                          userSelect: 'none',
+                        }}
+                      >
+                        {isEn ? 'Expected Output' : '출력 예제'}
+                      </div>
+                      <pre
+                        style={{
+                          margin: 0,
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.85rem',
+                          color: isMatched ? '#a7f3d0' : 'rgba(226, 232, 240, 0.72)',
+                          whiteSpace: 'pre-wrap',
+                          wordBreak: 'break-word',
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {expectedPreview}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Bottom Half: DYNAMIC COMPACT PRE-PLACED RAM STORAGE BOXES */}
