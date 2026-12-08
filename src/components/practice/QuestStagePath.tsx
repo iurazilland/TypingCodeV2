@@ -425,7 +425,7 @@ export default function QuestStagePath({
                   height: `${canvasH}px`,
                 }}
               >
-                {/* SVG Chapter Aurora Halo, Star Clusters & Glowing S-Curve Trails */}
+                {/* SVG Star Clusters & Glowing S-Curve Trails */}
                 <svg
                   viewBox={`0 0 ${PATH_W} ${canvasH}`}
                   preserveAspectRatio="none"
@@ -438,52 +438,6 @@ export default function QuestStagePath({
                     overflow: 'visible',
                   }}
                 >
-                  <defs>
-                    <radialGradient id={`ch-dark-aurora-${section.sectionNumber}`} cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor={theme.main} stopOpacity={hasActive ? 0.24 : 0.16} />
-                      <stop offset="55%" stopColor={theme.light} stopOpacity={0.06} />
-                      <stop offset="100%" stopColor={theme.main} stopOpacity={0} />
-                    </radialGradient>
-                  </defs>
-
-                  {/* Soft chapter-tinted aurora glow in the dark sky */}
-                  <ellipse
-                    cx={CENTER_X}
-                    cy={canvasH / 2}
-                    rx={310}
-                    ry={Math.min(360, canvasH * 0.46)}
-                    fill={`url(#ch-dark-aurora-${section.sectionNumber})`}
-                  />
-
-                  {/* Subtle meridian & astrolabe rings glowing softly in chapter tint */}
-                  <g fill="none" stroke={theme.light}>
-                    <line
-                      x1={CENTER_X}
-                      y1={16}
-                      x2={CENTER_X}
-                      y2={canvasH - 16}
-                      strokeWidth={1}
-                      strokeDasharray="3 11"
-                      opacity={0.22}
-                    />
-                    <circle
-                      cx={CENTER_X}
-                      cy={canvasH / 2}
-                      r={114}
-                      strokeWidth={1.1}
-                      strokeDasharray="5 10"
-                      opacity={0.22}
-                    />
-                    <circle
-                      cx={CENTER_X}
-                      cy={canvasH / 2}
-                      r={174}
-                      strokeWidth={0.9}
-                      strokeDasharray="3 12"
-                      opacity={0.14}
-                    />
-                  </g>
-
                   {/* Luminous starry night-sky sparkles & mini constellations in open margins */}
                   <g>
                     <line x1={48} y1={Math.min(canvasH - 80, 120)} x2={88} y2={Math.min(canvasH - 50, 168)} stroke={theme.light} strokeWidth={0.85} strokeDasharray="2 4" opacity={0.34} />
