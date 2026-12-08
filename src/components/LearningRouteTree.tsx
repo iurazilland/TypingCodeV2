@@ -4,7 +4,6 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Box,
-  Compass,
   Cpu,
   Crown,
   GitBranch,
@@ -1114,18 +1113,6 @@ export default function LearningRouteTree({
   const hoveredCourse = hoveredId ? courseMap.get(hoveredId) : null;
   const hoveredCourseEntry = hoveredId ? findCurriculumModuleById(hoveredId) : null;
 
-  const completedCourseCount = useMemo(() => {
-    let count = 0;
-    for (const n of WORLD_NODES) {
-      const entry = findCurriculumModuleById(n.id);
-      if (!entry || entry.module.isLocked) continue;
-      const done = progressByModule[n.id] || 0;
-      if (done >= entry.module.totalLevels) count += 1;
-    }
-    return count;
-  }, [progressByModule]);
-
-  const activeStudyNode = courseMap.get(focusStudyNodeId) || WORLD_NODES[0];
   const activeStudyLevel = nextLevelByModule[focusStudyNodeId] || 1;
 
   const hoverCardPos = useMemo(() => {
@@ -1798,50 +1785,6 @@ export default function LearningRouteTree({
           🔒 {lockedNotice}
         </div>
       )}
-
-      {/* Compact Top-Left RPG Exploration HUD Pill (Click to jump to active study node) */}
-      <button
-        type="button"
-        onClick={() => {
-          hasUserInteractedRef.current = true;
-          playTone('tab');
-          setView({
-            zoom: START_ZOOM,
-            pan: getPanForNode(focusStudyNodeId, START_ZOOM),
-          });
-        }}
-        title={isEn ? 'Jump to active study node' : '현재 학습 노드로 이동'}
-        style={{
-          position: 'absolute',
-          left: '18px',
-          top: '66px',
-          zIndex: 24,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 12px',
-          borderRadius: '999px',
-          background: 'rgba(15, 23, 42, 0.82)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          border: '1px solid rgba(148, 163, 184, 0.24)',
-          boxShadow: '0 8px 22px -6px rgba(2, 6, 23, 0.55)',
-          cursor: 'pointer',
-          color: '#e2e8f0',
-          fontSize: '0.73rem',
-          fontWeight: 800,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        <Compass size={14} color="#38bdf8" />
-        <span style={{ color: '#f8fafc' }}>
-          {isEn ? `Cleared ${completedCourseCount}/${WORLD_NODES.length}` : `정복 ${completedCourseCount}/${WORLD_NODES.length}`}
-        </span>
-        <span style={{ width: '1px', height: '11px', background: 'rgba(148, 163, 184, 0.35)' }} />
-        <span style={{ color: '#38bdf8' }}>
-          {isEn ? activeStudyNode.label_en : activeStudyNode.label_ko} · Lv.{activeStudyLevel}
-        </span>
-      </button>
 
       {/* Top-Center Ultra-Slim Recommended 1-Line Curriculum Bar (Default: 코딩 첫걸음) */}
       <div
