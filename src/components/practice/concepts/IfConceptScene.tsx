@@ -84,8 +84,18 @@ export function IfConceptScene({
       : 4;
   const sc3Done = sceneIndex === 3 && sc3SpacesTyped === 4 && sceneLocalMs >= 2100;
 
+  const sc1Speech = isEn
+    ? 'When True, Python runs the code inside!'
+    : '조건이 True면 안쪽 코드를 실행해요!';
+  const sc2Speech = isEn
+    ? 'When False, Python skips right over it!'
+    : '조건이 False면 그대로 건너뛰어요!';
+  const sc3Speech = isEn
+    ? 'Colon (:) and 4 spaces make an if block!'
+    : '콜론(:)과 4칸 들여쓰기를 꼭 지켜요!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     step1DoneRef.current = false;
@@ -101,13 +111,13 @@ export function IfConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: 'if', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'if', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral', badge: 'if', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: 'if', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -115,11 +125,11 @@ export function IfConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'neutral', badge: ':', badgeBg: '#F59E0B' },
+        mascot: { mood: 'neutral', badge: ':', badgeBg: '#F59E0B', speech: sc3Speech },
       });
       sfx.whoosh();
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex === 1) {
@@ -131,7 +141,7 @@ export function IfConceptScene({
         step2DoneRef.current = true;
         onSceneMetaChange({
           bgColor: '#2F74D0',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+          mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1Speech },
         });
         sfx.ding([523, 659]);
       }
@@ -144,7 +154,7 @@ export function IfConceptScene({
         step2DoneRef.current = true;
         onSceneMetaChange({
           bgColor: '#88C136',
-          mascot: { mood: 'neutral', badge: 'X', badgeBg: '#EF4444' },
+          mascot: { mood: 'neutral', badge: 'X', badgeBg: '#EF4444', speech: sc2Speech },
         });
         sfx.pop(400);
       }
@@ -161,12 +171,12 @@ export function IfConceptScene({
         sc3FinishDoneRef.current = true;
         onSceneMetaChange({
           bgColor: '#5EC2F2',
-          mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+          mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
         });
         sfx.ding([523, 659, 784]);
       }
     }
-  }, [sceneIndex, condChecked, bodySettled, sc3ColonTyped, sc3SpacesTyped, sc3Done, sfx, onSceneMetaChange]);
+  }, [sceneIndex, condChecked, bodySettled, sc3ColonTyped, sc3SpacesTyped, sc3Done, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "I F"
   if (sceneIndex === 0) {
@@ -244,10 +254,9 @@ export function IfConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -256,7 +265,6 @@ export function IfConceptScene({
             gridTemplateColumns: '264px 32px 200px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left Code Card */}
@@ -458,28 +466,6 @@ export function IfConceptScene({
             )}
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isTrueCase
-            ? isEn
-              ? 'When True, Python runs the code inside!'
-              : '조건이 True면 안쪽 코드를 실행해요!'
-            : isEn
-              ? 'When False, Python skips right over it!'
-              : '조건이 False면 그대로 건너뛰어요!'}
-        </div>
       </div>
     );
   }
@@ -496,9 +482,9 @@ export function IfConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 34px',
+        padding: '126px 36px 24px 36px',
         gap: '14px',
       }}
     >
@@ -507,6 +493,7 @@ export function IfConceptScene({
         className="cm-card-rise"
         style={{
           width: '100%',
+          maxWidth: '540px',
           boxSizing: 'border-box',
           background: '#ffffff',
           borderRadius: '20px',
@@ -572,7 +559,7 @@ export function IfConceptScene({
       </div>
 
       {/* Two Minimal Rule Chips */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%', maxWidth: '540px' }}>
         <div
           className="cm-card-rise"
           style={{
@@ -626,20 +613,6 @@ export function IfConceptScene({
             {isEn ? '4-space indent' : '4칸 들여쓰기'}
           </span>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.34rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.5s',
-        }}
-      >
-        {isEn ? 'Colon (:) and 4 spaces make an if block!' : '콜론(:)과 4칸 들여쓰기를 꼭 지켜요!'}
       </div>
     </div>
   );

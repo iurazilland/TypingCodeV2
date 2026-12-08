@@ -77,8 +77,18 @@ export function BooleanConceptScene({
         (sceneLocalMs >= 2550 ? 1 : 0)
       : 4;
 
+  const sc1Speech = isEn
+    ? 'True means yes, False means no! (bool)'
+    : '참은 True, 거짓은 False! (bool)';
+  const sc2Speech = isEn
+    ? 'Comparing values gives True or False!'
+    : '비교하면 결과는 True 또는 False!';
+  const sc3Speech = isEn
+    ? 'You can store True & False in variables too!'
+    : 'True와 False도 변수에 담을 수 있어요!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     sc1StepRef.current = 0;
@@ -91,13 +101,13 @@ export function BooleanConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: 'O/X', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'O/X', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral', badge: '==', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: '==', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -105,7 +115,7 @@ export function BooleanConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
       const t1 = window.setTimeout(() => sfx.pop(540), 220);
@@ -117,7 +127,7 @@ export function BooleanConceptScene({
         window.clearTimeout(t3);
       };
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex === 1 && sc1Shown > sc1StepRef.current) {
@@ -126,11 +136,11 @@ export function BooleanConceptScene({
       if (sc1Shown === 2) {
         onSceneMetaChange({
           bgColor: '#2F74D0',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+          mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1Speech },
         });
       }
     }
-  }, [sceneIndex, sc1Shown, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc1Shown, sc1Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex === 2 && sc2Step > sc2StepRef.current) {
@@ -140,14 +150,14 @@ export function BooleanConceptScene({
       } else if (sc2Step === 4) {
         onSceneMetaChange({
           bgColor: '#88C136',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
         });
         sfx.pop(460);
       } else {
         sfx.pop(520);
       }
     }
-  }, [sceneIndex, sc2Step, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc2Step, sc2Speech, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "B O O L"
   if (sceneIndex === 0) {
@@ -242,13 +252,12 @@ export function BooleanConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', width: '100%' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', width: '100%', maxWidth: '520px' }}>
           {cards.map((card, idx) => {
             const visible = idx < sc1Shown;
             return (
@@ -303,22 +312,6 @@ export function BooleanConceptScene({
             );
           })}
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'True means yes, False means no! (bool)' : '참은 True, 거짓은 False! (bool)'}
-        </div>
       </div>
     );
   }
@@ -333,13 +326,12 @@ export function BooleanConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '16px',
+          padding: '126px 36px 26px 36px',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center' }}>
           {COMPARE_ROWS.map((row, idx) => {
             const exprShown = sceneLocalMs >= row.exprMs;
             const resShown = sceneLocalMs >= row.resMs;
@@ -443,22 +435,6 @@ export function BooleanConceptScene({
             );
           })}
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.32rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Comparing values gives True or False!' : '비교하면 결과는 True 또는 False!'}
-        </div>
       </div>
     );
   }
@@ -475,13 +451,12 @@ export function BooleanConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 34px',
-        gap: '16px',
+        padding: '126px 36px 26px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', width: '100%', maxWidth: '540px' }}>
         {/* Variable box storing True */}
         <div
           className="cm-card-rise"
@@ -561,20 +536,6 @@ export function BooleanConceptScene({
             <span style={{ color: '#ef4444' }}>False</span>
           </div>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.34rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.58s',
-        }}
-      >
-        {isEn ? 'You can store True & False in variables too!' : 'True와 False도 변수에 담을 수 있어요!'}
       </div>
     </div>
   );

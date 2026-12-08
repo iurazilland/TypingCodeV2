@@ -104,8 +104,21 @@ export function ForConceptScene({
         : Math.min(4, Math.floor((sceneLocalMs - 550) / 700))
       : 4;
 
+  const sc1Speech = isEn
+    ? 'Do we really have to write 5 lines?'
+    : '같은 코드를 5줄이나 반복해서 써야 할까요?';
+  const sc1TiredSpeech = isEn
+    ? 'Writing the same line over and over is tiring!'
+    : '같은 코드를 계속 치려니 너무 번거로워요!';
+  const sc2Speech = isEn
+    ? 'With a for loop, just 2 lines do it all!'
+    : 'for문이면 단 2줄로 똑같이 실행돼요!';
+  const sc3Speech = isEn
+    ? 'range(5) passes 0–4 to i, repeating 5 times!'
+    : 'range(5)가 0~4를 하나씩 i에 넘기며 5번 반복해요!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     sc1LineRef.current = 0;
@@ -119,13 +132,13 @@ export function ForConceptScene({
     } else if (sceneIndex === 1) {
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'neutral', badge: 'x5', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'x5', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral', badge: 'for', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: 'for', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -133,11 +146,11 @@ export function ForConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: 'i', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: 'i', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   // Scene 1 SFX & tired mascot reaction as tedious lines pile up
   useEffect(() => {
@@ -150,11 +163,11 @@ export function ForConceptScene({
       sc1TiredRef.current = true;
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'tired', badge: '...', badgeBg: '#EF765E' },
+        mascot: { mood: 'tired', badge: '...', badgeBg: '#EF765E', speech: sc1TiredSpeech },
       });
       sfx.boing();
     }
-  }, [sceneIndex, sc1CompletedLines, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc1CompletedLines, sc1TiredSpeech, sfx, onSceneMetaChange]);
 
   // Scene 2 SFX & happy mascot on 5th iteration
   useEffect(() => {
@@ -164,14 +177,14 @@ export function ForConceptScene({
       if (sc2Count === 5) {
         onSceneMetaChange({
           bgColor: '#88C136',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
         });
         sfx.ding([523, 659, 784]);
       } else {
         sfx.pop(480 + sc2Count * 55);
       }
     }
-  }, [sceneIndex, sc2Count, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc2Count, sc2Speech, sfx, onSceneMetaChange]);
 
   // Scene 3 SFX as each slot [0..4] lights up and feeds into `i`
   useEffect(() => {
@@ -181,14 +194,14 @@ export function ForConceptScene({
       if (sc3ActiveIdx === 4) {
         onSceneMetaChange({
           bgColor: '#5EC2F2',
-          mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+          mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
         });
         sfx.ding([523, 659, 784]);
       } else {
         sfx.pop(480 + sc3ActiveIdx * 60);
       }
     }
-  }, [sceneIndex, sc3ActiveIdx, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc3ActiveIdx, sc3Speech, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "F O R"
   if (sceneIndex === 0) {
@@ -266,10 +279,9 @@ export function ForConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '16px',
+          padding: '126px 36px 24px 36px',
         }}
       >
         <div
@@ -278,7 +290,6 @@ export function ForConceptScene({
             gridTemplateColumns: '268px 30px 198px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left Code Card: 5 repetitive print lines typed live */}
@@ -386,22 +397,6 @@ export function ForConceptScene({
             </div>
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.32rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Do we really have to write 5 lines?' : '같은 코드를 5줄이나 반복해서 써야 할까요?'}
-        </div>
       </div>
     );
   }
@@ -418,10 +413,9 @@ export function ForConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '16px',
+          padding: '126px 36px 24px 36px',
         }}
       >
         <div
@@ -430,7 +424,6 @@ export function ForConceptScene({
             gridTemplateColumns: '268px 30px 198px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left Code Card: Clean 2-line for loop */}
@@ -593,22 +586,6 @@ export function ForConceptScene({
             </div>
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'With a for loop, just 2 lines do it all!' : 'for문이면 단 2줄로 똑같이 실행돼요!'}
-        </div>
       </div>
     );
   }
@@ -627,16 +604,16 @@ export function ForConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 34px',
-        gap: '14px',
+        padding: '128px 36px 20px 36px',
       }}
     >
       <div
         className="cm-card-rise"
         style={{
           width: '100%',
+          maxWidth: '540px',
           boxSizing: 'border-box',
           background: '#ffffff',
           borderRadius: '22px',
@@ -873,22 +850,6 @@ export function ForConceptScene({
             </span>
           </div>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.26rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.35s',
-        }}
-      >
-        {isEn
-          ? 'range(5) passes 0–4 to i, repeating 5 times!'
-          : 'range(5)가 0~4를 하나씩 i에 넘기며 5번 반복해요!'}
       </div>
     </div>
   );

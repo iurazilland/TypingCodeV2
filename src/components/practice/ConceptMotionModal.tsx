@@ -29,6 +29,40 @@ const MASCOT_SRC: Record<MascotMood, string> = {
   tired: '/mascot/pc-tired.jpg',
 };
 
+const SPEECH_TOKEN_RE =
+  /(print\(\s*\)|input\(\)|range\(\d+\)|\b(?:True|False|while|for|if|sep|end|int|str|float|bool|type)\b)/g;
+
+function renderSpeechText(text: string) {
+  const parts = text.split(SPEECH_TOKEN_RE);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (part === 'True') {
+      return (
+        <span key={idx} style={{ fontFamily: 'var(--font-mono)', color: '#059669' }}>
+          {part}
+        </span>
+      );
+    }
+    if (part === 'False') {
+      return (
+        <span key={idx} style={{ fontFamily: 'var(--font-mono)', color: '#dc2626' }}>
+          {part}
+        </span>
+      );
+    }
+    if (SPEECH_TOKEN_RE.test(part)) {
+      SPEECH_TOKEN_RE.lastIndex = 0;
+      return (
+        <span key={idx} style={{ fontFamily: 'var(--font-mono)', color: '#2563eb' }}>
+          {part}
+        </span>
+      );
+    }
+    SPEECH_TOKEN_RE.lastIndex = 0;
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export function ConceptMotionModal({
   isOpen,
   concept,
@@ -392,75 +426,142 @@ export function ConceptMotionModal({
                   : 'background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-          {/* Top-Right Circular 3D Mascot Reaction Bubble */}
-          {sceneMeta.mascot && (
-            <div
-              key={`mascot-${sceneIndex}-${sceneCycleKey}`}
-              style={{
-                position: 'absolute',
-                top: '54px',
-                right: '20px',
-                zIndex: 25,
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              {sceneMeta.mascot.badge && (
-                <div
-                  className="cm-bubble-pop"
-                  style={{
-                    marginRight: '-14px',
-                    marginTop: '-56px',
-                    zIndex: 26,
-                    minWidth: '36px',
-                    height: '36px',
-                    padding: '0 6px',
-                    borderRadius: '999px',
-                    background: sceneMeta.mascot.badgeBg || '#4BB4E6',
-                    color: '#ffffff',
-                    fontFamily: sceneMeta.mascot.badge.length > 1 ? 'var(--font-mono)' : undefined,
-                    fontWeight: 900,
-                    fontSize:
-                      sceneMeta.mascot.badge.length > 2
-                        ? '0.68rem'
-                        : sceneMeta.mascot.badge.length > 1
-                          ? '0.78rem'
-                          : '1.05rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '2.5px solid #ffffff',
-                    boxShadow: '0 6px 14px rgba(15, 23, 42, 0.25)',
-                  }}
-                >
-                  {sceneMeta.mascot.badge}
-                </div>
-              )}
+          {/* Top-Center Mascot Speech Bubble + Docked 3D Mascot (Option A) */}
+          {sceneMeta.mascot && (() => {
+            const isAlert = sceneMeta.mascot.mood === 'tired';
+            const bubbleBg = isAlert ? '#fff5f5' : '#ffffff';
+            const bubbleBorder = isAlert ? '#f87171' : 'rgba(15, 23, 42, 0.08)';
+            const hasSpeech = Boolean(sceneMeta.mascot.speech);
+
+            return (
               <div
-                className="cm-bubble-pop"
+                key={`mascot-${sceneIndex}-${sceneCycleKey}`}
                 style={{
-                  width: '92px',
-                  height: '92px',
-                  borderRadius: '999px',
-                  overflow: 'hidden',
-                  border: '4px solid #ffffff',
-                  background: '#b8ebe4',
-                  boxShadow: '0 12px 26px rgba(15, 23, 42, 0.28)',
+                  position: 'absolute',
+                  top: '46px',
+                  left: '24px',
+                  right: '24px',
+                  zIndex: 25,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: hasSpeech ? 'center' : 'flex-end',
+                  gap: '14px',
+                  pointerEvents: 'none',
                 }}
               >
-                <img
-                  src={MASCOT_SRC[sceneMeta.mascot.mood]}
-                  alt="TypingCode Mascot"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    transform: 'scaleX(-1) scale(1.22)',
-                  }}
-                />
+                {hasSpeech && (
+                  <div
+                    key={`speech-${sceneIndex}-${sceneMeta.mascot.speech}`}
+                    className="cm-bubble-pop"
+                    style={{
+                      position: 'relative',
+                      maxWidth: '500px',
+                      padding: '11px 22px',
+                      borderRadius: '18px',
+                      background: bubbleBg,
+                      border: `2.5px solid ${bubbleBorder}`,
+                      boxShadow: '0 10px 26px rgba(15, 23, 42, 0.22)',
+                      color: '#0f172a',
+                      fontWeight: 900,
+                      fontSize: '1.08rem',
+                      lineHeight: 1.32,
+                      letterSpacing: '-0.02em',
+                      textAlign: 'center',
+                    }}
+                  >
+                    {renderSpeechText(sceneMeta.mascot.speech!)}
+                    {/* Comic Speech Tail pointing right toward the mascot */}
+                    <svg
+                      width="13"
+                      height="18"
+                      viewBox="0 0 13 18"
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        right: '-11px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        overflow: 'visible',
+                      }}
+                    >
+                      <path
+                        d="M 0 2 L 11 9 L 0 16 Z"
+                        fill={bubbleBg}
+                      />
+                      <path
+                        d="M 1 2 L 11 9 L 1 16"
+                        fill="none"
+                        stroke={bubbleBorder}
+                        strokeWidth="2.5"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </div>
+                )}
+
+                <div style={{ position: 'relative', flexShrink: 0 }}>
+                  <div
+                    className="cm-bubble-pop"
+                    style={{
+                      width: '78px',
+                      height: '78px',
+                      borderRadius: '999px',
+                      overflow: 'hidden',
+                      border: '3.5px solid #ffffff',
+                      background: '#b8ebe4',
+                      boxShadow: '0 10px 24px rgba(15, 23, 42, 0.28)',
+                    }}
+                  >
+                    <img
+                      src={MASCOT_SRC[sceneMeta.mascot.mood]}
+                      alt="TypingCode Mascot"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        transform: 'scaleX(-1) scale(1.22)',
+                      }}
+                    />
+                  </div>
+
+                  {sceneMeta.mascot.badge && (
+                    <div
+                      key={`badge-${sceneIndex}-${sceneMeta.mascot.badge}`}
+                      className="cm-bubble-pop"
+                      style={{
+                        position: 'absolute',
+                        top: '-6px',
+                        right: '-6px',
+                        zIndex: 26,
+                        minWidth: '32px',
+                        height: '32px',
+                        padding: '0 6px',
+                        borderRadius: '999px',
+                        background: sceneMeta.mascot.badgeBg || '#4BB4E6',
+                        color: '#ffffff',
+                        fontFamily: sceneMeta.mascot.badge.length > 1 ? 'var(--font-mono)' : undefined,
+                        fontWeight: 900,
+                        fontSize:
+                          sceneMeta.mascot.badge.length > 2
+                            ? '0.64rem'
+                            : sceneMeta.mascot.badge.length > 1
+                              ? '0.74rem'
+                              : '0.96rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '2.5px solid #ffffff',
+                        boxShadow: '0 6px 14px rgba(15, 23, 42, 0.25)',
+                      }}
+                    >
+                      {sceneMeta.mascot.badge}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Active Concept Scene (Slide 1 tiles pop away one-by-one right before Slide 2) */}
           <div

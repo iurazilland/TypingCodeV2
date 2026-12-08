@@ -60,8 +60,12 @@ export function PrintConceptScene({
   const typedProgressStep =
     sceneIndex === 2 ? prefixChars + (hasClosingParen ? 1 : 0) : -1;
 
+  const sc1Speech = isEn ? 'Alone, nothing shows up on screen!' : '그냥 쓰면 화면엔 아무것도 안 보여요!';
+  const sc2Speech = isEn ? 'Wrap it in print() to show it on screen!' : 'print()로 감싸면 화면에 출력돼요!';
+  const sc3Speech = isEn ? 'print( ) = Show text & numbers on screen!' : 'print( ) = 글자도 숫자도 화면에 보여주기!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     lastTypedStepRef.current = 0;
@@ -74,7 +78,7 @@ export function PrintConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'tired', badge: '?', badgeBg: '#F59352' },
+        mascot: { mood: 'tired', badge: '?', badgeBg: '#F59352', speech: sc1Speech },
       });
       sfx.whoosh();
       const t = window.setTimeout(() => sfx.boing(), 420);
@@ -82,14 +86,14 @@ export function PrintConceptScene({
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral' },
+        mascot: { mood: 'neutral', speech: sc2Speech },
       });
     } else {
       onSceneMetaChange({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
       const t1 = window.setTimeout(() => sfx.pop(540), 260);
@@ -101,7 +105,7 @@ export function PrintConceptScene({
         window.clearTimeout(t3);
       };
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   // Play crisp keystroke pops as print( and ) type in Scene 2
   useEffect(() => {
@@ -118,10 +122,10 @@ export function PrintConceptScene({
     outputShownRef.current = true;
     onSceneMetaChange({
       bgColor: '#88C136',
-      mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+      mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
     });
     sfx.ding([523, 659]);
-  }, [sceneIndex, showHelloOutput, onSceneMetaChange, sfx]);
+  }, [sceneIndex, showHelloOutput, sc2Speech, onSceneMetaChange, sfx]);
 
   // Scene 0: Kinetic Title "P R I N T" (0 lines of prose)
   if (sceneIndex === 0) {
@@ -203,10 +207,9 @@ export function PrintConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 36px',
-          gap: '20px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -215,7 +218,6 @@ export function PrintConceptScene({
             gridTemplateColumns: '264px 36px 210px',
             gap: '14px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Fixed-size Left Code Card (never moves or resizes while print() types) */}
@@ -380,36 +382,11 @@ export function PrintConceptScene({
             )}
           </div>
         </div>
-
-        {/* Fixed-height caption slot so vertical alignment stays 100% locked across Scene 2 -> 3 */}
-        <div
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          {!isTypingScene && (
-            <div
-              className="cm-card-rise"
-              style={{
-                color: '#ffffff',
-                fontWeight: 900,
-                fontSize: '1.35rem',
-                letterSpacing: '-0.02em',
-                textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-                animationDelay: '0.12s',
-              }}
-            >
-              {isEn ? 'Alone, nothing shows up' : '그냥 쓰면 화면엔 안 보여요'}
-            </div>
-          )}
-        </div>
       </div>
     );
   }
 
-  // Scene 3: Text & Numbers both work + 1-line punchline
+  // Scene 3: Text & Numbers both work
   return (
     <div
       key={`sc3-${sceneCycleKey}`}
@@ -418,13 +395,12 @@ export function PrintConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 36px',
-        gap: '18px',
+        padding: '126px 36px 26px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%', maxWidth: '540px' }}>
         <div
           className="cm-card-rise"
           style={{
@@ -516,20 +492,6 @@ export function PrintConceptScene({
             100
           </div>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.38rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.62s',
-        }}
-      >
-        {isEn ? 'print( ) = Show on screen!' : 'print( ) = 화면에 보여주기!'}
       </div>
     </div>
   );

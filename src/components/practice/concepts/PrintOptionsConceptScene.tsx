@@ -61,8 +61,12 @@ export function PrintOptionsConceptScene({
 
   const activeTypedChars = sceneIndex === 1 ? sepChars : sceneIndex === 2 ? endChars : 0;
 
+  const sc1Speech = isEn ? 'sep = Change separator between values!' : 'sep = 값 사이의 구분자 바꾸기!';
+  const sc2Speech = isEn ? 'end = Replace line break at the end!' : 'end = 줄바꿈 대신 끝 문자 바꾸기!';
+  const sc3Speech = isEn ? 'sep = Between · end = At the end!' : 'sep은 사이 · end는 끝!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     lastTypedStepRef.current = 0;
@@ -75,13 +79,13 @@ export function PrintOptionsConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: 'sep', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'sep', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral', badge: 'end', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: 'end', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -89,7 +93,7 @@ export function PrintOptionsConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
       const t1 = window.setTimeout(() => sfx.pop(540), 260);
@@ -101,7 +105,7 @@ export function PrintOptionsConceptScene({
         window.clearTimeout(t3);
       };
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   // Crisp keystroke pops while typing , sep="-" or , end=" "
   useEffect(() => {
@@ -118,18 +122,18 @@ export function PrintOptionsConceptScene({
       doneFlagRef.current = true;
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1Speech },
       });
       sfx.ding([523, 659]);
     } else if (sceneIndex === 2 && showEndResult && !doneFlagRef.current) {
       doneFlagRef.current = true;
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.ding([523, 659]);
     }
-  }, [sceneIndex, showSepResult, showEndResult, onSceneMetaChange, sfx]);
+  }, [sceneIndex, showSepResult, showEndResult, sc1Speech, sc2Speech, onSceneMetaChange, sfx]);
 
   // Scene 0: Kinetic Title "S E P  &  E N D"
   if (sceneIndex === 0) {
@@ -254,10 +258,9 @@ export function PrintOptionsConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '20px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -266,7 +269,6 @@ export function PrintOptionsConceptScene({
             gridTemplateColumns: '296px 32px 186px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Fixed-size Left Code Card (no background pill on typed option!) */}
@@ -467,30 +469,6 @@ export function PrintOptionsConceptScene({
             )}
           </div>
         </div>
-
-        {/* Fixed-height 1-line punchline */}
-        <div
-          key={`cap-${sceneIndex}`}
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.32rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isSep
-            ? isEn
-              ? 'sep = Change separator between values'
-              : 'sep = 값 사이의 구분자 바꾸기'
-            : isEn
-              ? 'end = Replace line break at the end'
-              : 'end = 줄바꿈 대신 끝 문자 바꾸기'}
-        </div>
       </div>
     );
   }
@@ -504,13 +482,12 @@ export function PrintOptionsConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 36px',
-        gap: '18px',
+        padding: '126px 36px 26px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%', maxWidth: '540px' }}>
         <div
           className="cm-card-rise"
           style={{
@@ -604,20 +581,6 @@ export function PrintOptionsConceptScene({
             A!
           </div>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.34rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.62s',
-        }}
-      >
-        {isEn ? 'sep = Between · end = At the end!' : 'sep은 사이 · end는 끝!'}
       </div>
     </div>
   );

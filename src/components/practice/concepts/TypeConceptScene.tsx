@@ -113,8 +113,18 @@ export function TypeConceptScene({
         (sceneLocalMs >= 2050 ? 1 : 0)
       : 4;
 
+  const sc1Speech = isEn
+    ? 'Numbers are saved as binary (0 and 1)!'
+    : '컴퓨터는 숫자를 2진수(0과 1)로 저장해요!';
+  const sc2Speech = isEn
+    ? 'Text & floats also set a type to save in binary!'
+    : '문자와 실수도 2진수로 저장하기 위해 type을 정해요!';
+  const sc3Speech = isEn
+    ? 'Integer int · String str · Float float!'
+    : '정수 int · 문자 str · 실수 float!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     bitStepRef.current = 0;
@@ -128,13 +138,13 @@ export function TypeConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: '01', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: '01', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral', badge: 'T', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: 'T', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -142,7 +152,7 @@ export function TypeConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
       const t1 = window.setTimeout(() => sfx.pop(520), 200);
@@ -156,7 +166,7 @@ export function TypeConceptScene({
         window.clearTimeout(t4);
       };
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex === 1 && sc1BitsShown > bitStepRef.current) {
@@ -167,11 +177,11 @@ export function TypeConceptScene({
       binDoneRef.current = true;
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1Speech },
       });
       sfx.ding([523, 659]);
     }
-  }, [sceneIndex, sc1BitsShown, sc1Done, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc1BitsShown, sc1Done, sc1Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex === 2 && sc2Step > rowStepRef.current) {
@@ -180,12 +190,12 @@ export function TypeConceptScene({
       if (sc2Step === 4) {
         onSceneMetaChange({
           bgColor: '#88C136',
-          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+          mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
         });
         sfx.ding([523, 659]);
       }
     }
-  }, [sceneIndex, sc2Step, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc2Step, sc2Speech, sfx, onSceneMetaChange]);
 
   // Scene 0: Kinetic Title "T Y P E"
   if (sceneIndex === 0) {
@@ -261,10 +271,9 @@ export function TypeConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -273,7 +282,6 @@ export function TypeConceptScene({
             gridTemplateColumns: '154px 36px 294px',
             gap: '14px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left: Decimal number card */}
@@ -389,22 +397,6 @@ export function TypeConceptScene({
             </div>
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Numbers are saved as binary (0 and 1)!' : '컴퓨터는 숫자를 2진수(0과 1)로 저장해요!'}
-        </div>
       </div>
     );
   }
@@ -419,13 +411,12 @@ export function TypeConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '16px',
+          padding: '126px 36px 26px 36px',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', maxWidth: '560px' }}>
           {TYPED_BINARY_ROWS.map((row) => {
             const tagShown = sceneLocalMs >= row.tagMs;
             const bitsShown = sceneLocalMs >= row.bitsMs;
@@ -554,24 +545,6 @@ export function TypeConceptScene({
             );
           })}
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.26rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn
-            ? 'Text & floats also set a type to be saved in binary!'
-            : '문자와 실수도 2진수로 저장하기 위해 type을 정해요!'}
-        </div>
       </div>
     );
   }
@@ -585,13 +558,12 @@ export function TypeConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 34px',
-        gap: '16px',
+        padding: '126px 36px 26px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', width: '100%', maxWidth: '560px' }}>
         {BIG_TYPES.map((item) => (
           <div
             key={item.typeName}
@@ -649,20 +621,6 @@ export function TypeConceptScene({
             </span>
           </div>
         ))}
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.34rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.62s',
-        }}
-      >
-        {isEn ? 'Integer int · String str · Float float!' : '정수 int · 문자 str · 실수 float!'}
       </div>
     </div>
   );

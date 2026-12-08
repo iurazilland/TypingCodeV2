@@ -776,30 +776,6 @@ export default function QuestStagePath({
                           </span>
                         )}
 
-                        {/* Top-Right Golden Crown for Cleared Stage */}
-                        {isCleared && (
-                          <span
-                            style={{
-                              position: 'absolute',
-                              right: '-4px',
-                              top: '-4px',
-                              width: '21px',
-                              height: '21px',
-                              borderRadius: '999px',
-                              background: 'linear-gradient(135deg, #fbbf24, #d97706)',
-                              border: '2px solid #0f172a',
-                              color: '#ffffff',
-                              boxShadow: '0 3px 10px rgba(245, 158, 11, 0.55)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              zIndex: 4,
-                            }}
-                          >
-                            <Crown size={10} strokeWidth={2.6} />
-                          </span>
-                        )}
-
                         {/* Bottom-Right Lock Mini Badge */}
                         {isLocked && (
                           <span
@@ -828,22 +804,26 @@ export default function QuestStagePath({
                             title={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
                             style={{
                               position: 'absolute',
-                              left: '-4px',
-                              bottom: '-2px',
-                              width: '20px',
-                              height: '20px',
+                              left: '-9px',
+                              bottom: '-5px',
+                              width: '28px',
+                              height: '28px',
                               borderRadius: '999px',
-                              background: isLocked ? '#1e293b' : '#0f766e',
-                              border: '1.5px solid #0f172a',
-                              color: isLocked ? '#94a3b8' : '#99f6e4',
-                              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.4)',
+                              background: isLocked
+                                ? 'linear-gradient(135deg, #334155, #1e293b)'
+                                : 'linear-gradient(135deg, #14b8a6, #0f766e)',
+                              border: '2px solid #0f172a',
+                              color: isLocked ? '#cbd5e1' : '#ffffff',
+                              boxShadow: isLocked
+                                ? '0 3px 8px rgba(0, 0, 0, 0.45)'
+                                : '0 4px 12px rgba(20, 184, 166, 0.55)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               zIndex: 4,
                             }}
                           >
-                            <Clapperboard size={10} />
+                            <Clapperboard size={14} strokeWidth={2.3} />
                           </span>
                         )}
                       </button>

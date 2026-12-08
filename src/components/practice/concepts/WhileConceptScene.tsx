@@ -224,9 +224,25 @@ export function WhileConceptScene({
             : 2
       : 2;
 
+  const sc1Speech = isEn
+    ? 'while repeats as long as the condition is True!'
+    : '조건이 True인 동안 계속 반복해요!';
+  const sc1DoneSpeech = isEn
+    ? 'When the condition turns False, the loop stops!'
+    : '조건이 False가 되면 반복이 멈춰요!';
+  const sc2StartSpeech = isEn
+    ? 'What if we forget to change n inside while?'
+    : 'n을 바꾸는 줄이 빠지면 어떻게 될까요?';
+  const sc2TiredSpeech = isEn
+    ? 'If it stays True, it loops forever!'
+    : '조건이 계속 True면 무한 반복돼요!';
+  const sc3Speech = isEn
+    ? 'while = repeat until the condition is False!'
+    : 'while = 조건이 False가 될 때까지 반복!';
+
   // Scene entry meta + SFX
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     sc1StepRef.current = '';
@@ -240,13 +256,13 @@ export function WhileConceptScene({
     } else if (sceneIndex === 1) {
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'neutral', badge: 'while', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'while', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#F59352',
-        mascot: { mood: 'neutral', badge: '?', badgeBg: '#2F74D0' },
+        mascot: { mood: 'neutral', badge: '?', badgeBg: '#2F74D0', speech: sc2StartSpeech },
       });
       sfx.whoosh();
     } else {
@@ -254,11 +270,11 @@ export function WhileConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2StartSpeech, sc3Speech, sfx, onSceneMetaChange]);
 
   // Scene 1 SFX per step: check -> print -> increment -> exit
   useEffect(() => {
@@ -270,7 +286,7 @@ export function WhileConceptScene({
     if (stepKey === 'done') {
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1DoneSpeech },
       });
       sfx.ding([523, 659, 784]);
     } else if (sc1.phase === 'check') {
@@ -282,7 +298,7 @@ export function WhileConceptScene({
     } else if (sc1.phase === 'exit') {
       sfx.boing();
     }
-  }, [sceneIndex, sc1.iter, sc1.phase, sc1Done, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc1.iter, sc1.phase, sc1Done, sc1DoneSpeech, sfx, onSceneMetaChange]);
 
   // Scene 2 SFX: endless ticking, mascot gets tired
   useEffect(() => {
@@ -295,11 +311,11 @@ export function WhileConceptScene({
       sc2TiredRef.current = true;
       onSceneMetaChange({
         bgColor: '#F59352',
-        mascot: { mood: 'tired', badge: '∞', badgeBg: '#EF4444' },
+        mascot: { mood: 'tired', badge: '∞', badgeBg: '#EF4444', speech: sc2TiredSpeech },
       });
       sfx.boing();
     }
-  }, [sceneIndex, sc2Count, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc2Count, sc2TiredSpeech, sfx, onSceneMetaChange]);
 
   // Scene 3 SFX
   useEffect(() => {
@@ -394,10 +410,9 @@ export function WhileConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '16px',
+          padding: '126px 36px 24px 36px',
         }}
       >
         <div
@@ -406,7 +421,6 @@ export function WhileConceptScene({
             gridTemplateColumns: '268px 30px 198px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left: 4-line while loop with live active line */}
@@ -515,22 +529,6 @@ export function WhileConceptScene({
             />
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.3rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'while repeats as long as the condition is True!' : '조건이 True인 동안 계속 반복해요!'}
-        </div>
       </div>
     );
   }
@@ -552,10 +550,9 @@ export function WhileConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '16px',
+          padding: '126px 36px 24px 36px',
         }}
       >
         <div
@@ -564,7 +561,6 @@ export function WhileConceptScene({
             gridTemplateColumns: '268px 30px 198px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left: same loop but the step line is missing */}
@@ -682,22 +678,6 @@ export function WhileConceptScene({
             />
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.3rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.22)',
-          }}
-        >
-          {isEn ? 'If it stays True, it loops forever!' : '조건이 계속 True면 무한 반복돼요!'}
-        </div>
       </div>
     );
   }
@@ -713,16 +693,16 @@ export function WhileConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 34px',
-        gap: '14px',
+        padding: '128px 36px 20px 36px',
       }}
     >
       <div
         className="cm-card-rise"
         style={{
           width: '100%',
+          maxWidth: '540px',
           boxSizing: 'border-box',
           background: '#ffffff',
           borderRadius: '22px',
@@ -845,20 +825,6 @@ export function WhileConceptScene({
           </span>
           <span>→ {isEn ? 'eventually False' : '언젠가 False'}</span>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.28rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.35s',
-        }}
-      >
-        {isEn ? 'while = repeat until the condition is False!' : 'while = 조건이 False가 될 때까지 반복!'}
       </div>
     </div>
   );

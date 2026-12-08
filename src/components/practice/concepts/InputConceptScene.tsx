@@ -80,8 +80,18 @@ export function InputConceptScene({
 
   const activeTypedCount = sceneIndex === 1 ? sc1Chars : sceneIndex === 2 ? sc2Chars : 0;
 
+  const sc1Speech = isEn
+    ? 'Type directly in the terminal with input()!'
+    : 'input()으로 터미널에 직접 입력해요!';
+  const sc2Speech = isEn
+    ? 'Use your input with a variable!'
+    : '입력값을 변수로 사용할 수 있어요!';
+  const sc3Speech = isEn
+    ? 'input() always saves values as a str (text)!'
+    : '입력값은 항상 문자열(str)로 저장돼요!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     lastTypedStepRef.current = 0;
@@ -95,13 +105,13 @@ export function InputConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: 'IN', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: 'IN', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral' },
+        mascot: { mood: 'neutral', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -109,7 +119,7 @@ export function InputConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
       const t1 = window.setTimeout(() => sfx.pop(540), 260);
@@ -121,7 +131,7 @@ export function InputConceptScene({
         window.clearTimeout(t3);
       };
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex !== 1 && sceneIndex !== 2) return;
@@ -136,7 +146,7 @@ export function InputConceptScene({
       inputDoneRef.current = true;
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1Speech },
       });
       sfx.ding([523, 659]);
     }
@@ -144,11 +154,11 @@ export function InputConceptScene({
       printedRef.current = true;
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.ding([523, 659]);
     }
-  }, [sceneIndex, sc1Done, sc2Printed, onSceneMetaChange, sfx]);
+  }, [sceneIndex, sc1Done, sc2Printed, sc1Speech, sc2Speech, onSceneMetaChange, sfx]);
 
   // Scene 0: Kinetic Title "I N P U T"
   if (sceneIndex === 0) {
@@ -226,10 +236,9 @@ export function InputConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -238,7 +247,6 @@ export function InputConceptScene({
             gridTemplateColumns: '248px 34px 214px',
             gap: '14px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left Code Card (static) */}
@@ -341,22 +349,6 @@ export function InputConceptScene({
             </div>
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Type directly in the terminal!' : '터미널에 직접 입력해요!'}
-        </div>
       </div>
     );
   }
@@ -373,10 +365,9 @@ export function InputConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -385,7 +376,6 @@ export function InputConceptScene({
             gridTemplateColumns: '248px 34px 214px',
             gap: '14px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left Code Card (static) */}
@@ -510,22 +500,6 @@ export function InputConceptScene({
             </div>
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Use your input with a variable!' : '입력값을 변수로 사용할 수 있어요!'}
-        </div>
       </div>
     );
   }
@@ -539,13 +513,12 @@ export function InputConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 36px',
-        gap: '16px',
+        padding: '126px 36px 26px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%', maxWidth: '540px' }}>
         <div
           className="cm-card-rise"
           style={{
@@ -591,20 +564,6 @@ export function InputConceptScene({
           <span style={{ color: '#94a3b8', fontSize: '1.2rem' }}>→</span>
           <span style={{ color: '#db2777', fontSize: '1.28rem' }}>&quot;15&quot;</span>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.34rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.6s',
-        }}
-      >
-        {isEn ? 'Input is always saved as a string (text)!' : '입력값은 항상 문자열(글자)로 저장돼요!'}
       </div>
     </div>
   );

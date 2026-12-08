@@ -207,8 +207,18 @@ export function VariableConceptScene({
 
   const activeTypedCount = sceneIndex === 1 ? line1Chars + line2Chars : sceneIndex === 2 ? useChars : 0;
 
+  const sc1Speech = isEn
+    ? 'Variables store numbers & text in named boxes!'
+    : '변수는 숫자와 글자를 이름 상자에 담아요!';
+  const sc2Speech = isEn
+    ? 'Use the variable name to access its stored value!'
+    : '변수 이름으로 담긴 값을 사용할 수 있어요!';
+  const sc3Speech = isEn
+    ? 'Variable = A named box holding a value!'
+    : '변수 = 값을 담아두는 이름 상자!';
+
   useEffect(() => {
-    const key = `${sceneIndex}:${sceneCycleKey}`;
+    const key = `${sceneIndex}:${sceneCycleKey}:${isEn}`;
     if (lastFiredKeyRef.current === key) return;
     lastFiredKeyRef.current = key;
     lastTypedStepRef.current = 0;
@@ -223,13 +233,13 @@ export function VariableConceptScene({
       onSceneMetaChange({
         bgColor: '#2F74D0',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: '=', badgeBg: '#F4C427' },
+        mascot: { mood: 'neutral', badge: '=', badgeBg: '#F4C427', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'neutral' },
+        mascot: { mood: 'neutral', speech: sc2Speech },
       });
       sfx.pop(520, 0.05);
     } else {
@@ -237,7 +247,7 @@ export function VariableConceptScene({
         bgColor: '#5EC2F2',
         transition: 'iris',
         irisColor: '#FFF7E0',
-        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427' },
+        mascot: { mood: 'happy', badge: '★', badgeBg: '#F4C427', speech: sc3Speech },
       });
       sfx.whoosh();
       const t1 = window.setTimeout(() => sfx.pop(540), 260);
@@ -249,7 +259,7 @@ export function VariableConceptScene({
         window.clearTimeout(t3);
       };
     }
-  }, [sceneIndex, sceneCycleKey, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   useEffect(() => {
     if (sceneIndex !== 1 && sceneIndex !== 2) return;
@@ -268,7 +278,7 @@ export function VariableConceptScene({
       box2DoneRef.current = true;
       onSceneMetaChange({
         bgColor: '#2F74D0',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#88C136', speech: sc1Speech },
       });
       sfx.ding([587, 784]);
     }
@@ -276,11 +286,11 @@ export function VariableConceptScene({
       printDoneRef.current = true;
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0' },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.ding([523, 659]);
     }
-  }, [sceneIndex, box1Filled, box2Filled, isPrinted, onSceneMetaChange, sfx]);
+  }, [sceneIndex, box1Filled, box2Filled, isPrinted, sc1Speech, sc2Speech, onSceneMetaChange, sfx]);
 
   // Scene 0: Kinetic Title "V A L U E"
   if (sceneIndex === 0) {
@@ -361,10 +371,9 @@ export function VariableConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -373,7 +382,6 @@ export function VariableConceptScene({
             gridTemplateColumns: '214px 28px 258px',
             gap: '12px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Fixed-size Left Code Card (hp = 100 / name = "Py") */}
@@ -438,22 +446,6 @@ export function VariableConceptScene({
             />
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn ? 'Variables store numbers & text in named boxes!' : '변수는 숫자와 글자를 이름 상자에 담아요!'}
-        </div>
       </div>
     );
   }
@@ -471,10 +463,9 @@ export function VariableConceptScene({
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 132px 0 34px',
-          gap: '18px',
+          padding: '126px 36px 26px 36px',
         }}
       >
         <div
@@ -483,7 +474,6 @@ export function VariableConceptScene({
             gridTemplateColumns: '248px 34px 214px',
             gap: '14px',
             alignItems: 'center',
-            width: '100%',
           }}
         >
           {/* Left Code Card */}
@@ -596,24 +586,6 @@ export function VariableConceptScene({
             )}
           </div>
         </div>
-
-        <div
-          className="cm-card-rise"
-          style={{
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            color: '#ffffff',
-            fontWeight: 900,
-            fontSize: '1.34rem',
-            letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          }}
-        >
-          {isEn
-            ? 'Use the variable name to access its stored value!'
-            : '변수 이름으로 담긴 값을 사용할 수 있어요!'}
-        </div>
       </div>
     );
   }
@@ -627,13 +599,12 @@ export function VariableConceptScene({
         inset: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 132px 0 36px',
-        gap: '16px',
+        padding: '126px 36px 26px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%', maxWidth: '540px' }}>
         <div
           className="cm-card-rise"
           style={{
@@ -691,20 +662,6 @@ export function VariableConceptScene({
             name = &quot;Py&quot;
           </div>
         </div>
-      </div>
-
-      <div
-        className="cm-card-rise"
-        style={{
-          color: '#ffffff',
-          fontWeight: 900,
-          fontSize: '1.34rem',
-          letterSpacing: '-0.02em',
-          textShadow: '0 2px 8px rgba(15, 23, 42, 0.2)',
-          animationDelay: '0.6s',
-        }}
-      >
-        {isEn ? 'Variable = A named box holding a value!' : '변수 = 값을 담아두는 이름 상자!'}
       </div>
     </div>
   );

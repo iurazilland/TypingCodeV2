@@ -6,6 +6,8 @@ export interface ConceptSceneState {
     mood: MascotMood;
     badge?: string;
     badgeBg?: string;
+    /** Top-center comic speech bubble spoken by the mascot */
+    speech?: string;
   };
   transition?: 'diag' | 'iris';
   irisColor?: string;
