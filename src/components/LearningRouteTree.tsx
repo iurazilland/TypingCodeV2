@@ -751,10 +751,15 @@ export default function LearningRouteTree({
 }: QuestWorldMapProps) {
   const router = useRouter();
 
-  const [zoom, setZoom] = useState<number>(START_ZOOM);
-  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [view, setView] = useState<{ zoom: number; pan: { x: number; y: number } }>({
+    zoom: START_ZOOM,
+    pan: { x: 0, y: 0 },
+  });
+  const { zoom, pan } = view;
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isWheeling, setIsWheeling] = useState<boolean>(false);
   const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
+  const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hoverAnchor, setHoverAnchor] = useState<{ cx: number; top: number; bottom: number } | null>(null);
@@ -855,6 +860,7 @@ export default function LearningRouteTree({
   useEffect(() => {
     return () => {
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
     };
   }, []);
 
@@ -866,12 +872,48 @@ export default function LearningRouteTree({
       hasUserInteractedRef.current = true;
       setHoveredId(null);
       setShowOnboardingHint(false);
+
+      // Zoom anchored to the exact mouse cursor coordinate relative to viewport center
+      const rect = el.getBoundingClientRect();
+      const anchorX = e.clientX - (rect.left + rect.width / 2);
+      const anchorY = e.clientY - (rect.top + rect.height / 2);
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-      setZoom((prev) => Math.max(0.36, Math.min(2.4, Number((prev * factor).toFixed(2)))));
+
+      setIsWheeling(true);
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current = setTimeout(() => setIsWheeling(false), 140);
+
+      setView((prev) => {
+        const nextZoom = Math.max(0.36, Math.min(2.4, Number((prev.zoom * factor).toFixed(4))));
+        const ratio = nextZoom / prev.zoom;
+        return {
+          zoom: nextZoom,
+          pan: {
+            x: anchorX - ratio * (anchorX - prev.pan.x),
+            y: anchorY - ratio * (anchorY - prev.pan.y),
+          },
+        };
+      });
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
+
+  const zoomAroundViewportCenter = (factor: number) => {
+    hasUserInteractedRef.current = true;
+    setHoveredId(null);
+    setView((prev) => {
+      const nextZoom = Math.max(0.36, Math.min(2.4, Number((prev.zoom * factor).toFixed(4))));
+      const ratio = nextZoom / prev.zoom;
+      return {
+        zoom: nextZoom,
+        pan: {
+          x: prev.pan.x * ratio,
+          y: prev.pan.y * ratio,
+        },
+      };
+    });
+  };
 
   const courseMap = useMemo(() => new Map(WORLD_NODES.map((n) => [n.id, n])), []);
 
@@ -912,8 +954,10 @@ export default function LearningRouteTree({
   // On initial visit (before user pans/zooms/clicks tabs), zoom in onto the active study node
   useEffect(() => {
     if (hasUserInteractedRef.current) return;
-    setZoom(START_ZOOM);
-    setPan(getPanForNode(focusStudyNodeId, START_ZOOM));
+    setView({
+      zoom: START_ZOOM,
+      pan: getPanForNode(focusStudyNodeId, START_ZOOM),
+    });
   }, [focusStudyNodeId]);
 
   const activeLine = useMemo(
@@ -1021,7 +1065,7 @@ export default function LearningRouteTree({
     const dx = e.clientX - d.sx;
     const dy = e.clientY - d.sy;
     if (Math.hypot(dx, dy) > 4) d.moved = true;
-    setPan({ x: d.px + dx, y: d.py + dy });
+    setView((prev) => ({ ...prev, pan: { x: d.px + dx, y: d.py + dy } }));
   };
 
   const handlePointerUp = () => {
@@ -1056,8 +1100,7 @@ export default function LearningRouteTree({
     setActiveLineId(line.id);
     onSelectRoadmap(line.roadmapId);
     if (zoom > 0.85) {
-      setZoom(FULL_ZOOM);
-      setPan({ x: 0, y: 0 });
+      setView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } });
     }
   };
 
@@ -1193,7 +1236,7 @@ export default function LearningRouteTree({
           justifyContent: 'center',
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           transformOrigin: 'center center',
-          transition: isDragging ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: isDragging || isWheeling ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
@@ -1762,8 +1805,10 @@ export default function LearningRouteTree({
         onClick={() => {
           hasUserInteractedRef.current = true;
           playTone('tab');
-          setZoom(START_ZOOM);
-          setPan(getPanForNode(focusStudyNodeId, START_ZOOM));
+          setView({
+            zoom: START_ZOOM,
+            pan: getPanForNode(focusStudyNodeId, START_ZOOM),
+          });
         }}
         title={isEn ? 'Jump to active study node' : '현재 학습 노드로 이동'}
         style={{
@@ -1975,7 +2020,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Zoom out"
-          onClick={() => setZoom((z) => Math.max(0.36, Number((z / 1.18).toFixed(2))))}
+          onClick={() => zoomAroundViewportCenter(1 / 1.18)}
           style={{
             width: '28px',
             height: '28px',
@@ -1997,7 +2042,7 @@ export default function LearningRouteTree({
         <button
           type="button"
           aria-label="Zoom in"
-          onClick={() => setZoom((z) => Math.min(2.4, Number((z * 1.18).toFixed(2))))}
+          onClick={() => zoomAroundViewportCenter(1.18)}
           style={{
             width: '28px',
             height: '28px',
@@ -2060,7 +2105,7 @@ export default function LearningRouteTree({
           title={isEn ? 'Center on active study node' : '학습 위치로 정렬'}
           onClick={() => {
             hasUserInteractedRef.current = true;
-            setPan(getPanForNode(focusStudyNodeId, zoom));
+            setView((prev) => ({ ...prev, pan: getPanForNode(focusStudyNodeId, prev.zoom) }));
           }}
           style={{
             width: '28px',
