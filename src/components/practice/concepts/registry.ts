@@ -59,7 +59,7 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     id: 'data_type',
     titleKo: '자료형과 형변환',
     titleEn: 'Data Types & Casting',
-    badge: 'type',
+    badge: 'int / str / float',
     // 2.0s title + 5.0s number -> binary + 6.4s str/float -> type -> binary + 5.0s giant int/str/float = 18.4s
     sceneDurations: [2000, 5000, 6400, 5000],
   },
@@ -83,7 +83,7 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     id: 'for_loop',
     titleKo: 'for 반복문과 range()',
     titleEn: 'for Loops & range()',
-    badge: 'for',
+    badge: 'for / range()',
     // 2.0s title + 6.6s 5-line manual typing + 5.6s 2-line for loop + 6.4s range(5) -> i arrow = 20.6s
     sceneDurations: [2000, 6600, 5600, 6400],
   },

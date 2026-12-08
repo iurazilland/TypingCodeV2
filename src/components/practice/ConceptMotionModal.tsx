@@ -351,67 +351,78 @@ export function ConceptMotionModal({
             />
           )}
 
-          {/* Top Floating Controls: Badge + SFX Toggle + Close */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '12px',
-              left: '14px',
-              right: '14px',
-              zIndex: 40,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              pointerEvents: 'none',
-            }}
-          >
-            <span
-              style={{
-                padding: '4px 11px',
-                borderRadius: '999px',
-                background: 'rgba(15, 23, 42, 0.72)',
-                color: '#ffffff',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.76rem',
-                fontWeight: 800,
-                backdropFilter: 'blur(6px)',
-              }}
-            >
-              {concept.badge}
-            </span>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'auto' }}>
-              <button
-                type="button"
-                onClick={handleToggleSfx}
+          {/* Top Floating Controls: Badge(s) + SFX Toggle */}
+          {(() => {
+            const badgeTokens = concept.badge.split(/\s*\/\s*/).filter(Boolean);
+            return (
+              <div
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  padding: '5px 11px',
-                  borderRadius: '999px',
-                  background: 'rgba(15, 23, 42, 0.76)',
-                  color: '#ffffff',
-                  border: 'none',
-                  fontSize: '0.74rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  backdropFilter: 'blur(6px)',
+                  position: 'absolute',
+                  top: '12px',
+                  left: '14px',
+                  right: '14px',
+                  zIndex: 40,
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  pointerEvents: 'none',
                 }}
               >
-                {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                <span>
-                  {sfxEnabled
-                    ? isEn
-                      ? 'SFX ON'
-                      : '효과음 ON'
-                    : isEn
-                      ? 'Sound Off'
-                      : '소리 꺼짐'}
-                </span>
-              </button>
-            </div>
-          </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
+                  {badgeTokens.map((token) => (
+                    <span
+                      key={token}
+                      style={{
+                        padding: badgeTokens.length > 1 ? '3px 10px' : '4px 11px',
+                        borderRadius: '999px',
+                        background: 'rgba(15, 23, 42, 0.72)',
+                        color: '#ffffff',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: badgeTokens.length > 2 ? '0.7rem' : '0.76rem',
+                        fontWeight: 800,
+                        lineHeight: 1.2,
+                        backdropFilter: 'blur(6px)',
+                      }}
+                    >
+                      {token}
+                    </span>
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'auto' }}>
+                  <button
+                    type="button"
+                    onClick={handleToggleSfx}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '5px 11px',
+                      borderRadius: '999px',
+                      background: 'rgba(15, 23, 42, 0.76)',
+                      color: '#ffffff',
+                      border: 'none',
+                      fontSize: '0.74rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      backdropFilter: 'blur(6px)',
+                    }}
+                  >
+                    {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                    <span>
+                      {sfxEnabled
+                        ? isEn
+                          ? 'SFX ON'
+                          : '효과음 ON'
+                        : isEn
+                          ? 'Sound Off'
+                          : '소리 꺼짐'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Scene Canvas Layer (blooms radially from center on Slide 1 -> Slide 2) */}
           <div
@@ -432,7 +443,9 @@ export function ConceptMotionModal({
             const bubbleBg = isAlert ? '#fff5f5' : '#ffffff';
             const bubbleBorder = isAlert ? '#f87171' : 'rgba(15, 23, 42, 0.1)';
             const hasSpeech = Boolean(sceneMeta.mascot.speech);
-            const bubbleLeftPx = Math.max(106, Math.ceil(concept.badge.length * 7.6) + 46);
+            const badgeTokens = concept.badge.split(/\s*\/\s*/).filter(Boolean);
+            const maxBadgeChars = Math.max(...badgeTokens.map((t) => t.length), 1);
+            const bubbleLeftPx = Math.max(104, Math.ceil(maxBadgeChars * 7.6) + 46);
 
             return (
               <>
