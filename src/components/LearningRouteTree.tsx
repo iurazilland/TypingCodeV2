@@ -558,11 +558,34 @@ function renderNodeIcon(node: WorldNode, size: number) {
   }
 }
 
-// Rich cartographic language-territory map (deeper atlas tones, smoothly blended with zero harsh outlines!)
+// Per-language territory colors — every node casts a wide soft circular color field,
+// so nearby nodes of the same/related language automatically fuse into organic map territories!
+const ZONE_PALETTE: Record<string, string> = {
+  python: '#3b82f6',     // Royal Cobalt
+  sql: '#0d9488',        // Deep Teal
+  java: '#f97316',       // Warm Amber-Orange
+  go: '#06b6d4',         // Ocean Cyan
+  javascript: '#eab308', // JS Golden Ochre
+  web: '#fb923c',        // Warm Coral-Peach (blends smoothly into JS!)
+  http: '#0ea5e9',       // API Bridge Sky
+  csharp: '#9333ea',     // Royal Violet
+  c: '#6366f1',          // Indigo (fuses naturally with C++!)
+  cpp: '#4f46e5',        // Deep Indigo-Blue
+  rust: '#ea580c',       // Rust Terracotta
+  swift: '#f43f5e',      // Crimson Rose
+  linux: '#10b981',      // Forest Emerald
+};
+
+function getNodeZoneKey(node: WorldNode): string {
+  if (node.id === 'web-http') return 'http';
+  if (node.id === 'py-algo') return 'cpp';
+  return ZONE_PALETTE[node.lang] ? node.lang : 'python';
+}
+
 const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
   { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#1d4ed8' },
   { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#0f766e' },
-  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#b45309' },
+  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#c2410c' },
   { x: 2470, y: 265, ko: 'GO', en: 'GO', color: '#0369a1' },
   { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#a16207' },
   { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#c2410c' },
@@ -571,37 +594,6 @@ const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: s
   { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#9a3412' },
   { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#be123c' },
   { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#047857' },
-];
-
-// Saturated atlas territory regions anchored to each language family's real nodes,
-// softly feathered together (stdDeviation=46) so every territory reads clearly like a real map!
-const LANGUAGE_TERRITORY_BLOBS: { cx: number; cy: number; rx: number; ry: number; color: string; opacity: number }[] = [
-  // Python (center hub -> AI top -> FastAPI right) — Royal Cobalt
-  { cx: 1340, cy: 860, rx: 220, ry: 210, color: '#3b82f6', opacity: 0.44 },
-  { cx: 1340, cy: 430, rx: 185, ry: 215, color: '#2563eb', opacity: 0.4 },
-  { cx: 1940, cy: 710, rx: 270, ry: 130, color: '#3b82f6', opacity: 0.34 },
-  // SQL (bridge between Python & Backend) — Deep Teal
-  { cx: 1725, cy: 575, rx: 195, ry: 120, color: '#0d9488', opacity: 0.44 },
-  // Java (upper-right) — Warm Amber Terracotta
-  { cx: 2005, cy: 345, rx: 235, ry: 150, color: '#d97706', opacity: 0.38 },
-  // Go (far upper-right) — Ocean Cyan
-  { cx: 2435, cy: 545, rx: 170, ry: 235, color: '#0284c7', opacity: 0.42 },
-  // JavaScript / TS / React / Next.js / Node — Rich JS Golden Ochre
-  { cx: 2195, cy: 1165, rx: 345, ry: 255, color: '#eab308', opacity: 0.42 },
-  { cx: 2225, cy: 965, rx: 190, ry: 135, color: '#ca8a04', opacity: 0.34 },
-  // HTML · CSS · Responsive · Tailwind — Burnt Coral Orange
-  { cx: 1805, cy: 1345, rx: 255, ry: 225, color: '#ea580c', opacity: 0.38 },
-  // C# · Unity · ASP.NET Core — Royal Violet
-  { cx: 1225, cy: 1475, rx: 255, ry: 170, color: '#9333ea', opacity: 0.4 },
-  // C · C++ · Algorithms — Deep Indigo
-  { cx: 790, cy: 1245, rx: 335, ry: 275, color: '#4f46e5', opacity: 0.4 },
-  { cx: 920, cy: 995, rx: 175, ry: 145, color: '#4338ca', opacity: 0.34 },
-  // Rust — Deep Rust Copper
-  { cx: 525, cy: 970, rx: 235, ry: 120, color: '#c2410c', opacity: 0.4 },
-  // Swift · Mobile — Crimson Rose
-  { cx: 625, cy: 615, rx: 255, ry: 150, color: '#e11d48', opacity: 0.38 },
-  // Linux · Git · GitHub · Docker — Deep Forest Emerald
-  { cx: 915, cy: 375, rx: 285, ry: 255, color: '#059669', opacity: 0.42 },
 ];
 
 export interface QuestWorldMapProps {
@@ -1079,25 +1071,31 @@ export default function LearningRouteTree({
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
           >
             <defs>
-              {/* Structured Gaussian blur feathers territories smoothly with zero harsh borders while keeping map regions bold */}
-              <filter id="territory-soft-blend" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="46" />
-              </filter>
+              {Object.entries(ZONE_PALETTE).map(([key, color]) => (
+                <radialGradient key={key} id={`node-zone-${key}`} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor={color} stopOpacity={0.34} />
+                  <stop offset="46%" stopColor={color} stopOpacity={0.21} />
+                  <stop offset="76%" stopColor={color} stopOpacity={0.07} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0} />
+                </radialGradient>
+              ))}
             </defs>
 
-            {/* 1. Richly saturated gradient map territories per language family */}
-            <g filter="url(#territory-soft-blend)">
-              {LANGUAGE_TERRITORY_BLOBS.map((b, idx) => (
-                <ellipse
-                  key={idx}
-                  cx={b.cx}
-                  cy={b.cy}
-                  rx={b.rx}
-                  ry={b.ry}
-                  fill={b.color}
-                  opacity={b.opacity}
-                />
-              ))}
+            {/* 1. Per-node wide circular color fields — neighboring same-language nodes naturally fuse into organic map zones */}
+            <g>
+              {WORLD_NODES.map((node) => {
+                const zoneKey = getNodeZoneKey(node);
+                const auraR = node.r >= 30 ? 255 : 210;
+                return (
+                  <circle
+                    key={`zone-${node.id}`}
+                    cx={node.x}
+                    cy={node.y}
+                    r={auraR}
+                    fill={`url(#node-zone-${zoneKey})`}
+                  />
+                );
+              })}
             </g>
 
             {/* 2. Authentic cartographic map frame, coordinate grid indices, rings & compass rose */}
