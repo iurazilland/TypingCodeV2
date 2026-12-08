@@ -83,7 +83,7 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     id: 'for_loop',
     titleKo: 'for 반복문과 range()',
     titleEn: 'for Loops & range()',
-    badge: 'for / range()',
+    badge: 'for',
     // 2.0s title + 6.6s 5-line manual typing + 5.6s 2-line for loop + 6.4s range(5) -> i arrow = 20.6s
     sceneDurations: [2000, 6600, 5600, 6400],
   },
