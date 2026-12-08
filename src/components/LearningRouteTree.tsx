@@ -558,57 +558,50 @@ function renderNodeIcon(node: WorldNode, size: number) {
   }
 }
 
-// Subtle cartographic region watermarks & pastel aurora glows for the Light Constellation Atlas
-const REGION_WATERMARKS: { x: number; y: number; ko: string; en: string }[] = [
-  { x: 1340, y: 175, ko: 'AI · 데이터', en: 'AI · DATA' },
-  { x: 640, y: 120, ko: 'DEVOPS · 인프라', en: 'DEVOPS · INFRA' },
-  { x: 2230, y: 200, ko: '백엔드 · 서버', en: 'BACKEND · SERVER' },
-  { x: 2280, y: 1585, ko: '웹 프론트엔드', en: 'WEB FRONTEND' },
-  { x: 1250, y: 1685, ko: '게임 개발', en: 'GAME DEV' },
-  { x: 390, y: 1455, ko: '알고리즘 · 시스템', en: 'CS · SYSTEMS' },
-  { x: 470, y: 445, ko: '모바일 · 임베디드', en: 'MOBILE · IOT' },
+// Language-grouped soft gradient territories (zero hard outlines; seamlessly blended like a painted atlas!)
+const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
+  { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#2563eb' },
+  { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#0d9488' },
+  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#ea580c' },
+  { x: 2470, y: 265, ko: 'GO', en: 'GO', color: '#0284c7' },
+  { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#ca8a04' },
+  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#ea580c' },
+  { x: 1245, y: 1685, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#9333ea' },
+  { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#4f46e5' },
+  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#c2410c' },
+  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#e11d48' },
+  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#059669' },
 ];
 
-const REGION_AURORAS: { id: string; cx: number; cy: number; r: number; color: string; opacity: number }[] = [
-  { id: 'aur-center', cx: 1340, cy: 880, r: 390, color: '#38bdf8', opacity: 0.36 },
-  { id: 'aur-ai', cx: 1340, cy: 380, r: 370, color: '#3b82f6', opacity: 0.34 },
-  { id: 'aur-backend', cx: 2060, cy: 560, r: 500, color: '#06b6d4', opacity: 0.32 },
-  { id: 'aur-frontend', cx: 2080, cy: 1260, r: 500, color: '#fb923c', opacity: 0.28 },
-  { id: 'aur-game', cx: 1220, cy: 1490, r: 390, color: '#a855f7', opacity: 0.32 },
-  { id: 'aur-cs', cx: 650, cy: 1150, r: 490, color: '#6366f1', opacity: 0.32 },
-  { id: 'aur-mobile', cx: 620, cy: 620, r: 370, color: '#f472b6', opacity: 0.28 },
-  { id: 'aur-devops', cx: 880, cy: 340, r: 420, color: '#14b8a6', opacity: 0.32 },
-];
-
-const CONSTELLATION_STARS: { x: number; y: number; size: number; color: string; delay: string; sparkle?: boolean }[] = [
-  // Close to starter hub (immediately visible even at 200% initial zoom!)
-  { x: 1170, y: 760, size: 10, color: '#0284c7', delay: '0s', sparkle: true },
-  { x: 1495, y: 745, size: 9, color: '#6366f1', delay: '1.1s', sparkle: true },
-  { x: 1485, y: 1015, size: 8.5, color: '#0ea5e9', delay: '2.0s', sparkle: true },
-  { x: 1190, y: 1025, size: 9.5, color: '#8b5cf6', delay: '0.7s', sparkle: true },
-  { x: 1255, y: 700, size: 3.5, color: '#38bdf8', delay: '1.6s' },
-  { x: 1435, y: 970, size: 3.2, color: '#818cf8', delay: '2.5s' },
-  // Outer atlas constellation sparkles
-  { x: 1180, y: 210, size: 11, color: '#0284c7', delay: '0s', sparkle: true },
-  { x: 1520, y: 240, size: 9, color: '#6366f1', delay: '1.2s', sparkle: true },
-  { x: 1650, y: 170, size: 3.4, color: '#475569', delay: '0.6s' },
-  { x: 1960, y: 150, size: 10, color: '#0891b2', delay: '2.1s', sparkle: true },
-  { x: 2490, y: 220, size: 9.5, color: '#0284c7', delay: '0.8s', sparkle: true },
-  { x: 2560, y: 520, size: 3.6, color: '#64748b', delay: '1.7s' },
-  { x: 2560, y: 940, size: 10.5, color: '#ea580c', delay: '2.6s', sparkle: true },
-  { x: 2540, y: 1420, size: 9.5, color: '#d97706', delay: '0.4s', sparkle: true },
-  { x: 2320, y: 1640, size: 3.4, color: '#64748b', delay: '1.9s' },
-  { x: 1890, y: 1630, size: 10, color: '#ea580c', delay: '1.1s', sparkle: true },
-  { x: 1570, y: 1620, size: 3.6, color: '#6366f1', delay: '2.8s' },
-  { x: 960, y: 1660, size: 11, color: '#9333ea', delay: '0.5s', sparkle: true },
-  { x: 520, y: 1600, size: 9.5, color: '#4f46e5', delay: '2.3s', sparkle: true },
-  { x: 240, y: 1310, size: 10.5, color: '#4f46e5', delay: '1.4s', sparkle: true },
-  { x: 190, y: 860, size: 3.6, color: '#64748b', delay: '0.9s' },
-  { x: 240, y: 500, size: 10, color: '#db2777', delay: '2.0s', sparkle: true },
-  { x: 350, y: 250, size: 9.5, color: '#0d9488', delay: '1.6s', sparkle: true },
-  { x: 610, y: 210, size: 3.4, color: '#64748b', delay: '2.9s' },
-  { x: 1490, y: 420, size: 9, color: '#0284c7', delay: '1.5s', sparkle: true },
-  { x: 1460, y: 1260, size: 9, color: '#9333ea', delay: '0.7s', sparkle: true },
+// Each language territory is composed of soft blobs anchored directly to its real node positions,
+// blurred together via SVG feGaussianBlur so borders melt smoothly with zero harsh edges!
+const LANGUAGE_TERRITORY_BLOBS: { cx: number; cy: number; rx: number; ry: number; color: string; opacity: number }[] = [
+  // Python (center hub -> AI top -> FastAPI right)
+  { cx: 1340, cy: 860, rx: 225, ry: 215, color: '#60a5fa', opacity: 0.42 },
+  { cx: 1340, cy: 430, rx: 195, ry: 220, color: '#3b82f6', opacity: 0.36 },
+  { cx: 1940, cy: 710, rx: 280, ry: 135, color: '#60a5fa', opacity: 0.3 },
+  // SQL (bridge between Python & Backend)
+  { cx: 1725, cy: 575, rx: 205, ry: 125, color: '#2dd4bf', opacity: 0.4 },
+  // Java (upper-right)
+  { cx: 2005, cy: 345, rx: 245, ry: 155, color: '#fb923c', opacity: 0.34 },
+  // Go (far upper-right)
+  { cx: 2435, cy: 545, rx: 175, ry: 245, color: '#38bdf8', opacity: 0.38 },
+  // JavaScript / TS / React / Next.js / Node (lower-right JS ecosystem — warm JS yellow!)
+  { cx: 2195, cy: 1165, rx: 355, ry: 265, color: '#facc15', opacity: 0.36 },
+  { cx: 2225, cy: 965, rx: 195, ry: 140, color: '#fde047', opacity: 0.32 },
+  // HTML · CSS · Responsive · Tailwind (bottom-right web design — warm peach-orange)
+  { cx: 1805, cy: 1345, rx: 265, ry: 235, color: '#fb923c', opacity: 0.32 },
+  // C# · Unity · ASP.NET Core (bottom — violet purple)
+  { cx: 1225, cy: 1475, rx: 265, ry: 175, color: '#c084fc', opacity: 0.38 },
+  // C · C++ · Algorithms (lower-left — indigo blue)
+  { cx: 790, cy: 1245, rx: 345, ry: 285, color: '#818cf8', opacity: 0.36 },
+  { cx: 920, cy: 995, rx: 185, ry: 155, color: '#818cf8', opacity: 0.3 },
+  // Rust (far-left — warm terracotta orange)
+  { cx: 525, cy: 970, rx: 245, ry: 125, color: '#fb923c', opacity: 0.36 },
+  // Swift · Mobile (upper-left — rose pink)
+  { cx: 625, cy: 615, rx: 265, ry: 155, color: '#fb7185', opacity: 0.34 },
+  // Linux · Git · GitHub · Docker (top-left — fresh emerald mint)
+  { cx: 915, cy: 375, rx: 295, ry: 265, color: '#34d399', opacity: 0.38 },
 ];
 
 export interface QuestWorldMapProps {
@@ -1005,10 +998,10 @@ export default function LearningRouteTree({
         width: '100%',
         height: 'calc(100vh - 68px)',
         minHeight: '620px',
-        backgroundColor: '#e2effc',
+        backgroundColor: '#eef5fb',
         backgroundImage:
-          'radial-gradient(rgba(99, 102, 241, 0.24) 1.15px, transparent 1.15px), radial-gradient(ellipse 60% 45% at 15% 15%, rgba(56, 189, 248, 0.34), transparent 65%), radial-gradient(ellipse 55% 45% at 85% 20%, rgba(129, 140, 248, 0.28), transparent 62%), radial-gradient(ellipse 55% 45% at 78% 85%, rgba(251, 146, 60, 0.22), transparent 62%), radial-gradient(ellipse 50% 45% at 18% 82%, rgba(20, 184, 166, 0.24), transparent 62%), linear-gradient(155deg, #dceeff 0%, #e8edff 48%, #e4f5f4 100%)',
-        backgroundSize: '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
+          'radial-gradient(rgba(148, 163, 184, 0.34) 1px, transparent 1px), linear-gradient(160deg, #f4f9fe 0%, #edf4fb 55%, #f2f6fc 100%)',
+        backgroundSize: '30px 30px, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: 'none',
@@ -1078,7 +1071,7 @@ export default function LearningRouteTree({
         }}
       >
         <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
-          {/* Light Constellation & Aurora Atlas Backdrop + Animated Quest Lines */}
+          {/* Soft Gradient Language-Territory Atlas Map + Animated Quest Lines */}
           <svg
             width={WORLD_W}
             height={WORLD_H}
@@ -1086,142 +1079,55 @@ export default function LearningRouteTree({
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
           >
             <defs>
-              {REGION_AURORAS.map((a) => (
-                <radialGradient key={a.id} id={a.id} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor={a.color} stopOpacity={a.opacity} />
-                  <stop offset="55%" stopColor={a.color} stopOpacity={a.opacity * 0.35} />
-                  <stop offset="100%" stopColor={a.color} stopOpacity={0} />
-                </radialGradient>
-              ))}
+              {/* Smooth Gaussian blur melts adjacent language territories seamlessly with zero harsh outlines */}
+              <filter id="territory-soft-blend" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="72" />
+              </filter>
             </defs>
 
-            {/* 1. Whisper-soft pastel aurora light halos behind each domain */}
-            <g>
-              {REGION_AURORAS.map((a) => (
-                <circle key={a.id} cx={a.cx} cy={a.cy} r={a.r} fill={`url(#${a.id})`} />
+            {/* 1. Seamlessly blended pastel gradient territories per language family */}
+            <g filter="url(#territory-soft-blend)">
+              {LANGUAGE_TERRITORY_BLOBS.map((b, idx) => (
+                <ellipse
+                  key={idx}
+                  cx={b.cx}
+                  cy={b.cy}
+                  rx={b.rx}
+                  ry={b.ry}
+                  fill={b.color}
+                  opacity={b.opacity}
+                />
               ))}
             </g>
 
-            {/* 2. Celestial astrolabe rings, starter medallion, degree ticks & meridian arcs */}
-            <g fill="none" stroke="#6366f1">
-              {/* Starter hub celestial astrolabe medallion (immediately visible at 200% zoom!) */}
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={115} strokeWidth={1.1} strokeDasharray="3 7" opacity={0.34} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={178} strokeWidth={1.2} opacity={0.28} />
-              {Array.from({ length: 12 }, (_, idx) => {
-                const rad = (idx * 30 * Math.PI) / 180;
-                return (
-                  <line
-                    key={`inner-${idx}`}
-                    x1={(WORLD_W / 2 + Math.cos(rad) * 170).toFixed(1)}
-                    y1={(WORLD_H / 2 + Math.sin(rad) * 170).toFixed(1)}
-                    x2={(WORLD_W / 2 + Math.cos(rad) * 186).toFixed(1)}
-                    y2={(WORLD_H / 2 + Math.sin(rad) * 186).toFixed(1)}
-                    strokeWidth={idx % 3 === 0 ? 1.5 : 1}
-                    opacity={idx % 3 === 0 ? 0.44 : 0.28}
-                  />
-                );
-              })}
-
-              {/* Sweeping outer atlas latitude rings */}
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1.3} strokeDasharray="5 10" opacity={0.38} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1.3} strokeDasharray="6 12" opacity={0.32} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1.4} opacity={0.28} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={1260} strokeWidth={1.2} strokeDasharray="7 14" opacity={0.24} />
-
-              {/* Astrolabe degree tick marks every 15 degrees on the r=980 celestial ring */}
-              {Array.from({ length: 24 }, (_, idx) => {
-                const rad = (idx * 15 * Math.PI) / 180;
-                const major = idx % 3 === 0;
-                const r1 = 980 - (major ? 14 : 7);
-                const r2 = 980 + (major ? 14 : 7);
-                return (
-                  <line
-                    key={idx}
-                    x1={(WORLD_W / 2 + Math.cos(rad) * r1).toFixed(1)}
-                    y1={(WORLD_H / 2 + Math.sin(rad) * r1).toFixed(1)}
-                    x2={(WORLD_W / 2 + Math.cos(rad) * r2).toFixed(1)}
-                    y2={(WORLD_H / 2 + Math.sin(rad) * r2).toFixed(1)}
-                    strokeWidth={major ? 1.6 : 1.1}
-                    opacity={major ? 0.46 : 0.3}
-                  />
-                );
-              })}
-
-              {/* Delicate celestial latitude & longitude curves */}
-              <path d={`M 120 ${WORLD_H / 2} Q ${WORLD_W / 2} ${WORLD_H / 2 - 260} ${WORLD_W - 120} ${WORLD_H / 2}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
-              <path d={`M 120 ${WORLD_H / 2} Q ${WORLD_W / 2} ${WORLD_H / 2 + 260} ${WORLD_W - 120} ${WORLD_H / 2}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
-              <path d={`M ${WORLD_W / 2} 60 Q ${WORLD_W / 2 - 280} ${WORLD_H / 2} ${WORLD_W / 2} ${WORLD_H - 60}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
-              <path d={`M ${WORLD_W / 2} 60 Q ${WORLD_W / 2 + 280} ${WORLD_H / 2} ${WORLD_W / 2} ${WORLD_H - 60}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
-
-              {/* Center hub celestial crosshair */}
-              <line x1={WORLD_W / 2 - 78} y1={WORLD_H / 2} x2={WORLD_W / 2 + 78} y2={WORLD_H / 2} strokeWidth={1.1} opacity={0.32} />
-              <line x1={WORLD_W / 2} y1={WORLD_H / 2 - 78} x2={WORLD_W / 2} y2={WORLD_H / 2 + 78} strokeWidth={1.1} opacity={0.32} />
-
-              {/* Decorative sweeping aurora silk ribbons across the atlas */}
-              <path
-                d="M 160 440 Q 820 210 1440 420 T 2540 310"
-                stroke="#38bdf8"
-                strokeWidth={28}
-                strokeLinecap="round"
-                opacity={0.14}
-              />
-              <path
-                d="M 180 1320 Q 940 1540 1560 1290 T 2560 1360"
-                stroke="#818cf8"
-                strokeWidth={28}
-                strokeLinecap="round"
-                opacity={0.13}
-              />
-
-              {/* Refined minimalist compass rose ornament in bottom-left atlas corner */}
-              <g transform="translate(210, 1580)" opacity={0.56}>
-                <circle cx={0} cy={0} r={44} strokeWidth={1.3} strokeDasharray="3 5" />
-                <circle cx={0} cy={0} r={28} strokeWidth={1} />
-                <path d="M 0 -54 L 7 -7 L 54 0 L 7 7 L 0 54 L -7 7 L -54 0 L -7 -7 Z" fill="#6366f1" fillOpacity={0.22} stroke="#4f46e5" strokeWidth={1.1} />
-                <text x={0} y={-60} textAnchor="middle" fill="#4f46e5" fontSize={13} fontWeight={900} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
+            {/* 2. Subtle cartographic grid rings & minimalist compass rose */}
+            <g fill="none" stroke="#64748b">
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1} strokeDasharray="4 10" opacity={0.22} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1} strokeDasharray="5 12" opacity={0.18} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1} strokeDasharray="6 14" opacity={0.16} />
+              <g transform="translate(210, 1580)" opacity={0.46}>
+                <circle cx={0} cy={0} r={42} strokeWidth={1.1} strokeDasharray="3 5" />
+                <circle cx={0} cy={0} r={26} strokeWidth={0.9} />
+                <path d="M 0 -50 L 7 -7 L 50 0 L 7 7 L 0 50 L -7 7 L -50 0 L -7 -7 Z" fill="#64748b" fillOpacity={0.18} stroke="#475569" strokeWidth={1} />
+                <text x={0} y={-56} textAnchor="middle" fill="#475569" fontSize={12} fontWeight={900} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
               </g>
             </g>
 
-            {/* 3. Delicate twinkling constellation sparkles & star specks */}
-            <g>
-              {CONSTELLATION_STARS.map((st, idx) =>
-                st.sparkle ? (
-                  <path
-                    key={idx}
-                    d={`M ${st.x} ${st.y - st.size} Q ${st.x} ${st.y} ${st.x + st.size} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y + st.size} Q ${st.x} ${st.y} ${st.x - st.size} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y - st.size} Z`}
-                    fill={st.color}
-                    className="quest-star-twinkle"
-                    style={{ animationDelay: st.delay }}
-                  />
-                ) : (
-                  <circle
-                    key={idx}
-                    cx={st.x}
-                    cy={st.y}
-                    r={st.size}
-                    fill={st.color}
-                    className="quest-star-twinkle"
-                    style={{ animationDelay: st.delay }}
-                  />
-                )
-              )}
-            </g>
-
-            {/* 4. Ultra-subtle continent/region typography watermarks */}
+            {/* 3. Language-territory map typography labels */}
             <g style={{ userSelect: 'none' }}>
-              {REGION_WATERMARKS.map((wm) => (
+              {TERRITORY_LABELS.map((lb) => (
                 <text
-                  key={wm.en}
-                  x={wm.x}
-                  y={wm.y}
+                  key={lb.en}
+                  x={lb.x}
+                  y={lb.y}
                   textAnchor="middle"
-                  fill="#64748b"
-                  opacity={0.22}
+                  fill={lb.color}
+                  opacity={0.46}
                   fontSize={22}
                   fontWeight={900}
-                  letterSpacing="0.2em"
+                  letterSpacing="0.18em"
                 >
-                  {isEn ? wm.en : wm.ko}
+                  {isEn ? lb.en : lb.ko}
                 </text>
               ))}
             </g>

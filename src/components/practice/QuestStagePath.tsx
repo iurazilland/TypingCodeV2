@@ -26,16 +26,34 @@ export interface QuestStagePathProps {
   activeNodeRef: React.MutableRefObject<HTMLDivElement | null>;
 }
 
+interface ChapterTheme {
+  main: string;
+  light: string;
+  lip: string;
+  glow: string;
+  softBg: string;
+}
+
+// Duolingo-inspired 7-color signature chapter palette cycling cleanly across all sections
+const CHAPTER_THEMES: ChapterTheme[] = [
+  { main: '#10b981', light: '#34d399', lip: '#047857', glow: 'rgba(16, 185, 129, 0.45)', softBg: 'rgba(16, 185, 129, 0.16)' }, // Emerald
+  { main: '#0ea5e9', light: '#38bdf8', lip: '#0369a1', glow: 'rgba(14, 165, 233, 0.45)', softBg: 'rgba(14, 165, 233, 0.16)' }, // Sky
+  { main: '#8b5cf6', light: '#a78bfa', lip: '#6d28d9', glow: 'rgba(139, 92, 246, 0.45)', softBg: 'rgba(139, 92, 246, 0.16)' }, // Violet
+  { main: '#f59e0b', light: '#fbbf24', lip: '#b45309', glow: 'rgba(245, 158, 11, 0.45)', softBg: 'rgba(245, 158, 11, 0.16)' }, // Amber
+  { main: '#f43f5e', light: '#fb7185', lip: '#be123c', glow: 'rgba(244, 63, 94, 0.45)', softBg: 'rgba(244, 63, 94, 0.16)' },  // Rose
+  { main: '#06b6d4', light: '#22d3ee', lip: '#0e7490', glow: 'rgba(6, 182, 212, 0.45)', softBg: 'rgba(6, 182, 212, 0.16)' },  // Cyan
+  { main: '#6366f1', light: '#818cf8', lip: '#4338ca', glow: 'rgba(99, 102, 241, 0.45)', softBg: 'rgba(99, 102, 241, 0.16)' }, // Indigo
+];
+
 const PATH_W = 680;
 const CENTER_X = PATH_W / 2;
 const WAVE_AMP = 158;
-const ROW_STEP = 124;
-const TOP_PAD = 84;
-const BOTTOM_PAD = 72;
+const ROW_STEP = 128;
+const TOP_PAD = 88;
+const BOTTOM_PAD = 76;
 
 function getNodeCoords(sectionIdx: number, levelIdx: number, totalInSection: number) {
   const dir = sectionIdx % 2 === 0 ? 1 : -1;
-  // Pull first & boss (last) nodes closer to the spine for crisp chapter symmetry
   const isEdge = levelIdx === 0 || levelIdx === totalInSection - 1;
   const amp = isEdge ? WAVE_AMP * 0.25 : WAVE_AMP;
   const x = CENTER_X + Math.sin(levelIdx * 0.96 + 0.35) * amp * dir;
@@ -67,6 +85,7 @@ export default function QuestStagePath({
   const [hoveredLevel, setHoveredLevel] = useState<{
     level: LevelItem;
     sectionNumber: number;
+    theme: ChapterTheme;
     isBoss: boolean;
     isCleared: boolean;
     isCurrent: boolean;
@@ -85,7 +104,6 @@ export default function QuestStagePath({
     };
   }, []);
 
-  // Dismiss hover card cleanly on scroll so fixed tooltip never drifts away from its node
   useEffect(() => {
     const onScroll = () => setHoveredLevel(null);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -191,7 +209,7 @@ export default function QuestStagePath({
   };
 
   return (
-    <div style={{ position: 'relative', width: '100%', paddingBottom: '88px' }}>
+    <div style={{ position: 'relative', width: '100%', paddingBottom: '96px' }}>
       <style>{`
         @keyframes stageOrbitSpin {
           from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -206,16 +224,13 @@ export default function QuestStagePath({
           50% { transform: translate(-50%, -5px); }
         }
         @keyframes stagePulseRing {
-          0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
-          75% { transform: translate(-50%, -50%) scale(1.44); opacity: 0; }
-          100% { transform: translate(-50%, -50%) scale(1.44); opacity: 0; }
+          0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.78; }
+          75% { transform: translate(-50%, -50%) scale(1.48); opacity: 0; }
+          100% { transform: translate(-50%, -50%) scale(1.48); opacity: 0; }
         }
         @keyframes stageStarTwinkle {
-          0%, 100% { opacity: 0.42; }
+          0%, 100% { opacity: 0.28; }
           50% { opacity: 0.92; }
-        }
-        .stage-star-twinkle {
-          animation: stageStarTwinkle 4.4s ease-in-out infinite;
         }
         .stage-orbit-spin {
           animation: stageOrbitSpin 9s linear infinite;
@@ -227,16 +242,19 @@ export default function QuestStagePath({
           animation: stageFloatBob 2.3s ease-in-out infinite;
         }
         .stage-pulse-ring {
-          animation: stagePulseRing 2.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+          animation: stagePulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .stage-star-twinkle {
+          animation: stageStarTwinkle 4.2s ease-in-out infinite;
         }
         .stage-node-btn {
-          transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+          transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.2s ease;
         }
         .stage-node-btn:hover {
-          transform: scale(1.11);
+          transform: translateY(-2px) scale(1.09);
         }
         .stage-node-btn:active {
-          transform: scale(0.93);
+          transform: translateY(3px) scale(0.96);
         }
         @media (max-width: 960px) {
           .stage-chapter-rail {
@@ -253,10 +271,11 @@ export default function QuestStagePath({
           padding: '0 16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '24px',
+          gap: '26px',
         }}
       >
         {sections.map((section, sIdx) => {
+          const theme = CHAPTER_THEMES[sIdx % CHAPTER_THEMES.length];
           const sectionCleared = section.levels.filter((l) => clearedLevels.has(l.levelNumber)).length;
           const totalInSec = section.levels.length;
           const isSecComplete = totalInSec > 0 && sectionCleared === totalInSec;
@@ -283,27 +302,20 @@ export default function QuestStagePath({
                 alignItems: 'center',
               }}
             >
-              {/* Chapter Header Banner */}
+              {/* Duolingo-Style Vivid Per-Chapter Banner on Dark Starry Sky */}
               <div
                 style={{
                   width: '100%',
                   maxWidth: '680px',
                   borderRadius: '20px',
-                  background: isSecComplete
-                    ? 'linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%)'
-                    : hasActive
-                      ? 'linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%)'
-                      : 'rgba(255, 255, 255, 0.9)',
-                  backdropFilter: 'blur(6px)',
-                  border: isSecComplete
-                    ? '2px solid #34d399'
-                    : hasActive
-                      ? '2px solid #0ea5e9'
-                      : '1.5px solid #cbd5e1',
+                  background: `linear-gradient(135deg, ${theme.main}33 0%, rgba(15, 23, 42, 0.92) 75%)`,
+                  backdropFilter: 'blur(10px)',
+                  WebkitBackdropFilter: 'blur(10px)',
+                  border: `1.8px solid ${hasActive || isSecComplete ? theme.light : `${theme.main}88`}`,
                   boxShadow: hasActive
-                    ? '0 10px 26px -8px rgba(14, 165, 233, 0.22)'
-                    : '0 6px 18px -6px rgba(15, 23, 42, 0.06)',
-                  padding: '15px 20px 13px',
+                    ? `0 12px 30px -8px ${theme.glow}, inset 0 1px 0 rgba(255,255,255,0.12)`
+                    : `0 8px 24px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08)`,
+                  padding: '15px 20px 14px',
                   position: 'relative',
                   overflow: 'hidden',
                 }}
@@ -322,16 +334,13 @@ export default function QuestStagePath({
                       style={{
                         padding: '3px 10px',
                         borderRadius: '999px',
-                        background: isSecComplete
-                          ? '#059669'
-                          : hasActive
-                            ? '#0284c7'
-                            : '#e2e8f0',
-                        color: isSecComplete || hasActive ? '#ffffff' : '#475569',
+                        background: theme.main,
+                        color: '#ffffff',
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '0.72rem',
+                        fontSize: '0.73rem',
                         fontWeight: 900,
                         letterSpacing: '0.04em',
+                        boxShadow: `0 3px 10px ${theme.glow}`,
                         flexShrink: 0,
                       }}
                     >
@@ -342,9 +351,9 @@ export default function QuestStagePath({
                     <h2
                       style={{
                         margin: 0,
-                        fontSize: '1.06rem',
+                        fontSize: '1.08rem',
                         fontWeight: 900,
-                        color: '#0f172a',
+                        color: '#f8fafc',
                       }}
                     >
                       {isEn ? section.title_en : section.title_ko}
@@ -355,9 +364,9 @@ export default function QuestStagePath({
                     <span
                       style={{
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '0.78rem',
+                        fontSize: '0.8rem',
                         fontWeight: 800,
-                        color: isSecComplete ? '#059669' : hasActive ? '#0284c7' : '#64748b',
+                        color: theme.light,
                       }}
                     >
                       {sectionCleared} / {totalInSec}
@@ -370,9 +379,9 @@ export default function QuestStagePath({
                           gap: '3px',
                           padding: '2px 8px',
                           borderRadius: '999px',
-                          background: '#fef3c7',
-                          border: '1px solid #fcd34d',
-                          color: '#b45309',
+                          background: 'rgba(245, 158, 11, 0.2)',
+                          border: '1px solid rgba(251, 191, 36, 0.65)',
+                          color: '#fde68a',
                           fontSize: '0.7rem',
                           fontWeight: 900,
                         }}
@@ -392,23 +401,22 @@ export default function QuestStagePath({
                     right: 0,
                     bottom: 0,
                     height: '3.5px',
-                    background: 'rgba(203, 213, 225, 0.45)',
+                    background: 'rgba(148, 163, 184, 0.2)',
                   }}
                 >
                   <div
                     style={{
                       width: `${secPct}%`,
                       height: '100%',
-                      background: isSecComplete
-                        ? '#059669'
-                        : 'linear-gradient(90deg, #0ea5e9, #10b981)',
+                      background: `linear-gradient(90deg, ${theme.main}, ${theme.light})`,
+                      boxShadow: `0 0 8px ${theme.glow}`,
                       transition: 'width 0.3s ease',
                     }}
                   />
                 </div>
               </div>
 
-              {/* Winding S-Curve Stage Path Canvas */}
+              {/* Winding S-Curve Dark Starry Stage Path Canvas */}
               <div
                 style={{
                   position: 'relative',
@@ -417,7 +425,7 @@ export default function QuestStagePath({
                   height: `${canvasH}px`,
                 }}
               >
-                {/* SVG Celestial Meridian, Soft Aurora Halo & Winding S-Curve Trails */}
+                {/* SVG Chapter Aurora Halo, Star Clusters & Glowing S-Curve Trails */}
                 <svg
                   viewBox={`0 0 ${PATH_W} ${canvasH}`}
                   preserveAspectRatio="none"
@@ -431,76 +439,63 @@ export default function QuestStagePath({
                   }}
                 >
                   <defs>
-                    <radialGradient id={`ch-aurora-${section.sectionNumber}`} cx="50%" cy="50%" r="50%">
-                      <stop
-                        offset="0%"
-                        stopColor={
-                          isSecComplete
-                            ? '#10b981'
-                            : hasActive
-                              ? '#0ea5e9'
-                              : sIdx % 3 === 0
-                                ? '#38bdf8'
-                                : sIdx % 3 === 1
-                                  ? '#818cf8'
-                                  : '#14b8a6'
-                        }
-                        stopOpacity={hasActive ? 0.32 : 0.24}
-                      />
-                      <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+                    <radialGradient id={`ch-dark-aurora-${section.sectionNumber}`} cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor={theme.main} stopOpacity={hasActive ? 0.24 : 0.16} />
+                      <stop offset="55%" stopColor={theme.light} stopOpacity={0.06} />
+                      <stop offset="100%" stopColor={theme.main} stopOpacity={0} />
                     </radialGradient>
                   </defs>
 
-                  {/* Rich pastel celestial aurora behind the chapter */}
+                  {/* Soft chapter-tinted aurora glow in the dark sky */}
                   <ellipse
                     cx={CENTER_X}
                     cy={canvasH / 2}
                     rx={310}
                     ry={Math.min(360, canvasH * 0.46)}
-                    fill={`url(#ch-aurora-${section.sectionNumber})`}
+                    fill={`url(#ch-dark-aurora-${section.sectionNumber})`}
                   />
 
-                  {/* Crisp celestial meridian spine & astrolabe rings behind chapter number */}
-                  <g fill="none" stroke="#6366f1">
+                  {/* Subtle meridian & astrolabe rings glowing softly in chapter tint */}
+                  <g fill="none" stroke={theme.light}>
                     <line
                       x1={CENTER_X}
                       y1={16}
                       x2={CENTER_X}
                       y2={canvasH - 16}
-                      strokeWidth={1.2}
-                      strokeDasharray="3 10"
-                      opacity={0.36}
+                      strokeWidth={1}
+                      strokeDasharray="3 11"
+                      opacity={0.22}
                     />
                     <circle
                       cx={CENTER_X}
                       cy={canvasH / 2}
                       r={114}
-                      strokeWidth={1.2}
+                      strokeWidth={1.1}
                       strokeDasharray="5 10"
-                      opacity={0.34}
+                      opacity={0.22}
                     />
                     <circle
                       cx={CENTER_X}
                       cy={canvasH / 2}
                       r={174}
-                      strokeWidth={1}
+                      strokeWidth={0.9}
                       strokeDasharray="3 12"
-                      opacity={0.24}
+                      opacity={0.14}
                     />
                   </g>
 
-                  {/* Visible twinkling constellation clusters nestled in the open margins */}
+                  {/* Luminous starry night-sky sparkles & mini constellations in open margins */}
                   <g>
-                    <line x1={48} y1={Math.min(canvasH - 80, 120)} x2={86} y2={Math.min(canvasH - 50, 168)} stroke="#6366f1" strokeWidth={0.9} strokeDasharray="2 4" opacity={0.32} />
-                    <line x1={PATH_W - 46} y1={Math.round(canvasH * 0.66)} x2={PATH_W - 88} y2={Math.round(canvasH * 0.72)} stroke="#0284c7" strokeWidth={0.9} strokeDasharray="2 4" opacity={0.32} />
+                    <line x1={48} y1={Math.min(canvasH - 80, 120)} x2={88} y2={Math.min(canvasH - 50, 168)} stroke={theme.light} strokeWidth={0.85} strokeDasharray="2 4" opacity={0.34} />
+                    <line x1={PATH_W - 46} y1={Math.round(canvasH * 0.66)} x2={PATH_W - 88} y2={Math.round(canvasH * 0.72)} stroke={theme.light} strokeWidth={0.85} strokeDasharray="2 4" opacity={0.34} />
                     {[
-                      { x: 48, y: Math.min(canvasH - 80, 120), s: 9, c: '#0284c7', d: '0.2s', sp: true },
-                      { x: 86, y: Math.min(canvasH - 50, 168), s: 3.4, c: '#6366f1', d: '1.1s', sp: false },
-                      { x: PATH_W - 48, y: Math.min(canvasH - 60, 210), s: 8.5, c: '#6366f1', d: '1.4s', sp: true },
-                      { x: 64, y: Math.round(canvasH * 0.5), s: 8, c: '#0d9488', d: '2.1s', sp: true },
-                      { x: PATH_W - 46, y: Math.round(canvasH * 0.66), s: 9.5, c: '#0284c7', d: '0.9s', sp: true },
-                      { x: PATH_W - 88, y: Math.round(canvasH * 0.72), s: 3.4, c: '#0ea5e9', d: '1.8s', sp: false },
-                      { x: 58, y: Math.max(80, canvasH - 110), s: 8.5, c: '#8b5cf6', d: '2.6s', sp: true },
+                      { x: 48, y: Math.min(canvasH - 80, 120), s: 7.5, c: theme.light, d: '0.2s', sp: true },
+                      { x: 88, y: Math.min(canvasH - 50, 168), s: 2.6, c: '#e2e8f0', d: '1.1s', sp: false },
+                      { x: PATH_W - 48, y: Math.min(canvasH - 60, 210), s: 7, c: '#f8fafc', d: '1.4s', sp: true },
+                      { x: 64, y: Math.round(canvasH * 0.5), s: 6.5, c: theme.light, d: '2.1s', sp: true },
+                      { x: PATH_W - 46, y: Math.round(canvasH * 0.66), s: 8, c: theme.light, d: '0.9s', sp: true },
+                      { x: PATH_W - 88, y: Math.round(canvasH * 0.72), s: 2.6, c: '#cbd5e1', d: '1.8s', sp: false },
+                      { x: 58, y: Math.max(80, canvasH - 110), s: 7, c: '#f8fafc', d: '2.6s', sp: true },
                     ].map((st, i) =>
                       st.sp ? (
                         <path
@@ -530,15 +525,16 @@ export default function QuestStagePath({
                     y={canvasH / 2}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fill="#6366f1"
-                    opacity={0.14}
-                    fontSize={94}
+                    fill={theme.light}
+                    opacity={0.09}
+                    fontSize={96}
                     fontWeight={900}
                     style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
                   >
                     {String(section.sectionNumber).padStart(2, '0')}
                   </text>
 
+                  {/* Connecting S-Curve Trails */}
                   {points.slice(0, -1).map((p1, idx) => {
                     const p2 = points[idx + 1];
                     const midY = (p1.y + p2.y) / 2;
@@ -553,27 +549,27 @@ export default function QuestStagePath({
                       (hoveredLevel.level.levelNumber === p1.level.levelNumber ||
                         hoveredLevel.level.levelNumber === p2.level.levelNumber);
 
-                    let stroke = '#94a3b8';
-                    let strokeWidth = 2.8;
-                    let opacity = 0.42;
+                    let stroke = '#475569';
+                    let strokeWidth = 3;
+                    let opacity = 0.52;
                     let strokeDasharray: string | undefined = '7 8';
                     let animateFlow = false;
 
                     if (isBothCleared) {
-                      stroke = '#059669';
-                      strokeWidth = 4.4;
-                      opacity = 0.94;
+                      stroke = theme.light;
+                      strokeWidth = 4.6;
+                      opacity = 0.96;
                       strokeDasharray = undefined;
                     } else if (isActiveNext) {
-                      stroke = '#0ea5e9';
-                      strokeWidth = 3.6;
-                      opacity = 0.85;
+                      stroke = theme.light;
+                      strokeWidth = 3.8;
+                      opacity = 0.9;
                       strokeDasharray = '7 8';
                       animateFlow = true;
                     } else if (isEdgeHovered) {
-                      stroke = '#0ea5e9';
-                      strokeWidth = 3.2;
-                      opacity = 0.65;
+                      stroke = theme.light;
+                      strokeWidth = 3.4;
+                      opacity = 0.72;
                       strokeDasharray = '7 8';
                       animateFlow = true;
                     }
@@ -590,9 +586,7 @@ export default function QuestStagePath({
                         opacity={opacity}
                         className={animateFlow ? 'stage-dash-flow' : undefined}
                         style={{
-                          filter: isBothCleared
-                            ? 'drop-shadow(0 0 5px rgba(5, 150, 105, 0.3))'
-                            : undefined,
+                          filter: isBothCleared ? `drop-shadow(0 0 6px ${theme.glow})` : undefined,
                           transition: 'stroke 0.2s ease, opacity 0.2s ease, stroke-width 0.2s ease',
                         }}
                       />
@@ -600,7 +594,7 @@ export default function QuestStagePath({
                   })}
                 </svg>
 
-                {/* Stage Circular Nodes */}
+                {/* Duolingo-Style 3D Per-Chapter Colored Circular Stage Nodes */}
                 {points.map((pt) => {
                   const { level, x, y, isBoss } = pt;
                   const isCleared = clearedLevels.has(level.levelNumber);
@@ -611,31 +605,30 @@ export default function QuestStagePath({
                     moduleId === 'py-basic' &&
                     Boolean(getConceptForLevel('python', level.levelNumber));
 
-                  const r = isBoss ? 34 : isCurrent ? 33 : 28;
+                  const r = isBoss ? 35 : isCurrent ? 34 : 29;
                   const diameter = r * 2;
-                  const orbitSize = diameter + 20;
+                  const orbitSize = diameter + 22;
                   const orbitR = r + 7;
-
                   const leftPct = (x / PATH_W) * 100;
+                  const shortLabel = getShortNodeLabel(level, isEn);
 
-                  const accentColor = isCleared
-                    ? '#059669'
-                    : isCurrent
-                      ? '#0ea5e9'
-                      : isBoss
-                        ? '#a855f7'
-                        : '#64748b';
+                  const isColored = isCleared || isCurrent || !isLocked;
 
                   const btnBg = isCurrent
-                    ? 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)'
+                    ? `linear-gradient(155deg, ${theme.light} 0%, ${theme.main} 100%)`
                     : isCleared
-                      ? '#ecfdf5'
-                      : isBoss && !isLocked
-                        ? 'linear-gradient(135deg, #faf5ff 0%, #ffffff 100%)'
-                        : '#ffffff';
+                      ? `linear-gradient(155deg, ${theme.main} 0%, ${theme.lip} 100%)`
+                      : !isLocked
+                        ? `linear-gradient(155deg, ${theme.main}cc 0%, ${theme.lip}dd 100%)`
+                        : 'linear-gradient(155deg, #273449 0%, #1e293b 100%)';
 
-                  const btnOpacity = isCleared || isCurrent || !isLocked ? 1 : isHov ? 0.85 : 0.54;
-                  const shortLabel = getShortNodeLabel(level, isEn);
+                  const btnShadow = isCurrent
+                    ? `0 6px 0 ${theme.lip}, 0 0 0 5px ${theme.softBg}, 0 12px 28px ${theme.glow}`
+                    : isCleared
+                      ? `0 5px 0 ${theme.lip}, 0 0 20px ${theme.glow}`
+                      : !isLocked
+                        ? `0 5px 0 ${theme.lip}, 0 8px 18px rgba(0, 0, 0, 0.35)`
+                        : '0 5px 0 #0f172a, 0 8px 16px rgba(0, 0, 0, 0.35)';
 
                   return (
                     <div
@@ -651,7 +644,7 @@ export default function QuestStagePath({
                         zIndex: isHov ? 20 : isCurrent ? 12 : isCleared ? 8 : 5,
                       }}
                     >
-                      {/* Expanding Pulse Ring + Floating "HERE" Pin on Active Stage */}
+                      {/* Expanding Pulse Ring + Floating Chapter-Colored "NEXT STAGE" Pin */}
                       {isCurrent && (
                         <>
                           <div
@@ -660,10 +653,10 @@ export default function QuestStagePath({
                               position: 'absolute',
                               left: '50%',
                               top: '50%',
-                              width: `${diameter + 14}px`,
-                              height: `${diameter + 14}px`,
+                              width: `${diameter + 16}px`,
+                              height: `${diameter + 16}px`,
                               borderRadius: '999px',
-                              border: '2.5px solid #0ea5e9',
+                              border: `2.5px solid ${theme.light}`,
                               pointerEvents: 'none',
                               zIndex: 0,
                             }}
@@ -673,7 +666,7 @@ export default function QuestStagePath({
                               className="stage-player-pin"
                               style={{
                                 position: 'absolute',
-                                bottom: 'calc(100% + 10px)',
+                                bottom: 'calc(100% + 12px)',
                                 left: '50%',
                                 zIndex: 14,
                                 pointerEvents: 'none',
@@ -689,13 +682,13 @@ export default function QuestStagePath({
                                   gap: '4px',
                                   padding: '3px 10px',
                                   borderRadius: '999px',
-                                  background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                                  background: theme.main,
                                   color: '#ffffff',
                                   fontSize: '0.68rem',
                                   fontWeight: 900,
                                   whiteSpace: 'nowrap',
-                                  border: '1.5px solid rgba(255, 255, 255, 0.92)',
-                                  boxShadow: '0 6px 14px -3px rgba(37, 99, 235, 0.45)',
+                                  border: `1.5px solid ${theme.light}`,
+                                  boxShadow: `0 6px 16px ${theme.glow}`,
                                 }}
                               >
                                 <span>🚀</span>
@@ -707,7 +700,7 @@ export default function QuestStagePath({
                                   height: 0,
                                   borderLeft: '5px solid transparent',
                                   borderRight: '5px solid transparent',
-                                  borderTop: '5px solid #2563eb',
+                                  borderTop: `5px solid ${theme.main}`,
                                   marginTop: '-1px',
                                 }}
                               />
@@ -716,7 +709,7 @@ export default function QuestStagePath({
                         </>
                       )}
 
-                      {/* Hover Rotating Orbit Ring */}
+                      {/* Hover Rotating Orbit Ring in Chapter Color */}
                       {isHov && (
                         <svg
                           width={orbitSize}
@@ -736,16 +729,16 @@ export default function QuestStagePath({
                             cy={orbitSize / 2}
                             r={orbitR}
                             fill="none"
-                            stroke={accentColor}
+                            stroke={isColored ? theme.light : '#94a3b8'}
                             strokeWidth={2.4}
                             strokeDasharray="10 6 4 6"
                             strokeLinecap="round"
-                            opacity={0.9}
+                            opacity={0.92}
                           />
                         </svg>
                       )}
 
-                      {/* Stage Circle Button */}
+                      {/* 3D Tactile Stage Circle Button */}
                       <button
                         type="button"
                         className="stage-node-btn"
@@ -756,6 +749,7 @@ export default function QuestStagePath({
                           setHoveredLevel({
                             level,
                             sectionNumber: section.sectionNumber,
+                            theme,
                             isBoss,
                             isCleared,
                             isCurrent,
@@ -778,34 +772,23 @@ export default function QuestStagePath({
                           position: 'relative',
                           width: '100%',
                           height: '100%',
-                          opacity: btnOpacity,
                           borderRadius: '999px',
                           background: btnBg,
-                          border: `${isCleared || isCurrent ? 3 : isBoss ? 2.5 : 2}px solid ${isCurrent
-                            ? '#ffffff'
-                            : isCleared
-                              ? '#059669'
-                              : isBoss && !isLocked
-                                ? '#a855f7'
-                                : isLocked
-                                  ? '#94a3b8'
-                                  : '#0ea5e9'
-                            }`,
+                          border: `${isCurrent ? 3 : 2}px solid ${
+                            isCurrent
+                              ? '#ffffff'
+                              : isColored
+                                ? theme.light
+                                : '#334155'
+                          }`,
                           boxSizing: 'border-box',
-                          boxShadow: isCurrent
-                            ? '0 0 0 4px rgba(14, 165, 233, 0.25), 0 10px 24px -4px rgba(37, 99, 235, 0.45)'
-                            : isCleared
-                              ? '0 0 0 4px rgba(16, 185, 129, 0.16), 0 8px 20px -4px rgba(5, 150, 105, 0.35)'
-                              : isBoss && !isLocked
-                                ? '0 8px 18px -4px rgba(168, 85, 247, 0.28)'
-                                : '0 4px 12px -2px rgba(15, 23, 42, 0.1)',
+                          boxShadow: btnShadow,
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: isLocked ? 'not-allowed' : 'pointer',
                           padding: 0,
-                          filter: isLocked ? 'grayscale(0.9)' : 'none',
                           zIndex: 2,
                         }}
                       >
@@ -815,7 +798,7 @@ export default function QuestStagePath({
                             <span
                               style={{
                                 fontFamily: 'var(--font-mono)',
-                                fontSize: '0.78rem',
+                                fontSize: '0.8rem',
                                 fontWeight: 900,
                                 color: '#ffffff',
                               }}
@@ -827,15 +810,15 @@ export default function QuestStagePath({
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
                             <Trophy
                               size={15}
-                              color={isCleared ? '#059669' : isLocked ? '#64748b' : '#9333ea'}
+                              color={isColored ? '#fef08a' : '#64748b'}
                               style={{ marginBottom: '2px' }}
                             />
                             <span
                               style={{
                                 fontFamily: 'var(--font-mono)',
-                                fontSize: '0.78rem',
+                                fontSize: '0.8rem',
                                 fontWeight: 900,
-                                color: isCleared ? '#065f46' : isLocked ? '#475569' : '#6b21a8',
+                                color: isColored ? '#ffffff' : '#94a3b8',
                               }}
                             >
                               {String(level.levelNumber).padStart(2, '0')}
@@ -845,9 +828,9 @@ export default function QuestStagePath({
                           <span
                             style={{
                               fontFamily: 'var(--font-mono)',
-                              fontSize: '0.94rem',
+                              fontSize: '0.96rem',
                               fontWeight: 900,
-                              color: isCleared ? '#065f46' : isLocked ? '#475569' : '#0f172a',
+                              color: isColored ? '#ffffff' : '#94a3b8',
                             }}
                           >
                             {String(level.levelNumber).padStart(2, '0')}
@@ -861,13 +844,13 @@ export default function QuestStagePath({
                               position: 'absolute',
                               right: '-4px',
                               top: '-4px',
-                              width: '20px',
-                              height: '20px',
+                              width: '21px',
+                              height: '21px',
                               borderRadius: '999px',
-                              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                              border: '2px solid #ffffff',
+                              background: 'linear-gradient(135deg, #fbbf24, #d97706)',
+                              border: '2px solid #0f172a',
                               color: '#ffffff',
-                              boxShadow: '0 3px 10px rgba(245, 158, 11, 0.45)',
+                              boxShadow: '0 3px 10px rgba(245, 158, 11, 0.55)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -885,18 +868,18 @@ export default function QuestStagePath({
                               position: 'absolute',
                               right: '-2px',
                               bottom: '-2px',
-                              width: '17px',
-                              height: '17px',
+                              width: '18px',
+                              height: '18px',
                               borderRadius: '999px',
-                              background: '#f1f5f9',
-                              border: '1.5px solid #ffffff',
+                              background: '#0f172a',
+                              border: '1.5px solid #475569',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               zIndex: 4,
                             }}
                           >
-                            <Lock size={9} color="#64748b" />
+                            <Lock size={9} color="#94a3b8" />
                           </span>
                         )}
 
@@ -908,13 +891,13 @@ export default function QuestStagePath({
                               position: 'absolute',
                               left: '-4px',
                               bottom: '-2px',
-                              width: '19px',
-                              height: '19px',
+                              width: '20px',
+                              height: '20px',
                               borderRadius: '999px',
-                              background: isLocked ? '#f1f5f9' : '#ccfbf1',
-                              border: '1.5px solid #ffffff',
-                              color: isLocked ? '#64748b' : '#0d9488',
-                              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
+                              background: isLocked ? '#1e293b' : '#0f766e',
+                              border: '1.5px solid #0f172a',
+                              color: isLocked ? '#94a3b8' : '#99f6e4',
+                              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.4)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -926,36 +909,36 @@ export default function QuestStagePath({
                         )}
                       </button>
 
-                      {/* Always-Crisp Dark Label Underneath Stage Circle */}
+                      {/* Crisp High-Contrast Label Underneath Stage Circle */}
                       <div
                         style={{
                           position: 'absolute',
-                          top: 'calc(100% + 6px)',
+                          top: 'calc(100% + 10px)',
                           left: '50%',
                           transform: 'translateX(-50%)',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '4px',
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          background: 'rgba(246, 250, 253, 0.94)',
+                          padding: '2px 9px',
+                          borderRadius: '7px',
+                          background: 'rgba(15, 23, 42, 0.86)',
                           border: isCurrent
-                            ? '1px solid #bae6fd'
-                            : isBoss && !isLocked
-                              ? '1px solid #e9d5ff'
-                              : '1px solid rgba(203, 213, 225, 0.55)',
-                          color: isCleared ? '#065f46' : isCurrent ? '#0369a1' : '#1e293b',
-                          fontSize: '0.74rem',
+                            ? `1px solid ${theme.light}`
+                            : isColored
+                              ? `1px solid ${theme.main}66`
+                              : '1px solid rgba(51, 65, 85, 0.85)',
+                          color: isCurrent ? '#ffffff' : isColored ? '#f1f5f9' : '#cbd5e1',
+                          fontSize: '0.75rem',
                           fontWeight: isCurrent || isCleared || isBoss ? 800 : 700,
                           whiteSpace: 'nowrap',
-                          maxWidth: '185px',
+                          maxWidth: '195px',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           pointerEvents: 'none',
                         }}
                       >
                         {isBoss && (
-                          <span style={{ color: '#9333ea', fontSize: '0.66rem', fontWeight: 900 }}>
+                          <span style={{ color: '#fde047', fontSize: '0.66rem', fontWeight: 900 }}>
                             BOSS
                           </span>
                         )}
@@ -970,7 +953,7 @@ export default function QuestStagePath({
         })}
       </div>
 
-      {/* Whisper-Quiet Right-Edge Chapter Quick-Jump Rail (for courses with 4+ chapters) */}
+      {/* Dark Glass Right-Edge Chapter Quick-Jump Rail with Chapter Signature Colors */}
       {sections.length >= 4 && (
         <div
           className="stage-chapter-rail"
@@ -985,17 +968,18 @@ export default function QuestStagePath({
             gap: '4px',
             padding: '7px 5px',
             borderRadius: '999px',
-            background: 'rgba(255, 255, 255, 0.88)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-            border: '1px solid rgba(203, 213, 225, 0.9)',
-            boxShadow: '0 8px 22px -6px rgba(15, 23, 42, 0.12)',
+            background: 'rgba(15, 23, 42, 0.86)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            border: '1px solid rgba(51, 65, 85, 0.9)',
+            boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45)',
             maxHeight: '72vh',
             overflowY: 'auto',
             scrollbarWidth: 'none',
           }}
         >
-          {sections.map((sec) => {
+          {sections.map((sec, idx) => {
+            const theme = CHAPTER_THEMES[idx % CHAPTER_THEMES.length];
             const done = sec.levels.every((l) => clearedLevels.has(l.levelNumber));
             const active = sec.levels.some((l) => l.levelNumber === currentActiveLevel);
             return (
@@ -1008,9 +992,9 @@ export default function QuestStagePath({
                   width: '28px',
                   height: '24px',
                   borderRadius: '999px',
-                  border: 'none',
-                  background: active ? '#0ea5e9' : done ? '#d1fae5' : 'transparent',
-                  color: active ? '#ffffff' : done ? '#059669' : '#475569',
+                  border: active ? `1.5px solid ${theme.light}` : '1.5px solid transparent',
+                  background: active ? theme.main : done ? `${theme.main}33` : 'transparent',
+                  color: active ? '#ffffff' : done ? theme.light : '#94a3b8',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.67rem',
                   fontWeight: 900,
@@ -1028,7 +1012,7 @@ export default function QuestStagePath({
         </div>
       )}
 
-      {/* Centered-Above Translucent Hover Stage Info Card */}
+      {/* Centered-Above Dark-Glass Hover Stage Info Card (420px wide, balanced wrap) */}
       {hoveredLevel && hoverAnchor && (
         <div
           style={{
@@ -1038,16 +1022,13 @@ export default function QuestStagePath({
             transform: hoverCardPos.transform,
             width: 'min(420px, calc(100vw - 24px))',
             borderRadius: '16px',
-            background: 'rgba(255, 255, 255, 0.9)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-            border: `1.5px solid ${hoveredLevel.isCleared
-              ? 'rgba(16, 185, 129, 0.55)'
-              : hoveredLevel.isCurrent
-                ? 'rgba(14, 165, 233, 0.65)'
-                : 'rgba(203, 213, 225, 0.9)'
-              }`,
-            boxShadow: '0 14px 32px -8px rgba(15, 23, 42, 0.2)',
+            background: 'rgba(15, 23, 42, 0.94)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            border: `1.5px solid ${hoveredLevel.isLocked ? 'rgba(71, 85, 105, 0.9)' : hoveredLevel.theme.light}`,
+            boxShadow: hoveredLevel.isLocked
+              ? '0 16px 34px rgba(0, 0, 0, 0.55)'
+              : `0 16px 34px rgba(0, 0, 0, 0.55), 0 0 22px ${hoveredLevel.theme.glow}`,
             padding: '15px 18px',
             pointerEvents: 'none',
             zIndex: 50,
@@ -1062,16 +1043,8 @@ export default function QuestStagePath({
                   fontWeight: 900,
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  background: hoveredLevel.isCurrent
-                    ? '#0ea5e9'
-                    : hoveredLevel.isCleared
-                      ? '#dcfce7'
-                      : '#f1f5f9',
-                  color: hoveredLevel.isCurrent
-                    ? '#ffffff'
-                    : hoveredLevel.isCleared
-                      ? '#059669'
-                      : '#334155',
+                  background: hoveredLevel.isLocked ? '#1e293b' : hoveredLevel.theme.main,
+                  color: hoveredLevel.isLocked ? '#cbd5e1' : '#ffffff',
                 }}
               >
                 {isEn
@@ -1083,8 +1056,9 @@ export default function QuestStagePath({
                   style={{
                     padding: '2px 7px',
                     borderRadius: '6px',
-                    background: '#f3e8ff',
-                    color: '#7e22ce',
+                    background: 'rgba(245, 158, 11, 0.2)',
+                    border: '1px solid rgba(251, 191, 36, 0.45)',
+                    color: '#fde68a',
                     fontSize: '0.7rem',
                     fontWeight: 900,
                   }}
@@ -1100,8 +1074,9 @@ export default function QuestStagePath({
                     gap: '3px',
                     padding: '2px 7px',
                     borderRadius: '6px',
-                    background: '#ccfbf1',
-                    color: '#0f766e',
+                    background: 'rgba(20, 184, 166, 0.2)',
+                    border: '1px solid rgba(45, 212, 191, 0.4)',
+                    color: '#99f6e4',
                     fontSize: '0.7rem',
                     fontWeight: 800,
                   }}
@@ -1116,16 +1091,16 @@ export default function QuestStagePath({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '3px',
-                fontSize: '0.74rem',
+                gap: '4px',
+                fontSize: '0.75rem',
                 fontWeight: 800,
                 color: hoveredLevel.isCleared
-                  ? '#059669'
+                  ? '#34d399'
                   : hoveredLevel.isCurrent
-                    ? '#0284c7'
+                    ? hoveredLevel.theme.light
                     : hoveredLevel.isLocked
-                      ? '#64748b'
-                      : '#334155',
+                      ? '#94a3b8'
+                      : '#e2e8f0',
               }}
             >
               {hoveredLevel.isCleared ? (
@@ -1135,7 +1110,7 @@ export default function QuestStagePath({
                 </>
               ) : hoveredLevel.isCurrent ? (
                 <>
-                  <Play size={12} fill="#0284c7" />
+                  <Play size={12} fill={hoveredLevel.theme.light} />
                   {isEn ? 'Active' : '도전 가능'}
                 </>
               ) : hoveredLevel.isLocked ? (
@@ -1154,7 +1129,7 @@ export default function QuestStagePath({
               margin: '0 0 10px 0',
               fontSize: '0.94rem',
               fontWeight: 800,
-              color: '#0f172a',
+              color: '#f8fafc',
               lineHeight: 1.48,
               wordBreak: 'keep-all',
               textWrap: 'balance',
@@ -1171,9 +1146,9 @@ export default function QuestStagePath({
                   style={{
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    background: '#f1f5f9',
-                    border: '1px solid #e2e8f0',
-                    color: '#334155',
+                    background: 'rgba(30, 41, 59, 0.9)',
+                    border: '1px solid rgba(71, 85, 105, 0.8)',
+                    color: '#cbd5e1',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.72rem',
                     fontWeight: 700,
@@ -1197,11 +1172,12 @@ export default function QuestStagePath({
             transform: 'translateX(-50%)',
             padding: '10px 18px',
             borderRadius: '999px',
-            background: '#0f172a',
-            color: '#ffffff',
+            background: '#1e293b',
+            border: '1px solid #475569',
+            color: '#f8fafc',
             fontSize: '0.8rem',
             fontWeight: 700,
-            boxShadow: '0 10px 24px rgba(15, 23, 42, 0.28)',
+            boxShadow: '0 10px 24px rgba(0, 0, 0, 0.45)',
             zIndex: 55,
             whiteSpace: 'nowrap',
           }}

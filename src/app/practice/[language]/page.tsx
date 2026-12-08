@@ -118,9 +118,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     return () => window.removeEventListener(PROGRESS_SYNCED_EVENT, loadProgress);
   }, [rawLang, totalLevelsCount]);
 
-  // Match /languages dot-grid world backdrop in 'path' mode, soft ice-cyan in 'list' mode
+  // Match dark starry night sky in 'path' mode, soft ice-cyan in 'list' mode
   useEffect(() => {
-    document.body.style.backgroundColor = viewMode === 'path' ? '#f6fafd' : '#e2eff6';
+    document.body.style.backgroundColor = viewMode === 'path' ? '#0b1222' : '#e2eff6';
     return () => {
       document.body.style.backgroundColor = '';
     };
@@ -226,20 +226,20 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     );
   }
 
+  const isDarkPath = viewMode === 'path';
+
   return (
     <div
       style={{
         minHeight: 'calc(100vh - 68px)',
-        backgroundColor: viewMode === 'path' ? '#e2effc' : '#e2eff6',
-        backgroundImage:
-          viewMode === 'path'
-            ? 'radial-gradient(rgba(99, 102, 241, 0.24) 1.15px, transparent 1.15px), radial-gradient(ellipse 65% 45% at 12% 16%, rgba(56, 189, 248, 0.34), transparent 62%), radial-gradient(ellipse 60% 45% at 88% 28%, rgba(129, 140, 248, 0.3), transparent 60%), radial-gradient(ellipse 55% 45% at 18% 84%, rgba(20, 184, 166, 0.26), transparent 62%), radial-gradient(ellipse 50% 45% at 84% 82%, rgba(168, 85, 247, 0.22), transparent 62%), linear-gradient(180deg, #dceeff 0%, #e7ecff 48%, #e4f4f8 100%)'
-            : 'none',
-        backgroundSize:
-          viewMode === 'path'
-            ? '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%'
-            : undefined,
-        backgroundAttachment: viewMode === 'path' ? 'scroll, fixed, fixed, fixed, fixed, fixed' : undefined,
+        backgroundColor: isDarkPath ? '#0b1222' : '#e2eff6',
+        backgroundImage: isDarkPath
+          ? 'radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px), radial-gradient(ellipse 60% 42% at 14% 14%, rgba(56, 189, 248, 0.16), transparent 62%), radial-gradient(ellipse 55% 42% at 86% 26%, rgba(139, 92, 246, 0.16), transparent 62%), radial-gradient(ellipse 50% 42% at 20% 84%, rgba(16, 185, 129, 0.12), transparent 62%), linear-gradient(180deg, #090f1d 0%, #0f172a 52%, #111827 100%)'
+          : 'none',
+        backgroundSize: isDarkPath
+          ? '32px 32px, 100% 100%, 100% 100%, 100% 100%, 100% 100%'
+          : undefined,
+        backgroundAttachment: isDarkPath ? 'scroll, fixed, fixed, fixed, fixed' : undefined,
       }}
     >
       {/* Sticky Unified Quest HUD Header */}
@@ -248,10 +248,12 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
           position: 'sticky',
           top: '68px',
           zIndex: 30,
-          background: 'rgba(246, 250, 253, 0.88)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          borderBottom: '1px solid rgba(203, 213, 225, 0.85)',
+          background: isDarkPath ? 'rgba(11, 18, 34, 0.86)' : 'rgba(246, 250, 253, 0.9)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderBottom: isDarkPath
+            ? '1px solid rgba(51, 65, 85, 0.75)'
+            : '1px solid rgba(203, 213, 225, 0.85)',
         }}
       >
         <div
@@ -276,9 +278,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 gap: '5px',
                 padding: '6px 11px',
                 borderRadius: '999px',
-                background: '#ffffff',
-                border: '1px solid #cbd5e1',
-                color: '#334155',
+                background: isDarkPath ? 'rgba(30, 41, 59, 0.9)' : '#ffffff',
+                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.8)' : '1px solid #cbd5e1',
+                color: isDarkPath ? '#e2e8f0' : '#334155',
                 fontSize: '0.78rem',
                 fontWeight: 800,
                 textDecoration: 'none',
@@ -295,8 +297,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   width: '34px',
                   height: '34px',
                   borderRadius: '10px',
-                  background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
+                  background: isDarkPath ? 'rgba(30, 41, 59, 0.95)' : '#ffffff',
+                  border: isDarkPath ? '1.5px solid rgba(71, 85, 105, 0.85)' : '1.5px solid #cbd5e1',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -312,7 +314,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                       margin: 0,
                       fontSize: '0.96rem',
                       fontWeight: 900,
-                      color: '#0f172a',
+                      color: isDarkPath ? '#f8fafc' : '#0f172a',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -324,8 +326,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                     style={{
                       padding: '1px 7px',
                       borderRadius: '999px',
-                      background: `${matchedModule.difficultyColor || '#10b981'}18`,
-                      color: matchedModule.difficultyColor || '#10b981',
+                      background: `${matchedModule.difficultyColor || '#10b981'}26`,
+                      color: isDarkPath ? '#34d399' : matchedModule.difficultyColor || '#10b981',
                       fontSize: '0.7rem',
                       fontWeight: 800,
                       flexShrink: 0,
@@ -353,22 +355,38 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 gap: '8px',
                 padding: '6px 12px',
                 borderRadius: '999px',
-                background: '#ffffff',
-                border: '1px solid #cbd5e1',
+                background: isDarkPath ? 'rgba(30, 41, 59, 0.9)' : '#ffffff',
+                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.8)' : '1px solid #cbd5e1',
               }}
             >
-              <div style={{ width: '58px', height: '6px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: '58px',
+                  height: '6px',
+                  borderRadius: '999px',
+                  background: isDarkPath ? '#334155' : '#e2e8f0',
+                  overflow: 'hidden',
+                }}
+              >
                 <div
                   style={{
                     width: `${progressPercent}%`,
                     height: '100%',
                     borderRadius: '999px',
-                    background: progressPercent === 100 ? '#059669' : 'linear-gradient(90deg, #0ea5e9, #10b981)',
+                    background: progressPercent === 100 ? '#10b981' : 'linear-gradient(90deg, #38bdf8, #10b981)',
                     transition: 'width 0.3s ease',
                   }}
                 />
               </div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.75rem',
+                  fontWeight: 800,
+                  color: isDarkPath ? '#f1f5f9' : '#0f172a',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {clearedCount}/{totalLevelsCount} ({progressPercent}%)
               </span>
             </div>
@@ -387,7 +405,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 fontSize: '0.78rem',
                 fontWeight: 800,
                 textDecoration: 'none',
-                boxShadow: '0 4px 12px -2px rgba(37, 99, 235, 0.35)',
+                boxShadow: '0 4px 14px -2px rgba(14, 165, 233, 0.45)',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -403,7 +421,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                 alignItems: 'center',
                 padding: '3px',
                 borderRadius: '999px',
-                background: '#e2e8f0',
+                background: isDarkPath ? 'rgba(30, 41, 59, 0.95)' : '#e2e8f0',
+                border: isDarkPath ? '1px solid rgba(71, 85, 105, 0.7)' : 'none',
                 gap: '2px',
               }}
             >
@@ -417,12 +436,12 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   padding: '4px 10px',
                   borderRadius: '999px',
                   border: 'none',
-                  background: viewMode === 'path' ? '#ffffff' : 'transparent',
-                  color: viewMode === 'path' ? '#0f172a' : '#475569',
+                  background: isDarkPath ? '#0ea5e9' : 'transparent',
+                  color: isDarkPath ? '#ffffff' : '#475569',
                   fontSize: '0.74rem',
                   fontWeight: 800,
                   cursor: 'pointer',
-                  boxShadow: viewMode === 'path' ? '0 1px 4px rgba(15, 23, 42, 0.1)' : 'none',
+                  boxShadow: isDarkPath ? '0 2px 8px rgba(14, 165, 233, 0.4)' : 'none',
                 }}
               >
                 <MapIcon size={12} />
@@ -438,12 +457,12 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   padding: '4px 10px',
                   borderRadius: '999px',
                   border: 'none',
-                  background: viewMode === 'list' ? '#ffffff' : 'transparent',
-                  color: viewMode === 'list' ? '#0f172a' : '#475569',
+                  background: !isDarkPath ? '#ffffff' : 'transparent',
+                  color: !isDarkPath ? '#0f172a' : '#94a3b8',
                   fontSize: '0.74rem',
                   fontWeight: 800,
                   cursor: 'pointer',
-                  boxShadow: viewMode === 'list' ? '0 1px 4px rgba(15, 23, 42, 0.1)' : 'none',
+                  boxShadow: !isDarkPath ? '0 1px 4px rgba(15, 23, 42, 0.1)' : 'none',
                 }}
               >
                 <List size={12} />
@@ -451,7 +470,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
               </button>
             </div>
 
-            {viewMode === 'path' && (
+            {isDarkPath && (
               <button
                 type="button"
                 onClick={toggleSfx}
@@ -461,9 +480,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                   width: '32px',
                   height: '32px',
                   borderRadius: '999px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: sfxEnabled ? '#0284c7' : '#94a3b8',
+                  border: '1px solid rgba(71, 85, 105, 0.8)',
+                  background: 'rgba(30, 41, 59, 0.9)',
+                  color: sfxEnabled ? '#38bdf8' : '#64748b',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
