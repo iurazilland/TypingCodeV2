@@ -7647,7 +7647,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '16px',
-              minHeight: problemStudio ? '62px' : '36px',
+              minHeight: problemStudio ? '62px' : '54px',
             }}>
               <span
                 id="tour-mission-prompt"
