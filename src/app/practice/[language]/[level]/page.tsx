@@ -2842,6 +2842,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const val = terminalInputValue;
     const resolve = terminalInputResolverRef.current;
     terminalInputResolverRef.current = null;
+    setTerminalOutput((prev) => `${prev}${val}`);
     setIsWaitingForTerminalInput(false);
     setTerminalInputValue('');
     resolve(val);
@@ -6784,6 +6785,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 const expectedPreview = !isPredictQuiz
                   ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
                   : '';
+                const expectedOutLines = expectedPreview
+                  ? expectedPreview.replace(/\r\n/g, '\n').split('\n')
+                  : [];
 
                 if (!isWaitingForInput) {
                   if (!terminalOutput && !terminalErrorText) {
@@ -6796,7 +6800,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                               padding: 0,
                               fontFamily: 'inherit',
                               fontSize: '0.88rem',
-                              color: 'rgba(226, 232, 240, 0.36)',
+                              color: 'rgba(226, 232, 240, 0.34)',
                               whiteSpace: 'pre-wrap',
                               wordBreak: 'break-word',
                               lineHeight: 1.6,
@@ -6810,9 +6814,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     return null;
                   }
 
+                  const cleanOut = (terminalOutput || '').replace(/\r\n/g, '\n').replace(/\n+$/, '');
+                  const printedLineCount = cleanOut ? cleanOut.split('\n').length : 0;
+                  const remainingGhostDuringRun =
+                    !problemStudio &&
+                    !terminalErrorText &&
+                    (isExecuting || isDebugging) &&
+                    expectedOutLines.length > printedLineCount
+                      ? expectedOutLines.slice(printedLineCount).join('\n')
+                      : '';
+
                   return (
                     <div style={{ margin: '8px 0 0 0' }}>
-                      {terminalOutput && (
+                      {cleanOut && (
                         <pre
                           style={{
                             margin: 0,
@@ -6825,13 +6839,30 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                             lineHeight: 1.6,
                           }}
                         >
-                          {terminalOutput}
+                          {cleanOut}
+                        </pre>
+                      )}
+                      {remainingGhostDuringRun && (
+                        <pre
+                          style={{
+                            margin: 0,
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '0.88rem',
+                            color: 'rgba(226, 232, 240, 0.34)',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            lineHeight: 1.6,
+                            userSelect: 'none',
+                          }}
+                        >
+                          {remainingGhostDuringRun}
                         </pre>
                       )}
                       {terminalErrorText && (
                         <pre
                           style={{
-                            margin: terminalOutput ? '6px 0 0 0' : 0,
+                            margin: cleanOut ? '6px 0 0 0' : 0,
                             padding: 0,
                             fontFamily: 'inherit',
                             fontSize: '0.88rem',
@@ -6864,9 +6895,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     ? ghostInputTarget.slice(terminalInputValue.length)
                     : '';
 
-                const expectedOutLines = expectedPreview
-                  ? expectedPreview.replace(/\r\n/g, '\n').split('\n')
-                  : [];
                 const activeLineIdx = completedLines ? completedLines.split('\n').length : 0;
                 const remainingGhostLines =
                   !problemStudio &&
@@ -6984,7 +7012,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           padding: 0,
                           fontFamily: 'inherit',
                           fontSize: '0.88rem',
-                          color: 'rgba(226, 232, 240, 0.28)',
+                          color: 'rgba(226, 232, 240, 0.34)',
                           whiteSpace: 'pre-wrap',
                           wordBreak: 'break-word',
                           lineHeight: 1.6,
