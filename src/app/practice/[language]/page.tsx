@@ -73,9 +73,9 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
   // Section & Level definitions for this course
   const sections: LevelSection[] = useMemo(() => {
     return getCourseSections(
-      matchedTrack.id, 
-      matchedModule.id, 
-      matchedModule.totalLevels || 20, 
+      matchedTrack.id,
+      matchedModule.id,
+      matchedModule.totalLevels || 20,
       matchedModule.skills || []
     );
   }, [matchedTrack, matchedModule]);
@@ -230,16 +230,16 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     <div
       style={{
         minHeight: 'calc(100vh - 68px)',
-        backgroundColor: viewMode === 'path' ? '#f5f9ff' : '#e2eff6',
+        backgroundColor: viewMode === 'path' ? '#e2effc' : '#e2eff6',
         backgroundImage:
           viewMode === 'path'
-            ? 'radial-gradient(rgba(148, 163, 184, 0.36) 1px, transparent 1px), radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.13), transparent 42%), radial-gradient(circle at 86% 28%, rgba(99, 102, 241, 0.1), transparent 42%), radial-gradient(circle at 22% 82%, rgba(20, 184, 166, 0.08), transparent 44%), linear-gradient(180deg, #f8fbff 0%, #f2f7fe 50%, #f7f4ff 100%)'
+            ? 'radial-gradient(rgba(99, 102, 241, 0.24) 1.15px, transparent 1.15px), radial-gradient(ellipse 65% 45% at 12% 16%, rgba(56, 189, 248, 0.34), transparent 62%), radial-gradient(ellipse 60% 45% at 88% 28%, rgba(129, 140, 248, 0.3), transparent 60%), radial-gradient(ellipse 55% 45% at 18% 84%, rgba(20, 184, 166, 0.26), transparent 62%), radial-gradient(ellipse 50% 45% at 84% 82%, rgba(168, 85, 247, 0.22), transparent 62%), linear-gradient(180deg, #dceeff 0%, #e7ecff 48%, #e4f4f8 100%)'
             : 'none',
         backgroundSize:
           viewMode === 'path'
-            ? '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%'
+            ? '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%'
             : undefined,
-        backgroundAttachment: viewMode === 'path' ? 'scroll, fixed, fixed, fixed, fixed' : undefined,
+        backgroundAttachment: viewMode === 'path' ? 'scroll, fixed, fixed, fixed, fixed, fixed' : undefined,
       }}
     >
       {/* Sticky Unified Quest HUD Header */}
@@ -563,318 +563,318 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
           </div>
 
           {/* Curriculum Sections List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: '1120px', margin: '0 auto' }}>
-        {sections.map((section) => {
-          const sectionClearedCount = section.levels.filter((l) => userProgress.clearedLevels.has(l.levelNumber)).length;
-          const totalSectionLevels = section.levels.length;
-          const isSectionComplete = sectionClearedCount === totalSectionLevels && totalSectionLevels > 0;
-          const hasActiveLevel = section.levels.some((l) => l.levelNumber === currentActiveLevel);
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: '1120px', margin: '0 auto' }}>
+            {sections.map((section) => {
+              const sectionClearedCount = section.levels.filter((l) => userProgress.clearedLevels.has(l.levelNumber)).length;
+              const totalSectionLevels = section.levels.length;
+              const isSectionComplete = sectionClearedCount === totalSectionLevels && totalSectionLevels > 0;
+              const hasActiveLevel = section.levels.some((l) => l.levelNumber === currentActiveLevel);
 
-          return (
-            <div
-              key={section.id}
-              style={{
-                background: '#ffffff',
-                borderRadius: '20px',
-                border: hasActiveLevel ? '2px solid #0284c7' : '1.5px solid #cbd5e1',
-                boxShadow: hasActiveLevel 
-                  ? '0 10px 25px -4px rgba(2, 132, 199, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05)'
-                  : '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
-                overflow: 'hidden',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {/* Section Header Row */}
-              <div
-                style={{
-                  padding: '16px 24px',
-                  background: hasActiveLevel 
-                    ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(255, 255, 255, 0.95) 100%)' 
-                    : '#f8fafc',
-                  borderBottom: '1.5px solid #cbd5e1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span
+              return (
+                <div
+                  key={section.id}
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: '20px',
+                    border: hasActiveLevel ? '2px solid #0284c7' : '1.5px solid #cbd5e1',
+                    boxShadow: hasActiveLevel
+                      ? '0 10px 25px -4px rgba(2, 132, 199, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05)'
+                      : '0 4px 16px -2px rgba(15, 23, 42, 0.05)',
+                    overflow: 'hidden',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  {/* Section Header Row */}
+                  <div
                     style={{
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      background: isSectionComplete ? '#dcfce7' : hasActiveLevel ? '#e0f2fe' : '#f1f5f9',
-                      color: isSectionComplete ? '#15803d' : hasActiveLevel ? '#0284c7' : '#64748b',
-                      border: `1.5px solid ${isSectionComplete ? '#86efac' : hasActiveLevel ? '#7dd3fc' : '#e2e8f0'}`,
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.76rem',
-                      fontWeight: 800,
-                      letterSpacing: '0.04em',
+                      padding: '16px 24px',
+                      background: hasActiveLevel
+                        ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(255, 255, 255, 0.95) 100%)'
+                        : '#f8fafc',
+                      borderBottom: '1.5px solid #cbd5e1',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '12px',
                     }}
                   >
-                    {isEn
-                      ? `SECTION ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`
-                      : `섹션 ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`}
-                  </span>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                    {isEn ? section.title_en : section.title_ko}
-                  </h2>
-                </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '8px',
+                          background: isSectionComplete ? '#dcfce7' : hasActiveLevel ? '#e0f2fe' : '#f1f5f9',
+                          color: isSectionComplete ? '#15803d' : hasActiveLevel ? '#0284c7' : '#64748b',
+                          border: `1.5px solid ${isSectionComplete ? '#86efac' : hasActiveLevel ? '#7dd3fc' : '#e2e8f0'}`,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.76rem',
+                          fontWeight: 800,
+                          letterSpacing: '0.04em',
+                        }}
+                      >
+                        {isEn
+                          ? `SECTION ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`
+                          : `섹션 ${section.sectionNumber < 10 ? `0${section.sectionNumber}` : section.sectionNumber}`}
+                      </span>
+                      <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                        {isEn ? section.title_en : section.title_ko}
+                      </h2>
+                    </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: isSectionComplete ? '#15803d' : '#64748b' }}>
-                    {sectionClearedCount} / {totalSectionLevels} {isEn ? 'Cleared' : '완료'}
-                  </span>
-                  {isSectionComplete && (
-                    <span
-                      style={{
-                        padding: '3px 8px',
-                        borderRadius: '6px',
-                        background: '#dcfce7',
-                        color: '#15803d',
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      <CheckCircle2 size={13} />
-                      {isEn ? 'Complete' : '완료'}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Level Rows */}
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {section.levels.map((level, lIdx) => {
-                  const isCleared = userProgress.clearedLevels.has(level.levelNumber);
-                  const isCurrent = !isCleared && (level.levelNumber === currentActiveLevel);
-                  const isLocked = !isLocalServer && !isCleared && !isCurrent;
-                  const isLast = lIdx === section.levels.length - 1;
-                  const isHovered = hoveredLevelNum === level.levelNumber;
-
-                  const rowContent = (
-                    <div
-                      ref={isCurrent ? activeLevelRowRef : undefined}
-                      onMouseEnter={() => setHoveredLevelNum(level.levelNumber)}
-                      onMouseLeave={() => setHoveredLevelNum(null)}
-                      onPointerDown={() => {
-                        if (!isLocked) {
-                          prefetchCurriculumRound(rawLang, level.levelNumber);
-                        }
-                      }}
-                      style={{
-                        padding: '16px 24px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        borderBottom: isLast ? 'none' : '1px solid #f1f5f9',
-                        background: isCurrent 
-                          ? (isHovered ? '#e0f2fe' : '#f0f9ff') 
-                          : (isHovered && !isLocked ? '#f8fafc' : '#ffffff'),
-                        opacity: isLocked ? 0.6 : 1,
-                        transition: 'all 0.15s ease',
-                        cursor: isLocked ? 'not-allowed' : 'pointer',
-                        position: 'relative',
-                        flexWrap: 'wrap',
-                        gap: '12px',
-                      }}
-                    >
-                      {/* Left active marker stripe if current */}
-                      {isCurrent && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            left: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: '4px',
-                            background: '#0284c7',
-                          }}
-                        />
-                      )}
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', minWidth: 0, flex: 1 }}>
-                        {/* Status Icon */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', flexShrink: 0 }}>
-                          {isCleared ? (
-                            <CheckCircle2 size={20} color="#0284c7" />
-                          ) : isCurrent ? (
-                            <Play size={18} color="#0284c7" fill="#0284c7" />
-                          ) : isLocked ? (
-                            <Lock size={16} color="#94a3b8" />
-                          ) : (
-                            <Play size={16} color="#64748b" />
-                          )}
-                        </div>
-
-                        {/* Level badge */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: isSectionComplete ? '#15803d' : '#64748b' }}>
+                        {sectionClearedCount} / {totalSectionLevels} {isEn ? 'Cleared' : '완료'}
+                      </span>
+                      {isSectionComplete && (
                         <span
                           style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '0.8rem',
-                            fontWeight: 800,
                             padding: '3px 8px',
                             borderRadius: '6px',
-                            background: isCurrent ? '#0284c7' : isCleared ? '#e0f2fe' : '#f1f5f9',
-                            color: isCurrent ? '#ffffff' : isCleared ? '#0369a1' : isLocked ? '#94a3b8' : '#334155',
-                            flexShrink: 0,
+                            background: '#dcfce7',
+                            color: '#15803d',
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
                           }}
                         >
-                          {isEn
-                            ? `LV ${level.levelNumber.toString().padStart(2, '0')}`
-                            : `${level.levelNumber.toString().padStart(2, '0')}단계`}
+                          <CheckCircle2 size={13} />
+                          {isEn ? 'Complete' : '완료'}
                         </span>
+                      )}
+                    </div>
+                  </div>
 
-                        {/* Title */}
-                        <span
+                  {/* Level Rows */}
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {section.levels.map((level, lIdx) => {
+                      const isCleared = userProgress.clearedLevels.has(level.levelNumber);
+                      const isCurrent = !isCleared && (level.levelNumber === currentActiveLevel);
+                      const isLocked = !isLocalServer && !isCleared && !isCurrent;
+                      const isLast = lIdx === section.levels.length - 1;
+                      const isHovered = hoveredLevelNum === level.levelNumber;
+
+                      const rowContent = (
+                        <div
+                          ref={isCurrent ? activeLevelRowRef : undefined}
+                          onMouseEnter={() => setHoveredLevelNum(level.levelNumber)}
+                          onMouseLeave={() => setHoveredLevelNum(null)}
+                          onPointerDown={() => {
+                            if (!isLocked) {
+                              prefetchCurriculumRound(rawLang, level.levelNumber);
+                            }
+                          }}
                           style={{
-                            fontSize: '0.96rem',
-                            fontWeight: isCurrent ? 800 : 700,
-                            color: isLocked ? '#64748b' : '#0f172a',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
+                            padding: '16px 24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            borderBottom: isLast ? 'none' : '1px solid #f1f5f9',
+                            background: isCurrent
+                              ? (isHovered ? '#e0f2fe' : '#f0f9ff')
+                              : (isHovered && !isLocked ? '#f8fafc' : '#ffffff'),
+                            opacity: isLocked ? 0.6 : 1,
+                            transition: 'all 0.15s ease',
+                            cursor: isLocked ? 'not-allowed' : 'pointer',
+                            position: 'relative',
+                            flexWrap: 'wrap',
+                            gap: '12px',
                           }}
                         >
-                          {isEn ? level.title_en : level.title_ko}
-                        </span>
-
-                        {/* Concept Animation Indicator */}
-                        {matchedModule.id === 'py-basic' &&
-                          Boolean(getConceptForLevel('python', level.levelNumber)) && (
-                            <span
-                              title={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
-                              aria-label={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
+                          {/* Left active marker stripe if current */}
+                          {isCurrent && (
+                            <div
                               style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: '24px',
-                                height: '24px',
-                                borderRadius: '7px',
-                                background: isLocked ? '#f1f5f9' : '#f0fdfa',
-                                color: isLocked ? '#94a3b8' : '#0d9488',
-                                border: isLocked ? '1px solid #e2e8f0' : '1px solid #99f6e4',
+                                position: 'absolute',
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: '4px',
+                                background: '#0284c7',
+                              }}
+                            />
+                          )}
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', minWidth: 0, flex: 1 }}>
+                            {/* Status Icon */}
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', flexShrink: 0 }}>
+                              {isCleared ? (
+                                <CheckCircle2 size={20} color="#0284c7" />
+                              ) : isCurrent ? (
+                                <Play size={18} color="#0284c7" fill="#0284c7" />
+                              ) : isLocked ? (
+                                <Lock size={16} color="#94a3b8" />
+                              ) : (
+                                <Play size={16} color="#64748b" />
+                              )}
+                            </div>
+
+                            {/* Level badge */}
+                            <span
+                              style={{
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '0.8rem',
+                                fontWeight: 800,
+                                padding: '3px 8px',
+                                borderRadius: '6px',
+                                background: isCurrent ? '#0284c7' : isCleared ? '#e0f2fe' : '#f1f5f9',
+                                color: isCurrent ? '#ffffff' : isCleared ? '#0369a1' : isLocked ? '#94a3b8' : '#334155',
                                 flexShrink: 0,
                               }}
                             >
-                              <Clapperboard size={14} />
+                              {isEn
+                                ? `LV ${level.levelNumber.toString().padStart(2, '0')}`
+                                : `${level.levelNumber.toString().padStart(2, '0')}단계`}
                             </span>
-                          )}
-                      </div>
 
-                      {/* Right Action */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                        {isCurrent ? (
-                          <span
-                            style={{
-                              padding: '6px 14px',
-                              borderRadius: '10px',
-                              background: '#0284c7',
-                              color: '#ffffff',
-                              fontSize: '0.8rem',
-                              fontWeight: 800,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.35)',
-                            }}
-                          >
-                            <Play size={13} fill="#ffffff" />
-                            <span>{isEn ? 'Start Level' : '도전하기'}</span>
-                          </span>
-                        ) : isCleared ? (
-                          <span
-                            style={{
-                              padding: '5px 12px',
-                              borderRadius: '10px',
-                              background: '#e0f2fe',
-                              color: '#0284c7',
-                              border: '1px solid #bae6fd',
-                              fontSize: '0.78rem',
-                              fontWeight: 700,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <CheckCircle2 size={13} />
-                            <span>{isEn ? 'Cleared' : '완료'}</span>
-                          </span>
-                        ) : isLocked ? (
-                          <span
-                            style={{
-                              padding: '5px 10px',
-                              borderRadius: '10px',
-                              background: '#f1f5f9',
-                              color: '#94a3b8',
-                              fontSize: '0.76rem',
-                              fontWeight: 600,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <Lock size={12} />
-                            <span>{isEn ? 'Locked' : '잠김'}</span>
-                          </span>
-                        ) : (
-                          <span
-                            style={{
-                              padding: '5px 12px',
-                              borderRadius: '10px',
-                              background: '#f8fafc',
-                              color: '#0284c7',
-                              border: '1px solid #bae6fd',
-                              fontSize: '0.76rem',
-                              fontWeight: 700,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <Play size={11} />
-                            <span>{isEn ? 'Open' : '이동하기'}</span>
-                          </span>
-                        )}
+                            {/* Title */}
+                            <span
+                              style={{
+                                fontSize: '0.96rem',
+                                fontWeight: isCurrent ? 800 : 700,
+                                color: isLocked ? '#64748b' : '#0f172a',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {isEn ? level.title_en : level.title_ko}
+                            </span>
 
-                        {!isLocked && (
-                          <ChevronRight
-                            size={18}
-                            color={isCurrent ? '#0284c7' : '#94a3b8'}
-                            style={{
-                              transform: isHovered ? 'translateX(3px)' : 'none',
-                              transition: 'transform 0.15s ease',
-                            }}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  );
+                            {/* Concept Animation Indicator */}
+                            {matchedModule.id === 'py-basic' &&
+                              Boolean(getConceptForLevel('python', level.levelNumber)) && (
+                                <span
+                                  title={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
+                                  aria-label={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '24px',
+                                    height: '24px',
+                                    borderRadius: '7px',
+                                    background: isLocked ? '#f1f5f9' : '#f0fdfa',
+                                    color: isLocked ? '#94a3b8' : '#0d9488',
+                                    border: isLocked ? '1px solid #e2e8f0' : '1px solid #99f6e4',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <Clapperboard size={14} />
+                                </span>
+                              )}
+                          </div>
 
-                  if (isLocked) {
-                    return <div key={level.levelNumber}>{rowContent}</div>;
-                  }
+                          {/* Right Action */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+                            {isCurrent ? (
+                              <span
+                                style={{
+                                  padding: '6px 14px',
+                                  borderRadius: '10px',
+                                  background: '#0284c7',
+                                  color: '#ffffff',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 800,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  boxShadow: '0 2px 8px rgba(2, 132, 199, 0.35)',
+                                }}
+                              >
+                                <Play size={13} fill="#ffffff" />
+                                <span>{isEn ? 'Start Level' : '도전하기'}</span>
+                              </span>
+                            ) : isCleared ? (
+                              <span
+                                style={{
+                                  padding: '5px 12px',
+                                  borderRadius: '10px',
+                                  background: '#e0f2fe',
+                                  color: '#0284c7',
+                                  border: '1px solid #bae6fd',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 700,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                }}
+                              >
+                                <CheckCircle2 size={13} />
+                                <span>{isEn ? 'Cleared' : '완료'}</span>
+                              </span>
+                            ) : isLocked ? (
+                              <span
+                                style={{
+                                  padding: '5px 10px',
+                                  borderRadius: '10px',
+                                  background: '#f1f5f9',
+                                  color: '#94a3b8',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 600,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                }}
+                              >
+                                <Lock size={12} />
+                                <span>{isEn ? 'Locked' : '잠김'}</span>
+                              </span>
+                            ) : (
+                              <span
+                                style={{
+                                  padding: '5px 12px',
+                                  borderRadius: '10px',
+                                  background: '#f8fafc',
+                                  color: '#0284c7',
+                                  border: '1px solid #bae6fd',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                }}
+                              >
+                                <Play size={11} />
+                                <span>{isEn ? 'Open' : '이동하기'}</span>
+                              </span>
+                            )}
 
-                  return (
-                    <Link
-                      key={level.levelNumber}
-                      href={`/practice/${rawLang}/${level.levelNumber}`}
-                      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                    >
-                      {rowContent}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                            {!isLocked && (
+                              <ChevronRight
+                                size={18}
+                                color={isCurrent ? '#0284c7' : '#94a3b8'}
+                                style={{
+                                  transform: isHovered ? 'translateX(3px)' : 'none',
+                                  transition: 'transform 0.15s ease',
+                                }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+
+                      if (isLocked) {
+                        return <div key={level.levelNumber}>{rowContent}</div>;
+                      }
+
+                      return (
+                        <Link
+                          key={level.levelNumber}
+                          href={`/practice/${rawLang}/${level.levelNumber}`}
+                          style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                        >
+                          {rowContent}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

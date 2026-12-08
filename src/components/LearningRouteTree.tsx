@@ -570,39 +570,45 @@ const REGION_WATERMARKS: { x: number; y: number; ko: string; en: string }[] = [
 ];
 
 const REGION_AURORAS: { id: string; cx: number; cy: number; r: number; color: string; opacity: number }[] = [
-  { id: 'aur-center', cx: 1340, cy: 880, r: 340, color: '#38bdf8', opacity: 0.13 },
-  { id: 'aur-ai', cx: 1340, cy: 380, r: 330, color: '#3b82f6', opacity: 0.13 },
-  { id: 'aur-backend', cx: 2060, cy: 560, r: 460, color: '#06b6d4', opacity: 0.13 },
-  { id: 'aur-frontend', cx: 2080, cy: 1260, r: 460, color: '#fb923c', opacity: 0.12 },
-  { id: 'aur-game', cx: 1220, cy: 1490, r: 340, color: '#a855f7', opacity: 0.12 },
-  { id: 'aur-cs', cx: 650, cy: 1150, r: 450, color: '#6366f1', opacity: 0.12 },
-  { id: 'aur-mobile', cx: 620, cy: 620, r: 320, color: '#f472b6', opacity: 0.11 },
-  { id: 'aur-devops', cx: 880, cy: 340, r: 380, color: '#14b8a6', opacity: 0.12 },
+  { id: 'aur-center', cx: 1340, cy: 880, r: 390, color: '#38bdf8', opacity: 0.36 },
+  { id: 'aur-ai', cx: 1340, cy: 380, r: 370, color: '#3b82f6', opacity: 0.34 },
+  { id: 'aur-backend', cx: 2060, cy: 560, r: 500, color: '#06b6d4', opacity: 0.32 },
+  { id: 'aur-frontend', cx: 2080, cy: 1260, r: 500, color: '#fb923c', opacity: 0.28 },
+  { id: 'aur-game', cx: 1220, cy: 1490, r: 390, color: '#a855f7', opacity: 0.32 },
+  { id: 'aur-cs', cx: 650, cy: 1150, r: 490, color: '#6366f1', opacity: 0.32 },
+  { id: 'aur-mobile', cx: 620, cy: 620, r: 370, color: '#f472b6', opacity: 0.28 },
+  { id: 'aur-devops', cx: 880, cy: 340, r: 420, color: '#14b8a6', opacity: 0.32 },
 ];
 
 const CONSTELLATION_STARS: { x: number; y: number; size: number; color: string; delay: string; sparkle?: boolean }[] = [
-  { x: 1180, y: 210, size: 7, color: '#38bdf8', delay: '0s', sparkle: true },
-  { x: 1520, y: 240, size: 5, color: '#818cf8', delay: '1.2s', sparkle: true },
-  { x: 1650, y: 170, size: 2.2, color: '#64748b', delay: '0.6s' },
-  { x: 1960, y: 150, size: 6.5, color: '#06b6d4', delay: '2.1s', sparkle: true },
-  { x: 2490, y: 220, size: 5.5, color: '#38bdf8', delay: '0.8s', sparkle: true },
-  { x: 2560, y: 520, size: 2.4, color: '#94a3b8', delay: '1.7s' },
-  { x: 2560, y: 940, size: 6.5, color: '#fb923c', delay: '2.6s', sparkle: true },
-  { x: 2540, y: 1420, size: 5.5, color: '#f59e0b', delay: '0.4s', sparkle: true },
-  { x: 2320, y: 1640, size: 2.2, color: '#94a3b8', delay: '1.9s' },
-  { x: 1890, y: 1630, size: 6, color: '#fb923c', delay: '1.1s', sparkle: true },
-  { x: 1570, y: 1620, size: 2.4, color: '#818cf8', delay: '2.8s' },
-  { x: 960, y: 1660, size: 6.5, color: '#a855f7', delay: '0.5s', sparkle: true },
-  { x: 520, y: 1600, size: 5.5, color: '#6366f1', delay: '2.3s', sparkle: true },
-  { x: 240, y: 1310, size: 6.5, color: '#6366f1', delay: '1.4s', sparkle: true },
-  { x: 190, y: 860, size: 2.4, color: '#94a3b8', delay: '0.9s' },
-  { x: 240, y: 500, size: 6, color: '#f472b6', delay: '2.0s', sparkle: true },
-  { x: 350, y: 250, size: 5.5, color: '#14b8a6', delay: '1.6s', sparkle: true },
-  { x: 610, y: 210, size: 2.2, color: '#94a3b8', delay: '2.9s' },
-  { x: 1490, y: 420, size: 5, color: '#38bdf8', delay: '1.5s', sparkle: true },
-  { x: 1460, y: 1260, size: 5, color: '#a855f7', delay: '0.7s', sparkle: true },
-  { x: 1120, y: 1080, size: 2.2, color: '#64748b', delay: '2.2s' },
-  { x: 1840, y: 970, size: 2.2, color: '#06b6d4', delay: '1.3s' },
+  // Close to starter hub (immediately visible even at 200% initial zoom!)
+  { x: 1170, y: 760, size: 10, color: '#0284c7', delay: '0s', sparkle: true },
+  { x: 1495, y: 745, size: 9, color: '#6366f1', delay: '1.1s', sparkle: true },
+  { x: 1485, y: 1015, size: 8.5, color: '#0ea5e9', delay: '2.0s', sparkle: true },
+  { x: 1190, y: 1025, size: 9.5, color: '#8b5cf6', delay: '0.7s', sparkle: true },
+  { x: 1255, y: 700, size: 3.5, color: '#38bdf8', delay: '1.6s' },
+  { x: 1435, y: 970, size: 3.2, color: '#818cf8', delay: '2.5s' },
+  // Outer atlas constellation sparkles
+  { x: 1180, y: 210, size: 11, color: '#0284c7', delay: '0s', sparkle: true },
+  { x: 1520, y: 240, size: 9, color: '#6366f1', delay: '1.2s', sparkle: true },
+  { x: 1650, y: 170, size: 3.4, color: '#475569', delay: '0.6s' },
+  { x: 1960, y: 150, size: 10, color: '#0891b2', delay: '2.1s', sparkle: true },
+  { x: 2490, y: 220, size: 9.5, color: '#0284c7', delay: '0.8s', sparkle: true },
+  { x: 2560, y: 520, size: 3.6, color: '#64748b', delay: '1.7s' },
+  { x: 2560, y: 940, size: 10.5, color: '#ea580c', delay: '2.6s', sparkle: true },
+  { x: 2540, y: 1420, size: 9.5, color: '#d97706', delay: '0.4s', sparkle: true },
+  { x: 2320, y: 1640, size: 3.4, color: '#64748b', delay: '1.9s' },
+  { x: 1890, y: 1630, size: 10, color: '#ea580c', delay: '1.1s', sparkle: true },
+  { x: 1570, y: 1620, size: 3.6, color: '#6366f1', delay: '2.8s' },
+  { x: 960, y: 1660, size: 11, color: '#9333ea', delay: '0.5s', sparkle: true },
+  { x: 520, y: 1600, size: 9.5, color: '#4f46e5', delay: '2.3s', sparkle: true },
+  { x: 240, y: 1310, size: 10.5, color: '#4f46e5', delay: '1.4s', sparkle: true },
+  { x: 190, y: 860, size: 3.6, color: '#64748b', delay: '0.9s' },
+  { x: 240, y: 500, size: 10, color: '#db2777', delay: '2.0s', sparkle: true },
+  { x: 350, y: 250, size: 9.5, color: '#0d9488', delay: '1.6s', sparkle: true },
+  { x: 610, y: 210, size: 3.4, color: '#64748b', delay: '2.9s' },
+  { x: 1490, y: 420, size: 9, color: '#0284c7', delay: '1.5s', sparkle: true },
+  { x: 1460, y: 1260, size: 9, color: '#9333ea', delay: '0.7s', sparkle: true },
 ];
 
 export interface QuestWorldMapProps {
@@ -999,10 +1005,10 @@ export default function LearningRouteTree({
         width: '100%',
         height: 'calc(100vh - 68px)',
         minHeight: '620px',
-        backgroundColor: '#f5f9ff',
+        backgroundColor: '#e2effc',
         backgroundImage:
-          'radial-gradient(rgba(148, 163, 184, 0.36) 1px, transparent 1px), radial-gradient(circle at 18% 16%, rgba(56, 189, 248, 0.12), transparent 46%), radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.09), transparent 44%), radial-gradient(circle at 76% 84%, rgba(251, 146, 60, 0.08), transparent 44%), linear-gradient(160deg, #f8fbff 0%, #f1f7fe 52%, #f7f4ff 100%)',
-        backgroundSize: '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
+          'radial-gradient(rgba(99, 102, 241, 0.24) 1.15px, transparent 1.15px), radial-gradient(ellipse 60% 45% at 15% 15%, rgba(56, 189, 248, 0.34), transparent 65%), radial-gradient(ellipse 55% 45% at 85% 20%, rgba(129, 140, 248, 0.28), transparent 62%), radial-gradient(ellipse 55% 45% at 78% 85%, rgba(251, 146, 60, 0.22), transparent 62%), radial-gradient(ellipse 50% 45% at 18% 82%, rgba(20, 184, 166, 0.24), transparent 62%), linear-gradient(155deg, #dceeff 0%, #e8edff 48%, #e4f5f4 100%)',
+        backgroundSize: '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: 'none',
@@ -1027,8 +1033,8 @@ export default function LearningRouteTree({
           100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
         }
         @keyframes auroraTwinkle {
-          0%, 100% { opacity: 0.24; }
-          50% { opacity: 0.72; }
+          0%, 100% { opacity: 0.42; }
+          50% { opacity: 0.92; }
         }
         .quest-star-twinkle {
           animation: auroraTwinkle 4.6s ease-in-out infinite;
@@ -1096,19 +1102,38 @@ export default function LearningRouteTree({
               ))}
             </g>
 
-            {/* 2. Celestial astrolabe rings, degree ticks & latitude/longitude meridian arcs */}
-            <g fill="none" stroke="#94a3b8">
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={0.9} strokeDasharray="3 10" opacity={0.28} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={0.9} strokeDasharray="4 12" opacity={0.24} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1} opacity={0.18} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={1260} strokeWidth={0.9} strokeDasharray="6 14" opacity={0.16} />
+            {/* 2. Celestial astrolabe rings, starter medallion, degree ticks & meridian arcs */}
+            <g fill="none" stroke="#6366f1">
+              {/* Starter hub celestial astrolabe medallion (immediately visible at 200% zoom!) */}
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={115} strokeWidth={1.1} strokeDasharray="3 7" opacity={0.34} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={178} strokeWidth={1.2} opacity={0.28} />
+              {Array.from({ length: 12 }, (_, idx) => {
+                const rad = (idx * 30 * Math.PI) / 180;
+                return (
+                  <line
+                    key={`inner-${idx}`}
+                    x1={(WORLD_W / 2 + Math.cos(rad) * 170).toFixed(1)}
+                    y1={(WORLD_H / 2 + Math.sin(rad) * 170).toFixed(1)}
+                    x2={(WORLD_W / 2 + Math.cos(rad) * 186).toFixed(1)}
+                    y2={(WORLD_H / 2 + Math.sin(rad) * 186).toFixed(1)}
+                    strokeWidth={idx % 3 === 0 ? 1.5 : 1}
+                    opacity={idx % 3 === 0 ? 0.44 : 0.28}
+                  />
+                );
+              })}
+
+              {/* Sweeping outer atlas latitude rings */}
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1.3} strokeDasharray="5 10" opacity={0.38} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1.3} strokeDasharray="6 12" opacity={0.32} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1.4} opacity={0.28} />
+              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={1260} strokeWidth={1.2} strokeDasharray="7 14" opacity={0.24} />
 
               {/* Astrolabe degree tick marks every 15 degrees on the r=980 celestial ring */}
               {Array.from({ length: 24 }, (_, idx) => {
                 const rad = (idx * 15 * Math.PI) / 180;
                 const major = idx % 3 === 0;
-                const r1 = 980 - (major ? 10 : 5);
-                const r2 = 980 + (major ? 10 : 5);
+                const r1 = 980 - (major ? 14 : 7);
+                const r2 = 980 + (major ? 14 : 7);
                 return (
                   <line
                     key={idx}
@@ -1116,28 +1141,44 @@ export default function LearningRouteTree({
                     y1={(WORLD_H / 2 + Math.sin(rad) * r1).toFixed(1)}
                     x2={(WORLD_W / 2 + Math.cos(rad) * r2).toFixed(1)}
                     y2={(WORLD_H / 2 + Math.sin(rad) * r2).toFixed(1)}
-                    strokeWidth={major ? 1.2 : 0.8}
-                    opacity={major ? 0.3 : 0.18}
+                    strokeWidth={major ? 1.6 : 1.1}
+                    opacity={major ? 0.46 : 0.3}
                   />
                 );
               })}
 
               {/* Delicate celestial latitude & longitude curves */}
-              <path d={`M 120 ${WORLD_H / 2} Q ${WORLD_W / 2} ${WORLD_H / 2 - 260} ${WORLD_W - 120} ${WORLD_H / 2}`} strokeWidth={0.8} strokeDasharray="4 12" opacity={0.15} />
-              <path d={`M 120 ${WORLD_H / 2} Q ${WORLD_W / 2} ${WORLD_H / 2 + 260} ${WORLD_W - 120} ${WORLD_H / 2}`} strokeWidth={0.8} strokeDasharray="4 12" opacity={0.15} />
-              <path d={`M ${WORLD_W / 2} 60 Q ${WORLD_W / 2 - 280} ${WORLD_H / 2} ${WORLD_W / 2} ${WORLD_H - 60}`} strokeWidth={0.8} strokeDasharray="4 12" opacity={0.15} />
-              <path d={`M ${WORLD_W / 2} 60 Q ${WORLD_W / 2 + 280} ${WORLD_H / 2} ${WORLD_W / 2} ${WORLD_H - 60}`} strokeWidth={0.8} strokeDasharray="4 12" opacity={0.15} />
+              <path d={`M 120 ${WORLD_H / 2} Q ${WORLD_W / 2} ${WORLD_H / 2 - 260} ${WORLD_W - 120} ${WORLD_H / 2}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
+              <path d={`M 120 ${WORLD_H / 2} Q ${WORLD_W / 2} ${WORLD_H / 2 + 260} ${WORLD_W - 120} ${WORLD_H / 2}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
+              <path d={`M ${WORLD_W / 2} 60 Q ${WORLD_W / 2 - 280} ${WORLD_H / 2} ${WORLD_W / 2} ${WORLD_H - 60}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
+              <path d={`M ${WORLD_W / 2} 60 Q ${WORLD_W / 2 + 280} ${WORLD_H / 2} ${WORLD_W / 2} ${WORLD_H - 60}`} strokeWidth={1.1} strokeDasharray="5 11" opacity={0.26} />
 
-              {/* Center hub hairline crosshair */}
-              <line x1={WORLD_W / 2 - 48} y1={WORLD_H / 2} x2={WORLD_W / 2 + 48} y2={WORLD_H / 2} strokeWidth={0.9} opacity={0.22} />
-              <line x1={WORLD_W / 2} y1={WORLD_H / 2 - 48} x2={WORLD_W / 2} y2={WORLD_H / 2 + 48} strokeWidth={0.9} opacity={0.22} />
+              {/* Center hub celestial crosshair */}
+              <line x1={WORLD_W / 2 - 78} y1={WORLD_H / 2} x2={WORLD_W / 2 + 78} y2={WORLD_H / 2} strokeWidth={1.1} opacity={0.32} />
+              <line x1={WORLD_W / 2} y1={WORLD_H / 2 - 78} x2={WORLD_W / 2} y2={WORLD_H / 2 + 78} strokeWidth={1.1} opacity={0.32} />
+
+              {/* Decorative sweeping aurora silk ribbons across the atlas */}
+              <path
+                d="M 160 440 Q 820 210 1440 420 T 2540 310"
+                stroke="#38bdf8"
+                strokeWidth={28}
+                strokeLinecap="round"
+                opacity={0.14}
+              />
+              <path
+                d="M 180 1320 Q 940 1540 1560 1290 T 2560 1360"
+                stroke="#818cf8"
+                strokeWidth={28}
+                strokeLinecap="round"
+                opacity={0.13}
+              />
 
               {/* Refined minimalist compass rose ornament in bottom-left atlas corner */}
-              <g transform="translate(210, 1580)" opacity={0.34}>
-                <circle cx={0} cy={0} r={38} strokeWidth={1} strokeDasharray="3 5" />
-                <circle cx={0} cy={0} r={24} strokeWidth={0.8} />
-                <path d="M 0 -46 L 6 -6 L 46 0 L 6 6 L 0 46 L -6 6 L -46 0 L -6 -6 Z" fill="#94a3b8" fillOpacity={0.18} stroke="#64748b" strokeWidth={0.9} />
-                <text x={0} y={-52} textAnchor="middle" fill="#64748b" fontSize={11} fontWeight={800} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
+              <g transform="translate(210, 1580)" opacity={0.56}>
+                <circle cx={0} cy={0} r={44} strokeWidth={1.3} strokeDasharray="3 5" />
+                <circle cx={0} cy={0} r={28} strokeWidth={1} />
+                <path d="M 0 -54 L 7 -7 L 54 0 L 7 7 L 0 54 L -7 7 L -54 0 L -7 -7 Z" fill="#6366f1" fillOpacity={0.22} stroke="#4f46e5" strokeWidth={1.1} />
+                <text x={0} y={-60} textAnchor="middle" fill="#4f46e5" fontSize={13} fontWeight={900} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
               </g>
             </g>
 

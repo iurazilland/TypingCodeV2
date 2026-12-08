@@ -211,8 +211,8 @@ export default function QuestStagePath({
           100% { transform: translate(-50%, -50%) scale(1.44); opacity: 0; }
         }
         @keyframes stageStarTwinkle {
-          0%, 100% { opacity: 0.22; }
-          50% { opacity: 0.68; }
+          0%, 100% { opacity: 0.42; }
+          50% { opacity: 0.92; }
         }
         .stage-star-twinkle {
           animation: stageStarTwinkle 4.4s ease-in-out infinite;
@@ -445,78 +445,84 @@ export default function QuestStagePath({
                                   ? '#818cf8'
                                   : '#14b8a6'
                         }
-                        stopOpacity={hasActive ? 0.14 : 0.1}
+                        stopOpacity={hasActive ? 0.32 : 0.24}
                       />
                       <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
                     </radialGradient>
                   </defs>
 
-                  {/* Soft pastel celestial aurora behind the chapter */}
+                  {/* Rich pastel celestial aurora behind the chapter */}
                   <ellipse
                     cx={CENTER_X}
                     cy={canvasH / 2}
-                    rx={290}
-                    ry={Math.min(340, canvasH * 0.44)}
+                    rx={310}
+                    ry={Math.min(360, canvasH * 0.46)}
                     fill={`url(#ch-aurora-${section.sectionNumber})`}
                   />
 
-                  {/* Hairline celestial meridian spine & astrolabe ring behind chapter number */}
-                  <g fill="none" stroke="#94a3b8">
+                  {/* Crisp celestial meridian spine & astrolabe rings behind chapter number */}
+                  <g fill="none" stroke="#6366f1">
                     <line
                       x1={CENTER_X}
                       y1={16}
                       x2={CENTER_X}
                       y2={canvasH - 16}
-                      strokeWidth={0.9}
-                      strokeDasharray="2 10"
-                      opacity={0.28}
+                      strokeWidth={1.2}
+                      strokeDasharray="3 10"
+                      opacity={0.36}
                     />
                     <circle
                       cx={CENTER_X}
                       cy={canvasH / 2}
-                      r={108}
-                      strokeWidth={0.9}
-                      strokeDasharray="4 10"
-                      opacity={0.22}
+                      r={114}
+                      strokeWidth={1.2}
+                      strokeDasharray="5 10"
+                      opacity={0.34}
                     />
                     <circle
                       cx={CENTER_X}
                       cy={canvasH / 2}
-                      r={164}
-                      strokeWidth={0.75}
-                      strokeDasharray="2 14"
-                      opacity={0.14}
+                      r={174}
+                      strokeWidth={1}
+                      strokeDasharray="3 12"
+                      opacity={0.24}
                     />
                   </g>
 
-                  {/* Delicate twinkling micro-sparkles nestled in the open margins */}
-                  {[
-                    { x: 56, y: Math.min(canvasH - 60, 120), s: 5.5, c: '#38bdf8', d: '0.2s', sp: true },
-                    { x: PATH_W - 52, y: Math.min(canvasH - 60, 210), s: 5, c: '#818cf8', d: '1.4s', sp: true },
-                    { x: 74, y: Math.round(canvasH * 0.52), s: 2.2, c: '#94a3b8', d: '2.1s', sp: false },
-                    { x: PATH_W - 68, y: Math.round(canvasH * 0.68), s: 5.5, c: '#14b8a6', d: '0.9s', sp: true },
-                    { x: 64, y: Math.max(80, canvasH - 110), s: 4.5, c: '#818cf8', d: '2.6s', sp: true },
-                  ].map((st, i) =>
-                    st.sp ? (
-                      <path
-                        key={i}
-                        d={`M ${st.x} ${st.y - st.s} Q ${st.x} ${st.y} ${st.x + st.s} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y + st.s} Q ${st.x} ${st.y} ${st.x - st.s} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y - st.s} Z`}
-                        fill={st.c}
-                        className="stage-star-twinkle"
-                        style={{ animationDelay: st.d }}
-                      />
-                    ) : (
-                      <circle
-                        key={i}
-                        cx={st.x}
-                        cy={st.y}
-                        r={st.s}
-                        fill={st.c}
-                        className="stage-star-twinkle"
-                        style={{ animationDelay: st.d }}
-                      />
-                    )
-                  )}
+                  {/* Visible twinkling constellation clusters nestled in the open margins */}
+                  <g>
+                    <line x1={48} y1={Math.min(canvasH - 80, 120)} x2={86} y2={Math.min(canvasH - 50, 168)} stroke="#6366f1" strokeWidth={0.9} strokeDasharray="2 4" opacity={0.32} />
+                    <line x1={PATH_W - 46} y1={Math.round(canvasH * 0.66)} x2={PATH_W - 88} y2={Math.round(canvasH * 0.72)} stroke="#0284c7" strokeWidth={0.9} strokeDasharray="2 4" opacity={0.32} />
+                    {[
+                      { x: 48, y: Math.min(canvasH - 80, 120), s: 9, c: '#0284c7', d: '0.2s', sp: true },
+                      { x: 86, y: Math.min(canvasH - 50, 168), s: 3.4, c: '#6366f1', d: '1.1s', sp: false },
+                      { x: PATH_W - 48, y: Math.min(canvasH - 60, 210), s: 8.5, c: '#6366f1', d: '1.4s', sp: true },
+                      { x: 64, y: Math.round(canvasH * 0.5), s: 8, c: '#0d9488', d: '2.1s', sp: true },
+                      { x: PATH_W - 46, y: Math.round(canvasH * 0.66), s: 9.5, c: '#0284c7', d: '0.9s', sp: true },
+                      { x: PATH_W - 88, y: Math.round(canvasH * 0.72), s: 3.4, c: '#0ea5e9', d: '1.8s', sp: false },
+                      { x: 58, y: Math.max(80, canvasH - 110), s: 8.5, c: '#8b5cf6', d: '2.6s', sp: true },
+                    ].map((st, i) =>
+                      st.sp ? (
+                        <path
+                          key={i}
+                          d={`M ${st.x} ${st.y - st.s} Q ${st.x} ${st.y} ${st.x + st.s} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y + st.s} Q ${st.x} ${st.y} ${st.x - st.s} ${st.y} Q ${st.x} ${st.y} ${st.x} ${st.y - st.s} Z`}
+                          fill={st.c}
+                          className="stage-star-twinkle"
+                          style={{ animationDelay: st.d }}
+                        />
+                      ) : (
+                        <circle
+                          key={i}
+                          cx={st.x}
+                          cy={st.y}
+                          r={st.s}
+                          fill={st.c}
+                          className="stage-star-twinkle"
+                          style={{ animationDelay: st.d }}
+                        />
+                      )
+                    )}
+                  </g>
 
                   {/* Subtle chapter watermark behind the S-curve */}
                   <text
@@ -524,9 +530,9 @@ export default function QuestStagePath({
                     y={canvasH / 2}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fill="#94a3b8"
-                    opacity={0.12}
-                    fontSize={92}
+                    fill="#6366f1"
+                    opacity={0.14}
+                    fontSize={94}
                     fontWeight={900}
                     style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
                   >
@@ -775,17 +781,16 @@ export default function QuestStagePath({
                           opacity: btnOpacity,
                           borderRadius: '999px',
                           background: btnBg,
-                          border: `${isCleared || isCurrent ? 3 : isBoss ? 2.5 : 2}px solid ${
-                            isCurrent
-                              ? '#ffffff'
-                              : isCleared
-                                ? '#059669'
-                                : isBoss && !isLocked
-                                  ? '#a855f7'
-                                  : isLocked
-                                    ? '#94a3b8'
-                                    : '#0ea5e9'
-                          }`,
+                          border: `${isCleared || isCurrent ? 3 : isBoss ? 2.5 : 2}px solid ${isCurrent
+                            ? '#ffffff'
+                            : isCleared
+                              ? '#059669'
+                              : isBoss && !isLocked
+                                ? '#a855f7'
+                                : isLocked
+                                  ? '#94a3b8'
+                                  : '#0ea5e9'
+                            }`,
                           boxSizing: 'border-box',
                           boxShadow: isCurrent
                             ? '0 0 0 4px rgba(14, 165, 233, 0.25), 0 10px 24px -4px rgba(37, 99, 235, 0.45)'
@@ -1036,13 +1041,12 @@ export default function QuestStagePath({
             background: 'rgba(255, 255, 255, 0.9)',
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
-            border: `1.5px solid ${
-              hoveredLevel.isCleared
-                ? 'rgba(16, 185, 129, 0.55)'
-                : hoveredLevel.isCurrent
-                  ? 'rgba(14, 165, 233, 0.65)'
-                  : 'rgba(203, 213, 225, 0.9)'
-            }`,
+            border: `1.5px solid ${hoveredLevel.isCleared
+              ? 'rgba(16, 185, 129, 0.55)'
+              : hoveredLevel.isCurrent
+                ? 'rgba(14, 165, 233, 0.65)'
+                : 'rgba(203, 213, 225, 0.9)'
+              }`,
             boxShadow: '0 14px 32px -8px rgba(15, 23, 42, 0.2)',
             padding: '15px 18px',
             pointerEvents: 'none',
