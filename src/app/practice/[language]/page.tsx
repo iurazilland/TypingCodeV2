@@ -2,12 +2,17 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { 
-  CheckCircle2, 
-  Play, 
-  Lock, 
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Play,
+  Lock,
   ChevronRight,
   Clapperboard,
+  List,
+  Map as MapIcon,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
@@ -18,6 +23,7 @@ import { getClearedLevelsLocal, PROGRESS_SYNCED_EVENT } from '@/lib/progressSync
 import { prefetchCurriculumRound } from '@/lib/contentDb';
 import { useIsLocalServer } from '@/lib/localServer';
 import { getConceptForLevel } from '@/components/practice/concepts/registry';
+import QuestStagePath from '@/components/practice/QuestStagePath';
 
 interface StageSelectPageProps {
   params: {
@@ -31,8 +37,32 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
   const rawLang = params.language.toLowerCase();
   const isLocalServer = useIsLocalServer();
 
-  // Hover state tracker for level cards
+  // View mode: default to RPG S-curve Quest Stage Path ('path'), 1-click switch to classic list ('list')
+  const [viewMode, setViewMode] = useState<'path' | 'list'>('path');
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(true);
+  // Hover state tracker for classic list level cards
   const [hoveredLevelNum, setHoveredLevelNum] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('quest_map_sfx');
+      if (saved === '0') setSfxEnabled(false);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleSfx = () => {
+    setSfxEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('quest_map_sfx', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // Find matching track and module from CURRICULUM_TRACKS
   const { matchedTrack, matchedModule } = useMemo(() => {
@@ -88,13 +118,13 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     return () => window.removeEventListener(PROGRESS_SYNCED_EVENT, loadProgress);
   }, [rawLang, totalLevelsCount]);
 
-  // Soft ice-cyan body background matching /languages page
+  // Match /languages dot-grid world backdrop in 'path' mode, soft ice-cyan in 'list' mode
   useEffect(() => {
-    document.body.style.backgroundColor = '#e2eff6';
+    document.body.style.backgroundColor = viewMode === 'path' ? '#f6fafd' : '#e2eff6';
     return () => {
       document.body.style.backgroundColor = '';
     };
-  }, []);
+  }, [viewMode]);
 
   // Current active level: first uncleared level
   const currentActiveLevel = useMemo(() => {
@@ -197,131 +227,336 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
   }
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '36px 24px 100px' }}>
-      {/* Course Overview Bento Pod with Learning Progress */}
+    <div
+      style={{
+        minHeight: 'calc(100vh - 68px)',
+        backgroundColor: viewMode === 'path' ? '#f6fafd' : '#e2eff6',
+        backgroundImage:
+          viewMode === 'path' ? 'radial-gradient(#cbd5e1 1px, transparent 1px)' : 'none',
+        backgroundSize: '28px 28px',
+      }}
+    >
+      {/* Sticky Unified Quest HUD Header */}
       <div
         style={{
-          padding: '28px 32px',
-          borderRadius: '24px',
-          background: 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)',
-          border: '2px solid #bae6fd',
-          boxShadow: '0 8px 24px -4px rgba(8, 145, 178, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04)',
-          marginBottom: '36px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '24px',
+          position: 'sticky',
+          top: '68px',
+          zIndex: 30,
+          background: 'rgba(246, 250, 253, 0.88)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          borderBottom: '1px solid rgba(203, 213, 225, 0.85)',
         }}
       >
-        {/* Left: Language Icon + Title + Description */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flex: 1, minWidth: '300px' }}>
-          <div
-            style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '18px',
-              background: '#ffffff',
-              border: '1.5px solid #cbd5e1',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)',
-              flexShrink: 0,
-            }}
-          >
-            <LanguageIcon language={matchedTrack.id} size={38} />
-          </div>
-
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
-              <h1 style={{ fontSize: 'clamp(1.3rem, 2.2vw, 1.75rem)', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                {isEn ? matchedModule.title_en : matchedModule.title_ko}
-              </h1>
-              <span
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: '10px',
-                  background: '#ffffff',
-                  color: '#334155',
-                  border: '1.5px solid #cbd5e1',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  letterSpacing: '0.03em',
-                  boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
-                }}
-              >
-                {getCategoryName(matchedModule.category, isEn)}
-              </span>
-              <span
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: '10px',
-                  background: '#ffffff',
-                  color: matchedModule.difficultyColor || '#10b981',
-                  border: `1.5px solid ${matchedModule.difficultyColor || '#10b981'}`,
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
-                  boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
-                }}
-              >
-                {isEn
-                  ? matchedModule.difficulty === '입문'
-                    ? 'Beginner'
-                    : matchedModule.difficulty === '중급'
-                    ? 'Intermediate'
-                    : 'Advanced'
-                  : matchedModule.difficulty}
-              </span>
-            </div>
-            <p style={{
-              color: '#475569',
-              fontSize: '0.92rem',
-              lineHeight: 1.55,
-              margin: 0,
-              fontWeight: 500,
-              wordBreak: 'keep-all',
-            }}>
-              {isEn ? matchedModule.description_en : matchedModule.description_ko}
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Progress Meter */}
         <div
           style={{
-            background: '#ffffff',
-            padding: '16px 22px',
-            borderRadius: '18px',
-            border: '1.5px solid #cbd5e1',
-            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
-            flexShrink: 0,
-            minWidth: '220px',
+            maxWidth: '1160px',
+            margin: '0 auto',
+            padding: '10px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 700, letterSpacing: '0.04em' }}>
-              {isEn ? 'CURRICULUM PROGRESS' : '학습 달성률'}
-            </span>
-            <span style={{ fontSize: '0.88rem', color: '#0f172a', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-              {clearedCount} / {totalLevelsCount} ({progressPercent}%)
-            </span>
+          {/* Left: Back to World Map + Course Badge */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <Link
+              href="/languages"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 11px',
+                borderRadius: '999px',
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
+                color: '#334155',
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                textDecoration: 'none',
+                flexShrink: 0,
+              }}
+            >
+              <ArrowLeft size={14} />
+              <span>{isEn ? 'World Map' : '월드맵'}</span>
+            </Link>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
+              <div
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '10px',
+                  background: '#ffffff',
+                  border: '1.5px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <LanguageIcon language={matchedTrack.id} size={20} />
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                  <h1
+                    style={{
+                      margin: 0,
+                      fontSize: '0.96rem',
+                      fontWeight: 900,
+                      color: '#0f172a',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {isEn ? matchedModule.title_en : matchedModule.title_ko}
+                  </h1>
+                  <span
+                    style={{
+                      padding: '1px 7px',
+                      borderRadius: '999px',
+                      background: `${matchedModule.difficultyColor || '#10b981'}18`,
+                      color: matchedModule.difficultyColor || '#10b981',
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {isEn
+                      ? matchedModule.difficulty === '입문'
+                        ? 'Beginner'
+                        : matchedModule.difficulty === '중급'
+                          ? 'Intermediate'
+                          : 'Advanced'
+                      : matchedModule.difficulty}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
+
+          {/* Right: Progress Meter + Quick Continue + Map/List Switch + Sound */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <div
               style={{
-                width: `${progressPercent}%`,
-                height: '100%',
-                background: progressPercent === 100 ? '#10b981' : 'linear-gradient(90deg, #0284c7, #10b981)',
-                borderRadius: '4px',
-                transition: 'width 0.3s ease',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '6px 12px',
+                borderRadius: '999px',
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
               }}
-            />
+            >
+              <div style={{ width: '58px', height: '6px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
+                <div
+                  style={{
+                    width: `${progressPercent}%`,
+                    height: '100%',
+                    borderRadius: '999px',
+                    background: progressPercent === 100 ? '#059669' : 'linear-gradient(90deg, #0ea5e9, #10b981)',
+                    transition: 'width 0.3s ease',
+                  }}
+                />
+              </div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                {clearedCount}/{totalLevelsCount} ({progressPercent}%)
+              </span>
+            </div>
+
+            <Link
+              href={`/practice/${rawLang}/${currentActiveLevel}`}
+              onPointerDown={() => prefetchCurriculumRound(rawLang, currentActiveLevel)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 13px',
+                borderRadius: '999px',
+                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                color: '#ffffff',
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                textDecoration: 'none',
+                boxShadow: '0 4px 12px -2px rgba(37, 99, 235, 0.35)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Play size={12} fill="#ffffff" />
+              <span>
+                {isEn ? `Continue LV ${currentActiveLevel}` : `${currentActiveLevel}단계 이어하기`}
+              </span>
+            </Link>
+
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '3px',
+                borderRadius: '999px',
+                background: '#e2e8f0',
+                gap: '2px',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('path')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  background: viewMode === 'path' ? '#ffffff' : 'transparent',
+                  color: viewMode === 'path' ? '#0f172a' : '#475569',
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: viewMode === 'path' ? '0 1px 4px rgba(15, 23, 42, 0.1)' : 'none',
+                }}
+              >
+                <MapIcon size={12} />
+                <span>{isEn ? 'Quest Map' : '퀘스트 맵'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  background: viewMode === 'list' ? '#ffffff' : 'transparent',
+                  color: viewMode === 'list' ? '#0f172a' : '#475569',
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: viewMode === 'list' ? '0 1px 4px rgba(15, 23, 42, 0.1)' : 'none',
+                }}
+              >
+                <List size={12} />
+                <span>{isEn ? 'List' : '목록'}</span>
+              </button>
+            </div>
+
+            {viewMode === 'path' && (
+              <button
+                type="button"
+                onClick={toggleSfx}
+                aria-label={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                title={sfxEnabled ? (isEn ? 'Sound On' : '효과음 켜짐') : isEn ? 'Sound Off' : '효과음 꺼짐'}
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '999px',
+                  border: '1px solid #cbd5e1',
+                  background: '#ffffff',
+                  color: sfxEnabled ? '#0284c7' : '#94a3b8',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Curriculum Sections List (Option 3 Layout) */}
+      {viewMode === 'path' ? (
+        <div style={{ paddingTop: '28px' }}>
+          <QuestStagePath
+            rawLang={rawLang}
+            moduleId={matchedModule.id}
+            isEn={isEn}
+            isLocalServer={isLocalServer}
+            sections={sections}
+            clearedLevels={userProgress.clearedLevels}
+            currentActiveLevel={currentActiveLevel}
+            sfxEnabled={sfxEnabled}
+            activeNodeRef={activeLevelRowRef}
+          />
+        </div>
+      ) : (
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '28px 24px 100px' }}>
+          {/* Course Overview Bento Pod with Learning Progress */}
+          <div
+            style={{
+              padding: '24px 28px',
+              borderRadius: '24px',
+              background: 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)',
+              border: '2px solid #bae6fd',
+              boxShadow: '0 8px 24px -4px rgba(8, 145, 178, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04)',
+              marginBottom: '28px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '20px',
+            }}
+          >
+            {/* Left: Language Icon + Title + Description */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flex: 1, minWidth: '280px' }}>
+              <div
+                style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '16px',
+                  background: '#ffffff',
+                  border: '1.5px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)',
+                  flexShrink: 0,
+                }}
+              >
+                <LanguageIcon language={matchedTrack.id} size={34} />
+              </div>
+
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
+                    {isEn ? matchedModule.title_en : matchedModule.title_ko}
+                  </span>
+                  <span
+                    style={{
+                      padding: '3px 10px',
+                      borderRadius: '10px',
+                      background: '#ffffff',
+                      color: '#334155',
+                      border: '1.5px solid #cbd5e1',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.03em',
+                    }}
+                  >
+                    {getCategoryName(matchedModule.category, isEn)}
+                  </span>
+                </div>
+                <p style={{
+                  color: '#475569',
+                  fontSize: '0.9rem',
+                  lineHeight: 1.55,
+                  margin: 0,
+                  fontWeight: 500,
+                  wordBreak: 'keep-all',
+                }}>
+                  {isEn ? matchedModule.description_en : matchedModule.description_ko}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Curriculum Sections List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: '1120px', margin: '0 auto' }}>
         {sections.map((section) => {
           const sectionClearedCount = section.levels.filter((l) => userProgress.clearedLevels.has(l.levelNumber)).length;
@@ -634,6 +869,8 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
           );
         })}
       </div>
+        </div>
+      )}
     </div>
   );
 }
