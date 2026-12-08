@@ -858,19 +858,20 @@ export default function QuestStagePath({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '4px',
-                          padding: '2px 9px',
-                          borderRadius: '7px',
-                          background: 'rgba(15, 23, 42, 0.86)',
+                          padding: '3px 11px',
+                          borderRadius: '8px',
+                          background: 'rgba(15, 23, 42, 0.88)',
                           border: isCurrent
                             ? `1px solid ${theme.light}`
                             : isColored
                               ? `1px solid ${theme.main}66`
                               : '1px solid rgba(51, 65, 85, 0.85)',
                           color: isCurrent ? '#ffffff' : isColored ? '#f1f5f9' : '#cbd5e1',
-                          fontSize: '0.75rem',
+                          fontSize: '0.88rem',
+                          lineHeight: 1.3,
                           fontWeight: isCurrent || isCleared || isBoss ? 800 : 700,
                           whiteSpace: 'nowrap',
-                          maxWidth: '195px',
+                          maxWidth: '230px',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           pointerEvents: 'none',
