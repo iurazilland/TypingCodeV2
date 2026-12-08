@@ -260,7 +260,7 @@ export function PrintOptionsConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 26px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div
@@ -484,7 +484,7 @@ export function PrintOptionsConceptScene({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '126px 36px 26px 36px',
+        padding: '68px 36px 28px 36px',
       }}
     >
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%', maxWidth: '540px' }}>

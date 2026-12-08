@@ -273,7 +273,7 @@ export function TypeConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 26px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div
@@ -413,7 +413,7 @@ export function TypeConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 26px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', maxWidth: '560px' }}>
@@ -560,10 +560,10 @@ export function TypeConceptScene({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '126px 36px 26px 36px',
+        padding: '68px 36px 28px 36px',
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', width: '100%', maxWidth: '560px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', width: '100%', maxWidth: '480px' }}>
         {BIG_TYPES.map((item) => (
           <div
             key={item.typeName}

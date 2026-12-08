@@ -281,21 +281,21 @@ export function ForConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 24px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '268px 30px 198px',
-            gap: '12px',
+            gridTemplateColumns: '258px 24px 190px',
+            gap: '8px',
             alignItems: 'center',
           }}
         >
           {/* Left Code Card: 5 repetitive print lines typed live */}
           <div
             style={{
-              width: '268px',
+              width: '258px',
               height: '164px',
               boxSizing: 'border-box',
               background: '#ffffff',
@@ -353,7 +353,7 @@ export function ForConceptScene({
           {/* Right Terminal: 5 output lines */}
           <div
             style={{
-              width: '198px',
+              width: '190px',
               height: '164px',
               boxSizing: 'border-box',
               background: '#0f172a',
@@ -415,21 +415,21 @@ export function ForConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 24px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '268px 30px 198px',
-            gap: '12px',
+            gridTemplateColumns: '258px 24px 190px',
+            gap: '8px',
             alignItems: 'center',
           }}
         >
           {/* Left Code Card: Clean 2-line for loop */}
           <div
             style={{
-              width: '268px',
+              width: '258px',
               height: '164px',
               boxSizing: 'border-box',
               background: '#ffffff',
@@ -521,7 +521,7 @@ export function ForConceptScene({
           {/* Right Terminal: Same 5 outputs in emerald! */}
           <div
             style={{
-              width: '198px',
+              width: '190px',
               height: '164px',
               boxSizing: 'border-box',
               background: '#0f172a',
@@ -606,14 +606,14 @@ export function ForConceptScene({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '128px 36px 20px 36px',
+        padding: '74px 36px 20px 36px',
       }}
     >
       <div
         className="cm-card-rise"
         style={{
           width: '100%',
-          maxWidth: '540px',
+          maxWidth: '480px',
           boxSizing: 'border-box',
           background: '#ffffff',
           borderRadius: '22px',

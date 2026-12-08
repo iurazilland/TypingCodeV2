@@ -412,21 +412,21 @@ export function WhileConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 24px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '268px 30px 198px',
-            gap: '12px',
+            gridTemplateColumns: '258px 24px 190px',
+            gap: '8px',
             alignItems: 'center',
           }}
         >
           {/* Left: 4-line while loop with live active line */}
           <div
             style={{
-              width: '268px',
+              width: '258px',
               height: '164px',
               boxSizing: 'border-box',
               background: '#ffffff',
@@ -504,7 +504,7 @@ export function WhileConceptScene({
           </span>
 
           {/* Right: live condition check + terminal */}
-          <div style={{ width: '198px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ width: '190px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <ConditionBox n={condN} result={condResult} />
             <TerminalBox
               lines={outLines}
@@ -552,21 +552,21 @@ export function WhileConceptScene({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '126px 36px 24px 36px',
+          padding: '68px 36px 28px 36px',
         }}
       >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '268px 30px 198px',
-            gap: '12px',
+            gridTemplateColumns: '258px 24px 190px',
+            gap: '8px',
             alignItems: 'center',
           }}
         >
           {/* Left: same loop but the step line is missing */}
           <div
             style={{
-              width: '268px',
+              width: '258px',
               height: '164px',
               boxSizing: 'border-box',
               background: '#ffffff',
@@ -652,7 +652,7 @@ export function WhileConceptScene({
           </span>
 
           {/* Right: always True + flooding terminal */}
-          <div style={{ width: '198px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ width: '190px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <ConditionBox n={isRunning ? 1 : null} result={isRunning ? true : null} pulse={isRunning && sc2Count % 2 === 1} />
             <TerminalBox
               lines={visibleLines}
@@ -695,14 +695,14 @@ export function WhileConceptScene({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '128px 36px 20px 36px',
+        padding: '74px 36px 20px 36px',
       }}
     >
       <div
         className="cm-card-rise"
         style={{
           width: '100%',
-          maxWidth: '540px',
+          maxWidth: '480px',
           boxSizing: 'border-box',
           background: '#ffffff',
           borderRadius: '22px',
