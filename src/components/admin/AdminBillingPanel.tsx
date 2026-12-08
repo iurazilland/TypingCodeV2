@@ -255,7 +255,7 @@ export default function AdminBillingPanel({
 
   if (schemaMissing) {
     return (
-      <div style={{ background: '#ffffff', borderRadius: '20px', border: '1.5px solid #fcd34d', padding: '28px', color: '#78350f' }}>
+      <div style={{ background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1.5px solid rgba(251, 191, 36, 0.38)', padding: '28px', color: '#fde68a' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '1.05rem', fontWeight: 900, marginBottom: '10px' }}>
           <ShieldAlert size={22} color="#d97706" />
           <span>결제·구독 DB 마이그레이션 SQL 실행이 필요합니다</span>
@@ -278,9 +278,9 @@ export default function AdminBillingPanel({
           style={{
             padding: '12px 16px',
             borderRadius: '12px',
-            background: notice.type === 'success' ? '#ecfdf5' : '#fef2f2',
-            border: `1px solid ${notice.type === 'success' ? '#6ee7b7' : '#fca5a5'}`,
-            color: notice.type === 'success' ? '#065f46' : '#991b1b',
+            background: notice.type === 'success' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
+            border: `1px solid ${notice.type === 'success' ? 'rgba(52, 211, 153, 0.42)' : '#fca5a5'}`,
+            color: notice.type === 'success' ? '#6ee7b7' : '#991b1b',
             fontSize: '0.86rem',
             fontWeight: 700,
           }}
@@ -290,18 +290,18 @@ export default function AdminBillingPanel({
       )}
 
       {/* 1. Global Billing & IP Policy Toggles */}
-      <div style={{ background: '#ffffff', borderRadius: '20px', border: '1.5px solid #cbd5e1', padding: '22px' }}>
+      <div style={{ background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1.5px solid rgba(148, 163, 184, 0.26)', padding: '22px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ShieldCheck size={20} color="#0284c7" />
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, color: '#0f172a' }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, color: '#f8fafc' }}>
               전역 유료화 · B2B 보안 스위치
             </h3>
           </div>
           <button
             type="button"
             onClick={() => void loadBillingData()}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.26)', background: 'rgba(30, 41, 59, 0.72)', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
           >
             <RefreshCw size={13} />
             새로고침
@@ -340,8 +340,8 @@ export default function AdminBillingPanel({
               style={{
                 padding: '15px',
                 borderRadius: '14px',
-                border: `1.5px solid ${item.active ? '#0284c7' : '#e2e8f0'}`,
-                background: item.active ? '#f0f9ff' : '#f8fafc',
+                border: `1.5px solid ${item.active ? '#0284c7' : 'rgba(148, 163, 184, 0.2)'}`,
+                background: item.active ? 'rgba(14, 165, 233, 0.14)' : 'rgba(30, 41, 59, 0.72)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -349,10 +349,10 @@ export default function AdminBillingPanel({
               }}
             >
               <div>
-                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#f8fafc', marginBottom: '4px' }}>
                   {item.title}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#475569', lineHeight: 1.5 }}>{item.desc}</div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.5 }}>{item.desc}</div>
               </div>
               <button
                 type="button"
@@ -378,17 +378,17 @@ export default function AdminBillingPanel({
       </div>
 
       {/* 2. Manual Grant (B2C & B2B 20+ seats) */}
-      <div style={{ background: '#ffffff', borderRadius: '20px', border: '1.5px solid #cbd5e1', padding: '22px' }}>
+      <div style={{ background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1.5px solid rgba(148, 163, 184, 0.26)', padding: '22px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
           <Plus size={19} color="#059669" />
-          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, color: '#0f172a' }}>
+          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, color: '#f8fafc' }}>
             B2C · B2B 이용권 수동 부여 (계좌이체 / 세금계산서 / 체험권)
           </h3>
         </div>
 
         <form onSubmit={handleManualGrant} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'end' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569', marginBottom: '5px' }}>대상 구분</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', marginBottom: '5px' }}>대상 구분</label>
             <select
               value={grantMode}
               onChange={(e) => {
@@ -397,7 +397,7 @@ export default function AdminBillingPanel({
                 setGrantPlan(next === 'b2b' ? 'b2b_yearly' : 'pro_monthly');
                 setGrantDays(next === 'b2b' ? 365 : 30);
               }}
-              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem', fontWeight: 700 }}
+              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem', fontWeight: 700 }}
             >
               <option value="b2c">개인 회원 (B2C)</option>
               <option value="b2b">기관 / 학원 (B2B 20인+)</option>
@@ -405,14 +405,14 @@ export default function AdminBillingPanel({
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569', marginBottom: '5px' }}>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', marginBottom: '5px' }}>
               {grantMode === 'b2c' ? '회원 선택' : '기관 선택'}
             </label>
             {grantMode === 'b2c' ? (
               <select
                 value={targetUserId}
                 onChange={(e) => setTargetUserId(e.target.value)}
-                style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+                style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem' }}
               >
                 <option value="">-- 회원 선택 --</option>
                 {users.map((u) => (
@@ -425,7 +425,7 @@ export default function AdminBillingPanel({
               <select
                 value={targetOrgId}
                 onChange={(e) => setTargetOrgId(e.target.value)}
-                style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+                style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem' }}
               >
                 <option value="">-- 기관 선택 --</option>
                 {organizations.map((o) => (
@@ -438,7 +438,7 @@ export default function AdminBillingPanel({
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569', marginBottom: '5px' }}>요금제</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', marginBottom: '5px' }}>요금제</label>
             <select
               value={grantPlan}
               onChange={(e) => {
@@ -446,7 +446,7 @@ export default function AdminBillingPanel({
                 setGrantPlan(code);
                 setGrantDays(BILLING_PLANS[code]?.periodDays || 30);
               }}
-              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem' }}
             >
               {grantMode === 'b2c' ? (
                 <>
@@ -464,37 +464,37 @@ export default function AdminBillingPanel({
 
           {grantMode === 'b2b' && (
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569', marginBottom: '5px' }}>좌석 수 (최소 20)</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', marginBottom: '5px' }}>좌석 수 (최소 20)</label>
               <input
                 type="number"
                 min={B2B_MIN_SEATS}
                 max={10000}
                 value={grantSeats}
                 onChange={(e) => setGrantSeats(Math.max(B2B_MIN_SEATS, Number(e.target.value) || B2B_MIN_SEATS))}
-                style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+                style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem' }}
               />
             </div>
           )}
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569', marginBottom: '5px' }}>이용 일수</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', marginBottom: '5px' }}>이용 일수</label>
             <input
               type="number"
               min={1}
               max={3650}
               value={grantDays}
               onChange={(e) => setGrantDays(Math.max(1, Number(e.target.value) || 30))}
-              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem' }}
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569', marginBottom: '5px' }}>메모 (선택)</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', marginBottom: '5px' }}>메모 (선택)</label>
             <input
               placeholder="예: 세금계산서 입금 확인"
               value={grantNote}
               onChange={(e) => setGrantNote(e.target.value)}
-              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+              style={{ width: '100%', padding: '9px 10px', borderRadius: '9px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.84rem' }}
             />
           </div>
 
@@ -519,21 +519,21 @@ export default function AdminBillingPanel({
 
       {/* 3. Active Subscriptions & Recent Payments */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '18px' }}>
-        <div style={{ background: '#ffffff', borderRadius: '20px', border: '1.5px solid #cbd5e1', padding: '20px', overflowX: 'auto' }}>
+        <div style={{ background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1.5px solid rgba(148, 163, 184, 0.26)', padding: '20px', overflowX: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <Users size={18} color="#0284c7" />
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: '#0f172a' }}>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: '#f8fafc' }}>
               구독 / 이용권 현황 ({subs.length})
             </h3>
           </div>
           {isLoading ? (
-            <div style={{ fontSize: '0.84rem', color: '#64748b' }}>불러오는 중...</div>
+            <div style={{ fontSize: '0.84rem', color: '#94a3b8' }}>불러오는 중...</div>
           ) : subs.length === 0 ? (
-            <div style={{ fontSize: '0.84rem', color: '#64748b' }}>아직 등록된 구독이 없습니다.</div>
+            <div style={{ fontSize: '0.84rem', color: '#94a3b8' }}>아직 등록된 구독이 없습니다.</div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                <tr style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', textAlign: 'left' }}>
                   <th style={{ padding: '8px 6px' }}>대상</th>
                   <th style={{ padding: '8px 6px' }}>플랜</th>
                   <th style={{ padding: '8px 6px' }}>만료일</th>
@@ -542,8 +542,8 @@ export default function AdminBillingPanel({
               </thead>
               <tbody>
                 {subs.map((s) => (
-                  <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '8px 6px', fontWeight: 700, color: '#0f172a' }}>
+                  <tr key={s.id} style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.14)' }}>
+                    <td style={{ padding: '8px 6px', fontWeight: 700, color: '#f8fafc' }}>
                       {s.org_id ? `🏢 ${orgNameById.get(s.org_id) || s.org_id.slice(0, 6)} (${s.seats}석)` : `👤 ${userNameById.get(s.user_id || '') || s.user_id?.slice(0, 6)}`}
                     </td>
                     <td style={{ padding: '8px 6px' }}>{getPlanLabel(s.plan_code, false)}</td>
@@ -552,7 +552,7 @@ export default function AdminBillingPanel({
                       <select
                         value={s.status}
                         onChange={(e) => void handleUpdateSubStatus(s.id, e.target.value as any)}
-                        style={{ padding: '3px 6px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.76rem', fontWeight: 700 }}
+                        style={{ padding: '3px 6px', borderRadius: '6px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.76rem', fontWeight: 700 }}
                       >
                         <option value="active">active</option>
                         <option value="canceled">canceled</option>
@@ -566,21 +566,21 @@ export default function AdminBillingPanel({
           )}
         </div>
 
-        <div style={{ background: '#ffffff', borderRadius: '20px', border: '1.5px solid #cbd5e1', padding: '20px', overflowX: 'auto' }}>
+        <div style={{ background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1.5px solid rgba(148, 163, 184, 0.26)', padding: '20px', overflowX: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <CreditCard size={18} color="#4f46e5" />
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: '#0f172a' }}>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: '#f8fafc' }}>
               결제 원장 ({payments.length})
             </h3>
           </div>
           {isLoading ? (
-            <div style={{ fontSize: '0.84rem', color: '#64748b' }}>불러오는 중...</div>
+            <div style={{ fontSize: '0.84rem', color: '#94a3b8' }}>불러오는 중...</div>
           ) : payments.length === 0 ? (
-            <div style={{ fontSize: '0.84rem', color: '#64748b' }}>아직 결제 내역이 없습니다.</div>
+            <div style={{ fontSize: '0.84rem', color: '#94a3b8' }}>아직 결제 내역이 없습니다.</div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                <tr style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', textAlign: 'left' }}>
                   <th style={{ padding: '8px 6px' }}>주문번호</th>
                   <th style={{ padding: '8px 6px' }}>금액</th>
                   <th style={{ padding: '8px 6px' }}>PG</th>
@@ -589,11 +589,11 @@ export default function AdminBillingPanel({
               </thead>
               <tbody>
                 {payments.map((p) => (
-                  <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <tr key={p.id} style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.14)' }}>
                     <td style={{ padding: '8px 6px', fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>{p.order_id}</td>
                     <td style={{ padding: '8px 6px', fontWeight: 800 }}>{formatAmount(p.amount, p.currency)}</td>
                     <td style={{ padding: '8px 6px' }}>{p.provider}</td>
-                    <td style={{ padding: '8px 6px', fontWeight: 800, color: p.status === 'paid' ? '#059669' : '#64748b' }}>{p.status}</td>
+                    <td style={{ padding: '8px 6px', fontWeight: 800, color: p.status === 'paid' ? '#34d399' : '#94a3b8' }}>{p.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -603,19 +603,19 @@ export default function AdminBillingPanel({
       </div>
 
       {/* 4. B2B Inquiries */}
-      <div style={{ background: '#ffffff', borderRadius: '20px', border: '1.5px solid #cbd5e1', padding: '20px', overflowX: 'auto' }}>
+      <div style={{ background: 'rgba(15, 23, 42, 0.88)', borderRadius: '20px', border: '1.5px solid rgba(148, 163, 184, 0.26)', padding: '20px', overflowX: 'auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Building2 size={18} color="#d97706" />
-          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: '#0f172a' }}>
+          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: '#f8fafc' }}>
             B2B 기관 도입 문의 ({inquiries.length})
           </h3>
         </div>
         {inquiries.length === 0 ? (
-          <div style={{ fontSize: '0.84rem', color: '#64748b' }}>접수된 B2B 도입 문의가 없습니다.</div>
+          <div style={{ fontSize: '0.84rem', color: '#94a3b8' }}>접수된 B2B 도입 문의가 없습니다.</div>
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+              <tr style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.2)', color: '#94a3b8', textAlign: 'left' }}>
                 <th style={{ padding: '8px 6px' }}>기관명</th>
                 <th style={{ padding: '8px 6px' }}>담당자 / 이메일</th>
                 <th style={{ padding: '8px 6px' }}>인원 / 주기</th>
@@ -625,9 +625,9 @@ export default function AdminBillingPanel({
             </thead>
             <tbody>
               {inquiries.map((q) => (
-                <tr key={q.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '8px 6px', fontWeight: 800, color: '#0f172a' }}>
-                    {q.org_name} <span style={{ color: '#64748b', fontWeight: 600 }}>({q.org_type})</span>
+                <tr key={q.id} style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.14)' }}>
+                  <td style={{ padding: '8px 6px', fontWeight: 800, color: '#f8fafc' }}>
+                    {q.org_name} <span style={{ color: '#94a3b8', fontWeight: 600 }}>({q.org_type})</span>
                   </td>
                   <td style={{ padding: '8px 6px' }}>
                     {q.contact_name} · {q.contact_email}
@@ -636,12 +636,12 @@ export default function AdminBillingPanel({
                   <td style={{ padding: '8px 6px', fontWeight: 700 }}>
                     {q.seats}인 / {q.billing_cycle === 'yearly' ? '연간(20%↓)' : '월간'}
                   </td>
-                  <td style={{ padding: '8px 6px', color: '#475569', maxWidth: '280px' }}>{q.message || '-'}</td>
+                  <td style={{ padding: '8px 6px', color: '#94a3b8', maxWidth: '280px' }}>{q.message || '-'}</td>
                   <td style={{ padding: '8px 6px' }}>
                     <select
                       value={q.status}
                       onChange={(e) => void handleUpdateInquiryStatus(q.id, e.target.value as InquiryRow['status'])}
-                      style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', fontWeight: 700 }}
+                      style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid rgba(148, 163, 184, 0.26)', fontSize: '0.78rem', fontWeight: 700 }}
                     >
                       <option value="new">신규</option>
                       <option value="contacted">연락 완료</option>

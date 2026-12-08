@@ -521,7 +521,7 @@ export default function AdminConsolePage() {
               borderRadius: '18px',
               background: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)',
               border: '1.5px solid #a5b4fc',
-              color: '#3730a3',
+              color: '#a5b4fc',
               textDecoration: 'none',
               boxShadow: '0 8px 20px -8px rgba(79, 70, 229, 0.15)',
             }}

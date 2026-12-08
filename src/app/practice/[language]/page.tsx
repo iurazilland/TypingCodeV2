@@ -622,7 +622,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                           padding: '4px 10px',
                           borderRadius: '8px',
                           background: isSectionComplete ? '#dcfce7' : hasActiveLevel ? '#e0f2fe' : 'rgba(30, 41, 59, 0.82)',
-                          color: isSectionComplete ? '#15803d' : hasActiveLevel ? '#38bdf8' : '#94a3b8',
+                          color: isSectionComplete ? '#4ade80' : hasActiveLevel ? '#38bdf8' : '#94a3b8',
                           border: `1.5px solid ${isSectionComplete ? '#86efac' : hasActiveLevel ? '#7dd3fc' : 'rgba(148, 163, 184, 0.2)'}`,
                           fontFamily: 'var(--font-mono)',
                           fontSize: '0.76rem',
@@ -640,7 +640,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: isSectionComplete ? '#15803d' : '#94a3b8' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: isSectionComplete ? '#4ade80' : '#94a3b8' }}>
                         {sectionClearedCount} / {totalSectionLevels} {isEn ? 'Cleared' : '완료'}
                       </span>
                       {isSectionComplete && (
@@ -649,7 +649,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                             padding: '3px 8px',
                             borderRadius: '6px',
                             background: '#dcfce7',
-                            color: '#15803d',
+                            color: '#4ade80',
                             fontSize: '0.74rem',
                             fontWeight: 700,
                             display: 'inline-flex',
@@ -774,7 +774,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
                                     height: '24px',
                                     borderRadius: '7px',
                                     background: isLocked ? 'rgba(30, 41, 59, 0.82)' : '#f0fdfa',
-                                    color: isLocked ? '#94a3b8' : '#0d9488',
+                                    color: isLocked ? '#94a3b8' : '#2dd4bf',
                                     border: isLocked ? '1px solid rgba(148, 163, 184, 0.2)' : '1px solid #99f6e4',
                                     flexShrink: 0,
                                   }}

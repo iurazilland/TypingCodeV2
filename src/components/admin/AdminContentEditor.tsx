@@ -448,9 +448,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
     width: '100%',
     padding: '9px 12px',
     borderRadius: '10px',
-    border: '1.5px solid #cbd5e1',
-    background: '#ffffff',
-    color: '#0f172a',
+    border: '1.5px solid rgba(148, 163, 184, 0.26)',
+    background: 'rgba(15, 23, 42, 0.88)',
+    color: '#f8fafc',
     fontSize: '0.85rem',
     fontWeight: 600,
     outline: 'none',
@@ -480,12 +480,12 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
             gap: '8px',
             padding: '12px 16px',
             borderRadius: '12px',
-            background: statusMsg.type === 'success' ? '#ecfdf5' : '#fef2f2',
+            background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
             border:
               statusMsg.type === 'success'
-                ? '1.5px solid #6ee7b7'
+                ? '1.5px solid rgba(52, 211, 153, 0.42)'
                 : '1.5px solid #fca5a5',
-            color: statusMsg.type === 'success' ? '#065f46' : '#991b1b',
+            color: statusMsg.type === 'success' ? '#6ee7b7' : '#991b1b',
             fontSize: '0.86rem',
             fontWeight: 800,
           }}
@@ -514,9 +514,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
           {/* Left Panel: Level Selector & Step List */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #cbd5e1',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               overflow: 'hidden',
               boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.05)',
             }}
@@ -524,8 +524,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
             <div
               style={{
                 padding: '14px 16px',
-                background: '#f8fafc',
-                borderBottom: '1.5px solid #e2e8f0',
+                background: 'rgba(30, 41, 59, 0.72)',
+                borderBottom: '1.5px solid rgba(148, 163, 184, 0.2)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
@@ -542,7 +542,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   style={{
                     fontSize: '0.8rem',
                     fontWeight: 800,
-                    color: '#334155',
+                    color: '#cbd5e1',
                   }}
                 >
                   파이썬 기초 레벨 선택 (1~113)
@@ -556,7 +556,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: '#0891b2',
+                    color: '#38bdf8',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -601,7 +601,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   style={{
                     padding: '28px',
                     textAlign: 'center',
-                    color: '#64748b',
+                    color: '#94a3b8',
                     fontSize: '0.84rem',
                     fontWeight: 700,
                   }}
@@ -620,8 +620,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         textAlign: 'left',
                         padding: '11px 14px',
                         border: 'none',
-                        borderBottom: '1px solid #f1f5f9',
-                        background: active ? '#e0f2fe' : '#ffffff',
+                        borderBottom: '1px solid rgba(148, 163, 184, 0.14)',
+                        background: active ? '#e0f2fe' : 'rgba(15, 23, 42, 0.88)',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
@@ -641,7 +641,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                             fontFamily: 'var(--font-mono), monospace',
                             fontSize: '0.78rem',
                             fontWeight: 900,
-                            color: active ? '#0369a1' : '#0f172a',
+                            color: active ? '#38bdf8' : '#f8fafc',
                           }}
                         >
                           Step {String(q.step).padStart(2, '0')}
@@ -657,13 +657,13 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                                 ? '#dcfce7'
                                 : q.type === 'quiz'
                                 ? '#fef3c7'
-                                : '#f1f5f9',
+                                : 'rgba(30, 41, 59, 0.82)',
                             color:
                               q.type === 'block'
-                                ? '#15803d'
+                                ? '#4ade80'
                                 : q.type === 'quiz'
-                                ? '#b45309'
-                                : '#475569',
+                                ? '#fbbf24'
+                                : '#94a3b8',
                           }}
                         >
                           {q.type} · {q.kind}
@@ -672,7 +672,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       <div
                         style={{
                           fontSize: '0.78rem',
-                          color: '#334155',
+                          color: '#cbd5e1',
                           fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -694,9 +694,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
             {roundDraft && (
               <div
                 style={{
-                  background: '#ffffff',
+                  background: 'rgba(15, 23, 42, 0.88)',
                   borderRadius: '18px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
                   padding: '18px 20px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -711,7 +711,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     gap: '12px',
                   }}
                 >
-                  <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#0f172a' }}>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#f8fafc' }}>
                     📌 Lv.{roundDraft.round_number} 레벨 메타데이터 (`public.curriculum_rounds`)
                   </div>
                   <button
@@ -750,7 +750,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.74rem',
                         fontWeight: 800,
-                        color: '#64748b',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -771,7 +771,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.74rem',
                         fontWeight: 800,
-                        color: '#64748b',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -794,7 +794,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#64748b',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -822,9 +822,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
             {qDraft && (
               <div
                 style={{
-                  background: '#ffffff',
+                  background: 'rgba(15, 23, 42, 0.88)',
                   borderRadius: '18px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
                   padding: '20px 22px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -839,7 +839,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     flexWrap: 'wrap',
                     gap: '10px',
                     paddingBottom: '12px',
-                    borderBottom: '1.5px solid #e2e8f0',
+                    borderBottom: '1.5px solid rgba(148, 163, 184, 0.2)',
                   }}
                 >
                   <div>
@@ -851,7 +851,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         padding: '3px 8px',
                         borderRadius: '6px',
                         background: '#e0f2fe',
-                        color: '#0369a1',
+                        color: '#38bdf8',
                         marginRight: '8px',
                       }}
                     >
@@ -861,7 +861,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       style={{
                         fontSize: '1rem',
                         fontWeight: 900,
-                        color: '#0f172a',
+                        color: '#f8fafc',
                       }}
                     >
                       Lv.{qDraft.round_number} — Step {qDraft.step} 문항 편집 (`public.curriculum_questions`)
@@ -879,8 +879,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         padding: '8px 14px',
                         borderRadius: '10px',
                         border: '1.5px solid #059669',
-                        background: '#ecfdf5',
-                        color: '#059669',
+                        background: 'rgba(16, 185, 129, 0.14)',
+                        color: '#34d399',
                         fontSize: '0.82rem',
                         fontWeight: 800,
                         cursor: 'pointer',
@@ -919,11 +919,11 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     style={{
                       padding: '10px 14px',
                       borderRadius: '10px',
-                      background: qVerifyResult.ok ? '#ecfdf5' : '#fef2f2',
+                      background: qVerifyResult.ok ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
                       border: qVerifyResult.ok
-                        ? '1.5px solid #6ee7b7'
+                        ? '1.5px solid rgba(52, 211, 153, 0.42)'
                         : '1.5px solid #fca5a5',
-                      color: qVerifyResult.ok ? '#065f46' : '#991b1b',
+                      color: qVerifyResult.ok ? '#6ee7b7' : '#991b1b',
                       fontSize: '0.82rem',
                       fontWeight: 800,
                     }}
@@ -946,7 +946,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -974,7 +974,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1013,7 +1013,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1034,7 +1034,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1065,7 +1065,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1086,7 +1086,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1117,7 +1117,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1142,7 +1142,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         display: 'block',
                         fontSize: '0.76rem',
                         fontWeight: 800,
-                        color: '#475569',
+                        color: '#94a3b8',
                         marginBottom: '4px',
                       }}
                     >
@@ -1165,8 +1165,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     style={{
                       padding: '14px',
                       borderRadius: '12px',
-                      background: '#f8fafc',
-                      border: '1px solid #e2e8f0',
+                      background: 'rgba(30, 41, 59, 0.72)',
+                      border: '1px solid rgba(148, 163, 184, 0.2)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '10px',
@@ -1176,7 +1176,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       style={{
                         fontSize: '0.8rem',
                         fontWeight: 800,
-                        color: '#0f172a',
+                        color: '#f8fafc',
                       }}
                     >
                       객관식 보기 목록 (`choices`) 및 정답 번호 선택
@@ -1237,7 +1237,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                           display: 'block',
                           fontSize: '0.76rem',
                           fontWeight: 800,
-                          color: '#475569',
+                          color: '#94a3b8',
                           marginBottom: '4px',
                         }}
                       >
@@ -1272,7 +1272,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                           display: 'block',
                           fontSize: '0.76rem',
                           fontWeight: 800,
-                          color: '#475569',
+                          color: '#94a3b8',
                           marginBottom: '4px',
                         }}
                       >
@@ -1324,9 +1324,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
           {/* Left Panel: Problem Search, Filter & List */}
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(15, 23, 42, 0.88)',
               borderRadius: '18px',
-              border: '1.5px solid #cbd5e1',
+              border: '1.5px solid rgba(148, 163, 184, 0.26)',
               overflow: 'hidden',
               boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.05)',
             }}
@@ -1334,8 +1334,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
             <div
               style={{
                 padding: '14px 16px',
-                background: '#f8fafc',
-                borderBottom: '1.5px solid #e2e8f0',
+                background: 'rgba(30, 41, 59, 0.72)',
+                borderBottom: '1.5px solid rgba(148, 163, 184, 0.2)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
@@ -1352,7 +1352,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   style={{
                     fontSize: '0.82rem',
                     fontWeight: 800,
-                    color: '#0f172a',
+                    color: '#f8fafc',
                   }}
                 >
                   코딩 문제 목록 ({filteredProblems.length}문항)
@@ -1386,8 +1386,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   gap: '6px',
                   padding: '6px 10px',
                   borderRadius: '9px',
-                  background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
+                  background: 'rgba(15, 23, 42, 0.88)',
+                  border: '1.5px solid rgba(148, 163, 184, 0.26)',
                 }}
               >
                 <Search size={14} color="#64748b" />
@@ -1417,8 +1417,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       padding: '5px 0',
                       borderRadius: '7px',
                       border: 'none',
-                      background: probDiffFilter === d ? '#0891b2' : '#e2e8f0',
-                      color: probDiffFilter === d ? '#ffffff' : '#475569',
+                      background: probDiffFilter === d ? '#0891b2' : 'rgba(51, 65, 85, 0.65)',
+                      color: probDiffFilter === d ? '#ffffff' : '#94a3b8',
                       fontSize: '0.74rem',
                       fontWeight: 800,
                       cursor: 'pointer',
@@ -1443,7 +1443,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   style={{
                     padding: '28px',
                     textAlign: 'center',
-                    color: '#64748b',
+                    color: '#94a3b8',
                     fontSize: '0.84rem',
                     fontWeight: 700,
                   }}
@@ -1462,8 +1462,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         textAlign: 'left',
                         padding: '11px 14px',
                         border: 'none',
-                        borderBottom: '1px solid #f1f5f9',
-                        background: active ? '#e0f2fe' : '#ffffff',
+                        borderBottom: '1px solid rgba(148, 163, 184, 0.14)',
+                        background: active ? '#e0f2fe' : 'rgba(15, 23, 42, 0.88)',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
@@ -1482,7 +1482,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                             fontFamily: 'var(--font-mono)',
                             fontSize: '0.78rem',
                             fontWeight: 900,
-                            color: '#0891b2',
+                            color: '#38bdf8',
                           }}
                         >
                           #{p.id}
@@ -1494,8 +1494,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                               fontWeight: 800,
                               padding: '1px 6px',
                               borderRadius: '5px',
-                              background: '#f1f5f9',
-                              color: '#475569',
+                              background: 'rgba(30, 41, 59, 0.82)',
+                              color: '#94a3b8',
                             }}
                           >
                             {p.category}
@@ -1518,7 +1518,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         style={{
                           fontSize: '0.82rem',
                           fontWeight: 800,
-                          color: '#0f172a',
+                          color: '#f8fafc',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -1537,9 +1537,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
           {pDraft && (
             <div
               style={{
-                background: '#ffffff',
+                background: 'rgba(15, 23, 42, 0.88)',
                 borderRadius: '18px',
-                border: '1.5px solid #cbd5e1',
+                border: '1.5px solid rgba(148, 163, 184, 0.26)',
                 padding: '20px 22px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -1554,7 +1554,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   flexWrap: 'wrap',
                   gap: '10px',
                   paddingBottom: '12px',
-                  borderBottom: '1.5px solid #e2e8f0',
+                  borderBottom: '1.5px solid rgba(148, 163, 184, 0.2)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1566,7 +1566,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       padding: '3px 9px',
                       borderRadius: '6px',
                       background: '#e0f2fe',
-                      color: '#0369a1',
+                      color: '#38bdf8',
                     }}
                   >
                     #{pDraft.id}
@@ -1575,7 +1575,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     style={{
                       fontSize: '1.02rem',
                       fontWeight: 900,
-                      color: '#0f172a',
+                      color: '#f8fafc',
                     }}
                   >
                     코딩 문제 편집 (`public.coding_problems`)
@@ -1593,8 +1593,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       padding: '8px 14px',
                       borderRadius: '10px',
                       border: '1.5px solid #059669',
-                      background: '#ecfdf5',
-                      color: '#059669',
+                      background: 'rgba(16, 185, 129, 0.14)',
+                      color: '#34d399',
                       fontSize: '0.82rem',
                       fontWeight: 800,
                       cursor: 'pointer',
@@ -1633,11 +1633,11 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    background: pVerifyResult.ok ? '#ecfdf5' : '#fef2f2',
+                    background: pVerifyResult.ok ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)',
                     border: pVerifyResult.ok
-                      ? '1.5px solid #6ee7b7'
+                      ? '1.5px solid rgba(52, 211, 153, 0.42)'
                       : '1.5px solid #fca5a5',
-                    color: pVerifyResult.ok ? '#065f46' : '#991b1b',
+                    color: pVerifyResult.ok ? '#6ee7b7' : '#991b1b',
                     fontSize: '0.82rem',
                     fontWeight: 800,
                   }}
@@ -1660,7 +1660,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1681,7 +1681,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1702,7 +1702,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1729,7 +1729,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1765,7 +1765,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1786,7 +1786,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1817,7 +1817,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1838,7 +1838,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1859,7 +1859,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1880,7 +1880,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       display: 'block',
                       fontSize: '0.74rem',
                       fontWeight: 800,
-                      color: '#475569',
+                      color: '#94a3b8',
                       marginBottom: '4px',
                     }}
                   >
@@ -1904,7 +1904,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     display: 'block',
                     fontSize: '0.76rem',
                     fontWeight: 800,
-                    color: '#475569',
+                    color: '#94a3b8',
                     marginBottom: '4px',
                   }}
                 >
@@ -1928,8 +1928,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                   gap: '10px',
                   padding: '14px',
                   borderRadius: '12px',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  background: 'rgba(30, 41, 59, 0.72)',
+                  border: '1px solid rgba(148, 163, 184, 0.2)',
                 }}
               >
                 <div
@@ -1943,7 +1943,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     style={{
                       fontSize: '0.82rem',
                       fontWeight: 800,
-                      color: '#0f172a',
+                      color: '#f8fafc',
                     }}
                   >
                     채점 테스트케이스 ({pDraft.test_cases.length}개)
@@ -1966,8 +1966,8 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                       padding: '4px 10px',
                       borderRadius: '7px',
                       border: '1px solid #0891b2',
-                      background: '#ffffff',
-                      color: '#0891b2',
+                      background: 'rgba(15, 23, 42, 0.88)',
+                      color: '#38bdf8',
                       fontSize: '0.75rem',
                       fontWeight: 800,
                       cursor: 'pointer',
@@ -1993,7 +1993,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         style={{
                           fontSize: '0.72rem',
                           fontWeight: 800,
-                          color: '#64748b',
+                          color: '#94a3b8',
                           marginBottom: '3px',
                         }}
                       >
@@ -2019,7 +2019,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         style={{
                           fontSize: '0.72rem',
                           fontWeight: 800,
-                          color: '#64748b',
+                          color: '#94a3b8',
                           marginBottom: '3px',
                         }}
                       >
@@ -2052,9 +2052,9 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                         marginTop: '22px',
                         height: '36px',
                         borderRadius: '8px',
-                        border: '1px solid #fecaca',
-                        background: '#fef2f2',
-                        color: '#dc2626',
+                        border: '1px solid rgba(248, 113, 113, 0.38)',
+                        background: 'rgba(239, 68, 68, 0.14)',
+                        color: '#f87171',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',

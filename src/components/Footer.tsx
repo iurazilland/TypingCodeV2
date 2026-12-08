@@ -21,7 +21,7 @@ export default function Footer() {
   }
 
   const linkColor = '#cbd5e1';
-  const copyrightColor = '#64748b';
+  const copyrightColor = '#94a3b8';
   const borderColor = 'rgba(148, 163, 184, 0.16)';
   const bgColor = 'rgba(7, 13, 27, 0.92)';
 
@@ -115,7 +115,7 @@ export default function Footer() {
         flexWrap: 'wrap',
         gap: '10px',
         fontSize: '0.76rem',
-        color: '#64748b',
+        color: '#94a3b8',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <Link href="/terms" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 700 }}>

@@ -1344,7 +1344,7 @@ export default function CodeTypingPage() {
                         borderRadius: '9999px',
                         background: '#fef08a',
                         border: '1px solid #facc15',
-                        color: '#a16207',
+                        color: '#facc15',
                         fontSize: '0.7rem',
                         fontWeight: 800,
                       }}
@@ -1414,7 +1414,7 @@ export default function CodeTypingPage() {
           </div>
         )}
 
-        {/* 5. Centered Light Mechanical Virtual Keyboard */}
+        {/* 5. Centered Cosmic Dark Mechanical Virtual Keyboard */}
         <div
           style={{
             flex: '0 0 auto',
@@ -1425,7 +1425,7 @@ export default function CodeTypingPage() {
           }}
         >
           <div style={{ width: '100%', maxWidth: 'clamp(660px, 62vw, 840px)' }}>
-            <VirtualKeyboard nextChar={nextChar} theme="light" />
+            <VirtualKeyboard nextChar={nextChar} theme="dark" />
           </div>
         </div>
       </div>

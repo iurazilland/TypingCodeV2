@@ -706,7 +706,7 @@ export default function InstructorLmsLeaderboardPage() {
                 borderRadius: '12px',
                 border: '1.5px solid #c7d2fe',
                 background: 'rgba(99, 102, 241, 0.16)',
-                color: '#4338ca',
+                color: '#a5b4fc',
                 fontSize: '0.84rem',
                 fontWeight: 800,
                 textDecoration: 'none',

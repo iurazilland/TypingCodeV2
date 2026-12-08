@@ -204,7 +204,7 @@ export default function PricingPage() {
               flexWrap: 'wrap',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#0c4a6e', fontSize: '0.9rem', fontWeight: 700 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#bae6fd', fontSize: '0.9rem', fontWeight: 700 }}>
               <Sparkles size={18} color="#0284c7" />
               <span>
                 {isEn

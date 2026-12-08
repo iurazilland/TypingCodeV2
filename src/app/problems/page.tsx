@@ -170,9 +170,9 @@ export default function ProblemsPage() {
 
   const difficultyStats = useMemo(() => {
     const tiers: Array<{ id: '입문' | '중급' | '심화'; labelKo: string; labelEn: string; color: string }> = [
-      { id: '입문', labelKo: 'Lv.1 입문', labelEn: 'Lv.1 Easy', color: '#059669' },
-      { id: '중급', labelKo: 'Lv.2 중급', labelEn: 'Lv.2 Medium', color: '#0284c7' },
-      { id: '심화', labelKo: 'Lv.3 심화', labelEn: 'Lv.3 Hard', color: '#7c3aed' },
+      { id: '입문', labelKo: 'Lv.1 입문', labelEn: 'Lv.1 Easy', color: '#34d399' },
+      { id: '중급', labelKo: 'Lv.2 중급', labelEn: 'Lv.2 Medium', color: '#38bdf8' },
+      { id: '심화', labelKo: 'Lv.3 심화', labelEn: 'Lv.3 Hard', color: '#c084fc' },
     ];
     return tiers.map((t) => {
       const total = problemsList.filter((p) => p.difficulty === t.id).length;
