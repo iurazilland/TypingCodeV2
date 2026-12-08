@@ -6776,27 +6776,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 <div
                   style={{
                     flexShrink: 0,
-                    padding: '9px 14px 10px',
+                    padding: '10px 16px 11px',
                     background: '#0f172a',
                     borderTop: isMatched
-                      ? '1px solid rgba(16, 185, 129, 0.35)'
-                      : '1px solid rgba(148, 163, 184, 0.16)',
-                    maxHeight: '116px',
+                      ? '1px solid rgba(16, 185, 129, 0.42)'
+                      : '1px solid rgba(148, 163, 184, 0.18)',
+                    maxHeight: '112px',
                     overflowY: 'auto',
                     fontFamily: 'var(--font-mono)',
                   }}
                 >
                   {problemStudio && sampleInputPreview ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <div
-                        style={{
-                          padding: '7px 10px',
-                          borderRadius: '8px',
-                          border: '1px dashed rgba(56, 189, 248, 0.34)',
-                          background: 'rgba(15, 23, 42, 0.65)',
-                          minWidth: 0,
-                        }}
-                      >
+                      <div style={{ minWidth: 0 }}>
                         <div
                           style={{
                             fontSize: '0.68rem',
@@ -6827,13 +6819,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
                       <div
                         style={{
-                          padding: '7px 10px',
-                          borderRadius: '8px',
-                          border: isMatched
-                            ? '1px dashed rgba(16, 185, 129, 0.45)'
-                            : '1px dashed rgba(148, 163, 184, 0.28)',
-                          background: 'rgba(15, 23, 42, 0.65)',
                           minWidth: 0,
+                          paddingTop: '8px',
+                          borderTop: '1px solid rgba(148, 163, 184, 0.14)',
                         }}
                       >
                         <div
@@ -6865,16 +6853,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       </div>
                     </div>
                   ) : (
-                    <div
-                      style={{
-                        padding: '7px 10px',
-                        borderRadius: '8px',
-                        border: isMatched
-                          ? '1px dashed rgba(16, 185, 129, 0.45)'
-                          : '1px dashed rgba(148, 163, 184, 0.28)',
-                        background: 'rgba(15, 23, 42, 0.65)',
-                      }}
-                    >
+                    <div>
                       <div
                         style={{
                           fontSize: '0.68rem',
