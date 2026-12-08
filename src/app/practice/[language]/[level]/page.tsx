@@ -3919,8 +3919,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     const normCodeLine = (l: string) => l.replace(/\s+/g, '').replace(/'/g, '"');
 
-    // 4b. fix_bug: template lines that are NOT part of the bug (shared with targetCode) must stay, in order
-    //     (blocks "keep the code, rewrite the last line as print('answer')")
+    // 4b. fix_bug: template lines that are NOT part of the bug (shared with targetCode) must remain present
+    //     (order-independent multiset so equivalent fixes like swapping break/continue instead of skip/stop pass,
+    //      while still blocking cheating like altering setup values x=5 -> x=11)
     if (question.kind === 'fix_bug' && question.templateCode) {
       const tpl = question.templateCode.split('\n').filter((l) => l.trim());
       const tgt = (question.targetCode || '').split('\n').filter((l) => l.trim());
@@ -3937,14 +3938,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++;
         else j++;
       }
-      // same indentation (Python semantics) + same tokens; inner spacing is free
+      // same indentation (Python semantics) + same tokens; inner spacing & relative order of swapped branches are free
       const sig = (l: string) => `${(l.match(/^[ \t]*/) || [''])[0].length}|${normCodeLine(l)}`;
-      const usr = trimmedUser.split('\n').filter((l) => l.trim());
-      let k = 0;
-      for (const l of usr) {
-        if (k < keep.length && sig(l) === sig(keep[k])) k++;
+      const userCounts = new Map<string, number>();
+      for (const l of trimmedUser.split('\n').filter((line) => line.trim())) {
+        const s = sig(l);
+        userCounts.set(s, (userCounts.get(s) || 0) + 1);
       }
-      if (k < keep.length) return false;
+      for (const kLine of keep) {
+        const s = sig(kLine);
+        const rem = userCounts.get(s) || 0;
+        if (rem <= 0) return false;
+        userCounts.set(s, rem - 1);
+      }
     }
 
     // 4c. A print() of pure constant literal (no variables and no operators) must exist in targetCode
