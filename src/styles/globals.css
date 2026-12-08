@@ -1047,8 +1047,12 @@ button {
 .ranking-top3-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 0;
   align-items: end;
+}
+
+.ranking-podium-card-wrap {
+  padding: 0 7px 12px;
 }
 
 .ranking-podium-2 {
@@ -1146,10 +1150,15 @@ button {
 @media (max-width: 720px) {
   .ranking-top3-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
     align-items: stretch;
+  }
+  .ranking-podium-card-wrap {
+    padding: 0 0 8px;
   }
   .ranking-podium-plinth {
     height: 30px !important;
+    border-radius: 10px !important;
   }
   .ranking-podium-1 {
     order: 1;

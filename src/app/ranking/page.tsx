@@ -33,7 +33,7 @@ const SPEED_FILTER_TABS: ReadonlyArray<{
   { id: 'sql', labelKo: 'SQL', labelEn: 'SQL' },
 ];
 
-// Equal-size Top-3 cards elevated on metallic Gold / Silver / Bronze stepped podium plinths
+// Equal-size Top-3 cards floating cleanly above ONE unified stepped Gold / Silver / Bronze podium
 const MEDAL_STYLES = [
   {
     rank: 1,
@@ -45,12 +45,15 @@ const MEDAL_STYLES = [
     cardBorder: '2px solid #eab308',
     text: '#854d0e',
     scoreColor: '#b45309',
-    plinthHeight: '84px',
-    plinthBg: 'linear-gradient(180deg, #fde047 0%, #eab308 52%, #ca8a04 100%)',
+    plinthHeight: '92px',
+    plinthRadius: '14px 14px 0 0',
+    plinthBg: 'linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%)',
     plinthTopLine: '#fef9c3',
     plinthBorder: '#ca8a04',
     plinthText: '#713f12',
-    shadow: '0 14px 28px -10px rgba(234, 179, 8, 0.34)',
+    plinthZ: 3,
+    plinthShadow: '0 -2px 14px rgba(234, 179, 8, 0.25), 0 10px 22px -6px rgba(15, 23, 42, 0.18), inset 0 -4px 10px rgba(0, 0, 0, 0.14)',
+    shadow: '0 12px 26px -8px rgba(234, 179, 8, 0.28), 0 4px 10px rgba(15, 23, 42, 0.05)',
   },
   {
     rank: 2,
@@ -62,12 +65,15 @@ const MEDAL_STYLES = [
     cardBorder: '2px solid #94a3b8',
     text: '#334155',
     scoreColor: '#334155',
-    plinthHeight: '56px',
-    plinthBg: 'linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 52%, #94a3b8 100%)',
+    plinthHeight: '60px',
+    plinthRadius: '14px 0 0 12px',
+    plinthBg: 'linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 55%, #94a3b8 100%)',
     plinthTopLine: '#ffffff',
     plinthBorder: '#94a3b8',
     plinthText: '#334155',
-    shadow: '0 10px 22px -10px rgba(100, 116, 139, 0.28)',
+    plinthZ: 2,
+    plinthShadow: '0 10px 20px -8px rgba(15, 23, 42, 0.16), inset -4px -4px 10px rgba(0, 0, 0, 0.08)',
+    shadow: '0 10px 22px -8px rgba(100, 116, 139, 0.24), 0 4px 10px rgba(15, 23, 42, 0.05)',
   },
   {
     rank: 3,
@@ -79,12 +85,15 @@ const MEDAL_STYLES = [
     cardBorder: '2px solid #d97706',
     text: '#9a3412',
     scoreColor: '#9a3412',
-    plinthHeight: '36px',
-    plinthBg: 'linear-gradient(180deg, #fdba74 0%, #d97706 52%, #9a3412 100%)',
+    plinthHeight: '38px',
+    plinthRadius: '0 14px 12px 0',
+    plinthBg: 'linear-gradient(180deg, #fdba74 0%, #d97706 55%, #9a3412 100%)',
     plinthTopLine: '#ffedd5',
     plinthBorder: '#b45309',
     plinthText: '#ffffff',
-    shadow: '0 8px 18px -10px rgba(180, 83, 9, 0.28)',
+    plinthZ: 2,
+    plinthShadow: '0 10px 20px -8px rgba(15, 23, 42, 0.16), inset 4px -4px 10px rgba(0, 0, 0, 0.1)',
+    shadow: '0 8px 18px -8px rgba(180, 83, 9, 0.24), 0 4px 10px rgba(15, 23, 42, 0.05)',
   },
 ] as const;
 
@@ -593,33 +602,36 @@ function RankingPageContent() {
                         className={medal.podiumClass}
                         style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}
                       >
-                        <div
-                          style={{
-                            background: '#ffffff',
-                            border: '1.5px dashed #cbd5e1',
-                            borderBottom: 'none',
-                            borderRadius: '18px 18px 0 0',
-                            padding: '18px 16px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            height: '186px',
-                            color: '#94a3b8',
-                            fontSize: '0.86rem',
-                            fontWeight: 700,
-                          }}
-                        >
-                          #{medal.rank} {isKo ? '도전 대기 중' : 'Open Spot'}
+                        <div className="ranking-podium-card-wrap">
+                          <div
+                            style={{
+                              background: '#ffffff',
+                              border: '1.5px dashed #cbd5e1',
+                              borderRadius: '18px',
+                              padding: '18px 16px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              height: '186px',
+                              color: '#94a3b8',
+                              fontSize: '0.86rem',
+                              fontWeight: 700,
+                            }}
+                          >
+                            #{medal.rank} {isKo ? '도전 대기 중' : 'Open Spot'}
+                          </div>
                         </div>
                         <div
                           className="ranking-podium-plinth"
                           style={{
+                            position: 'relative',
+                            zIndex: medal.plinthZ,
                             height: medal.plinthHeight,
                             background: medal.plinthBg,
                             border: `1.5px solid ${medal.plinthBorder}`,
-                            borderTop: `2px solid ${medal.plinthTopLine}`,
-                            borderRadius: '0 0 14px 14px',
+                            borderTop: `4px solid ${medal.plinthTopLine}`,
+                            borderRadius: medal.plinthRadius,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -627,11 +639,14 @@ function RankingPageContent() {
                             color: medal.plinthText,
                             fontFamily: 'var(--font-mono)',
                             fontWeight: 900,
-                            opacity: 0.72,
+                            boxShadow: medal.plinthShadow,
+                            opacity: 0.78,
                           }}
                         >
-                          <span style={{ fontSize: '1.08rem' }}>{medal.rank}</span>
-                          <span style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
+                          <span style={{ fontSize: medal.rank === 1 ? '1.45rem' : medal.rank === 2 ? '1.2rem' : '1.05rem', lineHeight: 1 }}>
+                            {medal.rank}
+                          </span>
+                          <span style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
                             {isKo ? medal.tierLabelKo : medal.tierLabelEn}
                           </span>
                         </div>
@@ -651,26 +666,25 @@ function RankingPageContent() {
                         display: 'flex',
                         flexDirection: 'column',
                         minWidth: 0,
-                        filter: 'drop-shadow(0 8px 16px rgba(15, 23, 42, 0.08))',
                       }}
                     >
-                      {/* Identical-size Top-3 Champion Card */}
-                      <div
-                        style={{
-                          background: isMe ? '#f0fbfe' : '#ffffff',
-                          border: isMe ? '2px solid #06b6d4' : medal.cardBorder,
-                          borderBottom: 'none',
-                          borderRadius: '18px 18px 0 0',
-                          boxShadow: medal.shadow,
-                          height: '186px',
-                          padding: '16px 18px 14px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'space-between',
-                          gap: '10px',
-                          minWidth: 0,
-                        }}
-                      >
+                      {/* Standalone Equal-Size Card Floating Cleanly Above the Podium */}
+                      <div className="ranking-podium-card-wrap">
+                        <div
+                          style={{
+                            background: isMe ? '#f0fbfe' : '#ffffff',
+                            border: isMe ? '2px solid #06b6d4' : medal.cardBorder,
+                            borderRadius: '18px',
+                            boxShadow: medal.shadow,
+                            height: '186px',
+                            padding: '16px 18px 14px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '10px',
+                            minWidth: 0,
+                          }}
+                        >
                         {/* Rank Pill Row */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                           <span
@@ -816,18 +830,21 @@ function RankingPageContent() {
                             {repBadge.label}
                           </span>
                         </div>
+                        </div>
                       </div>
 
-                      {/* Metallic Gold / Silver / Bronze Stepped Podium Plinth */}
+                      {/* Unified Connected Gold / Silver / Bronze Stepped Podium Stage */}
                       <div
                         className="ranking-podium-plinth"
                         style={{
+                          position: 'relative',
+                          zIndex: medal.plinthZ,
                           height: medal.plinthHeight,
                           width: '100%',
                           background: medal.plinthBg,
                           border: `1.5px solid ${medal.plinthBorder}`,
-                          borderTop: `2.5px solid ${medal.plinthTopLine}`,
-                          borderRadius: '0 0 14px 14px',
+                          borderTop: `4px solid ${medal.plinthTopLine}`,
+                          borderRadius: medal.plinthRadius,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -835,13 +852,13 @@ function RankingPageContent() {
                           color: medal.plinthText,
                           fontFamily: 'var(--font-mono)',
                           fontWeight: 900,
-                          boxShadow: 'inset 0 -3px 8px rgba(0, 0, 0, 0.12)',
+                          boxShadow: medal.plinthShadow,
                         }}
                       >
-                        <span style={{ fontSize: medal.rank === 1 ? '1.45rem' : medal.rank === 2 ? '1.22rem' : '1.05rem', lineHeight: 1 }}>
+                        <span style={{ fontSize: medal.rank === 1 ? '1.5rem' : medal.rank === 2 ? '1.25rem' : '1.08rem', lineHeight: 1 }}>
                           {medal.rank}
                         </span>
-                        <span style={{ fontSize: '0.74rem', letterSpacing: '0.1em', opacity: 0.92 }}>
+                        <span style={{ fontSize: '0.75rem', letterSpacing: '0.1em', opacity: 0.92 }}>
                           {isKo ? medal.tierLabelKo : medal.tierLabelEn}
                         </span>
                       </div>
