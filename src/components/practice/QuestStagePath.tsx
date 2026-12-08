@@ -210,6 +210,14 @@ export default function QuestStagePath({
           75% { transform: translate(-50%, -50%) scale(1.44); opacity: 0; }
           100% { transform: translate(-50%, -50%) scale(1.44); opacity: 0; }
         }
+        @keyframes stageCloudFloatA {
+          0%, 100% { transform: translateX(0px); }
+          50% { transform: translateX(28px); }
+        }
+        @keyframes stageCloudFloatB {
+          0%, 100% { transform: translateX(0px); }
+          50% { transform: translateX(-24px); }
+        }
         .stage-orbit-spin {
           animation: stageOrbitSpin 9s linear infinite;
         }
@@ -222,6 +230,12 @@ export default function QuestStagePath({
         .stage-pulse-ring {
           animation: stagePulseRing 2.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
+        .stage-cloud-a {
+          animation: stageCloudFloatA 32s ease-in-out infinite;
+        }
+        .stage-cloud-b {
+          animation: stageCloudFloatB 40s ease-in-out infinite;
+        }
         .stage-node-btn {
           transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
@@ -232,15 +246,67 @@ export default function QuestStagePath({
           transform: scale(0.93);
         }
         @media (max-width: 960px) {
-          .stage-chapter-rail {
+          .stage-chapter-rail,
+          .stage-ambient-sky {
             display: none !important;
           }
         }
       `}</style>
 
+      {/* Ambient Floating Pastel Clouds in Outer Left/Right Sky Margins (Desktop) */}
+      <div
+        className="stage-ambient-sky"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 0,
+          overflow: 'hidden',
+        }}
+      >
+        <svg
+          className="stage-cloud-a"
+          width="176"
+          height="78"
+          viewBox="-90 -48 180 86"
+          style={{ position: 'absolute', left: '4%', top: '20%', opacity: 0.68 }}
+        >
+          <path
+            d="M -78 12 Q -78 -14 -48 -16 Q -34 -44 6 -42 Q 44 -40 54 -14 Q 84 -10 84 14 Q 84 32 58 32 L -56 32 Q -78 32 -78 12 Z"
+            fill="#ffffff"
+          />
+        </svg>
+        <svg
+          className="stage-cloud-b"
+          width="164"
+          height="72"
+          viewBox="-90 -48 180 86"
+          style={{ position: 'absolute', right: '6%', top: '34%', opacity: 0.62 }}
+        >
+          <path
+            d="M -72 10 Q -72 -14 -44 -16 Q -28 -42 10 -38 Q 44 -36 52 -12 Q 80 -8 80 14 Q 80 30 56 30 L -50 30 Q -72 30 -72 10 Z"
+            fill="#ffffff"
+          />
+        </svg>
+        <svg
+          className="stage-cloud-a"
+          width="148"
+          height="66"
+          viewBox="-90 -48 180 86"
+          style={{ position: 'absolute', left: '6%', bottom: '14%', opacity: 0.56 }}
+        >
+          <path
+            d="M -68 10 Q -68 -12 -40 -14 Q -24 -38 12 -34 Q 42 -32 50 -10 Q 76 -6 76 14 Q 76 28 52 28 L -46 28 Q -68 28 -68 10 Z"
+            fill="#ffffff"
+          />
+        </svg>
+      </div>
+
       {/* Main Centered Winding S-Curve Chapter Stack */}
       <div
         style={{
+          position: 'relative',
+          zIndex: 1,
           maxWidth: '760px',
           margin: '0 auto',
           padding: '0 16px',
@@ -423,6 +489,88 @@ export default function QuestStagePath({
                     overflow: 'visible',
                   }}
                 >
+                  {/* Pastel Biome Topographic Contour Backdrop + Side Scenery Silhouette */}
+                  {(() => {
+                    const biomeIdx = sIdx % 4;
+                    const palette =
+                      biomeIdx === 0
+                        ? { fill: '#d1fae5', stroke: '#6ee7b7', hill: '#a7f3d0' } // Meadow
+                        : biomeIdx === 1
+                          ? { fill: '#dbeafe', stroke: '#7dd3fc', hill: '#bae6fd' } // Coast & Sky
+                          : biomeIdx === 2
+                            ? { fill: '#e0e7ff', stroke: '#a5b4fc', hill: '#c7d2fe' } // Alpine Peaks
+                            : { fill: '#f3e8ff', stroke: '#d8b4fe', hill: '#e9d5ff' }; // Twilight Ridge
+                    const sideX = sIdx % 2 === 0 ? 74 : PATH_W - 74;
+                    const oppX = sIdx % 2 === 0 ? PATH_W - 72 : 72;
+                    const midY = canvasH * 0.48;
+                    const lowerY = canvasH * 0.78;
+                    return (
+                      <g pointerEvents="none">
+                        {/* Soft pastel contour landform behind the S-curve */}
+                        <ellipse
+                          cx={CENTER_X}
+                          cy={canvasH * 0.5}
+                          rx={250}
+                          ry={Math.max(120, canvasH * 0.42)}
+                          fill={palette.fill}
+                          fillOpacity={0.28}
+                          stroke={palette.stroke}
+                          strokeOpacity={0.36}
+                          strokeWidth={1.2}
+                          strokeDasharray="5 7"
+                        />
+                        {/* Open-pocket landscape landmark 1 (rolling hills / peaks) */}
+                        <g transform={`translate(${sideX}, ${midY})`} opacity={0.55}>
+                          <path
+                            d="M -62 28 Q -28 -26 6 12 Q 32 -14 62 28 Z"
+                            fill={palette.hill}
+                            stroke={palette.stroke}
+                            strokeWidth={1}
+                          />
+                          <path
+                            d="M -38 28 Q -8 -4 26 28 Z"
+                            fill={palette.fill}
+                            opacity={0.85}
+                          />
+                          {biomeIdx === 0 && (
+                            <g fill="#6ee7b7">
+                              <polygon points="-24,18 -18,2 -12,18" />
+                              <polygon points="24,22 29,9 34,22" />
+                            </g>
+                          )}
+                          {biomeIdx === 1 && (
+                            <g fill="none" stroke="#38bdf8" strokeWidth={1.5} strokeLinecap="round" opacity={0.65}>
+                              <path d="M -34 38 Q -18 32 0 38 T 34 38" />
+                              <path d="M -20 46 Q -6 41 10 46" />
+                            </g>
+                          )}
+                          {biomeIdx === 2 && (
+                            <g stroke="#818cf8" strokeWidth={1.5} fill="none">
+                              <line x1="6" y1="-2" x2="6" y2="-18" />
+                              <polygon points="6,-18 19,-13 6,-8" fill="#818cf8" opacity={0.75} />
+                            </g>
+                          )}
+                          {biomeIdx === 3 && (
+                            <g fill="#c084fc" opacity={0.75}>
+                              <polygon points="-28,-14 -25,-8 -19,-5 -25,-2 -28,4 -31,-2 -37,-5 -31,-8" />
+                              <polygon points="34,-18 36,-14 40,-12 36,-10 34,-6 32,-10 28,-12 32,-14" />
+                            </g>
+                          )}
+                        </g>
+                        {/* Open-pocket floating pastel mini cloud */}
+                        <g transform={`translate(${oppX}, ${lowerY})`} opacity={0.72}>
+                          <path
+                            d="M -38 8 Q -38 -6 -22 -7 Q -14 -21 6 -19 Q 24 -18 28 -5 Q 42 -3 42 9 Q 42 18 28 18 L -26 18 Q -38 18 -38 8 Z"
+                            fill="#ffffff"
+                            stroke={palette.stroke}
+                            strokeOpacity={0.3}
+                            strokeWidth={1}
+                          />
+                        </g>
+                      </g>
+                    );
+                  })()}
+
                   {/* Subtle chapter watermark behind the S-curve */}
                   <text
                     x={CENTER_X}
