@@ -150,12 +150,12 @@ export default function QuestStagePath({
     if (typeof window === 'undefined' || !hoverAnchor) {
       return { left: 0, top: 0, transform: 'translate(-50%, -100%)' };
     }
-    const cardW = 316;
+    const cardW = Math.min(420, window.innerWidth - 24);
     const minLeft = cardW / 2 + 12;
     const maxLeft = Math.max(minLeft, window.innerWidth - cardW / 2 - 12);
     const left = Math.max(minLeft, Math.min(maxLeft, hoverAnchor.cx));
 
-    if (hoverAnchor.top < 220) {
+    if (hoverAnchor.top < 210) {
       return {
         left,
         top: hoverAnchor.bottom + 36,
@@ -936,9 +936,9 @@ export default function QuestStagePath({
             left: `${hoverCardPos.left}px`,
             top: `${hoverCardPos.top}px`,
             transform: hoverCardPos.transform,
-            width: '316px',
+            width: 'min(420px, calc(100vw - 24px))',
             borderRadius: '16px',
-            background: 'rgba(255, 255, 255, 0.88)',
+            background: 'rgba(255, 255, 255, 0.9)',
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
             border: `1.5px solid ${
@@ -949,7 +949,7 @@ export default function QuestStagePath({
                   : 'rgba(203, 213, 225, 0.9)'
             }`,
             boxShadow: '0 14px 32px -8px rgba(15, 23, 42, 0.2)',
-            padding: '14px 16px',
+            padding: '15px 18px',
             pointerEvents: 'none',
             zIndex: 50,
           }}
@@ -1052,12 +1052,13 @@ export default function QuestStagePath({
 
           <p
             style={{
-              margin: '0 0 9px 0',
-              fontSize: '0.92rem',
+              margin: '0 0 10px 0',
+              fontSize: '0.94rem',
               fontWeight: 800,
               color: '#0f172a',
-              lineHeight: 1.42,
+              lineHeight: 1.48,
               wordBreak: 'keep-all',
+              textWrap: 'balance',
             }}
           >
             {isEn ? hoveredLevel.level.title_en : hoveredLevel.level.title_ko}
