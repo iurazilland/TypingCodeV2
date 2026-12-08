@@ -230,12 +230,16 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     <div
       style={{
         minHeight: 'calc(100vh - 68px)',
-        backgroundColor: viewMode === 'path' ? '#edf7fc' : '#e2eff6',
+        backgroundColor: viewMode === 'path' ? '#f5f9ff' : '#e2eff6',
         backgroundImage:
           viewMode === 'path'
-            ? 'radial-gradient(rgba(148, 163, 184, 0.32) 1px, transparent 1px), linear-gradient(180deg, #e7f5fc 0%, #effaf5 24%, #f2f6fe 50%, #fcf4ec 76%, #f2ecfe 100%)'
+            ? 'radial-gradient(rgba(148, 163, 184, 0.36) 1px, transparent 1px), radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.13), transparent 42%), radial-gradient(circle at 86% 28%, rgba(99, 102, 241, 0.1), transparent 42%), radial-gradient(circle at 22% 82%, rgba(20, 184, 166, 0.08), transparent 44%), linear-gradient(180deg, #f8fbff 0%, #f2f7fe 50%, #f7f4ff 100%)'
             : 'none',
-        backgroundSize: viewMode === 'path' ? '28px 28px, 100% 100%' : undefined,
+        backgroundSize:
+          viewMode === 'path'
+            ? '30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%'
+            : undefined,
+        backgroundAttachment: viewMode === 'path' ? 'scroll, fixed, fixed, fixed, fixed' : undefined,
       }}
     >
       {/* Sticky Unified Quest HUD Header */}
