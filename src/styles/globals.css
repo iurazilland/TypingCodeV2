@@ -89,10 +89,17 @@ html, body {
   color: #f8fafc;
   color-scheme: dark;
   font-family: var(--font-sans);
+  font-variant-numeric: slashed-zero;
+  font-feature-settings: "zero" 1;
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   word-break: keep-all;
+}
+
+input, textarea, button, select, pre, code, canvas {
+  font-variant-numeric: slashed-zero;
+  font-feature-settings: "zero" 1;
 }
 
 /* Unified Cosmic Star-Atlas night-sky canvas across the entire site */
