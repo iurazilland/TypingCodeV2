@@ -560,21 +560,48 @@ function renderNodeIcon(node: WorldNode, size: number) {
 
 // Per-language territory colors — every node projects a continuous Soft-Voronoi color field,
 // filling 100% of the map with zero empty gaps while smoothly blending borders between languages.
+// Luminous cosmic nebula territory colors — vibrant non-pastel hues glowing over the dark star-atlas
 const ZONE_PALETTE: Record<string, string> = {
-  python: '#2563eb',     // Deep Royal Cobalt
-  sql: '#0f766e',        // Rich Deep Teal
-  java: '#ea580c',       // Rich Amber-Orange
-  go: '#0891b2',         // Deep Ocean Cyan
-  javascript: '#ca8a04', // Rich Golden Ochre
-  web: '#f97316',        // Vivid Coral-Orange (blends smoothly into JS!)
-  http: '#0284c7',       // Vivid API Sky
-  csharp: '#7e22ce',     // Deep Royal Violet
-  c: '#4f46e5',          // Rich Indigo (fuses naturally with C++!)
-  cpp: '#3730a3',        // Deep Indigo-Navy
-  rust: '#c2410c',       // Rich Rust Terracotta
-  swift: '#e11d48',      // Vivid Crimson Rose
-  linux: '#059669',      // Rich Forest Emerald
+  python: '#2563eb',     // Royal Sapphire Nebula
+  sql: '#0d9488',        // Deep Emerald-Teal
+  java: '#ea580c',       // Solar Amber-Orange
+  go: '#06b6d4',         // Astral Cyan
+  javascript: '#eab308', // Celestial Gold
+  web: '#f97316',        // Warm Coral Sunset
+  http: '#0ea5e9',       // Starlight Sky
+  csharp: '#9333ea',     // Cosmic Royal Violet
+  c: '#6366f1',          // Nebula Indigo
+  cpp: '#4f46e5',        // Deep Astral Indigo
+  rust: '#c2410c',       // Martian Copper
+  swift: '#e11d48',      // Supernova Crimson
+  linux: '#10b981',      // Aurora Emerald
 };
+
+// Deterministic starfield scattered across the celestial atlas (zero runtime randomness / SSR-safe)
+const CELESTIAL_STARS = Array.from({ length: 145 }, (_, i) => {
+  const s1 = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  const s2 = Math.sin(i * 93.989 + 41.17) * 28461.9137;
+  const s3 = Math.sin(i * 45.164 + 19.73) * 19384.231;
+  const f1 = s1 - Math.floor(s1);
+  const f2 = s2 - Math.floor(s2);
+  const f3 = s3 - Math.floor(s3);
+  return {
+    x: Math.round(-360 + f1 * (WORLD_W + 720)),
+    y: Math.round(-260 + f2 * (WORLD_H + 520)),
+    r: f3 > 0.88 ? 2.1 : f3 > 0.55 ? 1.4 : 0.9,
+    opacity: Number((0.28 + f3 * 0.62).toFixed(2)),
+    sparkle: i % 11 === 0,
+    twinkle: i % 5 === 0,
+    delay: `${((i % 9) * 0.55).toFixed(2)}s`,
+  };
+});
+
+function getStarDiffColor(difficulty: string | undefined): string {
+  if (difficulty === '중급') return '#38bdf8';
+  if (difficulty === '심화') return '#d8b4fe';
+  if (difficulty === '입문') return '#34d399';
+  return '#94a3b8';
+}
 
 function getNodeZoneKey(node: WorldNode): string {
   if (node.id === 'web-http') return 'http';
@@ -678,7 +705,8 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
       }
 
       const invW = 1 / sumW;
-      const alpha = (0.48 + 0.11 * Math.exp(-bestD / 260)) * outerFade;
+      // Rich cosmic nebula glow over dark sky: deep enough for glowing stars & lines to pop sharply
+      const alpha = (0.36 + 0.14 * Math.exp(-bestD / 260)) * outerFade;
       data[p++] = Math.round(r * invW);
       data[p++] = Math.round(g * invW);
       data[p++] = Math.round(b * invW);
@@ -690,17 +718,17 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
 }
 
 const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
-  { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#1d4ed8' },
-  { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#0f766e' },
-  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#c2410c' },
-  { x: 2445, y: 290, ko: 'GO', en: 'GO', color: '#0369a1' },
-  { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#a16207' },
-  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#c2410c' },
-  { x: 1245, y: 1620, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#7e22ce' },
-  { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#3730a3' },
-  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#9a3412' },
-  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#be123c' },
-  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#047857' },
+  { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#93c5fd' },
+  { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#5eead4' },
+  { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#fdba74' },
+  { x: 2445, y: 290, ko: 'GO', en: 'GO', color: '#67e8f9' },
+  { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#fde047' },
+  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#fdba74' },
+  { x: 1245, y: 1620, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#d8b4fe' },
+  { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#a5b4fc' },
+  { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#fdba74' },
+  { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#fda4af' },
+  { x: 645, y: 125, ko: 'LINUX · DEVOPS', en: 'LINUX · DEVOPS', color: '#6ee7b7' },
 ];
 
 export interface QuestWorldMapProps {
@@ -902,10 +930,7 @@ export default function LearningRouteTree({
 
   const getNodeDifficultyColor = (nodeId: string): string => {
     const entry = findCurriculumModuleById(nodeId);
-    const diff = entry?.module.difficulty;
-    if (diff === '중급') return DIFFICULTY_COLORS['중급'];
-    if (diff === '심화') return DIFFICULTY_COLORS['심화'];
-    return DIFFICULTY_COLORS['입문'];
+    return getStarDiffColor(entry?.module.difficulty);
   };
 
   // Recommended path nodes & edges for the selected top tab
@@ -1104,10 +1129,10 @@ export default function LearningRouteTree({
         width: '100%',
         height: 'calc(100vh - 68px)',
         minHeight: '620px',
-        backgroundColor: '#edf2f7',
+        backgroundColor: '#080e1d',
         backgroundImage:
-          'linear-gradient(rgba(71, 85, 105, 0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(71, 85, 105, 0.085) 1px, transparent 1px), linear-gradient(160deg, #f1f5f9 0%, #e8eff7 55%, #edf2f8 100%)',
-        backgroundSize: '84px 84px, 84px 84px, 100% 100%',
+          'radial-gradient(circle at 50% 48%, rgba(30, 58, 138, 0.24) 0%, transparent 62%), linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px), linear-gradient(165deg, #070d1b 0%, #0d162a 52%, #091122 100%)',
+        backgroundSize: '100% 100%, 84px 84px, 84px 84px, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: 'none',
@@ -1199,58 +1224,57 @@ export default function LearningRouteTree({
             viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
           >
-            {/* 2. Authentic cartographic map frame, coordinate grid indices, rings & compass rose */}
-            <g fill="none" stroke="#475569">
-              {/* Outer atlas coordinate border */}
-              <rect x={44} y={44} width={WORLD_W - 88} height={WORLD_H - 88} rx={16} strokeWidth={1.4} opacity={0.26} />
-              <rect x={54} y={54} width={WORLD_W - 108} height={WORLD_H - 108} rx={12} strokeWidth={0.8} strokeDasharray="6 8" opacity={0.2} />
-
-              {/* Atlas coordinate indices along top & left map edges (A-F / 1-4) */}
-              {['A', 'B', 'C', 'D', 'E', 'F'].map((col, i) => (
-                <text
-                  key={col}
-                  x={260 + i * 432}
-                  y={76}
-                  textAnchor="middle"
-                  fill="#475569"
-                  stroke="none"
-                  opacity={0.42}
-                  fontSize={13}
-                  fontWeight={800}
-                  style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
-                >
-                  {col}
-                </text>
-              ))}
-              {['1', '2', '3', '4'].map((row, i) => (
-                <text
-                  key={row}
-                  x={76}
-                  y={250 + i * 420}
-                  textAnchor="middle"
-                  fill="#475569"
-                  stroke="none"
-                  opacity={0.42}
-                  fontSize={13}
-                  fontWeight={800}
-                  style={{ fontFamily: 'var(--font-mono)', userSelect: 'none' }}
-                >
-                  {row}
-                </text>
-              ))}
-
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1.1} strokeDasharray="4 10" opacity={0.28} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1.1} strokeDasharray="5 12" opacity={0.22} />
-              <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1.1} strokeDasharray="6 14" opacity={0.18} />
-              <g transform="translate(210, 1580)" opacity={0.62}>
-                <circle cx={0} cy={0} r={44} strokeWidth={1.3} strokeDasharray="3 5" />
-                <circle cx={0} cy={0} r={28} strokeWidth={1} />
-                <path d="M 0 -54 L 7 -7 L 54 0 L 7 7 L 0 54 L -7 7 L -54 0 L -7 -7 Z" fill="#334155" fillOpacity={0.22} stroke="#334155" strokeWidth={1.1} />
-                <text x={0} y={-60} textAnchor="middle" fill="#334155" fontSize={13} fontWeight={900} stroke="none" style={{ fontFamily: 'var(--font-mono)' }}>N</text>
+            {/* 2. Celestial starfield + delicate astrolabe orbital rings (no square border, no compass) */}
+            <g pointerEvents="none">
+              <g fill="none" stroke="#bae6fd">
+                <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={330} strokeWidth={1.0} strokeDasharray="4 10" opacity={0.18} />
+                <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={650} strokeWidth={1.0} strokeDasharray="5 12" opacity={0.14} />
+                <circle cx={WORLD_W / 2} cy={WORLD_H / 2} r={980} strokeWidth={1.0} strokeDasharray="6 14" opacity={0.11} />
+                {[0, 45, 90, 135].map((deg) => {
+                  const rad = (deg * Math.PI) / 180;
+                  const dx = Math.cos(rad) * 1080;
+                  const dy = Math.sin(rad) * 1080;
+                  return (
+                    <line
+                      key={deg}
+                      x1={WORLD_W / 2 - dx}
+                      y1={WORLD_H / 2 - dy}
+                      x2={WORLD_W / 2 + dx}
+                      y2={WORLD_H / 2 + dy}
+                      strokeWidth={0.85}
+                      strokeDasharray="3 12"
+                      opacity={0.075}
+                    />
+                  );
+                })}
               </g>
+
+              {CELESTIAL_STARS.map((st, idx) =>
+                st.sparkle ? (
+                  <path
+                    key={idx}
+                    d={`M ${st.x} ${st.y - 6.5} L ${st.x + 1.5} ${st.y - 1.5} L ${st.x + 6.5} ${st.y} L ${st.x + 1.5} ${st.y + 1.5} L ${st.x} ${st.y + 6.5} L ${st.x - 1.5} ${st.y + 1.5} L ${st.x - 6.5} ${st.y} L ${st.x - 1.5} ${st.y - 1.5} Z`}
+                    fill="#e0f2fe"
+                    opacity={st.opacity}
+                    className={st.twinkle ? 'quest-star-twinkle' : undefined}
+                    style={st.twinkle ? { animationDelay: st.delay } : undefined}
+                  />
+                ) : (
+                  <circle
+                    key={idx}
+                    cx={st.x}
+                    cy={st.y}
+                    r={st.r}
+                    fill="#e2e8f0"
+                    opacity={st.opacity}
+                    className={st.twinkle ? 'quest-star-twinkle' : undefined}
+                    style={st.twinkle ? { animationDelay: st.delay } : undefined}
+                  />
+                ),
+              )}
             </g>
 
-            {/* 3. Crisp cartographic territory typography labels */}
+            {/* 3. Crisp celestial star-atlas territory typography labels */}
             <g style={{ userSelect: 'none' }}>
               {TERRITORY_LABELS.map((lb) => (
                 <text
@@ -1259,14 +1283,14 @@ export default function LearningRouteTree({
                   y={lb.y}
                   textAnchor="middle"
                   fill={lb.color}
-                  stroke="rgba(255, 255, 255, 0.72)"
-                  strokeWidth={4}
+                  stroke="rgba(7, 13, 27, 0.78)"
+                  strokeWidth={4.5}
                   strokeLinejoin="round"
                   paintOrder="stroke"
-                  opacity={0.86}
+                  opacity={0.9}
                   fontSize={22}
                   fontWeight={900}
-                  letterSpacing="0.18em"
+                  letterSpacing="0.22em"
                 >
                   {isEn ? lb.en : lb.ko}
                 </text>
@@ -1282,39 +1306,39 @@ export default function LearningRouteTree({
               const isRecEdge = recommendedTrace.edgeIds.has(edge.id);
               const d = getEdgePath(edge);
 
-              let stroke = '#cbd5e1';
-              let strokeWidth = 1.6;
-              let opacity = 0;
+              // Subtle ambient starlight constellation web across all edges
+              let stroke = 'rgba(226, 232, 240, 0.34)';
+              let strokeWidth = 1.25;
+              let opacity = hoverTrace.isHovering ? 0.1 : 0.42;
               let strokeDasharray: string | undefined = undefined;
               let isAnimatedDash = false;
+              let glowFilter: string | undefined = undefined;
 
               if (isCompletedRoad) {
-                // Completed nodes stay linked with a crisp solid emerald road
-                stroke = '#059669';
-                strokeWidth = 3.6;
-                opacity = 0.96;
+                stroke = '#34d399';
+                strokeWidth = 4.0;
+                opacity = 1;
+                glowFilter = 'drop-shadow(0 0 8px rgba(52, 211, 153, 0.85))';
               } else if (isProgressTrail) {
-                // Active transition from a completed course into an in-progress course (solid line)
-                stroke = '#0284c7';
-                strokeWidth = 2.6;
-                opacity = 0.88;
+                stroke = '#38bdf8';
+                strokeWidth = 3.4;
+                opacity = 0.98;
+                glowFilter = 'drop-shadow(0 0 7px rgba(56, 189, 248, 0.8))';
               } else if (isHoverEdge) {
-                // Same-language family preview -> softly flowing dashed line
                 stroke = getNodeDifficultyColor(edge.to);
-                strokeWidth = 2.2;
-                opacity = 0.56;
-                strokeDasharray = '6 7';
+                strokeWidth = 2.9;
+                opacity = 0.96;
+                strokeDasharray = '7 7';
                 isAnimatedDash = true;
+                glowFilter = `drop-shadow(0 0 6px ${stroke})`;
               } else if (isRecEdge) {
-                // Selected top-tab recommended curriculum preview -> softly flowing dashed line
                 stroke = getNodeDifficultyColor(edge.to);
-                strokeWidth = hoverTrace.isHovering ? 1.9 : 2.5;
-                opacity = hoverTrace.isHovering ? 0.18 : 0.54;
-                strokeDasharray = '6 7';
+                strokeWidth = hoverTrace.isHovering ? 2.1 : 3.0;
+                opacity = hoverTrace.isHovering ? 0.28 : 0.92;
+                strokeDasharray = '7 7';
                 isAnimatedDash = !hoverTrace.isHovering;
+                glowFilter = hoverTrace.isHovering ? undefined : `drop-shadow(0 0 6px ${stroke})`;
               }
-
-              if (opacity === 0) return null;
 
               return (
                 <path
@@ -1328,7 +1352,7 @@ export default function LearningRouteTree({
                   opacity={opacity}
                   className={isAnimatedDash ? 'quest-dash-flow' : undefined}
                   style={{
-                    filter: isCompletedRoad ? 'drop-shadow(0 0 5px rgba(5, 150, 105, 0.35))' : undefined,
+                    filter: glowFilter,
                     transition: 'stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease',
                   }}
                 />
@@ -1341,7 +1365,7 @@ export default function LearningRouteTree({
             const entry = findCurriculumModuleById(node.id);
             const mod = entry?.module;
             const locked = mod ? Boolean(mod.isLocked) : true;
-            const diffColor = mod ? DIFFICULTY_COLORS[mod.difficulty] : '#94a3b8';
+            const diffColor = getStarDiffColor(mod?.difficulty);
             const pct = getModuleCompletionPct(node.id);
             const isDone = pct === 100;
             const isActive = pct > 0 || !locked;
@@ -1358,15 +1382,15 @@ export default function LearningRouteTree({
             const dashOffset = innerCirc * (1 - pct / 100);
             const iconSize = node.r >= 30 ? 28 : node.r >= 22 ? 20 : 16;
 
-            let filterStyle = 'grayscale(1) contrast(0.92)';
-            let nodeOpacity = 0.48;
-            let borderColor = '#94a3b8';
-            let bgColor = '#f8fafc';
+            let filterStyle = 'grayscale(0.85) contrast(1.04)';
+            let nodeOpacity = 0.78;
+            let borderColor = 'rgba(226, 232, 240, 0.72)';
+            let bgColor = '#e2e8f0';
 
             if (isDone) {
               filterStyle = 'none';
               nodeOpacity = 1;
-              borderColor = '#059669';
+              borderColor = '#34d399';
               bgColor = '#ecfdf5';
             } else if (isActive) {
               filterStyle = 'none';
@@ -1374,21 +1398,20 @@ export default function LearningRouteTree({
               borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isHov) {
-              filterStyle = 'grayscale(0.15) saturate(0.88) brightness(0.99)';
-              nodeOpacity = 0.96;
+              filterStyle = 'none';
+              nodeOpacity = 1;
               borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isLit) {
-              filterStyle = hoverTrace.isHovering ? 'grayscale(0.18) saturate(0.85)' : 'grayscale(0.45) saturate(0.72)';
-              nodeOpacity = hoverTrace.isHovering ? 0.94 : 0.86;
-              borderColor = hoverTrace.isHovering ? `${diffColor}cc` : `${diffColor}99`;
+              filterStyle = hoverTrace.isHovering ? 'grayscale(0.08) saturate(1.05)' : 'grayscale(0.18) saturate(0.95)';
+              nodeOpacity = hoverTrace.isHovering ? 0.98 : 0.94;
+              borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isOnRecLine) {
-              // Keep selected recommended line gently recognizable while hovering elsewhere
-              filterStyle = 'grayscale(0.75) saturate(0.45)';
-              nodeOpacity = 0.56;
-              borderColor = `${diffColor}55`;
-              bgColor = '#ffffff';
+              filterStyle = 'grayscale(0.55) saturate(0.65)';
+              nodeOpacity = 0.82;
+              borderColor = `${diffColor}99`;
+              bgColor = '#f1f5f9';
             }
 
             return (
@@ -1522,15 +1545,17 @@ export default function LearningRouteTree({
                     opacity: nodeOpacity,
                     borderRadius: '999px',
                     background: bgColor,
-                    border: `${isDone ? 3 : isActive ? 2.5 : isHov ? 2.2 : 1.8}px solid ${borderColor}`,
+                    border: `${isDone ? 3.2 : isActive ? 3 : isHov ? 2.8 : isLit ? 2.4 : 1.8}px solid ${borderColor}`,
                     boxSizing: 'border-box',
                     boxShadow: isDone
-                      ? '0 0 0 4px rgba(16, 185, 129, 0.18), 0 8px 22px -4px rgba(5, 150, 105, 0.48)'
+                      ? '0 0 0 4px rgba(52, 211, 153, 0.28), 0 0 22px rgba(16, 185, 129, 0.7)'
                       : isActive
-                        ? `0 6px 18px -4px ${diffColor}42`
+                        ? `0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 22px ${diffColor}aa`
                         : isHov
-                          ? '0 6px 16px -3px rgba(15, 23, 42, 0.16)'
-                          : '0 1px 4px rgba(15, 23, 42, 0.06)',
+                          ? `0 0 0 3px rgba(255, 255, 255, 0.28), 0 0 24px ${diffColor}bb`
+                          : isLit
+                            ? `0 0 16px ${diffColor}77, 0 2px 10px rgba(2, 6, 23, 0.5)`
+                            : '0 2px 10px rgba(2, 6, 23, 0.55)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1630,10 +1655,12 @@ export default function LearningRouteTree({
                     top: 'calc(100% + 5px)',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    padding: '1px 6px',
-                    borderRadius: '5px',
-                    background: 'rgba(246, 250, 253, 0.92)',
-                    color: isDone ? '#065f46' : isActive || isHov || isLit ? '#0f172a' : '#1e293b',
+                    padding: '2px 7px',
+                    borderRadius: '6px',
+                    background: 'rgba(8, 14, 29, 0.82)',
+                    border: '1px solid rgba(148, 163, 184, 0.26)',
+                    boxShadow: '0 3px 10px rgba(2, 6, 23, 0.48)',
+                    color: isDone ? '#6ee7b7' : isActive || isHov || isLit ? '#ffffff' : '#e2e8f0',
                     fontSize: node.r >= 30 ? '0.78rem' : '0.7rem',
                     fontWeight: isDone || isActive || isHov || isLit ? 800 : 700,
                     whiteSpace: 'nowrap',
@@ -1666,11 +1693,11 @@ export default function LearningRouteTree({
               transform: hoverCardPos.transform,
               width: '304px',
               borderRadius: '16px',
-              background: 'rgba(255, 255, 255, 0.84)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
-              border: '1px solid rgba(203, 213, 225, 0.9)',
-              boxShadow: '0 12px 30px -8px rgba(15, 23, 42, 0.18)',
+              background: 'rgba(15, 23, 42, 0.92)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+              border: '1px solid rgba(148, 163, 184, 0.28)',
+              boxShadow: '0 16px 36px -8px rgba(2, 6, 23, 0.65)',
               padding: '14px 16px',
               pointerEvents: 'none',
               zIndex: 50,
@@ -1679,31 +1706,31 @@ export default function LearningRouteTree({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                 {renderNodeIcon(hoveredCourse, 21)}
-                <span style={{ fontSize: '0.98rem', fontWeight: 900, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ fontSize: '0.98rem', fontWeight: 900, color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {isEn ? hoveredCourse.label_en : hoveredCourse.label_ko}
                 </span>
               </div>
-              <span style={{ padding: '2px 8px', borderRadius: '6px', background: `${diffColor}1a`, color: diffColor, fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
+              <span style={{ padding: '2px 8px', borderRadius: '6px', background: `${getStarDiffColor(module.difficulty)}22`, color: getStarDiffColor(module.difficulty), fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
                 {getDifficultyLabel(module.difficulty)} · {module.totalLevels}Lv
               </span>
             </div>
 
-            <p style={{ margin: '0 0 11px 0', fontSize: '0.86rem', color: '#334155', lineHeight: 1.48, fontWeight: 500 }}>
+            <p style={{ margin: '0 0 11px 0', fontSize: '0.86rem', color: '#cbd5e1', lineHeight: 1.48, fontWeight: 500 }}>
               {isEn ? hoveredCourse.short_en : hoveredCourse.short_ko}
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ flex: 1, height: '6px', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
+              <div style={{ flex: 1, height: '6px', borderRadius: '999px', background: 'rgba(148, 163, 184, 0.22)', overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${pct}%`,
                     height: '100%',
                     borderRadius: '999px',
-                    background: pct === 100 ? '#059669' : '#0ea5e9',
+                    background: pct === 100 ? '#34d399' : '#38bdf8',
                   }}
                 />
               </div>
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: pct === 100 ? '#059669' : pct > 0 ? '#0284c7' : '#64748b', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: pct === 100 ? '#34d399' : pct > 0 ? '#38bdf8' : '#94a3b8', whiteSpace: 'nowrap' }}>
                 {pct === 100 ? '✓ 100%' : pct > 0 ? `${pct}%` : locked ? (isEn ? 'Soon' : '준비 중') : (isEn ? 'Start' : '시작 가능')}
               </span>
             </div>
@@ -1754,24 +1781,24 @@ export default function LearningRouteTree({
           gap: '8px',
           padding: '6px 12px',
           borderRadius: '999px',
-          background: 'rgba(255, 255, 255, 0.88)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          border: '1px solid rgba(203, 213, 225, 0.9)',
-          boxShadow: '0 6px 18px -6px rgba(15, 23, 42, 0.1)',
+          background: 'rgba(15, 23, 42, 0.82)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1px solid rgba(148, 163, 184, 0.24)',
+          boxShadow: '0 8px 22px -6px rgba(2, 6, 23, 0.55)',
           cursor: 'pointer',
-          color: '#334155',
+          color: '#e2e8f0',
           fontSize: '0.73rem',
           fontWeight: 800,
           whiteSpace: 'nowrap',
         }}
       >
-        <Compass size={14} color="#0ea5e9" />
-        <span style={{ color: '#0f172a' }}>
+        <Compass size={14} color="#38bdf8" />
+        <span style={{ color: '#f8fafc' }}>
           {isEn ? `Cleared ${completedCourseCount}/${WORLD_NODES.length}` : `정복 ${completedCourseCount}/${WORLD_NODES.length}`}
         </span>
-        <span style={{ width: '1px', height: '11px', background: '#cbd5e1' }} />
-        <span style={{ color: '#0284c7' }}>
+        <span style={{ width: '1px', height: '11px', background: 'rgba(148, 163, 184, 0.35)' }} />
+        <span style={{ color: '#38bdf8' }}>
           {isEn ? activeStudyNode.label_en : activeStudyNode.label_ko} · Lv.{activeStudyLevel}
         </span>
       </button>
@@ -1789,11 +1816,11 @@ export default function LearningRouteTree({
           gap: '4px',
           padding: '5px 7px',
           borderRadius: '999px',
-          background: 'rgba(255, 255, 255, 0.88)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          border: '1px solid rgba(203, 213, 225, 0.9)',
-          boxShadow: '0 6px 20px -6px rgba(15, 23, 42, 0.1)',
+          background: 'rgba(15, 23, 42, 0.82)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1px solid rgba(148, 163, 184, 0.24)',
+          boxShadow: '0 8px 24px -6px rgba(2, 6, 23, 0.55)',
           maxWidth: 'calc(100vw - 28px)',
           overflowX: 'auto',
           scrollbarWidth: 'none',
@@ -1813,8 +1840,8 @@ export default function LearningRouteTree({
                 padding: '5px 10px',
                 borderRadius: '999px',
                 border: isSel ? `1.5px solid ${line.color}` : '1.5px solid transparent',
-                background: isSel ? `${line.color}18` : 'transparent',
-                color: isSel ? line.color : '#475569',
+                background: isSel ? `${line.color}2e` : 'transparent',
+                color: isSel ? '#ffffff' : '#cbd5e1',
                 fontSize: '0.73rem',
                 fontWeight: isSel ? 800 : 700,
                 cursor: 'pointer',
@@ -1893,11 +1920,13 @@ export default function LearningRouteTree({
           gap: '10px',
           padding: '7px 13px',
           borderRadius: '999px',
-          background: 'rgba(255, 255, 255, 0.9)',
-          border: '1px solid #cbd5e1',
+          background: 'rgba(15, 23, 42, 0.82)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          border: '1px solid rgba(148, 163, 184, 0.24)',
           fontSize: '0.69rem',
           fontWeight: 700,
-          color: '#64748b',
+          color: '#cbd5e1',
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -1905,24 +1934,24 @@ export default function LearningRouteTree({
           {isEn ? 'Unstarted' : '미시작'}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#0ea5e9' }} />
+          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#38bdf8' }} />
           {isEn ? 'Active' : '진행중'}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#059669' }} />
+          <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#34d399' }} />
           {isEn ? 'Done' : '완료'}
         </span>
-        <span style={{ width: '1px', height: '11px', background: '#cbd5e1' }} />
+        <span style={{ width: '1px', height: '11px', background: 'rgba(148, 163, 184, 0.3)' }} />
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#10b981' }} />
+          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#34d399' }} />
           {isEn ? 'Basic' : '입문'}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#3b82f6' }} />
+          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#38bdf8' }} />
           {isEn ? 'Mid' : '중급'}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#a855f7' }} />
+          <span style={{ width: '10px', height: '2.5px', borderRadius: '2px', background: '#d8b4fe' }} />
           {isEn ? 'Adv' : '심화'}
         </span>
       </div>
@@ -1941,9 +1970,11 @@ export default function LearningRouteTree({
           gap: '4px',
           padding: '5px 8px',
           borderRadius: '14px',
-          background: 'rgba(255, 255, 255, 0.94)',
-          border: '1.5px solid #cbd5e1',
-          boxShadow: '0 6px 18px rgba(15, 23, 42, 0.08)',
+          background: 'rgba(15, 23, 42, 0.84)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1px solid rgba(148, 163, 184, 0.26)',
+          boxShadow: '0 8px 24px rgba(2, 6, 23, 0.5)',
         }}
       >
         <button
@@ -1956,7 +1987,7 @@ export default function LearningRouteTree({
             borderRadius: '8px',
             border: 'none',
             background: 'transparent',
-            color: '#334155',
+            color: '#e2e8f0',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1965,7 +1996,7 @@ export default function LearningRouteTree({
         >
           <Minus size={14} />
         </button>
-        <span style={{ minWidth: '42px', textAlign: 'center', fontSize: '0.74rem', fontWeight: 800, color: '#475569', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ minWidth: '42px', textAlign: 'center', fontSize: '0.74rem', fontWeight: 800, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
           {Math.round(zoom * 100)}%
         </span>
         <button
@@ -1978,7 +2009,7 @@ export default function LearningRouteTree({
             borderRadius: '8px',
             border: 'none',
             background: 'transparent',
-            color: '#334155',
+            color: '#e2e8f0',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1987,7 +2018,7 @@ export default function LearningRouteTree({
         >
           <Plus size={14} />
         </button>
-        <div style={{ width: '1px', height: '16px', background: '#e2e8f0', margin: '0 2px' }} />
+        <div style={{ width: '1px', height: '16px', background: 'rgba(148, 163, 184, 0.28)', margin: '0 2px' }} />
         <button
           type="button"
           onClick={onSwitchToList}
@@ -1997,9 +2028,9 @@ export default function LearningRouteTree({
             gap: '4px',
             padding: '6px 10px',
             borderRadius: '9px',
-            background: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            color: '#334155',
+            background: 'rgba(30, 41, 59, 0.9)',
+            border: '1px solid rgba(148, 163, 184, 0.3)',
+            color: '#f1f5f9',
             fontSize: '0.73rem',
             fontWeight: 700,
             cursor: 'pointer',
@@ -2019,7 +2050,7 @@ export default function LearningRouteTree({
             borderRadius: '8px',
             border: 'none',
             background: 'transparent',
-            color: sfxEnabled ? '#0284c7' : '#94a3b8',
+            color: sfxEnabled ? '#38bdf8' : '#64748b',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2042,7 +2073,7 @@ export default function LearningRouteTree({
             borderRadius: '8px',
             border: 'none',
             background: 'transparent',
-            color: '#475569',
+            color: '#cbd5e1',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
