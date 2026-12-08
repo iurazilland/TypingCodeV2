@@ -106,7 +106,7 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
     color: '#f97316',
     label_ko: '웹 프론트엔드',
     label_en: 'Web Frontend',
-    nodeIds: ['web-html', 'web-css', 'js-basic', 'js-npm', 'js-ts', 'js-react', 'js-nextjs'],
+    nodeIds: ['web-html', 'web-css', 'js-basic', 'js-npm', 'js-advanced', 'js-ts', 'js-react', 'js-nextjs'],
   },
   {
     id: 'devops',
@@ -349,13 +349,13 @@ const WORLD_NODES: WorldNode[] = [
     short_en: 'Build linked lists, stacks, queues & trees in C',
   },
   {
-    id: 'py-algo', x: 780, y: 1140, r: 22, lang: 'python', customIcon: 'algo',
+    id: 'py-algo', x: 810, y: 1295, r: 22, lang: 'python', customIcon: 'algo',
     label_ko: '알고리즘 핵심', label_en: 'Core Algorithms',
     short_ko: '정렬·이분탐색·DFS/BFS·DP 코딩테스트 핵심 전략',
     short_en: 'Sorting, binary search, DFS/BFS graphs, and DP',
   },
   {
-    id: 'cpp-basic', x: 680, y: 1320, r: 21, lang: 'cpp',
+    id: 'cpp-basic', x: 745, y: 1095, r: 21, lang: 'cpp',
     label_ko: 'C++ 베이직', label_en: 'C++ Basics',
     short_ko: 'C 문법 위에 객체지향 클래스와 참조자 확장',
     short_en: 'C++ OOP classes, references, and fast I/O',
@@ -458,13 +458,12 @@ const WORLD_NODES: WorldNode[] = [
 
 // Rich, realistic associative course graph (61 edges, 0 edge-edge crossings, 0 Bezier collisions!)
 const WORLD_EDGES: WorldEdge[] = [
-  // Center hub (4 core gateways + Python Adv & Linux CLI)
+  // Center hub (core Python & gateway courses)
   { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
-  { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
 
   // 1. Top — AI & Data
   { id: 'sql->bigdata', from: 'sql-basic', to: 'py-bigdata' },
@@ -473,17 +472,16 @@ const WORLD_EDGES: WorldEdge[] = [
   // 2. Upper-Right — Backend & Server
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
   { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
+  { id: 'sql-adv->spring', from: 'sql-advanced', to: 'java-spring' },
+  { id: 'sql-adv->go-be', from: 'sql-advanced', to: 'go-backend' },
   { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
   { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
   { id: 'http->node', from: 'web-http', to: 'js-node' },
   { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
-  { id: 'sql-adv->spring', from: 'sql-advanced', to: 'java-spring' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
   { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
-  { id: 'spring->go-be', from: 'java-spring', to: 'go-backend' },
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
   { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
-  { id: 'fastapi->go-be', from: 'py-fastapi', to: 'go-backend' },
 
   // 3. Lower-Right — Web Frontend
   { id: 'html->css', from: 'web-html', to: 'web-css' },
@@ -495,7 +493,6 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'js->js-adv', from: 'js-basic', to: 'js-advanced' },
   { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
   { id: 'npm->js-adv', from: 'js-npm', to: 'js-advanced' },
-  { id: 'npm->ts', from: 'js-npm', to: 'js-ts' },
   { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
   { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
   { id: 'ts->react', from: 'js-ts', to: 'js-react' },
@@ -506,14 +503,13 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'ds->cs', from: 'c-datastruct', to: 'cs-basic' },
   { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
   { id: 'unity->dotnet', from: 'cs-unity', to: 'cs-dotnet' },
-  { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet' },
   { id: 'cpp-mod->unity', from: 'cpp-modern', to: 'cs-unity' },
 
   // 5. Lower-Left — CS · Algorithms · C · C++ · Rust
   { id: 'c->ds', from: 'c-basic', to: 'c-datastruct' },
+  { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
   { id: 'ds->algo', from: 'c-datastruct', to: 'py-algo' },
   { id: 'algo->cpp', from: 'py-algo', to: 'cpp-basic' },
-  { id: 'ds->cpp', from: 'c-datastruct', to: 'cpp-basic' },
   { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
   { id: 'algo->stl', from: 'py-algo', to: 'cpp-stl' },
   { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
