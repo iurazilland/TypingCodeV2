@@ -582,13 +582,73 @@ function getNodeZoneKey(node: WorldNode): string {
   return ZONE_PALETTE[node.lang] ? node.lang : 'python';
 }
 
-// Gapless Soft-Voronoi territory field (padded far beyond WORLD_W/H so 50% zoom shows zero edge)
-const TERRITORY_PAD_X = 1400;
-const TERRITORY_PAD_Y = 900;
-const TERRITORY_SPAN_W = WORLD_W + TERRITORY_PAD_X * 2;
-const TERRITORY_SPAN_H = WORLD_H + TERRITORY_PAD_Y * 2;
-const TERRITORY_COLS = 274;
-const TERRITORY_ROWS = 178;
+// Gapless Soft-Voronoi territory field bounded by a jagged fractal coastline
+const TERRITORY_PAD_X = 120;
+const TERRITORY_PAD_Y = 100;
+const TERRITORY_SPAN_W = WORLD_W + TERRITORY_PAD_X * 2; // 2920
+const TERRITORY_SPAN_H = WORLD_H + TERRITORY_PAD_Y * 2; // 1960
+const TERRITORY_COLS = 730; // 4px world resolution -> crisp zig-zag coastline
+const TERRITORY_ROWS = 490;
+const COARSE_DIV = 4; // 183 x 123 coarse grid for smooth Soft-Voronoi RGB (< 2ms)
+
+interface HullPoint {
+  x: number;
+  y: number;
+}
+
+function computeConvexHull(points: HullPoint[]): HullPoint[] {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: HullPoint, a: HullPoint, b: HullPoint) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower: HullPoint[] = [];
+  for (const p of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+      lower.pop();
+    }
+    lower.push(p);
+  }
+  const upper: HullPoint[] = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+      upper.pop();
+    }
+    upper.push(p);
+  }
+  return lower.slice(0, -1).concat(upper.slice(0, -1));
+}
+
+function hash2D(ix: number, iy: number): number {
+  let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
+// Bilinear (angular) value noise produces crisp map zig-zag angles instead of smooth circles
+function angularNoise2D(x: number, y: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const a = hash2D(ix, iy);
+  const b = hash2D(ix + 1, iy);
+  const c = hash2D(ix, iy + 1);
+  const d = hash2D(ix + 1, iy + 1);
+  const top = a + (b - a) * fx;
+  const bot = c + (d - c) * fx;
+  return top + (bot - top) * fy;
+}
+
+function zigZagCoastOffset(x: number, y: number): number {
+  // Rotate 27deg so coastline facets never align with horizontal/vertical screen axes
+  const rx = x * 0.891 - y * 0.454;
+  const ry = x * 0.454 + y * 0.891;
+  const o1 = (angularNoise2D(rx / 230, ry / 230) - 0.5) * 105;
+  const o2 = (1 - 2 * Math.abs(angularNoise2D(rx / 110 + 17.3, ry / 110 - 9.1) - 0.5) - 0.5) * 72;
+  const o3 = (1 - 2 * Math.abs(angularNoise2D(rx / 48 - 41.7, ry / 48 + 23.4) - 0.5) - 0.5) * 40;
+  const o4 = (angularNoise2D(rx / 22 + 5.1, ry / 22 - 13.7) - 0.5) * 18;
+  return o1 + o2 + o3 + o4;
+}
 
 function paintTerritoryField(canvas: HTMLCanvasElement): void {
   const ctx = canvas.getContext('2d');
@@ -618,19 +678,23 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
     nodeZone[i] = zoneIndexByKey[getNodeZoneKey(WORLD_NODES[i])] ?? 0;
   }
 
-  const img = ctx.createImageData(TERRITORY_COLS, TERRITORY_ROWS);
-  const data = img.data;
+  // Pass 1: Coarse Soft-Voronoi RGB + min-node-distance grid (184 x 124)
+  const cCols = Math.ceil(TERRITORY_COLS / COARSE_DIV) + 1;
+  const cRows = Math.ceil(TERRITORY_ROWS / COARSE_DIV) + 1;
+  const cR = new Float32Array(cCols * cRows);
+  const cG = new Float32Array(cCols * cRows);
+  const cB = new Float32Array(cCols * cRows);
+  const cMD = new Float32Array(cCols * cRows);
   const minD2 = new Float32Array(zoneCount);
   const minD = new Float32Array(zoneCount);
-  const feather = 56; // uniform ~115px smooth gradient blend across every territory boundary
+  const feather = 56;
   const stepX = TERRITORY_SPAN_W / TERRITORY_COLS;
   const stepY = TERRITORY_SPAN_H / TERRITORY_ROWS;
 
-  let p = 0;
-  for (let row = 0; row < TERRITORY_ROWS; row++) {
-    const wy = -TERRITORY_PAD_Y + (row + 0.5) * stepY;
-    for (let col = 0; col < TERRITORY_COLS; col++) {
-      const wx = -TERRITORY_PAD_X + (col + 0.5) * stepX;
+  for (let cr = 0; cr < cRows; cr++) {
+    const wy = -TERRITORY_PAD_Y + (cr * COARSE_DIV + 0.5) * stepY;
+    for (let cc = 0; cc < cCols; cc++) {
+      const wx = -TERRITORY_PAD_X + (cc * COARSE_DIV + 0.5) * stepX;
 
       minD2.fill(1e12);
       for (let i = 0; i < nodeCount; i++) {
@@ -662,13 +726,137 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
         b += w * zoneB[z];
       }
 
+      const idx = cr * cCols + cc;
       const invW = 1 / sumW;
-      // Continuous coverage everywhere (0.29 outer -> 0.37 near nodes) so no blank pockets remain
-      const alpha = 0.29 + 0.08 * Math.exp(-bestD / 260);
-      data[p++] = Math.round(r * invW);
-      data[p++] = Math.round(g * invW);
-      data[p++] = Math.round(b * invW);
-      data[p++] = Math.round(alpha * 255);
+      cR[idx] = r * invW;
+      cG[idx] = g * invW;
+      cB[idx] = b * invW;
+      cMD[idx] = bestD;
+    }
+  }
+
+  // Convex hull edge arrays for fast signed continent distance (zero internal holes!)
+  const hull = computeConvexHull(WORLD_NODES);
+  const hLen = hull.length;
+  const hAx = new Float32Array(hLen);
+  const hAy = new Float32Array(hLen);
+  const hEx = new Float32Array(hLen);
+  const hEy = new Float32Array(hLen);
+  const hInvLen2 = new Float32Array(hLen);
+  for (let i = 0; i < hLen; i++) {
+    const a = hull[i];
+    const b = hull[(i + 1) % hLen];
+    hAx[i] = a.x;
+    hAy[i] = a.y;
+    const ex = b.x - a.x;
+    const ey = b.y - a.y;
+    hEx[i] = ex;
+    hEy[i] = ey;
+    hInvLen2[i] = 1 / (ex * ex + ey * ey);
+  }
+
+  // Pass 2: High-res 730 x 490 fractal zig-zag coastline + crisp shoreline + shallow-water shelf
+  const img = ctx.createImageData(TERRITORY_COLS, TERRITORY_ROWS);
+  const data = img.data;
+  const landBaseR = 247;
+  const landBaseG = 250;
+  const landBaseB = 253;
+
+  let p = 0;
+  for (let row = 0; row < TERRITORY_ROWS; row++) {
+    const wy = -TERRITORY_PAD_Y + (row + 0.5) * stepY;
+    const gRow = row / COARSE_DIV;
+    const cr0 = Math.floor(gRow);
+    const fy = gRow - cr0;
+    const rowOff0 = cr0 * cCols;
+    const rowOff1 = (cr0 + 1) * cCols;
+
+    for (let col = 0; col < TERRITORY_COLS; col++) {
+      const wx = -TERRITORY_PAD_X + (col + 0.5) * stepX;
+
+      // Exact signed distance to convex hull of all 47 nodes
+      let minHD2 = 1e12;
+      let insideHull = true;
+      for (let i = 0; i < hLen; i++) {
+        const vx = wx - hAx[i];
+        const vy = wy - hAy[i];
+        const ex = hEx[i];
+        const ey = hEy[i];
+        if (ex * vy - ey * vx < 0) insideHull = false;
+        let t = (vx * ex + vy * ey) * hInvLen2[i];
+        if (t < 0) t = 0;
+        else if (t > 1) t = 1;
+        const dx = vx - t * ex;
+        const dy = vy - t * ey;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minHD2) minHD2 = d2;
+      }
+      const hd = insideHull ? -Math.sqrt(minHD2) : Math.sqrt(minHD2);
+
+      // Fast ocean skip far outside the continent
+      if (hd > 245) {
+        p += 4;
+        continue;
+      }
+
+      // Bilinear sample smooth Soft-Voronoi RGB & nearest node distance
+      const gCol = col / COARSE_DIV;
+      const cc0 = Math.floor(gCol);
+      const fx = gCol - cc0;
+      const i00 = rowOff0 + cc0;
+      const i10 = i00 + 1;
+      const i01 = rowOff1 + cc0;
+      const i11 = i01 + 1;
+      const w00 = (1 - fx) * (1 - fy);
+      const w10 = fx * (1 - fy);
+      const w01 = (1 - fx) * fy;
+      const w11 = fx * fy;
+
+      const md = cMD[i00] * w00 + cMD[i10] * w10 + cMD[i01] * w01 + cMD[i11] * w11;
+      const bayPull = hd > -35 ? Math.max(0, md - 165) * 0.42 : 0;
+      const rawSD = hd + bayPull - (108 + zigZagCoastOffset(wx, wy));
+      // Guarantee every node keeps at least 74px of landmass around it
+      const sd = rawSD < md - 74 ? rawSD : md - 74;
+
+      if (sd > 26) {
+        p += 4;
+        continue;
+      }
+
+      if (sd <= 2) {
+        // Inside continent (or anti-aliased shoreline edge)
+        const zr = cR[i00] * w00 + cR[i10] * w10 + cR[i01] * w01 + cR[i11] * w11;
+        const zg = cG[i00] * w00 + cG[i10] * w10 + cG[i01] * w01 + cG[i11] * w11;
+        const zb = cB[i00] * w00 + cB[i10] * w10 + cB[i01] * w01 + cB[i11] * w11;
+
+        const tint = 0.30 + 0.08 * Math.exp(-md / 260);
+        let r = landBaseR + (zr - landBaseR) * tint;
+        let g = landBaseG + (zg - landBaseG) * tint;
+        let b = landBaseB + (zb - landBaseB) * tint;
+
+        // Crisp subtle cartographic shoreline ink right along sd in [-5, +2]
+        const coastInk = sd > -5.5 ? Math.exp(-((sd + 0.6) * (sd + 0.6)) / 6.5) * 0.42 : 0;
+        if (coastInk > 0.005) {
+          r = r + (64 - r) * coastInk;
+          g = g + (90 - g) * coastInk;
+          b = b + (116 - b) * coastInk;
+        }
+
+        // Smooth edge anti-aliasing across [-2, +2], 90% opacity on land so subtle grid peeks through
+        const edgeMask = sd < -2 ? 1 : (2 - sd) * 0.25;
+        data[p++] = Math.round(r);
+        data[p++] = Math.round(g);
+        data[p++] = Math.round(b);
+        data[p++] = Math.round(edgeMask * 0.9 * 255);
+      } else {
+        // Gentle shallow-water coastal shelf glow outside the jagged shoreline (sd in [2, 26])
+        const shelfT = 1 - (sd - 2) / 24;
+        const shelfAlpha = shelfT * shelfT * 0.34;
+        data[p++] = 248;
+        data[p++] = 252;
+        data[p++] = 255;
+        data[p++] = Math.round(shelfAlpha * 255);
+      }
     }
   }
 
@@ -679,10 +867,10 @@ const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: s
   { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#1d4ed8' },
   { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#0f766e' },
   { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#c2410c' },
-  { x: 2470, y: 265, ko: 'GO', en: 'GO', color: '#0369a1' },
+  { x: 2445, y: 290, ko: 'GO', en: 'GO', color: '#0369a1' },
   { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#a16207' },
   { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#c2410c' },
-  { x: 1245, y: 1685, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#7e22ce' },
+  { x: 1245, y: 1620, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#7e22ce' },
   { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#3730a3' },
   { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#9a3412' },
   { x: 475, y: 460, ko: 'SWIFT', en: 'SWIFT', color: '#be123c' },
@@ -1090,9 +1278,9 @@ export default function LearningRouteTree({
         width: '100%',
         height: 'calc(100vh - 68px)',
         minHeight: '620px',
-        backgroundColor: '#edf2f7',
+        backgroundColor: '#d5e4f2',
         backgroundImage:
-          'linear-gradient(rgba(71, 85, 105, 0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(71, 85, 105, 0.085) 1px, transparent 1px), linear-gradient(160deg, #f1f5f9 0%, #e8eff7 55%, #edf2f8 100%)',
+          'linear-gradient(rgba(51, 65, 85, 0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(51, 65, 85, 0.085) 1px, transparent 1px), linear-gradient(160deg, #dceaf7 0%, #cddff0 55%, #d6e5f3 100%)',
         backgroundSize: '84px 84px, 84px 84px, 100% 100%',
         overflow: 'hidden',
         cursor: isDragging ? 'grabbing' : 'grab',
