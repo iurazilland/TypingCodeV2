@@ -6775,9 +6775,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   const isPredictQuiz =
                     currentQuestion.type === 'quiz' ||
                     currentQuestion.kind === 'predict_output';
+                  const hasSampleInput =
+                    !isTourOpen &&
+                    !isPredictQuiz &&
+                    Boolean(currentQuestion.testCases?.[0]?.input);
                   const hasGhost = isTourOpen
                     ? !tourRunTriggered
-                    : !isPredictQuiz && Boolean(currentQuestion.testCases?.[0]?.expectedOutput);
+                    : !isPredictQuiz &&
+                      Boolean(
+                        currentQuestion.testCases?.[0]?.expectedOutput ||
+                          currentQuestion.testCases?.[0]?.input
+                      );
                   if (!hasGhost) return null;
                   return (
                     <span
@@ -6791,7 +6799,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {isEn ? 'Expected Output' : '출력 예제'}
+                      {hasSampleInput
+                        ? isEn
+                          ? 'Input & Output Example'
+                          : '입력 · 출력 예제'
+                        : isEn
+                          ? 'Expected Output'
+                          : '출력 예제'}
                     </span>
                   );
                 })()}
@@ -6840,6 +6854,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 const isPredictQuiz =
                   currentQuestion.type === 'quiz' ||
                   currentQuestion.kind === 'predict_output';
+                const sampleInputPreview = !isPredictQuiz
+                  ? currentQuestion.testCases?.[0]?.input ?? ''
+                  : '';
                 const expectedPreview = !isPredictQuiz
                   ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
                   : '';
@@ -6849,23 +6866,81 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
                 if (!isWaitingForInput) {
                   if (!terminalOutput && !terminalErrorText) {
-                    if (!problemStudio && expectedPreview) {
+                    if (!problemStudio && (sampleInputPreview || expectedPreview)) {
                       return (
                         <div style={{ margin: '8px 0 0 0', userSelect: 'none' }}>
-                          <pre
-                            style={{
-                              margin: 0,
-                              padding: 0,
-                              fontFamily: 'inherit',
-                              fontSize: '0.88rem',
-                              color: 'rgba(226, 232, 240, 0.34)',
-                              whiteSpace: 'pre-wrap',
-                              wordBreak: 'break-word',
-                              lineHeight: 1.6,
-                            }}
-                          >
-                            {expectedPreview}
-                          </pre>
+                          {sampleInputPreview ? (
+                            <>
+                              <div
+                                style={{
+                                  fontSize: '0.68rem',
+                                  fontWeight: 800,
+                                  color: 'rgba(56, 189, 248, 0.72)',
+                                  marginBottom: '2px',
+                                }}
+                              >
+                                {isEn ? 'Input' : '입력'}
+                              </div>
+                              <pre
+                                style={{
+                                  margin: 0,
+                                  padding: 0,
+                                  fontFamily: 'inherit',
+                                  fontSize: '0.88rem',
+                                  color: 'rgba(186, 230, 253, 0.56)',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                  lineHeight: 1.6,
+                                }}
+                              >
+                                {sampleInputPreview}
+                              </pre>
+                              {expectedPreview && (
+                                <>
+                                  <div
+                                    style={{
+                                      fontSize: '0.68rem',
+                                      fontWeight: 800,
+                                      color: 'rgba(148, 163, 184, 0.68)',
+                                      marginTop: '8px',
+                                      marginBottom: '2px',
+                                    }}
+                                  >
+                                    {isEn ? 'Output' : '출력'}
+                                  </div>
+                                  <pre
+                                    style={{
+                                      margin: 0,
+                                      padding: 0,
+                                      fontFamily: 'inherit',
+                                      fontSize: '0.88rem',
+                                      color: 'rgba(226, 232, 240, 0.34)',
+                                      whiteSpace: 'pre-wrap',
+                                      wordBreak: 'break-word',
+                                      lineHeight: 1.6,
+                                    }}
+                                  >
+                                    {expectedPreview}
+                                  </pre>
+                                </>
+                              )}
+                            </>
+                          ) : (
+                            <pre
+                              style={{
+                                margin: 0,
+                                padding: 0,
+                                fontFamily: 'inherit',
+                                fontSize: '0.88rem',
+                                color: 'rgba(226, 232, 240, 0.34)',
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word',
+                                lineHeight: 1.6,
+                              }}
+                            >
+                              {expectedPreview}
+                            </pre>
+                          )}
                         </div>
                       );
                     }
