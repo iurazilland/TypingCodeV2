@@ -857,8 +857,9 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
                 value={block.indexExpr ?? ''}
                 targetValue={block.targetIndexExpr}
                 onChange={(val) => onIndexExprChange?.(val, block.id, parentBlockId, cIdx, branchId)}
-                minChars={2}
-                minWidthPx={28}
+                minChars={1}
+                minWidthPx={0}
+                padding="1px 5px"
                 fontSize="0.86rem"
                 borderRadius="5px"
               />
