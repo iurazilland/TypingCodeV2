@@ -2988,6 +2988,27 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const totalQuestions = round.questions.length;
   const currentQuestion: PracticeQuestion = round.questions[currentStepIndex] || round.questions[0];
   const hasInputExample = !problemStudio && Boolean(currentQuestion.testCases?.[0]?.input);
+  const terminalGhostPreview = useMemo(() => {
+    if (
+      !currentQuestion ||
+      currentQuestion.type === 'quiz' ||
+      currentQuestion.kind === 'predict_output'
+    ) {
+      return '';
+    }
+    const rawExpected = currentQuestion.testCases?.[0]?.expectedOutput ?? '';
+    const sampleIn = currentQuestion.testCases?.[0]?.input ?? '';
+    const isPy =
+      rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
+    if (!sampleIn || !currentQuestion.targetCode || !isPy) {
+      return rawExpected;
+    }
+    const sim = evaluatePythonLocally(currentQuestion.targetCode, sampleIn);
+    if (sim.success && sim.displayStdout) {
+      return sim.displayStdout.replace(/^\r?\n+|\r?\n+$/g, '');
+    }
+    return rawExpected ? `${sampleIn}\n${rawExpected}` : sampleIn;
+  }, [currentQuestion, rawLang]);
   const [showVerdictBadge, setShowVerdictBadge] = useState<boolean>(false);
 
   useEffect(() => {
@@ -6775,17 +6796,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   const isPredictQuiz =
                     currentQuestion.type === 'quiz' ||
                     currentQuestion.kind === 'predict_output';
-                  const hasSampleInput =
-                    !isTourOpen &&
-                    !isPredictQuiz &&
-                    Boolean(currentQuestion.testCases?.[0]?.input);
                   const hasGhost = isTourOpen
                     ? !tourRunTriggered
-                    : !isPredictQuiz &&
-                      Boolean(
-                        currentQuestion.testCases?.[0]?.expectedOutput ||
-                          currentQuestion.testCases?.[0]?.input
-                      );
+                    : !isPredictQuiz && Boolean(terminalGhostPreview);
                   if (!hasGhost) return null;
                   return (
                     <span
@@ -6799,13 +6812,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {hasSampleInput
-                        ? isEn
-                          ? 'Input & Output Example'
-                          : '입력 · 출력 예제'
-                        : isEn
-                          ? 'Expected Output'
-                          : '출력 예제'}
+                      {isEn ? 'Expected Output' : '출력 예제'}
                     </span>
                   );
                 })()}
@@ -6854,93 +6861,30 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 const isPredictQuiz =
                   currentQuestion.type === 'quiz' ||
                   currentQuestion.kind === 'predict_output';
-                const sampleInputPreview = !isPredictQuiz
-                  ? currentQuestion.testCases?.[0]?.input ?? ''
-                  : '';
-                const expectedPreview = !isPredictQuiz
-                  ? currentQuestion.testCases?.[0]?.expectedOutput ?? ''
-                  : '';
+                const expectedPreview = !isPredictQuiz ? terminalGhostPreview : '';
                 const expectedOutLines = expectedPreview
                   ? expectedPreview.replace(/\r\n/g, '\n').split('\n')
                   : [];
 
                 if (!isWaitingForInput) {
                   if (!terminalOutput && !terminalErrorText) {
-                    if (!problemStudio && (sampleInputPreview || expectedPreview)) {
+                    if (!problemStudio && expectedPreview) {
                       return (
                         <div style={{ margin: '8px 0 0 0', userSelect: 'none' }}>
-                          {sampleInputPreview ? (
-                            <>
-                              <div
-                                style={{
-                                  fontSize: '0.68rem',
-                                  fontWeight: 800,
-                                  color: 'rgba(56, 189, 248, 0.72)',
-                                  marginBottom: '2px',
-                                }}
-                              >
-                                {isEn ? 'Input' : '입력'}
-                              </div>
-                              <pre
-                                style={{
-                                  margin: 0,
-                                  padding: 0,
-                                  fontFamily: 'inherit',
-                                  fontSize: '0.88rem',
-                                  color: 'rgba(186, 230, 253, 0.56)',
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                  lineHeight: 1.6,
-                                }}
-                              >
-                                {sampleInputPreview}
-                              </pre>
-                              {expectedPreview && (
-                                <>
-                                  <div
-                                    style={{
-                                      fontSize: '0.68rem',
-                                      fontWeight: 800,
-                                      color: 'rgba(148, 163, 184, 0.68)',
-                                      marginTop: '8px',
-                                      marginBottom: '2px',
-                                    }}
-                                  >
-                                    {isEn ? 'Output' : '출력'}
-                                  </div>
-                                  <pre
-                                    style={{
-                                      margin: 0,
-                                      padding: 0,
-                                      fontFamily: 'inherit',
-                                      fontSize: '0.88rem',
-                                      color: 'rgba(226, 232, 240, 0.34)',
-                                      whiteSpace: 'pre-wrap',
-                                      wordBreak: 'break-word',
-                                      lineHeight: 1.6,
-                                    }}
-                                  >
-                                    {expectedPreview}
-                                  </pre>
-                                </>
-                              )}
-                            </>
-                          ) : (
-                            <pre
-                              style={{
-                                margin: 0,
-                                padding: 0,
-                                fontFamily: 'inherit',
-                                fontSize: '0.88rem',
-                                color: 'rgba(226, 232, 240, 0.34)',
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word',
-                                lineHeight: 1.6,
-                              }}
-                            >
-                              {expectedPreview}
-                            </pre>
-                          )}
+                          <pre
+                            style={{
+                              margin: 0,
+                              padding: 0,
+                              fontFamily: 'inherit',
+                              fontSize: '0.88rem',
+                              color: 'rgba(226, 232, 240, 0.34)',
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              lineHeight: 1.6,
+                            }}
+                          >
+                            {expectedPreview}
+                          </pre>
                         </div>
                       );
                     }
