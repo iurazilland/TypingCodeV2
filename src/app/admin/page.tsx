@@ -42,7 +42,7 @@ import type {
   UserProfile,
 } from '@/lib/supabase/types';
 
-const PYTHON_TOTAL_LEVELS = 113;
+const PYTHON_TOTAL_LEVELS = 114;
 
 function formatKstDate(iso: string | null | undefined): string {
   if (!iso) return '-';
@@ -785,7 +785,7 @@ export default function AdminConsolePage() {
               cursor: 'pointer',
             }}
           >
-            📚 기초 커리큘럼 DB 편집기 (113레벨 · 1,625문항)
+            📚 기초 커리큘럼 DB 편집기 (114레벨 · 1,640문항)
           </button>
 
           <button

@@ -1241,8 +1241,8 @@ export default function HomePage() {
               {[
                 {
                   icon: <LanguageIcon language="python" size={17} />,
-                  ko: '파이썬 기초 113레벨 포함 입문 전 과정 무료',
-                  en: '113 Python basic levels & all intro tracks free',
+                  ko: '파이썬 기초 114레벨 포함 입문 전 과정 무료',
+                  en: '114 Python basic levels & all intro tracks free',
                 },
                 {
                   icon: <Terminal size={15} color="#38bdf8" strokeWidth={2.4} />,

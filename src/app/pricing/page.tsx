@@ -253,8 +253,8 @@ export default function PricingPage() {
           </h1>
           <p style={{ fontSize: '0.98rem', color: '#94a3b8', maxWidth: '640px', margin: '0 auto', lineHeight: 1.6 }}>
             {isEn
-              ? 'Python Basic (113 levels) and 212 Coding Problems are always free. Save 20% with annual billing, or equip your school/academy starting at 20 seats.'
-              : '파이썬 기본과정(113레벨)과 코딩 문제풀이(212문항)는 무료로 오픈됩니다. 연간 결제 시 20% 할인되며, 학원·학교 B2B는 기본 20인부터 시작합니다.'}
+              ? 'Python Basic (114 levels) and 212 Coding Problems are always free. Save 20% with annual billing, or equip your school/academy starting at 20 seats.'
+              : '파이썬 기본과정(114레벨)과 코딩 문제풀이(212문항)는 무료로 오픈됩니다. 연간 결제 시 20% 할인되며, 학원·학교 B2B는 기본 20인부터 시작합니다.'}
           </p>
 
           {/* Controls: Billing Cycle + Currency */}
@@ -392,13 +392,13 @@ export default function PricingPage() {
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 26px', display: 'flex', flexDirection: 'column', gap: '11px', flex: 1 }}>
               {(isEn
                 ? [
-                    'Python Basic Curriculum (113 Levels · 1,625 Steps)',
+                    'Python Basic Curriculum (114 Levels · 1,640 Steps)',
                     'Coding Problems Studio (212 Problems · 5,033 Test Cases)',
                     'Block Mode + Typing Mode + Step Debugger',
                     'Code Typing Speed Arena & Leaderboard',
                   ]
                 : [
-                    '파이썬 기본과정 전체 무료 (113레벨 · 1,625문항)',
+                    '파이썬 기본과정 전체 무료 (114레벨 · 1,640문항)',
                     '코딩 문제풀이 전체 무료 (212문항 · 5,033 테스트케이스)',
                     '블록 모드 + 타이핑 모드 + 단계별 메모리 디버거',
                     '코드타자 속도 연습 및 리더보드 참여',

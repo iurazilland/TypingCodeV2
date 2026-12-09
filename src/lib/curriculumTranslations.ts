@@ -116,7 +116,7 @@ export const SKILLS_EN_MAP: Record<string, string> = {
   '입출력·조건·반복 & 리스트·문자열·컬렉션': 'I/O, Control Flow, Lists, Strings & Collections',
   'def 함수·class 객체·try-except 기초': 'def Functions, class OOP & try-except Basics',
   '컴프리헨션·삼항식·내장 함수·math 모듈': 'Comprehensions, Ternary Ops, Built-ins & math',
-  '2-Part 나선형 누적 복습 (113레벨)': '2-Part Spiral Cumulative Mastery (113 Levels)',
+  '2-Part 나선형 누적 복습 (114레벨)': '2-Part Spiral Cumulative Mastery (114 Levels)',
   'super()·@property·심화 OOP': 'super(), @property & Advanced OOP',
   '**kwargs·데코레이터(@)·클로저': '**kwargs, Decorators (@) & Closures',
   '제너레이터(yield) & with 컨텍스트': 'Generators (yield) & with Context Managers',

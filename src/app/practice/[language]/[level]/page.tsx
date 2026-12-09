@@ -2444,7 +2444,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     };
     return {
       id: `problem-studio-${p.id}`,
-      level: 113,
+      level: 114,
       language: 'python' as const,
       title_ko: p.title,
       title_en: p.title_en || p.title,
@@ -3925,8 +3925,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       if (target.tokens.has('lambda') && !user.tokens.has('lambda')) return false;
       const promptText = `${question.prompt_ko || ''} ${question.prompt_en || ''}`;
       const requiresFString =
-        levelNum === 53 ||
-        levelNum === 97 ||
+        levelNum === 54 ||
+        levelNum === 98 ||
         /f-string|f"|포맷\s*문자열|서식\s*지정자/i.test(promptText);
       const requiresCompoundOp =
         levelNum === 13 ||

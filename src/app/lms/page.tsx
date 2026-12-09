@@ -39,7 +39,7 @@ import type {
   UserProfile,
 } from '@/lib/supabase/types';
 
-const PYTHON_TOTAL_LEVELS = 113;
+const PYTHON_TOTAL_LEVELS = 114;
 
 const CURRICULUM_LABELS: Record<string, string> = {
   starter: '🌱 코딩 첫걸음',
@@ -1109,7 +1109,7 @@ export default function InstructorLmsLeaderboardPage() {
               </span>
             </div>
             <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#38bdf8', fontWeight: 700 }}>
-              113레벨 전 과정 완주자: {kpi.completedUsers}명
+              114레벨 전 과정 완주자: {kpi.completedUsers}명
             </div>
           </div>
 

@@ -501,7 +501,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
 
       {mode === 'curriculum' ? (
         /* ====================================================================
-           CURRICULUM WEB EDITOR (Lv.1 ~ Lv.113 / Step 1 ~ 26)
+           CURRICULUM WEB EDITOR (Lv.1 ~ Lv.114 / Step 1 ~ 26)
            ==================================================================== */
         <div
           style={{
@@ -545,7 +545,7 @@ export default function AdminContentEditor({ mode }: AdminContentEditorProps) {
                     color: '#cbd5e1',
                   }}
                 >
-                  파이썬 기초 레벨 선택 (1~113)
+                  파이썬 기초 레벨 선택 (1~114)
                 </span>
                 <button
                   type="button"
