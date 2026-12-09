@@ -335,7 +335,7 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
         levelNumber: 47,
         title_ko: '반복문과 .append()로 조건에 맞는 새 리스트 만들기',
         title_en: 'Building Filtered Lists with Loops & .append()',
-        syntaxTags: ['빈 리스트 []', 'for + if + .append()'],
+        syntaxTags: ['for + .append()', '조건 필터링'],
       },
       {
         levelNumber: 48,
