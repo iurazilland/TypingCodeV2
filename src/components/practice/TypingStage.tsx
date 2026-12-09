@@ -491,6 +491,7 @@ export default function TypingStage({
   const hiddenInputRef = useRef<HTMLTextAreaElement>(null);
   const pasteNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDraggingSelectionRef = useRef<boolean>(false);
+  const dragAnchorRef = useRef<number | null>(null);
 
   const hasSelection = selectionAnchor !== null && selectionAnchor !== cursorIndex;
   const selStart = hasSelection ? Math.min(selectionAnchor, cursorIndex) : cursorIndex;
@@ -499,6 +500,7 @@ export default function TypingStage({
   useEffect(() => {
     const handleWindowMouseUp = () => {
       isDraggingSelectionRef.current = false;
+      dragAnchorRef.current = null;
     };
     window.addEventListener('mouseup', handleWindowMouseUp);
     return () => {
@@ -569,6 +571,7 @@ export default function TypingStage({
     setCursorIndex(startCode.length);
     setSelectionAnchor(null);
     isDraggingSelectionRef.current = false;
+    dragAnchorRef.current = null;
     setShowPasteNotice(false);
     composingStartIndexRef.current = null;
     lastComposingLenRef.current = 0;
@@ -612,6 +615,7 @@ export default function TypingStage({
       setSelectionAnchor(null);
       composingStartIndexRef.current = start;
     } else {
+      setSelectionAnchor(null);
       composingStartIndexRef.current = cursorIndex;
     }
     lastComposingLenRef.current = 0;
@@ -683,6 +687,7 @@ export default function TypingStage({
           return prev.slice(0, safeIdx) + val + prev.slice(safeIdx);
         });
         setCursorIndex((prev) => prev + val.length);
+        setSelectionAnchor(null);
       }
       e.target.value = '';
     }
@@ -807,7 +812,8 @@ export default function TypingStage({
       setSelectionAnchor((prev) => (prev === null ? cursorIndex : prev));
       setCursorIndex(clamped);
     } else {
-      setSelectionAnchor(clamped);
+      dragAnchorRef.current = clamped;
+      setSelectionAnchor(null);
       setCursorIndex(clamped);
       isDraggingSelectionRef.current = true;
     }
@@ -817,6 +823,8 @@ export default function TypingStage({
   const updateMouseSelection = (absIdx: number) => {
     if (!isDraggingSelectionRef.current) return;
     const clamped = Math.max(0, Math.min(absIdx, typedCode.length));
+    const anchor = dragAnchorRef.current;
+    setSelectionAnchor(anchor !== null && clamped !== anchor ? anchor : null);
     setCursorIndex((prev) => (prev === clamped ? prev : clamped));
   };
 
@@ -1100,6 +1108,7 @@ export default function TypingStage({
           return prev.slice(0, safeIdx) + '    ' + prev.slice(safeIdx);
         });
         setCursorIndex((prev) => prev + 4);
+        setSelectionAnchor(null);
       }
       return;
     }
@@ -1198,6 +1207,7 @@ export default function TypingStage({
           setTypedCode(beforeCursor.slice(0, -1) + afterCursor);
           setCursorIndex(Math.max(0, safeIdx - 1));
         }
+        setSelectionAnchor(null);
       }
       return;
     }
@@ -1220,6 +1230,7 @@ export default function TypingStage({
           const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
           return prev.slice(0, safeIdx) + prev.slice(safeIdx + 1);
         });
+        setSelectionAnchor(null);
       }
       return;
     }
@@ -1240,6 +1251,7 @@ export default function TypingStage({
           return prev.slice(0, safeIdx) + e.key + prev.slice(safeIdx);
         });
         setCursorIndex((prev) => prev + 1);
+        setSelectionAnchor(null);
       }
     }
   };
