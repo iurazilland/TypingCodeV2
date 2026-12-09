@@ -90,8 +90,9 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
    - 어떻게 블록을 조립해 어떤 결과를 만들지 자연스럽고 간결한 한 문장으로 안내합니다.
 2. **빈칸(`fill_blank`) & 오류 수정(`fix_bug`) 프롬프트 내 정답 노출 금지**:
    - 빈칸에 들어갈 키워드·연산자·메서드명이나 `fix_bug`에서 고쳐야 할 정답 코드를 `prompt_ko` / `prompt_en`에 그대로 적지 않습니다.
-3. **식별자·키워드 부분 쪼개기 빈칸 금지 (No Broken Partial Identifiers)**:
-   - `pr§§§(10)`, `whi§§`, `ap§§§§`처럼 하나의 식별자나 키워드 중간만 `§`로 뚫지 않습니다. 키워드·변수명·연산자·리터럴 단위로 온전히 마스킹하며, `templateCode.length === targetCode.length` 및 줄바꿈 위치가 정확히 1:1 일치해야 합니다.
+3. **식별자·키워드 부분 쪼개기 빈칸 금지 (No Broken Partial Identifiers) & 길이 규격**:
+   - `pr§§§(10)`, `whi§§`, `ap§§§§`처럼 하나의 식별자나 키워드 중간만 `§`로 뚫지 않습니다. 키워드·변수명·연산자·조건식 단위로 온전히 마스킹합니다.
+   - `fill_blank`·`one_line`의 `§` 빈칸 길이는 **`정답 글자 수 + 1` (여유 1칸)**으로 작성하며, `fix_bug`만 **`templateCode.length === targetCode.length` (모든 줄 1:1 동일 길이)**를 만족해야 합니다.
 4. **코드 독해(`predict_output`) 문항 내 `input()` 절대 금지**:
    - Step 14, Step 15(및 종합 레벨의 Step 9, Step 10) `predict_output` 문항에서는 터미널 입력 예제를 따로 찾아봐야 하는 `input()`을 절대 넣지 않고, 변수에 값을 직접 대입(`n = 15`, `s = "py"` 등)하여 코드창만 읽고 즉시 풀 수 있도록 작성합니다.
 
@@ -116,4 +117,4 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
    - [ ] Step 2, 4, 6, 8의 `fill_blank`는 **빈칸이 1곳**이고, Step 9의 `fill_blank`는 **빈칸이 2~3곳(이전 개념 + 현재 개념)**인가?
    - [ ] Step 14, 15(종합 레벨 Step 9, 10) `predict_output`의 `targetCode`에 `input(`이 **0건**인가?
    - [ ] 직전 레벨 개념만 편중되지 않고 이전 섹션·레벨들의 누적 개념이 후반부(Steps 9~15)에 고르게 결합되어 있는가?
-   - [ ] 모든 문항의 `targetCode` 실행 결과가 `testCases`의 `expectedOutput`과 100% 일치하며, `templateCode.length === targetCode.length`를 만족하는가?
+   - [ ] 모든 문항의 `targetCode` 실행 결과가 `testCases`의 `expectedOutput`과 100% 일치하며, `fill_blank`·`one_line`은 각 빈칸 **`+1` 여유 칸**, `fix_bug`는 **`templateCode.length === targetCode.length` (줄별 1:1)**을 만족하는가?
