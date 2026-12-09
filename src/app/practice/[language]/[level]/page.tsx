@@ -7002,7 +7002,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
+                        fontSize: '0.88rem',
                         lineHeight: 1.6,
+                        height: '1.6em',
                       }}
                       onClick={() => terminalInputElRef.current?.focus()}
                     >
@@ -7011,6 +7013,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           style={{
                             fontFamily: 'var(--font-mono)',
                             fontSize: '0.88rem',
+                            lineHeight: 1.6,
                             color: '#f8fafc',
                             whiteSpace: 'pre',
                             flexShrink: 0,
@@ -7023,6 +7026,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         style={{
                           position: 'relative',
                           flex: '1 1 auto',
+                          height: '100%',
                           display: 'flex',
                           alignItems: 'center',
                           padding: 0,
@@ -7041,7 +7045,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                               alignItems: 'center',
                               fontFamily: 'var(--font-mono)',
                               fontSize: '0.88rem',
-                              fontWeight: 700,
+                              lineHeight: 1.6,
+                              fontWeight: 400,
                               whiteSpace: 'pre',
                               pointerEvents: 'none',
                               userSelect: 'none',
@@ -7067,6 +7072,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                             position: 'relative',
                             zIndex: 1,
                             flex: '1 1 auto',
+                            height: '100%',
                             background: 'transparent',
                             border: 'none',
                             outline: 'none',
@@ -7074,8 +7080,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                             caretColor: '#38bdf8',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '0.88rem',
-                            fontWeight: 700,
+                            lineHeight: 1.6,
+                            fontWeight: 400,
                             minWidth: 0,
+                            margin: 0,
                             padding: 0,
                           }}
                           autoFocus
