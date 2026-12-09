@@ -100,8 +100,8 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     titleKo: '리스트([ ])와 인덱싱',
     titleEn: 'Lists ([ ]) & Indexing',
     badge: '[ ] / len()',
-    // 2.0s title + 5.6s 1 var box vs 4 separate boxes + 5.6s long connected list box + 5.2s [0]/[-1]/len() = 18.4s
-    sceneDurations: [2000, 5600, 5600, 5200],
+    // 2.0s title + 4.6s 4 separate boxes piling up + 5.6s long connected list box + 5.2s [0]/[-1]/len() = 17.4s
+    sceneDurations: [2000, 4600, 5600, 5200],
   },
 };
 

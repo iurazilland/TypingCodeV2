@@ -303,17 +303,12 @@ export function ListConceptScene({
   const sc2DoneRef = useRef<boolean>(false);
   const sc3StepRef = useRef<number>(-1);
 
-  // Scene 1: 0..2400ms single variable box (✓) -> 2400..5600ms 4 separate boxes (?)
-  const sc1Many = sceneIndex === 1 && sceneLocalMs >= 2400;
+  // Scene 1: 4 separate variable boxes pile up one by one, then shake in frustration
   const sc1VisibleBoxes =
     sceneIndex === 1
-      ? sc1Many
-        ? Math.min(4, Math.max(1, Math.floor((sceneLocalMs - 2400) / 300) + 1))
-        : sceneLocalMs >= 550
-          ? 1
-          : 0
+      ? Math.min(4, Math.max(0, Math.floor((sceneLocalMs - 350) / 420) + 1))
       : 4;
-  const sc1Shake = sceneIndex === 1 && sceneLocalMs >= 3750;
+  const sc1Shake = sceneIndex === 1 && sceneLocalMs >= 2200;
 
   // Scene 2: type "nums = [10, 20, 30]" then drop 10, 20, 30 into the long connected box
   const sc2TypedChars =
@@ -344,12 +339,12 @@ export function ListConceptScene({
             : 2
       : 2;
 
-  const sc1SingleSpeech = isEn
-    ? 'One variable box holds only 1 value!'
-    : '변수 상자 하나엔 값이 딱 1개만 들어가요!';
-  const sc1ManySpeech = isEn
-    ? 'Many values? Making boxes one by one is messy!'
-    : '값이 많아지면 상자를 매번 따로 만들까요?';
+  const sc1StartSpeech = isEn
+    ? 'One box per value? Making variables one by one...'
+    : '값이 많아지면 변수 상자를 매번 따로 만들까요?';
+  const sc1TiredSpeech = isEn
+    ? 'Making a separate box for every value is messy!'
+    : '변수 상자를 따로 만들면 너무 복잡해져요!';
   const sc2StartSpeech = isEn
     ? 'Use [ ] to pack values in one long list box!'
     : '대괄호 [ ]로 여러 값을 긴 상자 묶음에 담아요!';
@@ -375,9 +370,9 @@ export function ListConceptScene({
       TITLE_TILES.forEach((tile, i) => sfx.pop(460 + i * 80, tile.delay));
     } else if (sceneIndex === 1) {
       onSceneMetaChange({
-        bgColor: '#2F74D0',
+        bgColor: '#F59352',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: '=', badgeBg: '#F4C427', speech: sc1SingleSpeech },
+        mascot: { mood: 'neutral', badge: '?', badgeBg: '#2F74D0', speech: sc1StartSpeech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
@@ -395,29 +390,25 @@ export function ListConceptScene({
       });
       sfx.whoosh();
     }
-  }, [sceneIndex, sceneCycleKey, isEn, sc1SingleSpeech, sc2StartSpeech, sc3Speech, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1StartSpeech, sc2StartSpeech, sc3Speech, sfx, onSceneMetaChange]);
 
-  // Scene 1 phase switch: single box -> 4 cluttered boxes
+  // Scene 1 SFX: boxes pile up one by one -> shake & tired
   useEffect(() => {
     if (sceneIndex !== 1) return;
-    const phaseKey = sc1Many ? `many-${sc1VisibleBoxes}-${sc1Shake}` : `one-${sc1VisibleBoxes}`;
+    const phaseKey = `${sc1VisibleBoxes}-${sc1Shake}`;
     if (phaseKey === sc1PhaseRef.current) return;
     sc1PhaseRef.current = phaseKey;
 
-    if (!sc1Many && sc1VisibleBoxes === 1) {
-      sfx.pop(560);
-    } else if (sc1Many && sc1VisibleBoxes === 1 && !sc1Shake) {
+    if (sc1Shake) {
       onSceneMetaChange({
         bgColor: '#F59352',
-        mascot: { mood: 'tired', badge: '?', badgeBg: '#EF4444', speech: sc1ManySpeech },
+        mascot: { mood: 'tired', badge: '?', badgeBg: '#EF4444', speech: sc1TiredSpeech },
       });
-      sfx.pop(480);
-    } else if (sc1Many && !sc1Shake) {
-      sfx.pop(480 + sc1VisibleBoxes * 55);
-    } else if (sc1Shake) {
       sfx.boing();
+    } else if (sc1VisibleBoxes > 0) {
+      sfx.pop(480 + sc1VisibleBoxes * 55);
     }
-  }, [sceneIndex, sc1Many, sc1VisibleBoxes, sc1Shake, sc1ManySpeech, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc1VisibleBoxes, sc1Shake, sc1TiredSpeech, sfx, onSceneMetaChange]);
 
   // Scene 2 drop-in pops + completion ding
   useEffect(() => {
@@ -536,133 +527,80 @@ export function ListConceptScene({
           padding: '84px 36px 24px 36px',
         }}
       >
-        {!sc1Many ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '14px',
+          }}
+        >
+          {/* Cluttered separate variable assignments */}
           <div
-            className="cm-card-rise"
+            className={sc1Shake ? 'cm-confused-shake' : 'cm-card-rise'}
             style={{
+              minHeight: '48px',
+              background: '#ffffff',
+              borderRadius: '16px',
+              padding: '10px 18px',
+              boxShadow: '0 12px 26px rgba(15, 23, 42, 0.22)',
               display: 'flex',
               alignItems: 'center',
-              gap: '22px',
+              gap: '12px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.05rem',
+              fontWeight: 900,
+              opacity: sc1VisibleBoxes > 0 ? 1 : 0,
+              transition: 'opacity 0.18s ease',
             }}
           >
-            <div
-              style={{
-                background: '#ffffff',
-                borderRadius: '18px',
-                padding: '16px 24px',
-                boxShadow: '0 14px 28px rgba(15, 23, 42, 0.22)',
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 900,
-                fontSize: '1.55rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-              }}
-            >
-              <span>
-                <span style={{ color: '#1e293b' }}>a</span>
-                <span style={{ color: '#2563eb' }}> = </span>
-                <span style={{ color: '#059669' }}>10</span>
-              </span>
+            {manyVars.slice(0, sc1VisibleBoxes).map((item, idx) => (
               <span
+                key={item.label}
+                className="cm-zoom-ring"
                 style={{
-                  padding: '3px 10px',
-                  borderRadius: '999px',
-                  background: '#dcfce7',
-                  color: '#15803d',
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: '0.84rem',
-                  fontWeight: 900,
+                  padding: '4px 10px',
+                  borderRadius: '10px',
+                  background: '#f8fafc',
+                  border: '2px solid #e2e8f0',
                 }}
               >
-                {isEn ? '1 value ✓' : '값 1개 ✓'}
+                <span style={{ color: '#1e293b' }}>{item.label}</span>
+                <span style={{ color: '#2563eb' }}>=</span>
+                <span style={{ color: '#059669' }}>{item.val}</span>
+                {idx === sc1VisibleBoxes - 1 && sc1VisibleBoxes === 4 && (
+                  <span style={{ color: '#ef4444', marginLeft: '4px' }}>…</span>
+                )}
               </span>
-            </div>
-
-            <span style={{ color: '#ffffff', fontSize: '2rem', fontWeight: 900 }}>→</span>
-
-            <StorageBox
-              label="a"
-              value="10"
-              filled={sc1VisibleBoxes >= 1}
-              bodyColor="#f59e0b"
-              flapColor="#fbbf24"
-              innerColor="#92400e"
-              valBg="#2563eb"
-            />
+            ))}
           </div>
-        ) : (
+
+          {/* 4 separate boxes piling up */}
           <div
+            className={sc1Shake ? 'cm-confused-shake' : undefined}
             style={{
+              minHeight: '96px',
               display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '14px',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+              gap: '8px',
             }}
           >
-            {/* Cluttered separate variable assignments */}
-            <div
-              className={sc1Shake ? 'cm-confused-shake' : 'cm-card-rise'}
-              style={{
-                background: '#ffffff',
-                borderRadius: '16px',
-                padding: '10px 18px',
-                boxShadow: '0 12px 26px rgba(15, 23, 42, 0.22)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '1.05rem',
-                fontWeight: 900,
-              }}
-            >
-              {manyVars.slice(0, sc1VisibleBoxes).map((item, idx) => (
-                <span
-                  key={item.label}
-                  className="cm-zoom-ring"
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: '10px',
-                    background: '#f8fafc',
-                    border: '2px solid #e2e8f0',
-                  }}
-                >
-                  <span style={{ color: '#1e293b' }}>{item.label}</span>
-                  <span style={{ color: '#2563eb' }}>=</span>
-                  <span style={{ color: '#059669' }}>{item.val}</span>
-                  {idx === sc1VisibleBoxes - 1 && sc1VisibleBoxes === 4 && (
-                    <span style={{ color: '#ef4444', marginLeft: '4px' }}>…</span>
-                  )}
-                </span>
-              ))}
-            </div>
-
-            {/* 4 separate boxes piling up */}
-            <div
-              className={sc1Shake ? 'cm-confused-shake' : undefined}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-end',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-            >
-              {manyVars.slice(0, sc1VisibleBoxes).map((item) => (
-                <StorageBox
-                  key={item.label}
-                  label={item.label}
-                  value={item.val}
-                  filled
-                  compact
-                  bodyColor={item.body}
-                  flapColor={item.flap}
-                  innerColor={item.inner}
-                  valBg={item.valBg}
-                />
-              ))}
-            </div>
+            {manyVars.slice(0, sc1VisibleBoxes).map((item) => (
+              <StorageBox
+                key={item.label}
+                label={item.label}
+                value={item.val}
+                filled
+                compact
+                bodyColor={item.body}
+                flapColor={item.flap}
+                innerColor={item.inner}
+                valBg={item.valBg}
+              />
+            ))}
           </div>
-        )}
+        </div>
       </div>
     );
   }
