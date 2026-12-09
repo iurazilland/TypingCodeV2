@@ -9,7 +9,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v17_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v18_';
 
 export function clearContentDbCache(): void {
   cachedCodingProblems = null;
@@ -36,6 +36,7 @@ export function clearContentDbCache(): void {
         localStorage.removeItem(`tc_curriculum_round_cache_v14_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v15_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v16_python-basic:${lv}`);
+        localStorage.removeItem(`tc_curriculum_round_cache_v17_python-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
       }
     } catch {
