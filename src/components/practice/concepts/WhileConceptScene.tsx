@@ -27,6 +27,7 @@ const C = {
   v: '#d97706',
   fn: '#2563eb',
   num: '#059669',
+  str: '#ea580c',
   op: '#475569',
 };
 
@@ -86,7 +87,17 @@ function CodeLine({
   );
 }
 
-function ConditionBox({ n, result, pulse }: { n: number | null; result: boolean | null; pulse?: boolean }) {
+function ConditionBox({
+  n,
+  result,
+  pulse,
+  expr,
+}: {
+  n: number | null;
+  result: boolean | null;
+  pulse?: boolean;
+  expr?: React.ReactNode;
+}) {
   const isTrue = result === true;
   const isFalse = result === false;
   return (
@@ -106,14 +117,18 @@ function ConditionBox({ n, result, pulse }: { n: number | null; result: boolean 
         padding: '0 10px 0 12px',
         fontFamily: 'var(--font-mono)',
         fontWeight: 900,
-        fontSize: '1.02rem',
+        fontSize: '0.96rem',
         transition: 'box-shadow 0.15s ease',
       }}
     >
       <span>
-        <span style={{ color: C.v }}>{n === null ? 'n' : n}</span>
-        <span style={{ color: C.op }}> &lt;= </span>
-        <span style={{ color: C.num }}>3</span>
+        {expr ?? (
+          <>
+            <span style={{ color: C.v }}>{n === null ? 'n' : n}</span>
+            <span style={{ color: C.op }}> &lt;= </span>
+            <span style={{ color: C.num }}>3</span>
+          </>
+        )}
       </span>
       <span
         style={{
@@ -231,8 +246,8 @@ export function WhileConceptScene({
     ? 'When the condition turns False, the loop stops!'
     : '조건이 False가 되면 반복이 멈춰요!';
   const sc2StartSpeech = isEn
-    ? 'What if we forget to change n inside while?'
-    : 'n을 바꾸는 줄이 빠지면 어떻게 될까요?';
+    ? 'What happens if we write while True?'
+    : '조건을 while True로 쓰면 어떻게 될까요?';
   const sc2TiredSpeech = isEn
     ? 'If it stays True, it loops forever!'
     : '조건이 계속 True면 무한 반복돼요!';
@@ -534,12 +549,12 @@ export function WhileConceptScene({
   }
 
   // ===========================================================================
-  // Scene 2: Forget n += 1 -> condition stays True -> infinite loop!
+  // Scene 2: while True: -> always True -> infinite loop!
   // ===========================================================================
   if (sceneIndex === 2) {
     const isRunning = sc2Count > 0;
     const isTired = sc2Count >= SC2_TIRED_AT;
-    const visibleLines = Array.from({ length: Math.min(5, sc2Count) }, () => '1');
+    const visibleLines = Array.from({ length: Math.min(5, sc2Count) }, () => 'Hi');
     const counterLabel = sc2Count >= 14 ? '∞' : String(sc2Count);
 
     return (
@@ -563,7 +578,7 @@ export function WhileConceptScene({
             alignItems: 'center',
           }}
         >
-          {/* Left: same loop but the step line is missing */}
+          {/* Left: simple while True infinite loop */}
           <div
             style={{
               width: '258px',
@@ -576,38 +591,18 @@ export function WhileConceptScene({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              padding: '0 10px',
-              gap: '3px',
+              padding: '0 14px',
+              gap: '8px',
               fontFamily: 'var(--font-mono)',
-              fontSize: '1.02rem',
+              fontSize: '1.14rem',
               fontWeight: 900,
               whiteSpace: 'pre',
             }}
           >
-            <CodeLine active={false}>
-              <span>
-                <span style={{ color: C.v }}>n</span>
-                <span style={{ color: C.op }}> = </span>
-                <span style={{ color: C.num }}>1</span>
-              </span>
-              <span
-                style={{
-                  padding: '1px 8px',
-                  borderRadius: '999px',
-                  background: '#d97706',
-                  color: '#ffffff',
-                  fontSize: '0.72rem',
-                }}
-              >
-                n=1
-              </span>
-            </CodeLine>
             <CodeLine active={isRunning && sc2Count % 2 === 1}>
               <span>
                 <span style={{ color: C.kw }}>while </span>
-                <span style={{ color: C.v }}>n</span>
-                <span style={{ color: C.op }}> &lt;= </span>
-                <span style={{ color: C.num }}>3</span>
+                <span style={{ color: '#15803d' }}>True</span>
                 <span style={{ color: C.v }}>:</span>
               </span>
             </CodeLine>
@@ -615,29 +610,10 @@ export function WhileConceptScene({
               <span>
                 <span>    </span>
                 <span style={{ color: C.fn }}>print(</span>
-                <span style={{ color: C.v }}>n</span>
+                <span style={{ color: C.str }}>&quot;Hi&quot;</span>
                 <span style={{ color: C.fn }}>)</span>
               </span>
             </CodeLine>
-            {/* Missing step line */}
-            <div
-              style={{
-                margin: '1px 8px 0 40px',
-                height: '26px',
-                borderRadius: '8px',
-                border: '2.5px dashed #ef4444',
-                background: '#fef2f2',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                color: '#ef4444',
-                fontSize: '0.86rem',
-              }}
-            >
-              <span style={{ textDecoration: 'line-through', opacity: 0.7 }}>n += 1</span>
-              <span>?</span>
-            </div>
           </div>
 
           <span
@@ -653,7 +629,17 @@ export function WhileConceptScene({
 
           {/* Right: always True + flooding terminal */}
           <div style={{ width: '190px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <ConditionBox n={isRunning ? 1 : null} result={isRunning ? true : null} pulse={isRunning && sc2Count % 2 === 1} />
+            <ConditionBox
+              n={isRunning ? 1 : null}
+              result={isRunning ? true : null}
+              pulse={isRunning && sc2Count % 2 === 1}
+              expr={
+                <>
+                  <span style={{ color: C.kw }}>while </span>
+                  <span style={{ color: '#15803d' }}>True</span>
+                </>
+              }
+            />
             <TerminalBox
               lines={visibleLines}
               lineColor="#fbbf24"

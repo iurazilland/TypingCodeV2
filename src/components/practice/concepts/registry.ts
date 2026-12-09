@@ -92,7 +92,7 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     titleKo: 'while 조건 반복문',
     titleEn: 'while Conditional Loops',
     badge: 'while :',
-    // 2.0s title + 6.4s True repeats / False stops + 5.6s missing n += 1 -> infinite loop + 5.4s summary = 19.4s
+    // 2.0s title + 6.4s True repeats / False stops + 5.6s while True -> infinite loop + 5.4s summary = 19.4s
     sceneDurations: [2000, 6400, 5600, 5400],
   },
 };
