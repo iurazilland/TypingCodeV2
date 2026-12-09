@@ -481,14 +481,30 @@ export default function TypingStage({
   const templateCode = (question.templateCode || '').replace(/\r\n/g, '\n');
   const guideCode = templateCode || targetCode;
 
-  // User's typed code text and cursor position
+  // User's typed code text, cursor position, and text selection anchor
   const [typedCode, setTypedCode] = useState<string>('');
   const [cursorIndex, setCursorIndex] = useState<number>(0);
+  const [selectionAnchor, setSelectionAnchor] = useState<number | null>(null);
   const [showPasteNotice, setShowPasteNotice] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const hiddenInputRef = useRef<HTMLTextAreaElement>(null);
   const pasteNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isDraggingSelectionRef = useRef<boolean>(false);
+
+  const hasSelection = selectionAnchor !== null && selectionAnchor !== cursorIndex;
+  const selStart = hasSelection ? Math.min(selectionAnchor, cursorIndex) : cursorIndex;
+  const selEnd = hasSelection ? Math.max(selectionAnchor, cursorIndex) : cursorIndex;
+
+  useEffect(() => {
+    const handleWindowMouseUp = () => {
+      isDraggingSelectionRef.current = false;
+    };
+    window.addEventListener('mouseup', handleWindowMouseUp);
+    return () => {
+      window.removeEventListener('mouseup', handleWindowMouseUp);
+    };
+  }, []);
 
   const triggerPasteBlockedNotice = () => {
     if (pasteNoticeTimerRef.current) {
@@ -551,6 +567,8 @@ export default function TypingStage({
     const startCode = (initialCode || '').replace(/\r\n/g, '\n');
     setTypedCode(startCode);
     setCursorIndex(startCode.length);
+    setSelectionAnchor(null);
+    isDraggingSelectionRef.current = false;
     setShowPasteNotice(false);
     composingStartIndexRef.current = null;
     lastComposingLenRef.current = 0;
@@ -586,7 +604,16 @@ export default function TypingStage({
   // IME Handlers: Support native Korean / multilingual character composition
   const handleCompositionStart = () => {
     recordUndoSnapshot('insert', true);
-    composingStartIndexRef.current = cursorIndex;
+    if (hasSelection) {
+      const start = Math.max(0, Math.min(selStart, typedCode.length));
+      const end = Math.max(start, Math.min(selEnd, typedCode.length));
+      setTypedCode((prev) => prev.slice(0, start) + prev.slice(end));
+      setCursorIndex(start);
+      setSelectionAnchor(null);
+      composingStartIndexRef.current = start;
+    } else {
+      composingStartIndexRef.current = cursorIndex;
+    }
     lastComposingLenRef.current = 0;
   };
 
@@ -643,12 +670,20 @@ export default function TypingStage({
         triggerPasteBlockedNotice();
         return;
       }
-      recordUndoSnapshot('insert', /[\s()[\]{}:,.;=+\-*/%]/.test(val));
-      setTypedCode((prev) => {
-        const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
-        return prev.slice(0, safeIdx) + val + prev.slice(safeIdx);
-      });
-      setCursorIndex((prev) => prev + val.length);
+      recordUndoSnapshot('insert', hasSelection || /[\s()[\]{}:,.;=+\-*/%]/.test(val));
+      if (hasSelection) {
+        const start = Math.max(0, Math.min(selStart, typedCode.length));
+        const end = Math.max(start, Math.min(selEnd, typedCode.length));
+        setTypedCode((prev) => prev.slice(0, start) + val + prev.slice(end));
+        setCursorIndex(start + val.length);
+        setSelectionAnchor(null);
+      } else {
+        setTypedCode((prev) => {
+          const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
+          return prev.slice(0, safeIdx) + val + prev.slice(safeIdx);
+        });
+        setCursorIndex((prev) => prev + val.length);
+      }
       e.target.value = '';
     }
   };
@@ -680,8 +715,102 @@ export default function TypingStage({
   const targetLines = useMemo(() => guideCode.split('\n'), [guideCode]);
   const targetCodeLines = useMemo(() => targetCode.split('\n'), [targetCode]);
   const userLines = useMemo(() => typedCode.split('\n'), [typedCode]);
+  const lineStartOffsets = useMemo(() => {
+    const offsets: number[] = [];
+    let acc = 0;
+    for (let i = 0; i < userLines.length; i++) {
+      offsets.push(acc);
+      acc += userLines[i].length + 1;
+    }
+    return offsets;
+  }, [userLines]);
   const maxLineCount = Math.max(targetLines.length, userLines.length);
   const lineIndices = useMemo(() => Array.from({ length: maxLineCount }, (_, i) => i), [maxLineCount]);
+
+  // Selection navigation & mouse drag helpers
+  const moveCursor = (nextIndex: number, extendSelection: boolean) => {
+    const clamped = Math.max(0, Math.min(nextIndex, typedCode.length));
+    if (extendSelection) {
+      setSelectionAnchor((prev) => (prev === null ? cursorIndex : prev));
+    } else {
+      setSelectionAnchor(null);
+    }
+    setCursorIndex(clamped);
+  };
+
+  const findWordBoundary = (idx: number, direction: -1 | 1): number => {
+    const len = typedCode.length;
+    const isWordChar = (ch: string) => /[A-Za-z0-9_가-힣]/.test(ch);
+    let pos = Math.max(0, Math.min(idx, len));
+    if (direction === -1) {
+      while (pos > 0 && /\s/.test(typedCode[pos - 1])) pos--;
+      if (pos > 0) {
+        const wordMode = isWordChar(typedCode[pos - 1]);
+        while (pos > 0 && !/\s/.test(typedCode[pos - 1]) && isWordChar(typedCode[pos - 1]) === wordMode) {
+          pos--;
+        }
+      }
+      return pos;
+    }
+    while (pos < len && /\s/.test(typedCode[pos])) pos++;
+    if (pos < len) {
+      const wordMode = isWordChar(typedCode[pos]);
+      while (pos < len && !/\s/.test(typedCode[pos]) && isWordChar(typedCode[pos]) === wordMode) {
+        pos++;
+      }
+    }
+    return pos;
+  };
+
+  const selectWordAt = (absIdx: number) => {
+    if (typedCode.length === 0) return;
+    const clamped = Math.max(0, Math.min(absIdx, typedCode.length - 1));
+    const isWordChar = (ch: string) => /[A-Za-z0-9_가-힣]/.test(ch);
+    const ch = typedCode[clamped];
+    if (ch === '\n') return;
+    const matchFn = /\s/.test(ch)
+      ? (c: string) => c !== '\n' && /\s/.test(c)
+      : isWordChar(ch)
+        ? isWordChar
+        : (c: string) => c !== '\n' && !/\s/.test(c) && !isWordChar(c);
+    let start = clamped;
+    let end = clamped + 1;
+    while (start > 0 && matchFn(typedCode[start - 1])) start--;
+    while (end < typedCode.length && matchFn(typedCode[end])) end++;
+    setSelectionAnchor(start);
+    setCursorIndex(end);
+    hiddenInputRef.current?.focus();
+  };
+
+  const getCharColFromPointer = (e: React.MouseEvent<HTMLSpanElement>, colIdx: number): number => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return e.clientX >= rect.left + rect.width / 2 ? colIdx + 1 : colIdx;
+  };
+
+  const startMouseSelection = (absIdx: number, shiftKey: boolean) => {
+    composingStartIndexRef.current = null;
+    lastComposingLenRef.current = 0;
+    lastHistoryActionRef.current = null;
+    if (hiddenInputRef.current) {
+      hiddenInputRef.current.value = '';
+    }
+    const clamped = Math.max(0, Math.min(absIdx, typedCode.length));
+    if (shiftKey) {
+      setSelectionAnchor((prev) => (prev === null ? cursorIndex : prev));
+      setCursorIndex(clamped);
+    } else {
+      setSelectionAnchor(clamped);
+      setCursorIndex(clamped);
+      isDraggingSelectionRef.current = true;
+    }
+    hiddenInputRef.current?.focus();
+  };
+
+  const updateMouseSelection = (absIdx: number) => {
+    if (!isDraggingSelectionRef.current) return;
+    const clamped = Math.max(0, Math.min(absIdx, typedCode.length));
+    setCursorIndex(clamped);
+  };
 
   // Next expected character for virtual keyboard (segment-aware for § blank boxes)
   const nextChar = useMemo(() => {
@@ -762,6 +891,51 @@ export default function TypingStage({
       return;
     }
 
+    // Select All (Ctrl+A / Cmd+A)
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      (e.key === 'a' || e.key === 'A' || e.code === 'KeyA')
+    ) {
+      e.preventDefault();
+      lastHistoryActionRef.current = null;
+      if (typedCode.length > 0) {
+        setSelectionAnchor(0);
+        setCursorIndex(typedCode.length);
+      }
+      return;
+    }
+
+    // Copy selected text (Ctrl+C / Cmd+C)
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      (e.key === 'c' || e.key === 'C' || e.code === 'KeyC')
+    ) {
+      if (hasSelection) {
+        e.preventDefault();
+        navigator.clipboard?.writeText(typedCode.slice(selStart, selEnd)).catch(() => {});
+      }
+      return;
+    }
+
+    // Cut selected text (Ctrl+X / Cmd+X)
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      (e.key === 'x' || e.key === 'X' || e.code === 'KeyX')
+    ) {
+      if (hasSelection) {
+        e.preventDefault();
+        navigator.clipboard?.writeText(typedCode.slice(selStart, selEnd)).catch(() => {});
+        recordUndoSnapshot('delete', true);
+        setTypedCode((prev) => prev.slice(0, selStart) + prev.slice(selEnd));
+        setCursorIndex(selStart);
+        setSelectionAnchor(null);
+      }
+      return;
+    }
+
     // Undo (Ctrl+Z / Cmd+Z) and Redo (Ctrl+Shift+Z / Cmd+Shift+Z / Ctrl+Y / Cmd+Y)
     if (
       (e.ctrlKey || e.metaKey) &&
@@ -782,6 +956,7 @@ export default function TypingStage({
           undoStackRef.current.push({ code: typedCode, cursor: cursorIndex });
           setTypedCode(nextSnap.code);
           setCursorIndex(nextSnap.cursor);
+          setSelectionAnchor(null);
         }
       } else {
         const prevSnap = undoStackRef.current.pop();
@@ -789,6 +964,7 @@ export default function TypingStage({
           redoStackRef.current.push({ code: typedCode, cursor: cursorIndex });
           setTypedCode(prevSnap.code);
           setCursorIndex(prevSnap.cursor);
+          setSelectionAnchor(null);
         }
       }
       return;
@@ -813,6 +989,7 @@ export default function TypingStage({
         undoStackRef.current.push({ code: typedCode, cursor: cursorIndex });
         setTypedCode(nextSnap.code);
         setCursorIndex(nextSnap.cursor);
+        setSelectionAnchor(null);
       }
       return;
     }
@@ -822,74 +999,100 @@ export default function TypingStage({
       return;
     }
 
-    // Arrow Left
+    // Arrow Left (with Shift selection & Ctrl/Cmd word jump)
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       lastHistoryActionRef.current = null;
-      setCursorIndex((prev) => Math.max(0, prev - 1));
+      if (!e.shiftKey && hasSelection && !e.ctrlKey && !e.metaKey) {
+        setSelectionAnchor(null);
+        setCursorIndex(selStart);
+        return;
+      }
+      const nextIdx = (e.ctrlKey || e.metaKey)
+        ? findWordBoundary(cursorIndex, -1)
+        : Math.max(0, cursorIndex - 1);
+      moveCursor(nextIdx, e.shiftKey);
       return;
     }
 
-    // Arrow Right
+    // Arrow Right (with Shift selection & Ctrl/Cmd word jump)
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       lastHistoryActionRef.current = null;
-      setCursorIndex((prev) => Math.min(typedCode.length, prev + 1));
+      if (!e.shiftKey && hasSelection && !e.ctrlKey && !e.metaKey) {
+        setSelectionAnchor(null);
+        setCursorIndex(selEnd);
+        return;
+      }
+      const nextIdx = (e.ctrlKey || e.metaKey)
+        ? findWordBoundary(cursorIndex, 1)
+        : Math.min(typedCode.length, cursorIndex + 1);
+      moveCursor(nextIdx, e.shiftKey);
       return;
     }
 
-    // Arrow Up
+    // Arrow Up (with Shift selection)
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       lastHistoryActionRef.current = null;
-      if (cursorLine > 0) {
-        setCursorIndex(getIndexFromLineAndCol(cursorLine - 1, cursorCol));
-      } else {
-        setCursorIndex(0);
-      }
+      const nextIdx = cursorLine > 0
+        ? getIndexFromLineAndCol(cursorLine - 1, cursorCol)
+        : 0;
+      moveCursor(nextIdx, e.shiftKey);
       return;
     }
 
-    // Arrow Down
+    // Arrow Down (with Shift selection)
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       lastHistoryActionRef.current = null;
       const lines = typedCode.split('\n');
-      if (cursorLine < lines.length - 1) {
-        setCursorIndex(getIndexFromLineAndCol(cursorLine + 1, cursorCol));
-      } else {
-        setCursorIndex(typedCode.length);
-      }
+      const nextIdx = cursorLine < lines.length - 1
+        ? getIndexFromLineAndCol(cursorLine + 1, cursorCol)
+        : typedCode.length;
+      moveCursor(nextIdx, e.shiftKey);
       return;
     }
 
-    // Home
+    // Home (with Shift selection & Ctrl/Cmd document start)
     if (e.key === 'Home') {
       e.preventDefault();
       lastHistoryActionRef.current = null;
-      setCursorIndex(getIndexFromLineAndCol(cursorLine, 0));
+      const nextIdx = (e.ctrlKey || e.metaKey) ? 0 : getIndexFromLineAndCol(cursorLine, 0);
+      moveCursor(nextIdx, e.shiftKey);
       return;
     }
 
-    // End
+    // End (with Shift selection & Ctrl/Cmd document end)
     if (e.key === 'End') {
       e.preventDefault();
       lastHistoryActionRef.current = null;
       const lines = typedCode.split('\n');
       const currentLineLen = lines[cursorLine] ? lines[cursorLine].length : 0;
-      setCursorIndex(getIndexFromLineAndCol(cursorLine, currentLineLen));
+      const nextIdx = (e.ctrlKey || e.metaKey)
+        ? typedCode.length
+        : getIndexFromLineAndCol(cursorLine, currentLineLen);
+      moveCursor(nextIdx, e.shiftKey);
       return;
     }
 
-    // Tab (4 spaces indentation at cursor)
+    // Tab (4 spaces indentation at cursor, replacing selection if active)
     if (e.key === 'Tab') {
       e.preventDefault();
       recordUndoSnapshot('other', true);
-      setTypedCode((prev) => {
-        const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
-        return prev.slice(0, safeIdx) + '    ' + prev.slice(safeIdx);
-      });
-      setCursorIndex((prev) => prev + 4);
+      if (hasSelection) {
+        const start = Math.max(0, Math.min(selStart, typedCode.length));
+        const end = Math.max(start, Math.min(selEnd, typedCode.length));
+        setTypedCode((prev) => prev.slice(0, start) + '    ' + prev.slice(end));
+        setCursorIndex(start + 4);
+        setSelectionAnchor(null);
+      } else {
+        setTypedCode((prev) => {
+          const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
+          return prev.slice(0, safeIdx) + '    ' + prev.slice(safeIdx);
+        });
+        setCursorIndex((prev) => prev + 4);
+      }
       return;
     }
 
@@ -901,13 +1104,18 @@ export default function TypingStage({
       return;
     }
 
-    // Enter: newline insertion at cursor with Python-accurate auto-indent
+    // Enter: newline insertion at cursor (replacing selection if active) with Python-accurate auto-indent
     if (e.key === 'Enter') {
       e.preventDefault();
       recordUndoSnapshot('other', true);
-      const safeIdx = Math.max(0, Math.min(cursorIndex, typedCode.length));
-      const beforeCursor = typedCode.slice(0, safeIdx);
-      const afterCursor = typedCode.slice(safeIdx);
+      const replaceStart = hasSelection
+        ? Math.max(0, Math.min(selStart, typedCode.length))
+        : Math.max(0, Math.min(cursorIndex, typedCode.length));
+      const replaceEnd = hasSelection
+        ? Math.max(replaceStart, Math.min(selEnd, typedCode.length))
+        : replaceStart;
+      const beforeCursor = typedCode.slice(0, replaceStart);
+      const afterCursor = typedCode.slice(replaceEnd);
 
       // Find current line text before cursor
       const lastNewlineIdx = beforeCursor.lastIndexOf('\n');
@@ -940,13 +1148,23 @@ export default function TypingStage({
 
       const insertText = '\n' + indent;
       setTypedCode(beforeCursor + insertText + afterCursor);
-      setCursorIndex(safeIdx + insertText.length);
+      setCursorIndex(replaceStart + insertText.length);
+      setSelectionAnchor(null);
       return;
     }
 
-    // Backspace: delete char before cursor, with smart 4-space dedent for indentation
+    // Backspace: delete selection if active, otherwise delete char before cursor with smart 4-space dedent
     if (e.key === 'Backspace') {
       e.preventDefault();
+      if (hasSelection) {
+        recordUndoSnapshot('delete', true);
+        const start = Math.max(0, Math.min(selStart, typedCode.length));
+        const end = Math.max(start, Math.min(selEnd, typedCode.length));
+        setTypedCode((prev) => prev.slice(0, start) + prev.slice(end));
+        setCursorIndex(start);
+        setSelectionAnchor(null);
+        return;
+      }
       if (cursorIndex > 0) {
         recordUndoSnapshot('delete');
         const safeIdx = Math.max(0, Math.min(cursorIndex, typedCode.length));
@@ -976,9 +1194,18 @@ export default function TypingStage({
       return;
     }
 
-    // Delete: delete char after cursor
+    // Delete: delete selection if active, otherwise delete char after cursor
     if (e.key === 'Delete') {
       e.preventDefault();
+      if (hasSelection) {
+        recordUndoSnapshot('delete', true);
+        const start = Math.max(0, Math.min(selStart, typedCode.length));
+        const end = Math.max(start, Math.min(selEnd, typedCode.length));
+        setTypedCode((prev) => prev.slice(0, start) + prev.slice(end));
+        setCursorIndex(start);
+        setSelectionAnchor(null);
+        return;
+      }
       if (cursorIndex < typedCode.length) {
         recordUndoSnapshot('delete');
         setTypedCode((prev) => {
@@ -989,15 +1216,23 @@ export default function TypingStage({
       return;
     }
 
-    // Normal printable character: insert at cursor
+    // Normal printable character: insert at cursor (replacing selection if active)
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      recordUndoSnapshot('insert', /[\s()[\]{}:,.;=+\-*/%]/.test(e.key));
-      setTypedCode((prev) => {
-        const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
-        return prev.slice(0, safeIdx) + e.key + prev.slice(safeIdx);
-      });
-      setCursorIndex((prev) => prev + 1);
+      recordUndoSnapshot('insert', hasSelection || /[\s()[\]{}:,.;=+\-*/%]/.test(e.key));
+      if (hasSelection) {
+        const start = Math.max(0, Math.min(selStart, typedCode.length));
+        const end = Math.max(start, Math.min(selEnd, typedCode.length));
+        setTypedCode((prev) => prev.slice(0, start) + e.key + prev.slice(end));
+        setCursorIndex(start + 1);
+        setSelectionAnchor(null);
+      } else {
+        setTypedCode((prev) => {
+          const safeIdx = Math.max(0, Math.min(cursorIndex, prev.length));
+          return prev.slice(0, safeIdx) + e.key + prev.slice(safeIdx);
+        });
+        setCursorIndex((prev) => prev + 1);
+      }
     }
   };
 
@@ -1277,16 +1512,29 @@ export default function TypingStage({
             const isThisLineDimmed = Boolean(isAnyLineExecuting && !isThisLineExecuting);
 
             const isCursorOnThisLine = cursorLine === lineIdx && !isDebugging;
+            const lineStartAbsIdx = lineStartOffsets[lineIdx] ?? typedCode.length;
+            const lineEndAbsIdx = lineStartAbsIdx + (userLineText !== null ? userLineText.length : 0);
+            const isNewlineSelected =
+              hasSelection &&
+              lineIdx < userLines.length - 1 &&
+              lineEndAbsIdx >= selStart &&
+              lineEndAbsIdx < selEnd;
 
             return (
               <div
                 key={lineIdx}
                 ref={isCursorOnThisLine ? activeLineRef : null}
-                onClick={(e) => {
+                onMouseDown={(e) => {
+                  if (e.button !== 0) return;
                   e.stopPropagation();
+                  e.preventDefault();
                   const maxCol = (userLines[lineIdx] || '').length;
-                  setCursorIndex(getIndexFromLineAndCol(lineIdx, maxCol));
-                  hiddenInputRef.current?.focus();
+                  startMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol), e.shiftKey);
+                }}
+                onMouseMove={() => {
+                  if (!isDraggingSelectionRef.current) return;
+                  const maxCol = (userLines[lineIdx] || '').length;
+                  updateMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol));
                 }}
                 style={{
                   display: 'flex',
@@ -1310,10 +1558,16 @@ export default function TypingStage({
               >
                 {/* Gutter: Line Number (Clicking sets cursor to beginning of line) */}
                 <div
-                  onClick={(e) => {
+                  onMouseDown={(e) => {
+                    if (e.button !== 0) return;
                     e.stopPropagation();
-                    setCursorIndex(getIndexFromLineAndCol(lineIdx, 0));
-                    hiddenInputRef.current?.focus();
+                    e.preventDefault();
+                    startMouseSelection(getIndexFromLineAndCol(lineIdx, 0), e.shiftKey);
+                  }}
+                  onMouseMove={(e) => {
+                    if (!isDraggingSelectionRef.current) return;
+                    e.stopPropagation();
+                    updateMouseSelection(getIndexFromLineAndCol(lineIdx, 0));
                   }}
                   title={isEn ? `Go to line ${lineIdx + 1}` : `줄 ${lineIdx + 1}로 이동`}
                   style={{
@@ -1361,11 +1615,18 @@ export default function TypingStage({
                       - 항상 100% 온전히 유지되며 절대 사라지지 않는 고스트 텍스트
                       ========================================================== */}
                   <div
-                    onClick={(e) => {
+                    onMouseDown={(e) => {
+                      if (e.button !== 0) return;
+                      e.stopPropagation();
+                      e.preventDefault();
+                      const maxCol = (userLines[lineIdx] || '').length;
+                      startMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol), e.shiftKey);
+                    }}
+                    onMouseMove={(e) => {
+                      if (!isDraggingSelectionRef.current) return;
                       e.stopPropagation();
                       const maxCol = (userLines[lineIdx] || '').length;
-                      setCursorIndex(getIndexFromLineAndCol(lineIdx, maxCol));
-                      hiddenInputRef.current?.focus();
+                      updateMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol));
                     }}
                     style={{
                       color: 'rgba(255, 255, 255, 0.32)',
@@ -1459,6 +1720,22 @@ export default function TypingStage({
                             return (
                               <span
                                 key={sIdx}
+                                onMouseDown={(e) => {
+                                  if (e.button !== 0) return;
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                  startMouseSelection(
+                                    getIndexFromLineAndCol(lineIdx, seg.userEnd),
+                                    e.shiftKey
+                                  );
+                                }}
+                                onMouseMove={(e) => {
+                                  if (!isDraggingSelectionRef.current) return;
+                                  e.stopPropagation();
+                                  updateMouseSelection(
+                                    getIndexFromLineAndCol(lineIdx, seg.userEnd)
+                                  );
+                                }}
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
@@ -1491,6 +1768,9 @@ export default function TypingStage({
                               >
                                 {seg.userText.split('').map((userChar, localIdx) => {
                                   const colIdx = seg.userStart + localIdx;
+                                  const absIdx = lineStartAbsIdx + colIdx;
+                                  const isCharSelected =
+                                    hasSelection && absIdx >= selStart && absIdx < selEnd;
                                   const isCursorHere =
                                     isOwnerSeg && cursorOwner.offsetInSeg === localIdx;
 
@@ -1513,18 +1793,36 @@ export default function TypingStage({
                                     <React.Fragment key={colIdx}>
                                       {isCursorHere && caretElement}
                                       <span
-                                        onClick={(e) => {
+                                        onMouseDown={(e) => {
+                                          if (e.button !== 0) return;
                                           e.stopPropagation();
-                                          setCursorIndex(getIndexFromLineAndCol(lineIdx, colIdx));
-                                          hiddenInputRef.current?.focus();
+                                          e.preventDefault();
+                                          const targetCol = getCharColFromPointer(e, colIdx);
+                                          startMouseSelection(
+                                            getIndexFromLineAndCol(lineIdx, targetCol),
+                                            e.shiftKey
+                                          );
+                                        }}
+                                        onMouseMove={(e) => {
+                                          if (!isDraggingSelectionRef.current) return;
+                                          e.stopPropagation();
+                                          const targetCol = getCharColFromPointer(e, colIdx);
+                                          updateMouseSelection(
+                                            getIndexFromLineAndCol(lineIdx, targetCol)
+                                          );
+                                        }}
+                                        onDoubleClick={(e) => {
+                                          e.stopPropagation();
+                                          selectWordAt(getIndexFromLineAndCol(lineIdx, colIdx));
                                         }}
                                         style={{
                                           display: 'inline-block',
                                           color: isCharError
                                             ? VSCODE_DARK_PLUS.error
                                             : syntaxColor,
-                                          background:
-                                            isBlankSeg || isAnyLineExecuting
+                                          background: isCharSelected
+                                            ? 'rgba(56, 189, 248, 0.36)'
+                                            : isBlankSeg || isAnyLineExecuting
                                               ? 'transparent'
                                               : '#1b263b',
                                           filter: isThisLineExecuting
@@ -1540,7 +1838,7 @@ export default function TypingStage({
                                                   token.type === 'builtin')
                                               ? 700
                                               : 500,
-                                          borderRadius: '2px',
+                                          borderRadius: isCharSelected ? '0px' : '2px',
                                           boxShadow: 'none',
                                           cursor: 'text',
                                         }}
@@ -1558,6 +1856,18 @@ export default function TypingStage({
                               </span>
                             );
                           })}
+
+                          {isNewlineSelected && (
+                            <span
+                              style={{
+                                display: 'inline-block',
+                                width: '0.55ch',
+                                height: '1.3em',
+                                background: 'rgba(56, 189, 248, 0.36)',
+                                verticalAlign: 'middle',
+                              }}
+                            />
+                          )}
 
                           {/* 멀티라인 줄 끝 도달 시 줄바꿈(↵) 가이드 아이콘 */}
                           {isCursorOnThisLine &&
@@ -1596,8 +1906,11 @@ export default function TypingStage({
                           userSelect: 'none',
                         }}
                       >
-                        {/* 입력된 각 문자별 오버레이 및 마우스 클릭 커서 이동 지원 */}
+                        {/* 입력된 각 문자별 오버레이 및 마우스 클릭·드래그 선택 지원 */}
                         {userLineText.split('').map((userChar, colIdx) => {
+                          const absIdx = lineStartAbsIdx + colIdx;
+                          const isCharSelected =
+                            hasSelection && absIdx >= selStart && absIdx < selEnd;
                           const isCursorHere = isCursorOnThisLine && cursorCol === colIdx;
 
                           // Token syntax color: crisp white while typing; switches to VS Code Dark+ color once the token is fully completed
@@ -1621,16 +1934,34 @@ export default function TypingStage({
                             <React.Fragment key={colIdx}>
                               {isCursorHere && caretElement}
                               <span
-                                onClick={(e) => {
+                                onMouseDown={(e) => {
+                                  if (e.button !== 0) return;
                                   e.stopPropagation();
-                                  setCursorIndex(getIndexFromLineAndCol(lineIdx, colIdx));
-                                  hiddenInputRef.current?.focus();
+                                  e.preventDefault();
+                                  const targetCol = getCharColFromPointer(e, colIdx);
+                                  startMouseSelection(
+                                    getIndexFromLineAndCol(lineIdx, targetCol),
+                                    e.shiftKey
+                                  );
+                                }}
+                                onMouseMove={(e) => {
+                                  if (!isDraggingSelectionRef.current) return;
+                                  e.stopPropagation();
+                                  const targetCol = getCharColFromPointer(e, colIdx);
+                                  updateMouseSelection(
+                                    getIndexFromLineAndCol(lineIdx, targetCol)
+                                  );
+                                }}
+                                onDoubleClick={(e) => {
+                                  e.stopPropagation();
+                                  selectWordAt(getIndexFromLineAndCol(lineIdx, colIdx));
                                 }}
                                 style={{
                                   display: 'inline-block',
                                   color: isCharError ? VSCODE_DARK_PLUS.error : syntaxColor,
-                                  background:
-                                    isAnyLineExecuting || hideOpaqueBgForSpace
+                                  background: isCharSelected
+                                    ? 'rgba(56, 189, 248, 0.36)'
+                                    : isAnyLineExecuting || hideOpaqueBgForSpace
                                       ? 'transparent'
                                       : '#1b263b',
                                   filter: isThisLineExecuting ? 'brightness(1.35) saturate(1.25)' : 'none',
@@ -1642,7 +1973,7 @@ export default function TypingStage({
                                     : token && (token.type === 'keyword' || token.type === 'builtin')
                                       ? 700
                                       : 500,
-                                  borderRadius: '2px',
+                                  borderRadius: isCharSelected ? '0px' : '2px',
                                   boxShadow: 'none',
                                   cursor: 'text',
                                 }}
@@ -1667,6 +1998,18 @@ export default function TypingStage({
                               marginLeft: userLineText.length === 0 ? '0px' : '-1px',
                               position: 'relative',
                               zIndex: 10,
+                            }}
+                          />
+                        )}
+
+                        {isNewlineSelected && (
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              width: '0.55ch',
+                              height: '1.3em',
+                              background: 'rgba(56, 189, 248, 0.36)',
+                              verticalAlign: 'middle',
                             }}
                           />
                         )}
