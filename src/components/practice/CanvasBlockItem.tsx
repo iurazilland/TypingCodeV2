@@ -1049,23 +1049,43 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           {block.items.map((it, idx) => (
             <div key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
               {idx > 0 && <span style={{ fontWeight: 800, marginRight: '2px' }}>,</span>}
-              <BlockTraceInput
-                value={it}
-                targetValue={block.targetItems?.[idx]}
-                onChange={(val) => onItemChange?.(block.id, idx, val)}
-              />
-              {block.items && block.items.length > 1 && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveItem?.(block.id, idx);
-                  }}
-                  title="항목 제거"
-                  style={deleteButtonStyle}
-                >
-                  ×
-                </button>
-              )}
+              <span
+                style={{
+                  position: 'relative',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  marginRight: block.items && block.items.length > 1 ? '4px' : undefined,
+                }}
+              >
+                <BlockTraceInput
+                  value={it}
+                  targetValue={block.targetItems?.[idx]}
+                  onChange={(val) => onItemChange?.(block.id, idx, val)}
+                />
+                {block.items && block.items.length > 1 && (
+                  <button
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveItem?.(block.id, idx);
+                    }}
+                    title="항목 제거"
+                    style={{
+                      ...deleteButtonStyle,
+                      position: 'absolute',
+                      top: '-5px',
+                      right: '-5px',
+                      zIndex: 5,
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      border: '1px solid rgba(255, 255, 255, 0.45)',
+                      lineHeight: 1,
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+              </span>
             </div>
           ))}
           <button
