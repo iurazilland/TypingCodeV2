@@ -486,6 +486,7 @@ export default function TypingStage({
   const [cursorIndex, setCursorIndex] = useState<number>(0);
   const [selectionAnchor, setSelectionAnchor] = useState<number | null>(null);
   const [showPasteNotice, setShowPasteNotice] = useState<boolean>(false);
+  const [isEditorFocused, setIsEditorFocused] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const hiddenInputRef = useRef<HTMLTextAreaElement>(null);
@@ -1362,6 +1363,8 @@ export default function TypingStage({
         onCompositionUpdate={handleCompositionUpdate}
         onCompositionEnd={handleCompositionEnd}
         onKeyDown={handleKeyDown}
+        onFocus={() => setIsEditorFocused(true)}
+        onBlur={() => setIsEditorFocused(false)}
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
@@ -1681,7 +1684,7 @@ export default function TypingStage({
                     const blankStartIdx = targetLineText.indexOf('§');
                     const hasBlankInLine = blankStartIdx !== -1;
 
-                    const caretElement = (
+                    const caretElement = isEditorFocused ? (
                       <span
                         style={{
                           display: 'inline-block',
@@ -1697,7 +1700,7 @@ export default function TypingStage({
                           pointerEvents: 'none',
                         }}
                       />
-                    );
+                    ) : null;
 
                     if (hasBlankInLine) {
                       const lineSegments = buildLineSegments(
@@ -1948,7 +1951,7 @@ export default function TypingStage({
                         })}
 
                         {/* 줄 끝 커서 (Blinking Caret) */}
-                        {isCursorOnThisLine && cursorCol >= userLineText.length && (
+                        {isEditorFocused && isCursorOnThisLine && cursorCol >= userLineText.length && (
                           <span
                             style={{
                               display: 'inline-block',
