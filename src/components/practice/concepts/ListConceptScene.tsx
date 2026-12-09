@@ -22,9 +22,9 @@ const TITLE_TILES = [
 ];
 
 const LIST_ITEMS = [
-  { idx: 0, negIdx: '-3', val: '10', bg: '#2563eb' },
-  { idx: 1, negIdx: '-2', val: '20', bg: '#059669' },
-  { idx: 2, negIdx: '-1', val: '30', bg: '#7c3aed' },
+  { idx: 0, val: '10', bg: '#2563eb' },
+  { idx: 1, val: '20', bg: '#059669' },
+  { idx: 2, val: '30', bg: '#7c3aed' },
 ];
 
 const SC2_CODE = 'nums = [10, 20, 30]';
@@ -53,14 +53,12 @@ function LongListBox({
   filledCount,
   showIndices = false,
   activeSlot = null,
-  showNegHint = false,
   glow = false,
 }: {
   label: string;
   filledCount: number;
   showIndices?: boolean;
   activeSlot?: number | null;
-  showNegHint?: boolean;
   glow?: boolean;
 }) {
   const width = 372;
@@ -123,24 +121,6 @@ function LongListBox({
                 >
                   [{item.idx}]
                 </span>
-                {showNegHint && item.idx === 2 && (
-                  <span
-                    className="cm-zoom-ring"
-                    style={{
-                      padding: '2px 7px',
-                      borderRadius: '999px',
-                      background: '#7c3aed',
-                      color: '#ffffff',
-                      border: '2px solid #ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.76rem',
-                      fontWeight: 900,
-                      boxShadow: '0 4px 10px rgba(124, 58, 237, 0.4)',
-                    }}
-                  >
-                    [-1]
-                  </span>
-                )}
               </div>
             );
           })}
@@ -327,30 +307,25 @@ export function ListConceptScene({
       : 3;
   const sc2Done = sceneIndex === 2 && sceneLocalMs >= 3350;
 
-  // Scene 3: index lookup spotlight -> nums[0] (650ms) -> nums[-1] (1950ms) -> len(nums) (3250ms)
+  // Scene 3: sequential index lookup spotlight -> nums[0] -> nums[1] -> nums[2]
   const sc3Step =
     sceneIndex === 3
       ? sceneLocalMs < 650
         ? -1
-        : sceneLocalMs < 1950
+        : sceneLocalMs < 1850
           ? 0
-          : sceneLocalMs < 3250
+          : sceneLocalMs < 3050
             ? 1
             : 2
       : 2;
 
-  const sc1StartSpeech = isEn
-    ? 'One box per value? Making variables one by one...'
-    : '값이 많아지면 변수 상자를 매번 따로 만들까요?';
-  const sc1TiredSpeech = isEn
+  // One steady speech line per slide
+  const sc1Speech = isEn
     ? 'Making a separate box for every value is messy!'
     : '변수 상자를 따로 만들면 너무 복잡해져요!';
-  const sc2StartSpeech = isEn
+  const sc2Speech = isEn
     ? 'Use [ ] to pack values in one long list box!'
     : '대괄호 [ ]로 여러 값을 긴 상자 묶음에 담아요!';
-  const sc2DoneSpeech = isEn
-    ? 'One name neatly stores multiple values in order!'
-    : '이름 하나로 여러 값을 깔끔하게 보관해요!';
   const sc3Speech = isEn
     ? 'Slots start at 0! Pick any value by its index!'
     : '앞에서부터 0번 칸! 번호로 원하는 값을 꺼내요!';
@@ -372,13 +347,13 @@ export function ListConceptScene({
       onSceneMetaChange({
         bgColor: '#F59352',
         transition: 'diag',
-        mascot: { mood: 'neutral', badge: '?', badgeBg: '#2F74D0', speech: sc1StartSpeech },
+        mascot: { mood: 'neutral', badge: '?', badgeBg: '#2F74D0', speech: sc1Speech },
       });
       sfx.whoosh();
     } else if (sceneIndex === 2) {
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '[ ]', badgeBg: '#2F74D0', speech: sc2StartSpeech },
+        mascot: { mood: 'happy', badge: '[ ]', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.whoosh();
     } else {
@@ -390,7 +365,7 @@ export function ListConceptScene({
       });
       sfx.whoosh();
     }
-  }, [sceneIndex, sceneCycleKey, isEn, sc1StartSpeech, sc2StartSpeech, sc3Speech, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sceneCycleKey, isEn, sc1Speech, sc2Speech, sc3Speech, sfx, onSceneMetaChange]);
 
   // Scene 1 SFX: boxes pile up one by one -> shake & tired
   useEffect(() => {
@@ -402,13 +377,13 @@ export function ListConceptScene({
     if (sc1Shake) {
       onSceneMetaChange({
         bgColor: '#F59352',
-        mascot: { mood: 'tired', badge: '?', badgeBg: '#EF4444', speech: sc1TiredSpeech },
+        mascot: { mood: 'tired', badge: '?', badgeBg: '#EF4444', speech: sc1Speech },
       });
       sfx.boing();
     } else if (sc1VisibleBoxes > 0) {
       sfx.pop(480 + sc1VisibleBoxes * 55);
     }
-  }, [sceneIndex, sc1VisibleBoxes, sc1Shake, sc1TiredSpeech, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc1VisibleBoxes, sc1Shake, sc1Speech, sfx, onSceneMetaChange]);
 
   // Scene 2 drop-in pops + completion ding
   useEffect(() => {
@@ -421,11 +396,11 @@ export function ListConceptScene({
       sc2DoneRef.current = true;
       onSceneMetaChange({
         bgColor: '#88C136',
-        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2DoneSpeech },
+        mascot: { mood: 'happy', badge: '✓', badgeBg: '#2F74D0', speech: sc2Speech },
       });
       sfx.ding([523, 659, 784]);
     }
-  }, [sceneIndex, sc2FilledCount, sc2Done, sc2DoneSpeech, sfx, onSceneMetaChange]);
+  }, [sceneIndex, sc2FilledCount, sc2Done, sc2Speech, sfx, onSceneMetaChange]);
 
   // Scene 3 index lookup SFX
   useEffect(() => {
@@ -666,9 +641,9 @@ export function ListConceptScene({
   }
 
   // ===========================================================================
-  // Scene 3: Index tabs [0][1][2] + instant lookup + len()
+  // Scene 3: Index tabs [0][1][2] + sequential lookup nums[0], nums[1], nums[2]
   // ===========================================================================
-  const activeSlot = sc3Step === 0 ? 0 : sc3Step === 1 ? 2 : null;
+  const activeSlot = sc3Step >= 0 ? sc3Step : null;
   return (
     <div
       key={`list-sc3-${sceneCycleKey}`}
@@ -688,11 +663,10 @@ export function ListConceptScene({
         filledCount={3}
         showIndices
         activeSlot={activeSlot}
-        showNegHint={sc3Step >= 1}
         glow={sc3Step >= 2}
       />
 
-      {/* Index lookup pills + len(nums) */}
+      {/* Sequential index lookup pills: nums[0] -> 10, nums[1] -> 20, nums[2] -> 30 */}
       <div
         style={{
           display: 'flex',
@@ -702,61 +676,51 @@ export function ListConceptScene({
           flexWrap: 'wrap',
         }}
       >
-        {[
-          {
-            show: sc3Step >= 0,
-            expr: 'nums[0]',
-            val: '10',
-            accent: '#2563eb',
-          },
-          {
-            show: sc3Step >= 1,
-            expr: 'nums[-1]',
-            val: '30',
-            accent: '#7c3aed',
-          },
-          {
-            show: sc3Step >= 2,
-            expr: 'len(nums)',
-            val: '3',
-            accent: '#059669',
-          },
-        ].map((card) => (
-          <div
-            key={card.expr}
-            className={card.show ? 'cm-zoom-ring' : undefined}
-            style={{
-              height: '46px',
-              boxSizing: 'border-box',
-              padding: '0 14px',
-              borderRadius: '14px',
-              background: card.show ? '#ffffff' : 'rgba(255, 255, 255, 0.5)',
-              border: card.show ? `3px solid ${card.accent}` : '2.5px dashed rgba(255, 255, 255, 0.8)',
-              boxShadow: card.show ? '0 10px 22px rgba(15, 23, 42, 0.18)' : 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontFamily: 'var(--font-mono)',
-              fontWeight: 900,
-              fontSize: '1.02rem',
-              opacity: card.show ? 1 : 0.45,
-            }}
-          >
-            <span style={{ color: '#0f172a' }}>{card.expr}</span>
-            <span style={{ color: '#94a3b8' }}>→</span>
-            <span
+        {LIST_ITEMS.map((item) => {
+          const show = sc3Step >= item.idx;
+          const isCurrent = sc3Step === item.idx;
+          return (
+            <div
+              key={item.idx}
+              className={show ? 'cm-zoom-ring' : undefined}
               style={{
-                padding: '2px 9px',
-                borderRadius: '999px',
-                background: card.show ? card.accent : '#cbd5e1',
-                color: '#ffffff',
-                fontSize: '0.94rem',
+                height: '46px',
+                boxSizing: 'border-box',
+                padding: '0 14px',
+                borderRadius: '14px',
+                background: show ? '#ffffff' : 'rgba(255, 255, 255, 0.5)',
+                border: show ? `3px solid ${item.bg}` : '2.5px dashed rgba(255, 255, 255, 0.8)',
+                boxShadow: isCurrent
+                  ? `0 0 0 4px rgba(244, 196, 39, 0.45), 0 10px 22px rgba(15, 23, 42, 0.2)`
+                  : show
+                    ? '0 10px 22px rgba(15, 23, 42, 0.16)'
+                    : 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 900,
+                fontSize: '1.02rem',
+                opacity: show ? 1 : 0.45,
+                transition: 'box-shadow 0.2s ease',
               }}
             >
-              {card.val}
-            </span>
-          </div>
-        ))}
+              <span style={{ color: '#0f172a' }}>nums[{item.idx}]</span>
+              <span style={{ color: '#94a3b8' }}>→</span>
+              <span
+                style={{
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  background: show ? item.bg : '#cbd5e1',
+                  color: '#ffffff',
+                  fontSize: '0.94rem',
+                }}
+              >
+                {item.val}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
