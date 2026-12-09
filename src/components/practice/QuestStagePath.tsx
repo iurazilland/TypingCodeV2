@@ -48,7 +48,7 @@ const CHAPTER_THEMES: ChapterTheme[] = [
 const PATH_W = 680;
 const CENTER_X = PATH_W / 2;
 const WAVE_AMP = 158;
-const ROW_STEP = 128;
+const ROW_STEP = 144;
 const TOP_PAD = 88;
 const BOTTOM_PAD = 76;
 
@@ -475,9 +475,14 @@ export default function QuestStagePath({
 
                   {/* Connecting S-Curve Trails */}
                   {points.slice(0, -1).map((p1, idx) => {
+                    const p0 = idx > 0 ? points[idx - 1] : p1;
                     const p2 = points[idx + 1];
-                    const midY = (p1.y + p2.y) / 2;
-                    const d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p2.x.toFixed(1)} ${midY.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+                    const p3 = idx + 2 < points.length ? points[idx + 2] : p2;
+                    const cp1x = p1.x + (p2.x - p0.x) / 6;
+                    const cp1y = p1.y + (p2.y - p0.y) / 6;
+                    const cp2x = p2.x - (p3.x - p1.x) / 6;
+                    const cp2y = p2.y - (p3.y - p1.y) / 6;
+                    const d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
 
                     const c1 = clearedLevels.has(p1.level.levelNumber);
                     const c2 = clearedLevels.has(p2.level.levelNumber);
@@ -605,7 +610,7 @@ export default function QuestStagePath({
                               className="stage-player-pin"
                               style={{
                                 position: 'absolute',
-                                bottom: 'calc(100% + 12px)',
+                                bottom: 'calc(100% + 9px)',
                                 left: '50%',
                                 zIndex: 14,
                                 pointerEvents: 'none',
