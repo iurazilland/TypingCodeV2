@@ -12,6 +12,7 @@ import { BooleanConceptScene } from './concepts/BooleanConceptScene';
 import { IfConceptScene } from './concepts/IfConceptScene';
 import { ForConceptScene } from './concepts/ForConceptScene';
 import { WhileConceptScene } from './concepts/WhileConceptScene';
+import { ListConceptScene } from './concepts/ListConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
 
 interface ConceptMotionModalProps {
@@ -30,7 +31,7 @@ const MASCOT_SRC: Record<MascotMood, string> = {
 };
 
 const SPEECH_TOKEN_RE =
-  /(print\(\s*\)|input\(\)|range\(\d+\)|\b(?:True|False|while|for|if|sep|end|int|str|float|bool|type)\b)/g;
+  /(print\(\s*\)|input\(\)|len\(\)|range\(\d+\)|\[\s*\]|\b(?:True|False|while|for|if|sep|end|int|str|float|bool|type|list)\b)/g;
 
 function renderSpeechText(text: string) {
   const parts = text.split(SPEECH_TOKEN_RE);
@@ -668,6 +669,16 @@ export function ConceptMotionModal({
           )}
           {concept.id === 'while_loop' && (
             <WhileConceptScene
+              sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
+              sceneCycleKey={sceneCycleKey}
+              isEn={isEn}
+              sfx={sfx}
+              onSceneMetaChange={handleSceneMetaChange}
+            />
+          )}
+          {concept.id === 'list_basic' && (
+            <ListConceptScene
               sceneIndex={sceneIndex}
               sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}
