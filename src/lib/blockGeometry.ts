@@ -79,6 +79,9 @@ export interface CanvasBlock {
   type: BlockType;
   varName?: string;
   targetVarName?: string;
+  hasIndex?: boolean;
+  indexExpr?: string;
+  targetIndexExpr?: string;
   isVarRef?: boolean;
   assignOp?: AssignOperator;
   content?: string;

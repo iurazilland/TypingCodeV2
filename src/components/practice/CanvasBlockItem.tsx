@@ -48,6 +48,7 @@ export interface CanvasBlockItemProps {
   onContextMenu?: (e: React.MouseEvent, blockId: string) => void;
   onContentChange: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
   onVarNameChange?: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
+  onIndexExprChange?: (blockId: string, val: string) => void;
   onBranchConditionChange?: (blockId: string, branchId: string, val: string) => void;
   onAddBranch?: (blockId: string, kind: 'elif' | 'else' | 'except' | 'finally') => void;
   onRemoveBranch?: (blockId: string, branchId: string) => void;
@@ -273,6 +274,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     onContextMenu,
     onContentChange,
     onVarNameChange,
+    onIndexExprChange,
     onBranchConditionChange,
     onRemoveBranch,
     onPrintOptionChange,
@@ -835,6 +837,9 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     }
 
     if (type === 'variable') {
+      const showIndex = Boolean(
+        block.hasIndex || block.indexExpr !== undefined || block.targetIndexExpr !== undefined
+      );
       const showAssign = !(
         isSlotArg ||
         block.isVarRef ||
@@ -847,6 +852,21 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       return (
         <>
           <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'x'}</span>
+          {showIndex && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+              <span style={{ fontWeight: 900 }}>[</span>
+              <BlockTraceInput
+                value={block.indexExpr || ''}
+                targetValue={block.targetIndexExpr}
+                minChars={1}
+                minWidthPx={26}
+                borderRadius="5px"
+                fontSize="0.88rem"
+                onChange={(val) => onIndexExprChange?.(block.id, val)}
+              />
+              <span style={{ fontWeight: 900 }}>]</span>
+            </span>
+          )}
           {showAssign && (
             <>
               <div

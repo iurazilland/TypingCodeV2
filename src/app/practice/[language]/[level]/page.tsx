@@ -175,6 +175,9 @@ interface CanvasBlock {
   type: BlockType;
   varName?: string;
   targetVarName?: string;
+  hasIndex?: boolean;
+  indexExpr?: string;
+  targetIndexExpr?: string;
   isVarRef?: boolean;
   assignOp?: AssignOperator;
   content?: string;
@@ -211,6 +214,7 @@ interface CustomVariableTemplate {
   id: string;
   name: string;
   kind: 'variable' | 'list' | 'tuple' | 'set' | 'dict';
+  hasIndex?: boolean;
 }
 
 interface CustomCallTemplate {
@@ -468,6 +472,7 @@ function prefillCanvasBlockForDev(blk: CanvasBlock): CanvasBlock {
   return {
     ...blk,
     varName: blk.targetVarName !== undefined ? blk.targetVarName : blk.varName,
+    indexExpr: blk.targetIndexExpr !== undefined ? blk.targetIndexExpr : blk.indexExpr,
     content: blk.targetContent !== undefined ? blk.targetContent : blk.content,
     items: blk.targetItems !== undefined ? [...blk.targetItems] : blk.items,
     dictPairs:
@@ -1178,15 +1183,41 @@ function createInitialCanvasBlocks(
           continue;
         }
 
+        const parseSubscriptLhs = (expr: string): { base: string; index: string } | null => {
+          const m = expr.match(/^([a-zA-Z_]\w*)\[([\s\S]+)\]$/);
+          if (!m) return null;
+          const inner = m[2];
+          let depth = 1;
+          let inQ: string | null = null;
+          for (let k = 0; k < inner.length; k++) {
+            const ch = inner[k];
+            if (inQ) {
+              if (ch === inQ && inner[k - 1] !== '\\') inQ = null;
+            } else if (ch === '"' || ch === "'") {
+              inQ = ch;
+            } else if (ch === '[') {
+              depth++;
+            } else if (ch === ']') {
+              depth--;
+              if (depth === 0) return null; // closed before the end (e.g. a[0], a[1])
+            }
+          }
+          return depth === 1 && !inQ ? { base: m[1], index: inner.trim() } : null;
+        };
+
         const compOp = findCompoundOp(trimmed);
         if (compOp && compOp.pos > 0) {
           const lhsExpr = trimmed.slice(0, compOp.pos).trim();
           const rhsExpr = trimmed.slice(compOp.pos + compOp.op.length).trim();
           const rhsArgBlk = tryBuildArgBlock(rhsExpr);
+          const sub = parseSubscriptLhs(lhsExpr);
           suiteBlocks.push({
             id: nextId('var'),
             type: 'variable',
-            varName: lhsExpr,
+            varName: sub ? sub.base : lhsExpr,
+            hasIndex: sub ? true : undefined,
+            indexExpr: sub ? '' : undefined,
+            targetIndexExpr: sub ? sub.index : undefined,
             assignOp: compOp.op,
             content: '',
             targetContent: rhsArgBlk ? undefined : rhsExpr,
@@ -1277,10 +1308,14 @@ function createInitialCanvasBlocks(
           }
 
           const rhsArgBlk = tryBuildArgBlock(rhsExpr);
+          const sub = parseSubscriptLhs(lhsExpr);
           suiteBlocks.push({
             id: nextId('var'),
             type: 'variable',
-            varName: lhsExpr,
+            varName: sub ? sub.base : lhsExpr,
+            hasIndex: sub ? true : undefined,
+            indexExpr: sub ? '' : undefined,
+            targetIndexExpr: sub ? sub.index : undefined,
             content: '',
             targetContent: rhsArgBlk ? undefined : rhsExpr,
             argBlock: rhsArgBlk,
@@ -1391,6 +1426,7 @@ function extractPresetToolboxItems(blocks: CanvasBlock[]): {
   calls: CustomCallTemplate[];
 } {
   const varMap = new Map<string, 'variable' | 'list' | 'tuple' | 'set' | 'dict'>();
+  const indexedVars = new Set<string>();
   const callMap = new Map<string, 'function' | 'class'>();
 
   const registerVar = (rawName: string, kind: 'variable' | 'list' | 'tuple' | 'set' | 'dict') => {
@@ -1421,7 +1457,12 @@ function extractPresetToolboxItems(blocks: CanvasBlock[]): {
     for (const b of list) {
       const name = (b.varName || b.targetVarName || '').trim();
       if (b.type === 'variable' || b.type === 'list' || b.type === 'tuple' || b.type === 'set' || b.type === 'dict') {
-        if (name) registerVar(name, b.type);
+        if (name) {
+          registerVar(name, b.type);
+          if (b.hasIndex || b.indexExpr !== undefined || b.targetIndexExpr !== undefined) {
+            indexedVars.add(name);
+          }
+        }
       } else if (b.type === 'for_range' || b.type === 'for_in') {
         if (name) registerVar(name, 'variable');
       } else if (b.type === 'class') {
@@ -1449,6 +1490,7 @@ function extractPresetToolboxItems(blocks: CanvasBlock[]): {
     id: `preset-var-${idx}-${name}`,
     name,
     kind,
+    hasIndex: indexedVars.has(name) || undefined,
   }));
 
   const calls: CustomCallTemplate[] = Array.from(callMap.entries()).map(([name, kind], idx) => ({
@@ -1919,7 +1961,7 @@ function commitDrop(
   return updateAnyBlockInTree(rest, snap.targetBlockId, (b) => ({ ...b, argBlock: arg }));
 }
 
-type ToolboxExtra = { varName?: string; withElse?: boolean; isVarRef?: boolean };
+type ToolboxExtra = { varName?: string; withElse?: boolean; isVarRef?: boolean; hasIndex?: boolean };
 
 // A fresh canvas block for a palette item (same defaults as the palette preview).
 function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock {
@@ -1949,6 +1991,8 @@ function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock
     type: bType,
     isIfElse: isIfElse ? true : undefined,
     varName,
+    hasIndex: extra?.hasIndex ? true : undefined,
+    indexExpr: extra?.hasIndex ? '' : undefined,
     isVarRef: extra?.isVarRef ? true : undefined,
     methodName: bType === 'method' ? 'method' : undefined,
     content: bType === 'class' ? undefined : defaultContent,
@@ -3183,7 +3227,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         }
         if (b.type === 'variable') {
           const vName = (b.varName || 'x').trim();
-          return `${vName}${chain}`;
+          const hasIdx = Boolean(b.hasIndex || b.indexExpr !== undefined || b.targetIndexExpr !== undefined);
+          const refName = hasIdx ? `${vName}[${(b.indexExpr || '').trim()}]` : vName;
+          return `${refName}${chain}`;
         }
         if (b.type === 'call') {
           const fnName = (b.varName || '').trim();
@@ -3200,14 +3246,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         out.push(`${indentStr}# .${blk.methodName || 'method'}(${(blk.content || '').trim()})${mSuffix}`);
       } else if (blk.type === 'variable') {
         const vName = (blk.varName || 'x').trim();
+        const hasIdx = Boolean(blk.hasIndex || blk.indexExpr !== undefined || blk.targetIndexExpr !== undefined);
+        const lhsName = hasIdx ? `${vName}[${(blk.indexExpr || '').trim()}]` : vName;
         const op = blk.assignOp || '=';
         const content = (blk.content || '').trim();
         const expr = blk.argBlock ? generateExpression(blk.argBlock) : content;
         if ((mSuffix && !expr && op === '=') || blk.isVarRef) {
           // Statement method call or pure reference block without assignment: e.g. nums.append(5)
-          out.push(`${indentStr}${vName}${mSuffix}`);
+          out.push(`${indentStr}${lhsName}${mSuffix}`);
         } else {
-          out.push(`${indentStr}${vName} ${op} ${expr || 'None'}${mSuffix}`);
+          out.push(`${indentStr}${lhsName} ${op} ${expr || 'None'}${mSuffix}`);
         }
       } else if (blk.type === 'list') {
         const vName = (blk.varName || 'my_list').trim();
@@ -5453,6 +5501,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       updateAnyBlockInTree(prev, blockId, (b) => ({
         ...b,
         varName: b.type === 'for_range' || b.type === 'for_in' ? '' : b.varName,
+        indexExpr: b.hasIndex ? '' : b.indexExpr,
         content: '',
         items: b.items ? b.items.map(() => '') : undefined,
         dictPairs: b.dictPairs ? b.dictPairs.map(() => ({ key: '', value: '' })) : undefined,
@@ -5781,6 +5830,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     );
   };
 
+  const handleIndexExprChange = (blockId: string, val: string) => {
+    setCanvasBlocks((prev) =>
+      updateAnyBlockInTree(prev, blockId, (b) => ({ ...b, indexExpr: val }))
+    );
+  };
+
 
   // Canvas block input selection handler:
   // First click/focus selects all text; subsequent clicks place normal cursor.
@@ -5866,6 +5921,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       id: `custom-var-${Date.now()}`,
       name,
       kind: selectedVarKind,
+      hasIndex: selectedVarKind === 'list' || selectedVarKind === 'dict' ? true : undefined,
     };
 
     setCustomVariables((prev) => {
@@ -7755,6 +7811,22 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         `${cv.name} (${getKindLabel(cv.kind)} 선언/대입) 블록 (드래그하여 배치)`,
                         { varName: cv.name }
                       )}
+                      {cv.hasIndex &&
+                        renderToolboxItem(
+                          {
+                            id: `tb-cv-index-${cv.id}`,
+                            type: 'variable',
+                            varName: cv.name,
+                            hasIndex: true,
+                            indexExpr: '',
+                            content: '',
+                            x: 0,
+                            y: 0,
+                          },
+                          'variable',
+                          `${cv.name}[ ] 요소 값 변경 블록 (드래그하여 배치)`,
+                          { varName: cv.name, hasIndex: true }
+                        )}
                     </React.Fragment>
                   ))}
                 </div>
@@ -8216,6 +8288,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       onVarNameChange={(val, blockId) => {
                         handleLoopInnerVarNameChange(blockId, val);
                       }}
+                      onIndexExprChange={handleIndexExprChange}
                       onAssignOpChange={handleAssignOpChange}
                       onBranchConditionChange={handleBranchConditionChange}
                       onAddBranch={(blockId, kind) => {
