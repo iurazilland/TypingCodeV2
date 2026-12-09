@@ -782,9 +782,17 @@ export default function TypingStage({
     hiddenInputRef.current?.focus();
   };
 
-  const getCharColFromPointer = (e: React.MouseEvent<HTMLSpanElement>, colIdx: number): number => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return e.clientX >= rect.left + rect.width / 2 ? colIdx + 1 : colIdx;
+  const getColFromLineRow = (lineEl: HTMLElement, clientX: number, maxCol: number): number => {
+    if (maxCol <= 0) return 0;
+    const charEls = lineEl.querySelectorAll<HTMLElement>('[data-char-col]');
+    for (let i = 0; i < charEls.length; i++) {
+      const el = charEls[i];
+      const rect = el.getBoundingClientRect();
+      if (clientX < rect.left + rect.width / 2) {
+        return Number(el.dataset.charCol);
+      }
+    }
+    return maxCol;
   };
 
   const startMouseSelection = (absIdx: number, shiftKey: boolean) => {
@@ -809,7 +817,7 @@ export default function TypingStage({
   const updateMouseSelection = (absIdx: number) => {
     if (!isDraggingSelectionRef.current) return;
     const clamped = Math.max(0, Math.min(absIdx, typedCode.length));
-    setCursorIndex(clamped);
+    setCursorIndex((prev) => (prev === clamped ? prev : clamped));
   };
 
   // Next expected character for virtual keyboard (segment-aware for § blank boxes)
@@ -1529,12 +1537,24 @@ export default function TypingStage({
                   e.stopPropagation();
                   e.preventDefault();
                   const maxCol = (userLines[lineIdx] || '').length;
-                  startMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol), e.shiftKey);
+                  const targetCol = getColFromLineRow(e.currentTarget, e.clientX, maxCol);
+                  startMouseSelection(getIndexFromLineAndCol(lineIdx, targetCol), e.shiftKey);
                 }}
-                onMouseMove={() => {
+                onMouseMove={(e) => {
                   if (!isDraggingSelectionRef.current) return;
                   const maxCol = (userLines[lineIdx] || '').length;
-                  updateMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol));
+                  const targetCol = getColFromLineRow(e.currentTarget, e.clientX, maxCol);
+                  updateMouseSelection(getIndexFromLineAndCol(lineIdx, targetCol));
+                }}
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  const maxCol = (userLines[lineIdx] || '').length;
+                  if (maxCol <= 0) return;
+                  const targetCol = Math.min(
+                    getColFromLineRow(e.currentTarget, e.clientX, maxCol),
+                    maxCol - 1
+                  );
+                  selectWordAt(getIndexFromLineAndCol(lineIdx, targetCol));
                 }}
                 style={{
                   display: 'flex',
@@ -1615,19 +1635,6 @@ export default function TypingStage({
                       - 항상 100% 온전히 유지되며 절대 사라지지 않는 고스트 텍스트
                       ========================================================== */}
                   <div
-                    onMouseDown={(e) => {
-                      if (e.button !== 0) return;
-                      e.stopPropagation();
-                      e.preventDefault();
-                      const maxCol = (userLines[lineIdx] || '').length;
-                      startMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol), e.shiftKey);
-                    }}
-                    onMouseMove={(e) => {
-                      if (!isDraggingSelectionRef.current) return;
-                      e.stopPropagation();
-                      const maxCol = (userLines[lineIdx] || '').length;
-                      updateMouseSelection(getIndexFromLineAndCol(lineIdx, maxCol));
-                    }}
                     style={{
                       color: 'rgba(255, 255, 255, 0.32)',
                       opacity: isAnyLineExecuting && userLineText !== null && userLineText.length > 0 ? 0 : 1,
@@ -1675,6 +1682,7 @@ export default function TypingStage({
                           margin: '0 -1px',
                           position: 'relative',
                           zIndex: 10,
+                          pointerEvents: 'none',
                         }}
                       />
                     );
@@ -1720,22 +1728,6 @@ export default function TypingStage({
                             return (
                               <span
                                 key={sIdx}
-                                onMouseDown={(e) => {
-                                  if (e.button !== 0) return;
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                  startMouseSelection(
-                                    getIndexFromLineAndCol(lineIdx, seg.userEnd),
-                                    e.shiftKey
-                                  );
-                                }}
-                                onMouseMove={(e) => {
-                                  if (!isDraggingSelectionRef.current) return;
-                                  e.stopPropagation();
-                                  updateMouseSelection(
-                                    getIndexFromLineAndCol(lineIdx, seg.userEnd)
-                                  );
-                                }}
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
@@ -1793,28 +1785,7 @@ export default function TypingStage({
                                     <React.Fragment key={colIdx}>
                                       {isCursorHere && caretElement}
                                       <span
-                                        onMouseDown={(e) => {
-                                          if (e.button !== 0) return;
-                                          e.stopPropagation();
-                                          e.preventDefault();
-                                          const targetCol = getCharColFromPointer(e, colIdx);
-                                          startMouseSelection(
-                                            getIndexFromLineAndCol(lineIdx, targetCol),
-                                            e.shiftKey
-                                          );
-                                        }}
-                                        onMouseMove={(e) => {
-                                          if (!isDraggingSelectionRef.current) return;
-                                          e.stopPropagation();
-                                          const targetCol = getCharColFromPointer(e, colIdx);
-                                          updateMouseSelection(
-                                            getIndexFromLineAndCol(lineIdx, targetCol)
-                                          );
-                                        }}
-                                        onDoubleClick={(e) => {
-                                          e.stopPropagation();
-                                          selectWordAt(getIndexFromLineAndCol(lineIdx, colIdx));
-                                        }}
+                                        data-char-col={colIdx}
                                         style={{
                                           display: 'inline-block',
                                           color: isCharError
@@ -1865,6 +1836,7 @@ export default function TypingStage({
                                 height: '1.3em',
                                 background: 'rgba(56, 189, 248, 0.36)',
                                 verticalAlign: 'middle',
+                                pointerEvents: 'none',
                               }}
                             />
                           )}
@@ -1934,28 +1906,7 @@ export default function TypingStage({
                             <React.Fragment key={colIdx}>
                               {isCursorHere && caretElement}
                               <span
-                                onMouseDown={(e) => {
-                                  if (e.button !== 0) return;
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                  const targetCol = getCharColFromPointer(e, colIdx);
-                                  startMouseSelection(
-                                    getIndexFromLineAndCol(lineIdx, targetCol),
-                                    e.shiftKey
-                                  );
-                                }}
-                                onMouseMove={(e) => {
-                                  if (!isDraggingSelectionRef.current) return;
-                                  e.stopPropagation();
-                                  const targetCol = getCharColFromPointer(e, colIdx);
-                                  updateMouseSelection(
-                                    getIndexFromLineAndCol(lineIdx, targetCol)
-                                  );
-                                }}
-                                onDoubleClick={(e) => {
-                                  e.stopPropagation();
-                                  selectWordAt(getIndexFromLineAndCol(lineIdx, colIdx));
-                                }}
+                                data-char-col={colIdx}
                                 style={{
                                   display: 'inline-block',
                                   color: isCharError ? VSCODE_DARK_PLUS.error : syntaxColor,
@@ -1998,6 +1949,7 @@ export default function TypingStage({
                               marginLeft: userLineText.length === 0 ? '0px' : '-1px',
                               position: 'relative',
                               zIndex: 10,
+                              pointerEvents: 'none',
                             }}
                           />
                         )}
@@ -2010,6 +1962,7 @@ export default function TypingStage({
                               height: '1.3em',
                               background: 'rgba(56, 189, 248, 0.36)',
                               verticalAlign: 'middle',
+                              pointerEvents: 'none',
                             }}
                           />
                         )}
