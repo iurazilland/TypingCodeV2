@@ -156,7 +156,7 @@ function LongListBox({
             >
               {isFilled && (
                 <div
-                  className={isActive ? 'cm-zoom-ring' : 'cm-tile-drop'}
+                  className={showIndices ? undefined : 'cm-tile-drop'}
                   style={{
                     padding: '4px 16px',
                     borderRadius: '10px',
@@ -167,10 +167,9 @@ function LongListBox({
                     fontWeight: 900,
                     border: isActive ? '3px solid #F4C427' : '2.5px solid #ffffff',
                     boxShadow: isActive
-                      ? '0 0 0 5px rgba(244, 196, 39, 0.35), 0 8px 16px rgba(15, 23, 42, 0.3)'
+                      ? '0 0 0 5px rgba(244, 196, 39, 0.45), 0 6px 14px rgba(15, 23, 42, 0.28)'
                       : '0 6px 14px rgba(15, 23, 42, 0.28)',
-                    transform: isActive ? 'translateY(-4px) scale(1.06)' : 'none',
-                    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                   }}
                 >
                   {item.val}
