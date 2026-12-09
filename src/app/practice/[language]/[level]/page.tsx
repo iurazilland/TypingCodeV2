@@ -175,7 +175,6 @@ interface CanvasBlock {
   type: BlockType;
   varName?: string;
   targetVarName?: string;
-  hasIndex?: boolean;
   indexExpr?: string;
   targetIndexExpr?: string;
   isVarRef?: boolean;
@@ -214,7 +213,6 @@ interface CustomVariableTemplate {
   id: string;
   name: string;
   kind: 'variable' | 'list' | 'tuple' | 'set' | 'dict';
-  hasIndex?: boolean;
 }
 
 interface CustomCallTemplate {
@@ -485,10 +483,10 @@ function prefillCanvasBlockForDev(blk: CanvasBlock): CanvasBlock {
     innerBlocks: blk.innerBlocks ? blk.innerBlocks.map(prefillCanvasBlockForDev) : undefined,
     branches: blk.branches
       ? blk.branches.map((br) => ({
-          ...br,
-          condition: br.targetCondition !== undefined ? br.targetCondition : br.condition,
-          innerBlocks: br.innerBlocks.map(prefillCanvasBlockForDev),
-        }))
+        ...br,
+        condition: br.targetCondition !== undefined ? br.targetCondition : br.condition,
+        innerBlocks: br.innerBlocks.map(prefillCanvasBlockForDev),
+      }))
       : undefined,
   };
 }
@@ -1183,41 +1181,40 @@ function createInitialCanvasBlocks(
           continue;
         }
 
-        const parseSubscriptLhs = (expr: string): { base: string; index: string } | null => {
+        const splitIndexedLhs = (expr: string): { base: string; index: string } | null => {
           const m = expr.match(/^([a-zA-Z_]\w*)\[([\s\S]+)\]$/);
           if (!m) return null;
-          const inner = m[2];
-          let depth = 1;
+          const openPos = m[1].length;
+          let depth = 0;
           let inQ: string | null = null;
-          for (let k = 0; k < inner.length; k++) {
-            const ch = inner[k];
+          for (let k = openPos; k < expr.length; k++) {
+            const ch = expr[k];
             if (inQ) {
-              if (ch === inQ && inner[k - 1] !== '\\') inQ = null;
-            } else if (ch === '"' || ch === "'") {
-              inQ = ch;
-            } else if (ch === '[') {
-              depth++;
-            } else if (ch === ']') {
+              if (ch === inQ && expr[k - 1] !== '\\') inQ = null;
+              continue;
+            }
+            if (ch === '"' || ch === "'") { inQ = ch; continue; }
+            if (ch === '[') depth++;
+            else if (ch === ']') {
               depth--;
-              if (depth === 0) return null; // closed before the end (e.g. a[0], a[1])
+              if (depth === 0 && k < expr.length - 1) return null;
             }
           }
-          return depth === 1 && !inQ ? { base: m[1], index: inner.trim() } : null;
+          return depth === 0 ? { base: m[1], index: m[2].trim() } : null;
         };
 
         const compOp = findCompoundOp(trimmed);
         if (compOp && compOp.pos > 0) {
           const lhsExpr = trimmed.slice(0, compOp.pos).trim();
           const rhsExpr = trimmed.slice(compOp.pos + compOp.op.length).trim();
+          const indexed = splitIndexedLhs(lhsExpr);
           const rhsArgBlk = tryBuildArgBlock(rhsExpr);
-          const sub = parseSubscriptLhs(lhsExpr);
           suiteBlocks.push({
             id: nextId('var'),
             type: 'variable',
-            varName: sub ? sub.base : lhsExpr,
-            hasIndex: sub ? true : undefined,
-            indexExpr: sub ? '' : undefined,
-            targetIndexExpr: sub ? sub.index : undefined,
+            varName: indexed ? indexed.base : lhsExpr,
+            indexExpr: indexed ? '' : undefined,
+            targetIndexExpr: indexed ? indexed.index : undefined,
             assignOp: compOp.op,
             content: '',
             targetContent: rhsArgBlk ? undefined : rhsExpr,
@@ -1307,15 +1304,14 @@ function createInitialCanvasBlocks(
             }
           }
 
+          const indexed = splitIndexedLhs(lhsExpr);
           const rhsArgBlk = tryBuildArgBlock(rhsExpr);
-          const sub = parseSubscriptLhs(lhsExpr);
           suiteBlocks.push({
             id: nextId('var'),
             type: 'variable',
-            varName: sub ? sub.base : lhsExpr,
-            hasIndex: sub ? true : undefined,
-            indexExpr: sub ? '' : undefined,
-            targetIndexExpr: sub ? sub.index : undefined,
+            varName: indexed ? indexed.base : lhsExpr,
+            indexExpr: indexed ? '' : undefined,
+            targetIndexExpr: indexed ? indexed.index : undefined,
             content: '',
             targetContent: rhsArgBlk ? undefined : rhsExpr,
             argBlock: rhsArgBlk,
@@ -1426,7 +1422,6 @@ function extractPresetToolboxItems(blocks: CanvasBlock[]): {
   calls: CustomCallTemplate[];
 } {
   const varMap = new Map<string, 'variable' | 'list' | 'tuple' | 'set' | 'dict'>();
-  const indexedVars = new Set<string>();
   const callMap = new Map<string, 'function' | 'class'>();
 
   const registerVar = (rawName: string, kind: 'variable' | 'list' | 'tuple' | 'set' | 'dict') => {
@@ -1457,12 +1452,7 @@ function extractPresetToolboxItems(blocks: CanvasBlock[]): {
     for (const b of list) {
       const name = (b.varName || b.targetVarName || '').trim();
       if (b.type === 'variable' || b.type === 'list' || b.type === 'tuple' || b.type === 'set' || b.type === 'dict') {
-        if (name) {
-          registerVar(name, b.type);
-          if (b.hasIndex || b.indexExpr !== undefined || b.targetIndexExpr !== undefined) {
-            indexedVars.add(name);
-          }
-        }
+        if (name) registerVar(name, b.type);
       } else if (b.type === 'for_range' || b.type === 'for_in') {
         if (name) registerVar(name, 'variable');
       } else if (b.type === 'class') {
@@ -1490,7 +1480,6 @@ function extractPresetToolboxItems(blocks: CanvasBlock[]): {
     id: `preset-var-${idx}-${name}`,
     name,
     kind,
-    hasIndex: indexedVars.has(name) || undefined,
   }));
 
   const calls: CustomCallTemplate[] = Array.from(callMap.entries()).map(([name, kind], idx) => ({
@@ -1961,7 +1950,7 @@ function commitDrop(
   return updateAnyBlockInTree(rest, snap.targetBlockId, (b) => ({ ...b, argBlock: arg }));
 }
 
-type ToolboxExtra = { varName?: string; withElse?: boolean; isVarRef?: boolean; hasIndex?: boolean };
+type ToolboxExtra = { varName?: string; withElse?: boolean; isVarRef?: boolean; withIndex?: boolean };
 
 // A fresh canvas block for a palette item (same defaults as the palette preview).
 function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock {
@@ -1991,8 +1980,7 @@ function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock
     type: bType,
     isIfElse: isIfElse ? true : undefined,
     varName,
-    hasIndex: extra?.hasIndex ? true : undefined,
-    indexExpr: extra?.hasIndex ? '' : undefined,
+    indexExpr: extra?.withIndex ? '' : undefined,
     isVarRef: extra?.isVarRef ? true : undefined,
     methodName: bType === 'method' ? 'method' : undefined,
     content: bType === 'class' ? undefined : defaultContent,
@@ -3226,10 +3214,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           return `${b.type}(${inner})${chain}`;
         }
         if (b.type === 'variable') {
-          const vName = (b.varName || 'x').trim();
-          const hasIdx = Boolean(b.hasIndex || b.indexExpr !== undefined || b.targetIndexExpr !== undefined);
-          const refName = hasIdx ? `${vName}[${(b.indexExpr || '').trim()}]` : vName;
-          return `${refName}${chain}`;
+          const baseName = (b.varName || 'x').trim();
+          const vName = b.indexExpr !== undefined ? `${baseName}[${b.indexExpr.trim()}]` : baseName;
+          return `${vName}${chain}`;
         }
         if (b.type === 'call') {
           const fnName = (b.varName || '').trim();
@@ -3245,17 +3232,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         // Standalone method block placed on canvas without a parent
         out.push(`${indentStr}# .${blk.methodName || 'method'}(${(blk.content || '').trim()})${mSuffix}`);
       } else if (blk.type === 'variable') {
-        const vName = (blk.varName || 'x').trim();
-        const hasIdx = Boolean(blk.hasIndex || blk.indexExpr !== undefined || blk.targetIndexExpr !== undefined);
-        const lhsName = hasIdx ? `${vName}[${(blk.indexExpr || '').trim()}]` : vName;
+        const baseName = (blk.varName || 'x').trim();
+        const vName = blk.indexExpr !== undefined ? `${baseName}[${blk.indexExpr.trim()}]` : baseName;
         const op = blk.assignOp || '=';
         const content = (blk.content || '').trim();
         const expr = blk.argBlock ? generateExpression(blk.argBlock) : content;
         if ((mSuffix && !expr && op === '=') || blk.isVarRef) {
           // Statement method call or pure reference block without assignment: e.g. nums.append(5)
-          out.push(`${indentStr}${lhsName}${mSuffix}`);
+          out.push(`${indentStr}${vName}${mSuffix}`);
         } else {
-          out.push(`${indentStr}${lhsName} ${op} ${expr || 'None'}${mSuffix}`);
+          out.push(`${indentStr}${vName} ${op} ${expr || 'None'}${mSuffix}`);
         }
       } else if (blk.type === 'list') {
         const vName = (blk.varName || 'my_list').trim();
@@ -5106,9 +5092,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         const p = points[c.conn];
         const dist = c.rect
           ? Math.hypot(
-              Math.max(c.rect.left - (d.x + d.headW), 0, d.x - c.rect.right),
-              Math.max(c.rect.top - p.y, 0, p.y - c.rect.bottom)
-            )
+            Math.max(c.rect.left - (d.x + d.headW), 0, d.x - c.rect.right),
+            Math.max(c.rect.top - p.y, 0, p.y - c.rect.bottom)
+          )
           : Math.hypot(p.x - c.x, p.y - c.y);
         if (d.snap && c.key === d.snap.key) {
           current = c;
@@ -5501,7 +5487,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       updateAnyBlockInTree(prev, blockId, (b) => ({
         ...b,
         varName: b.type === 'for_range' || b.type === 'for_in' ? '' : b.varName,
-        indexExpr: b.hasIndex ? '' : b.indexExpr,
+        indexExpr: b.indexExpr !== undefined ? '' : undefined,
         content: '',
         items: b.items ? b.items.map(() => '') : undefined,
         dictPairs: b.dictPairs ? b.dictPairs.map(() => ({ key: '', value: '' })) : undefined,
@@ -5830,12 +5816,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     );
   };
 
-  const handleIndexExprChange = (blockId: string, val: string) => {
-    setCanvasBlocks((prev) =>
-      updateAnyBlockInTree(prev, blockId, (b) => ({ ...b, indexExpr: val }))
-    );
-  };
-
 
   // Canvas block input selection handler:
   // First click/focus selects all text; subsequent clicks place normal cursor.
@@ -5921,7 +5901,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       id: `custom-var-${Date.now()}`,
       name,
       kind: selectedVarKind,
-      hasIndex: selectedVarKind === 'list' || selectedVarKind === 'dict' ? true : undefined,
     };
 
     setCustomVariables((prev) => {
@@ -6880,9 +6859,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   const printedLineCount = cleanOut ? cleanOut.split('\n').length : 0;
                   const remainingGhostDuringRun =
                     !problemStudio &&
-                    !terminalErrorText &&
-                    (isExecuting || isDebugging) &&
-                    expectedOutLines.length > printedLineCount
+                      !terminalErrorText &&
+                      (isExecuting || isDebugging) &&
+                      expectedOutLines.length > printedLineCount
                       ? expectedOutLines.slice(printedLineCount).join('\n')
                       : '';
 
@@ -6960,8 +6939,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 const activeLineIdx = completedLines ? completedLines.split('\n').length : 0;
                 const remainingGhostLines =
                   !problemStudio &&
-                  expectedOutLines.length > activeLineIdx + 1 &&
-                  (!inlinePrompt || expectedOutLines[activeLineIdx]?.startsWith(inlinePrompt))
+                    expectedOutLines.length > activeLineIdx + 1 &&
+                    (!inlinePrompt || expectedOutLines[activeLineIdx]?.startsWith(inlinePrompt))
                     ? expectedOutLines.slice(activeLineIdx + 1).join('\n')
                     : '';
 
@@ -7811,21 +7790,20 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         `${cv.name} (${getKindLabel(cv.kind)} 선언/대입) 블록 (드래그하여 배치)`,
                         { varName: cv.name }
                       )}
-                      {cv.hasIndex &&
+                      {(cv.kind === 'list' || cv.kind === 'dict') &&
                         renderToolboxItem(
                           {
-                            id: `tb-cv-index-${cv.id}`,
+                            id: `tb-cv-idx-${cv.id}`,
                             type: 'variable',
                             varName: cv.name,
-                            hasIndex: true,
                             indexExpr: '',
                             content: '',
                             x: 0,
                             y: 0,
                           },
                           'variable',
-                          `${cv.name}[ ] 요소 값 변경 블록 (드래그하여 배치)`,
-                          { varName: cv.name, hasIndex: true }
+                          `${cv.name}[ ] (${cv.kind === 'list' ? '리스트 요소 변경' : '딕셔너리 값 변경'}) 블록 (드래그하여 배치)`,
+                          { varName: cv.name, withIndex: true }
                         )}
                     </React.Fragment>
                   ))}
@@ -8288,7 +8266,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       onVarNameChange={(val, blockId) => {
                         handleLoopInnerVarNameChange(blockId, val);
                       }}
-                      onIndexExprChange={handleIndexExprChange}
+                      onIndexExprChange={(val, blockId) => {
+                        setCanvasBlocks((prev) =>
+                          updateAnyBlockInTree(prev, blockId, (b) => ({ ...b, indexExpr: val }))
+                        );
+                      }}
                       onAssignOpChange={handleAssignOpChange}
                       onBranchConditionChange={handleBranchConditionChange}
                       onAddBranch={(blockId, kind) => {
@@ -8629,12 +8611,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 question={
                   isTourOpen && tourPreviewMode === 'typing'
                     ? {
-                        ...currentQuestion,
-                        type: 'typing',
-                        kind: 'standard',
-                        templateCode: '',
-                        targetCode: 'print(10)',
-                      }
+                      ...currentQuestion,
+                      type: 'typing',
+                      kind: 'standard',
+                      templateCode: '',
+                      targetCode: 'print(10)',
+                    }
                     : problemStudio
                       ? { ...currentQuestion, targetCode: '', templateCode: '' }
                       : currentQuestion
@@ -8642,7 +8624,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 initialCode={problemStudio ? problemStudio.initialCode : devTypingInitialCode}
                 hideVirtualKeyboard={Boolean(problemStudio)}
                 fileName={problemStudio ? getJudgeFileName(judgeLang) : 'main.py'}
-                onCodeChange={isTourOpen && tourPreviewMode === 'typing' ? () => {} : handleUserCodeChange}
+                onCodeChange={isTourOpen && tourPreviewMode === 'typing' ? () => { } : handleUserCodeChange}
                 onSubmit={handleExecuteManual}
                 onJudgeSubmit={problemStudio ? handleJudgeSubmit : undefined}
                 isSuccess={isSuccess}

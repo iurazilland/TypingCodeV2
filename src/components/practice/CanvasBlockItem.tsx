@@ -48,7 +48,7 @@ export interface CanvasBlockItemProps {
   onContextMenu?: (e: React.MouseEvent, blockId: string) => void;
   onContentChange: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
   onVarNameChange?: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
-  onIndexExprChange?: (blockId: string, val: string) => void;
+  onIndexExprChange?: (val: string, blockId: string, parentBlockId?: string, cIdx?: number, branchId?: string) => void;
   onBranchConditionChange?: (blockId: string, branchId: string, val: string) => void;
   onAddBranch?: (blockId: string, kind: 'elif' | 'else' | 'except' | 'finally') => void;
   onRemoveBranch?: (blockId: string, branchId: string) => void;
@@ -310,12 +310,12 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     type === 'start'
       ? { kind: 'hat', squareBL: squareBottom }
       : isCBlock
-      ? { kind: 'c', squareTL: squareTop, squareBL: squareBottom }
-      : type === 'method'
-      ? { kind: 'method', squareL: !isToolbox && !!block.attachedToBlockId, squareR: hasMethod }
-      : isSlotArg
-      ? { kind: 'reporter', rightNotch: METHOD_HOST_TYPES.has(type), squareR: hasMethod }
-      : { kind: 'stack', squareTL: squareTop, squareBL: squareBottom, squareR: hasMethod, rightNotch: METHOD_HOST_TYPES.has(type) };
+        ? { kind: 'c', squareTL: squareTop, squareBL: squareBottom }
+        : type === 'method'
+          ? { kind: 'method', squareL: !isToolbox && !!block.attachedToBlockId, squareR: hasMethod }
+          : isSlotArg
+            ? { kind: 'reporter', rightNotch: METHOD_HOST_TYPES.has(type), squareR: hasMethod }
+            : { kind: 'stack', squareTL: squareTop, squareBL: squareBottom, squareR: hasMethod, rightNotch: METHOD_HOST_TYPES.has(type) };
   const mouthCount = isCBlock ? (isBranchBlock ? branches.length : 1) : 0;
   const { rootRef, pathRef } = useBlockOutline(outline, mouthCount);
 
@@ -327,15 +327,15 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
   const debugStyle: React.CSSProperties = !isDebugging || !executingBlockId
     ? { transition: 'opacity 0.2s ease, filter 0.2s ease' }
     : isExecutingThisBlock
-    ? {
+      ? {
         opacity: 1,
         filter: 'brightness(1.35) saturate(1.3) drop-shadow(0 0 5px #38bdf8) drop-shadow(0 0 14px rgba(56, 189, 248, 0.85))',
         zIndex: 2,
         transition: 'all 0.15s ease-out',
       }
-    : isDescendantExecuting
-    ? { opacity: 0.95, filter: 'none', transition: 'all 0.15s ease-out' }
-    : { opacity: 0.35, filter: 'brightness(0.65) saturate(0.65)', transition: 'all 0.15s ease-out' };
+      : isDescendantExecuting
+        ? { opacity: 0.95, filter: 'none', transition: 'all 0.15s ease-out' }
+        : { opacity: 0.35, filter: 'brightness(0.65) saturate(0.65)', transition: 'all 0.15s ease-out' };
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (isToolbox) return;
@@ -562,10 +562,10 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       branch.kind === 'except'
         ? branch.condition ?? ''
         : branch.condition !== undefined
-        ? branch.condition
-        : branch.targetCondition !== undefined
-        ? ''
-        : 'False';
+          ? branch.condition
+          : branch.targetCondition !== undefined
+            ? ''
+            : 'False';
 
     if (brIdx === 0) {
       return type === 'try' ? (
@@ -837,9 +837,6 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     }
 
     if (type === 'variable') {
-      const showIndex = Boolean(
-        block.hasIndex || block.indexExpr !== undefined || block.targetIndexExpr !== undefined
-      );
       const showAssign = !(
         isSlotArg ||
         block.isVarRef ||
@@ -849,20 +846,21 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           !block.argBlock &&
           (!block.assignOp || block.assignOp === '='))
       );
+      const hasIndexSlot = block.indexExpr !== undefined || block.targetIndexExpr !== undefined;
       return (
         <>
           <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'x'}</span>
-          {showIndex && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+          {hasIndexSlot && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', marginLeft: '-2px' }}>
               <span style={{ fontWeight: 900 }}>[</span>
               <BlockTraceInput
-                value={block.indexExpr || ''}
+                value={block.indexExpr ?? ''}
                 targetValue={block.targetIndexExpr}
-                minChars={1}
-                minWidthPx={26}
+                onChange={(val) => onIndexExprChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+                minChars={2}
+                minWidthPx={28}
+                fontSize="0.86rem"
                 borderRadius="5px"
-                fontSize="0.88rem"
-                onChange={(val) => onIndexExprChange?.(block.id, val)}
               />
               <span style={{ fontWeight: 900 }}>]</span>
             </span>

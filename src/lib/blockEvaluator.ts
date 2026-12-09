@@ -2882,7 +2882,8 @@ export function evaluateBlocksWithTrace(
       } else if (b.type === 'print') {
         val = b.argBlock ? evalBlockAsExpr(b.argBlock) : evalExpr(b.content || '');
       } else if (b.type === 'variable') {
-        const vn = (b.varName || '').trim();
+        const baseVn = (b.varName || '').trim();
+        const vn = b.indexExpr !== undefined ? `${baseVn}[${String(b.indexExpr).trim()}]` : baseVn;
         if (!vn) throw new Error('SyntaxError: invalid syntax');
         val = hasVar(vn) ? getVar(vn) : evalNonEmpty(vn);
       } else if (b.type === 'call') {
@@ -3059,7 +3060,11 @@ export function evaluateBlocksWithTrace(
             continue;
           }
 
-          const rawVarName = (blk.varName ?? '').trim();
+          const baseVarName = (blk.varName ?? '').trim();
+          const rawVarName =
+            blk.indexExpr !== undefined
+              ? `${baseVarName}[${String(blk.indexExpr).trim()}]`
+              : baseVarName;
           const op = blk.assignOp || '=';
           const rawRhs = (blk.content ?? '').trim();
 
