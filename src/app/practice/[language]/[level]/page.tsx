@@ -153,6 +153,7 @@ type BlockType =
   | 'tuple'
   | 'set'
   | 'dict'
+  | 'del'
   // 주석
   | 'comment';
 
@@ -1174,6 +1175,20 @@ function createInitialCanvasBlocks(
             hasEnd: hasEnd ? true : undefined,
             endVal: hasEnd ? '' : undefined,
             targetEndVal: targetEnd,
+            x: 40,
+            y: 66,
+          });
+          i++;
+          continue;
+        }
+
+        const delMatch = trimmed.match(/^del\s+(.+)$/);
+        if (delMatch) {
+          suiteBlocks.push({
+            id: nextId('del'),
+            type: 'del',
+            content: '',
+            targetContent: delMatch[1].trim(),
             x: 40,
             y: 66,
           });
@@ -3273,6 +3288,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           })
           .join(', ');
         out.push(`${indentStr}${vName} = {${pairs}}${mSuffix}`);
+      } else if (blk.type === 'del') {
+        out.push(`${indentStr}del ${(blk.content || '').trim()}`);
       } else if (blk.type === 'math') {
         const content = blk.argBlock ? generateExpression(blk.argBlock) : (blk.content || '').trim();
         out.push(`${indentStr}# math(${content})${mSuffix}  # len, round, abs, sum, min, max 중 함수를 선택하세요`);
@@ -7807,6 +7824,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         )}
                     </React.Fragment>
                   ))}
+                  {(isBlockUnlocked('list') || isBlockUnlocked('dict') || isBlockUnlocked('del')) &&
+                    renderToolboxItem(
+                      { id: 'tb-del', type: 'del', content: '', x: 0, y: 0 },
+                      'del',
+                      'del 요소/변수 삭제 블록 (예: del nums[1])'
+                    )}
                 </div>
               </div>
             )}

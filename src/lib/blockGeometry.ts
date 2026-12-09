@@ -56,6 +56,7 @@ export type BlockType =
   | 'tuple'
   | 'set'
   | 'dict'
+  | 'del'
   // 주석
   | 'comment';
 
@@ -205,6 +206,7 @@ export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: 
   tuple: { bg: '#c2410c', shadow: '#7c2d12', border: '#f97316' },
   set: { bg: '#c2410c', shadow: '#7c2d12', border: '#f97316' },
   dict: { bg: '#c2410c', shadow: '#7c2d12', border: '#f97316' },
+  del: { bg: '#dc2626', shadow: '#991b1b', border: '#f87171' },
 
   // 5. 주석 (슬레이트 다크)
   comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
