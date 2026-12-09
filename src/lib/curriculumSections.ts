@@ -277,8 +277,8 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
       },
       {
         levelNumber: 39,
-        title_ko: '중첩 for 반복문과 줄 끝 제어(end="", print()) 2차원 출력',
-        title_en: 'Nested for Loops & 2D Output with end="" and print()',
+        title_ko: '중첩 for 반복문과 2차원 출력',
+        title_en: 'Nested for Loops & 2D Output',
         syntaxTags: ['이중 for문', 'end="" + print()'],
       },
       {
