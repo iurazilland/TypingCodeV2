@@ -1205,6 +1205,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       display: 'inline-flex',
       alignItems: 'center',
       gap: '5px',
+      minWidth: '52px',
       minHeight: `${isSlotArg ? G.SLOT_HEIGHT : G.STATEMENT_HEIGHT}px`,
       padding: '0 10px 0 12px',
       fontSize: isSlotArg ? '0.84rem' : '0.90rem',
@@ -1214,9 +1215,11 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     layoutStyle = {
       display: 'inline-flex',
       alignItems: 'center',
+      justifyContent: 'center',
       gap: isSlotArg ? '2px' : '5px',
+      minWidth: `${isSlotArg ? G.MIN_SLOT_WIDTH : G.MIN_STATEMENT_WIDTH}px`,
       minHeight: `${isSlotArg ? G.SLOT_HEIGHT : G.STATEMENT_HEIGHT}px`,
-      padding: isSlotArg ? '2px 6px' : '0 12px',
+      padding: isSlotArg ? '2px 6px' : '0 14px',
       fontSize: isSlotArg ? '0.82rem' : '0.90rem',
       whiteSpace: 'nowrap',
     };
