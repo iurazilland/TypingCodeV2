@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Box,
@@ -755,15 +755,46 @@ export default function LearningRouteTree({
     pan: { x: 0, y: 0 },
   });
   const { zoom, pan } = view;
+  const viewRef = useRef(view);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const zoomLabelRef = useRef<HTMLSpanElement>(null);
+  const rafTransformRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [isWheeling, setIsWheeling] = useState<boolean>(false);
   const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; moved: boolean } | null>(null);
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const hoveredIdRef = useRef<string | null>(hoveredId);
+  hoveredIdRef.current = hoveredId;
   const [hoverAnchor, setHoverAnchor] = useState<{ cx: number; top: number; bottom: number } | null>(null);
   const [activeLineId, setActiveLineId] = useState<string>('starter');
   const [showOnboardingHint, setShowOnboardingHint] = useState<boolean>(true);
+  const showOnboardingHintRef = useRef<boolean>(showOnboardingHint);
+  showOnboardingHintRef.current = showOnboardingHint;
+
+  const applyWorldTransform = useCallback(
+    (v: { zoom: number; pan: { x: number; y: number } }, immediate: boolean) => {
+      if (worldRef.current) {
+        worldRef.current.style.transition = immediate
+          ? 'none'
+          : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        worldRef.current.style.transform = `translate3d(${v.pan.x}px, ${v.pan.y}px, 0) scale(${v.zoom})`;
+      }
+      if (zoomLabelRef.current) {
+        zoomLabelRef.current.textContent = `${Math.round(v.zoom * 100)}%`;
+      }
+    },
+    []
+  );
+
+  const commitView = useCallback(
+    (next: { zoom: number; pan: { x: number; y: number } }, immediate = false) => {
+      viewRef.current = next;
+      applyWorldTransform(next, immediate);
+      setView(next);
+    },
+    [applyWorldTransform]
+  );
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const [sfxEnabled, setSfxEnabled] = useState<boolean>(true);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -860,6 +891,7 @@ export default function LearningRouteTree({
     return () => {
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
       if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+      if (rafTransformRef.current !== null) cancelAnimationFrame(rafTransformRef.current);
     };
   }, []);
 
@@ -869,8 +901,8 @@ export default function LearningRouteTree({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       hasUserInteractedRef.current = true;
-      setHoveredId(null);
-      setShowOnboardingHint(false);
+      if (hoveredIdRef.current !== null) setHoveredId(null);
+      if (showOnboardingHintRef.current) setShowOnboardingHint(false);
 
       // Zoom anchored to the exact mouse cursor coordinate relative to viewport center
       const rect = el.getBoundingClientRect();
@@ -878,40 +910,50 @@ export default function LearningRouteTree({
       const anchorY = e.clientY - (rect.top + rect.height / 2);
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
 
-      setIsWheeling(true);
-      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
-      wheelTimerRef.current = setTimeout(() => setIsWheeling(false), 140);
+      const prev = viewRef.current;
+      const nextZoom = Math.max(0.36, Math.min(2.4, Number((prev.zoom * factor).toFixed(4))));
+      const ratio = nextZoom / prev.zoom;
+      viewRef.current = {
+        zoom: nextZoom,
+        pan: {
+          x: anchorX - ratio * (anchorX - prev.pan.x),
+          y: anchorY - ratio * (anchorY - prev.pan.y),
+        },
+      };
 
-      setView((prev) => {
-        const nextZoom = Math.max(0.36, Math.min(2.4, Number((prev.zoom * factor).toFixed(4))));
-        const ratio = nextZoom / prev.zoom;
-        return {
-          zoom: nextZoom,
-          pan: {
-            x: anchorX - ratio * (anchorX - prev.pan.x),
-            y: anchorY - ratio * (anchorY - prev.pan.y),
-          },
-        };
-      });
+      if (rafTransformRef.current === null) {
+        rafTransformRef.current = requestAnimationFrame(() => {
+          rafTransformRef.current = null;
+          applyWorldTransform(viewRef.current, true);
+        });
+      }
+
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current = setTimeout(() => {
+        wheelTimerRef.current = null;
+        commitView({ ...viewRef.current }, false);
+      }, 140);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [applyWorldTransform, commitView]);
 
   const zoomAroundViewportCenter = (factor: number) => {
     hasUserInteractedRef.current = true;
-    setHoveredId(null);
-    setView((prev) => {
-      const nextZoom = Math.max(0.36, Math.min(2.4, Number((prev.zoom * factor).toFixed(4))));
-      const ratio = nextZoom / prev.zoom;
-      return {
+    if (hoveredIdRef.current !== null) setHoveredId(null);
+    const prev = viewRef.current;
+    const nextZoom = Math.max(0.36, Math.min(2.4, Number((prev.zoom * factor).toFixed(4))));
+    const ratio = nextZoom / prev.zoom;
+    commitView(
+      {
         zoom: nextZoom,
         pan: {
           x: prev.pan.x * ratio,
           y: prev.pan.y * ratio,
         },
-      };
-    });
+      },
+      false
+    );
   };
 
   const courseMap = useMemo(() => new Map(WORLD_NODES.map((n) => [n.id, n])), []);
@@ -953,11 +995,14 @@ export default function LearningRouteTree({
   // On initial visit (before user pans/zooms/clicks tabs), zoom in onto the active study node
   useEffect(() => {
     if (hasUserInteractedRef.current) return;
-    setView({
-      zoom: START_ZOOM,
-      pan: getPanForNode(focusStudyNodeId, START_ZOOM),
-    });
-  }, [focusStudyNodeId]);
+    commitView(
+      {
+        zoom: START_ZOOM,
+        pan: getPanForNode(focusStudyNodeId, START_ZOOM),
+      },
+      false
+    );
+  }, [focusStudyNodeId, commitView]);
 
   const activeLine = useMemo(
     () => RECOMMENDED_LINES.find((l) => l.id === activeLineId) || RECOMMENDED_LINES[0],
@@ -1053,8 +1098,15 @@ export default function LearningRouteTree({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button, a')) return;
     hasUserInteractedRef.current = true;
-    setHoveredId(null);
-    dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y, moved: false };
+    if (wheelTimerRef.current) {
+      clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current = null;
+    }
+    if (hoveredIdRef.current !== null) setHoveredId(null);
+    const cur = viewRef.current;
+    dragRef.current = { sx: e.clientX, sy: e.clientY, px: cur.pan.x, py: cur.pan.y, moved: false };
+    if (worldRef.current) worldRef.current.style.transition = 'none';
+    setView({ ...cur });
     setIsDragging(true);
   };
 
@@ -1064,10 +1116,23 @@ export default function LearningRouteTree({
     const dx = e.clientX - d.sx;
     const dy = e.clientY - d.sy;
     if (Math.hypot(dx, dy) > 4) d.moved = true;
-    setView((prev) => ({ ...prev, pan: { x: d.px + dx, y: d.py + dy } }));
+    viewRef.current = { zoom: viewRef.current.zoom, pan: { x: d.px + dx, y: d.py + dy } };
+    if (rafTransformRef.current === null) {
+      rafTransformRef.current = requestAnimationFrame(() => {
+        rafTransformRef.current = null;
+        applyWorldTransform(viewRef.current, true);
+      });
+    }
   };
 
   const handlePointerUp = () => {
+    if (rafTransformRef.current !== null) {
+      cancelAnimationFrame(rafTransformRef.current);
+      rafTransformRef.current = null;
+    }
+    if (dragRef.current) {
+      commitView({ ...viewRef.current }, true);
+    }
     dragRef.current = null;
     setIsDragging(false);
   };
@@ -1098,8 +1163,8 @@ export default function LearningRouteTree({
     setShowOnboardingHint(false);
     setActiveLineId(line.id);
     onSelectRoadmap(line.roadmapId);
-    if (zoom > 0.85) {
-      setView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } });
+    if (viewRef.current.zoom > 0.85) {
+      commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
     }
   };
 
@@ -1215,15 +1280,17 @@ export default function LearningRouteTree({
           1. FULL-BLEED INTERACTIVE CONSTELLATION WORLD CANVAS (NO CLUTTER!)
           ===================================================================== */}
       <div
+        ref={worldRef}
         style={{
           position: 'absolute',
           inset: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
           transformOrigin: 'center center',
-          transition: isDragging || isWheeling ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
+          willChange: 'transform',
+          transition: isDragging ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         <div style={{ position: 'relative', width: `${WORLD_W}px`, height: `${WORLD_H}px`, flexShrink: 0 }}>
@@ -1337,32 +1404,27 @@ export default function LearningRouteTree({
               let opacity = hoverTrace.isHovering ? 0.08 : 0.36;
               let strokeDasharray: string | undefined = undefined;
               let isAnimatedDash = false;
-              let glowFilter: string | undefined = undefined;
 
               if (isCompletedRoad) {
                 stroke = '#ffffff';
                 strokeWidth = 3.6;
                 opacity = 1;
-                glowFilter = 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.85))';
               } else if (isProgressTrail) {
                 stroke = '#f8fafc';
                 strokeWidth = 2.9;
                 opacity = 0.94;
-                glowFilter = 'drop-shadow(0 0 6px rgba(248, 250, 252, 0.72))';
               } else if (isHoverEdge) {
                 stroke = '#ffffff';
                 strokeWidth = 2.6;
                 opacity = 0.94;
                 strokeDasharray = '6 7';
                 isAnimatedDash = true;
-                glowFilter = 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.75))';
               } else if (isRecEdge) {
                 stroke = '#f8fafc';
                 strokeWidth = hoverTrace.isHovering ? 1.8 : 2.6;
                 opacity = hoverTrace.isHovering ? 0.22 : 0.86;
                 strokeDasharray = '6 7';
                 isAnimatedDash = !hoverTrace.isHovering;
-                glowFilter = hoverTrace.isHovering ? undefined : 'drop-shadow(0 0 5px rgba(248, 250, 252, 0.65))';
               }
 
               return (
@@ -1377,7 +1439,6 @@ export default function LearningRouteTree({
                   opacity={opacity}
                   className={isAnimatedDash ? 'quest-dash-flow' : undefined}
                   style={{
-                    filter: glowFilter,
                     transition: 'stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease',
                   }}
                 />
@@ -1718,9 +1779,7 @@ export default function LearningRouteTree({
               transform: hoverCardPos.transform,
               width: '304px',
               borderRadius: '16px',
-              background: 'rgba(15, 23, 42, 0.92)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
+              background: 'rgba(15, 23, 42, 0.96)',
               border: '1px solid rgba(148, 163, 184, 0.28)',
               boxShadow: '0 16px 36px -8px rgba(2, 6, 23, 0.65)',
               padding: '14px 16px',
@@ -1799,9 +1858,7 @@ export default function LearningRouteTree({
           gap: '4px',
           padding: '5px 7px',
           borderRadius: '999px',
-          background: 'rgba(15, 23, 42, 0.82)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
+          background: 'rgba(15, 23, 42, 0.94)',
           border: '1px solid rgba(148, 163, 184, 0.24)',
           boxShadow: '0 8px 24px -6px rgba(2, 6, 23, 0.55)',
           maxWidth: 'calc(100vw - 28px)',
@@ -1854,8 +1911,7 @@ export default function LearningRouteTree({
             gap: '10px',
             padding: '7px 14px',
             borderRadius: '999px',
-            background: 'rgba(15, 23, 42, 0.82)',
-            backdropFilter: 'blur(6px)',
+            background: 'rgba(15, 23, 42, 0.94)',
             color: '#f8fafc',
             fontSize: '0.74rem',
             fontWeight: 600,
@@ -1903,9 +1959,7 @@ export default function LearningRouteTree({
           gap: '10px',
           padding: '7px 13px',
           borderRadius: '999px',
-          background: 'rgba(15, 23, 42, 0.82)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
+          background: 'rgba(15, 23, 42, 0.94)',
           border: '1px solid rgba(148, 163, 184, 0.24)',
           fontSize: '0.69rem',
           fontWeight: 700,
@@ -1953,9 +2007,7 @@ export default function LearningRouteTree({
           gap: '4px',
           padding: '5px 8px',
           borderRadius: '14px',
-          background: 'rgba(15, 23, 42, 0.84)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
+          background: 'rgba(15, 23, 42, 0.95)',
           border: '1px solid rgba(148, 163, 184, 0.26)',
           boxShadow: '0 8px 24px rgba(2, 6, 23, 0.5)',
         }}
@@ -1979,7 +2031,7 @@ export default function LearningRouteTree({
         >
           <Minus size={14} />
         </button>
-        <span style={{ minWidth: '42px', textAlign: 'center', fontSize: '0.74rem', fontWeight: 800, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
+        <span ref={zoomLabelRef} style={{ minWidth: '42px', textAlign: 'center', fontSize: '0.74rem', fontWeight: 800, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
           {Math.round(zoom * 100)}%
         </span>
         <button
@@ -2048,7 +2100,10 @@ export default function LearningRouteTree({
           title={isEn ? 'Center on active study node' : '학습 위치로 정렬'}
           onClick={() => {
             hasUserInteractedRef.current = true;
-            setView((prev) => ({ ...prev, pan: getPanForNode(focusStudyNodeId, prev.zoom) }));
+            commitView(
+              { zoom: viewRef.current.zoom, pan: getPanForNode(focusStudyNodeId, viewRef.current.zoom) },
+              false
+            );
           }}
           style={{
             width: '28px',

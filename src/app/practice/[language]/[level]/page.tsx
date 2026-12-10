@@ -5982,6 +5982,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   };
 
   return (
+    <div>
     <div
       onContextMenu={(e) => e.preventDefault()}
       style={{
@@ -10258,5 +10259,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         finishLabelEn={willChainTourAfterConcept ? 'Watch Screen Guide' : 'Start Practice'}
       />
     </div >
+    </div>
   );
 }

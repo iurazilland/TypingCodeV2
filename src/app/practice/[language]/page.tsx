@@ -145,7 +145,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
     if (hasAutoScrolledRef.current || !activeLevelRowRef.current) return;
     hasAutoScrolledRef.current = true;
     const rafId = requestAnimationFrame(() => {
-      activeLevelRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      activeLevelRowRef.current?.scrollIntoView({ behavior: 'auto', block: 'center' });
     });
     return () => cancelAnimationFrame(rafId);
   }, [isProgressLoaded, currentActiveLevel, rawLang]);
@@ -248,9 +248,7 @@ export default function StageSelectPage({ params }: StageSelectPageProps) {
           position: 'sticky',
           top: '68px',
           zIndex: 30,
-          background: 'rgba(11, 18, 34, 0.86)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
+          background: 'rgba(11, 18, 34, 0.96)',
           borderBottom: '1px solid rgba(51, 65, 85, 0.75)',
         }}
       >
