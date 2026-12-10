@@ -85,11 +85,13 @@ export function ConceptMotionModal({
   });
 
   const elapsedRef = useRef(0);
+  const lastCommitMsRef = useRef(0);
   const playingRef = useRef(true);
   const finishedRef = useRef(false);
   const lastTsRef = useRef(0);
   const prevSceneIdxRef = useRef(-1);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const progressFillRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [stageScale, setStageScale] = useState(1);
 
   // Proportionally scale the 720x405 virtual canvas to fill the enlarged responsive 16:9 stage
@@ -113,6 +115,22 @@ export function ConceptMotionModal({
     [concept]
   );
   const totalMs = durations[0] + durations[1] + durations[2] + durations[3];
+
+  const syncProgressBars = useCallback(
+    (ms: number) => {
+      let acc = 0;
+      for (let idx = 0; idx < durations.length; idx++) {
+        const dur = durations[idx];
+        const ratio = Math.max(0, Math.min(1, (ms - acc) / dur));
+        const el = progressFillRefs.current[idx];
+        if (el) {
+          el.style.transform = `scaleX(${ratio})`;
+        }
+        acc += dur;
+      }
+    },
+    [durations]
+  );
 
   const getSceneIndex = useCallback(
     (ms: number) => {
@@ -151,18 +169,20 @@ export function ConceptMotionModal({
   useEffect(() => {
     if (!isOpen || !concept) return;
     elapsedRef.current = 0;
+    lastCommitMsRef.current = 0;
     playingRef.current = true;
     finishedRef.current = false;
     prevSceneIdxRef.current = 0;
+    syncProgressBars(0);
     setElapsedMs(0);
     setPlaying(true);
     setIsFinished(false);
     setSceneCycleKey((k) => k + 1);
     setSceneMeta({ bgColor: '#FFF7E0' });
     setIrisState({ key: 0, color: '#FFF7E0' });
-  }, [isOpen, concept]);
+  }, [isOpen, concept, syncProgressBars]);
 
-  // 60fps requestAnimationFrame timeline loop (single playthrough, stops at end & reveals Practice CTA)
+  // 60fps progress bar transform + throttled React timeline sync (single playthrough, stops at end)
   useEffect(() => {
     if (!isOpen || !concept) return;
     let rafId = 0;
@@ -176,19 +196,26 @@ export function ConceptMotionModal({
         const next = elapsedRef.current + dt;
         if (next >= totalMs) {
           elapsedRef.current = totalMs;
+          lastCommitMsRef.current = totalMs;
           playingRef.current = false;
           finishedRef.current = true;
+          syncProgressBars(totalMs);
           setElapsedMs(totalMs);
           setPlaying(false);
           setIsFinished(true);
           sfx.ding([523, 659, 784, 1046]);
         } else {
           elapsedRef.current = next;
+          syncProgressBars(next);
           const nextIdx = getSceneIndex(next);
-          if (nextIdx !== prevSceneIdxRef.current) {
+          const sceneChanged = nextIdx !== prevSceneIdxRef.current;
+          if (sceneChanged) {
             prevSceneIdxRef.current = nextIdx;
           }
-          setElapsedMs(next);
+          if (sceneChanged || next - lastCommitMsRef.current >= 50) {
+            lastCommitMsRef.current = next;
+            setElapsedMs(next);
+          }
         }
       }
       rafId = window.requestAnimationFrame(tick);
@@ -196,7 +223,7 @@ export function ConceptMotionModal({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isOpen, concept, totalMs, getSceneIndex, sfx]);
+  }, [isOpen, concept, totalMs, getSceneIndex, sfx, syncProgressBars]);
 
   // Keyboard shortcuts while modal is open (Space to toggle play/replay; Enter closes only after finish)
   useEffect(() => {
@@ -211,9 +238,11 @@ export function ConceptMotionModal({
         e.stopPropagation();
         if (finishedRef.current) {
           elapsedRef.current = 0;
+          lastCommitMsRef.current = 0;
           prevSceneIdxRef.current = 0;
           finishedRef.current = false;
           playingRef.current = true;
+          syncProgressBars(0);
           setIsFinished(false);
           setPlaying(true);
           setElapsedMs(0);
@@ -227,7 +256,7 @@ export function ConceptMotionModal({
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, syncProgressBars]);
 
   const handleSceneMetaChange = useCallback((meta: ConceptSceneState) => {
     setSceneMeta(meta);
@@ -255,9 +284,11 @@ export function ConceptMotionModal({
 
   const handleReplay = () => {
     elapsedRef.current = 0;
+    lastCommitMsRef.current = 0;
     prevSceneIdxRef.current = 0;
     finishedRef.current = false;
     playingRef.current = true;
+    syncProgressBars(0);
     setIsFinished(false);
     setPlaying(true);
     setElapsedMs(0);
@@ -286,8 +317,7 @@ export function ConceptMotionModal({
         position: 'fixed',
         inset: 0,
         zIndex: 10040,
-        background: 'rgba(15, 23, 42, 0.78)',
-        backdropFilter: 'blur(8px)',
+        background: 'rgba(15, 23, 42, 0.90)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -376,13 +406,12 @@ export function ConceptMotionModal({
                       style={{
                         padding: badgeTokens.length > 1 ? '3px 10px' : '4px 11px',
                         borderRadius: '999px',
-                        background: 'rgba(15, 23, 42, 0.72)',
+                        background: 'rgba(15, 23, 42, 0.88)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-mono)',
                         fontSize: badgeTokens.length > 2 ? '0.7rem' : '0.76rem',
                         fontWeight: 800,
                         lineHeight: 1.2,
-                        backdropFilter: 'blur(6px)',
                       }}
                     >
                       {token}
@@ -400,13 +429,12 @@ export function ConceptMotionModal({
                       gap: '5px',
                       padding: '5px 11px',
                       borderRadius: '999px',
-                      background: 'rgba(15, 23, 42, 0.76)',
+                      background: 'rgba(15, 23, 42, 0.88)',
                       color: '#ffffff',
                       border: 'none',
                       fontSize: '0.74rem',
                       fontWeight: 800,
                       cursor: 'pointer',
-                      backdropFilter: 'blur(6px)',
                     }}
                   >
                     {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
@@ -708,7 +736,7 @@ export function ConceptMotionModal({
             {durations.map((dur, idx) => {
               let start = 0;
               for (let i = 0; i < idx; i++) start += durations[i];
-              const pct = Math.max(0, Math.min(1, (elapsedMs - start) / dur)) * 100;
+              const ratio = Math.max(0, Math.min(1, (elapsedMs - start) / dur));
               return (
                 <div
                   key={idx}
@@ -720,9 +748,15 @@ export function ConceptMotionModal({
                   }}
                 >
                   <div
+                    ref={(el) => {
+                      progressFillRefs.current[idx] = el;
+                    }}
                     style={{
                       height: '100%',
-                      width: `${pct}%`,
+                      width: '100%',
+                      transformOrigin: 'left center',
+                      transform: `scaleX(${ratio})`,
+                      willChange: 'transform',
                       borderRadius: '999px',
                       background: '#ffffff',
                     }}

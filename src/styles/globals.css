@@ -247,9 +247,7 @@ button {
 
 /* Cosmic Dark Glass High-Contrast Card System */
 .light-mode-card {
-  background: rgba(15, 23, 42, 0.84) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(15, 23, 42, 0.92) !important;
   border: 1.5px solid rgba(148, 163, 184, 0.24);
   border-radius: 22px;
   color: #f8fafc;
@@ -392,9 +390,7 @@ button {
   right: 0;
   width: 100%;
   z-index: 1000;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  background: rgba(8, 14, 29, 0.88);
+  background: rgba(8, 14, 29, 0.96);
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   padding: 0 40px;
   height: 70px;
@@ -996,9 +992,7 @@ button {
 }
 
 .compc-learn-card {
-  background: rgba(15, 23, 42, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.92);
   border: 1.5px solid rgba(148, 163, 184, 0.22);
   border-radius: 18px;
   padding: 22px 18px 24px;

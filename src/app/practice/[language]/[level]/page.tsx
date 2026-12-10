@@ -387,8 +387,7 @@ const FunctionParamSpeechBubble = ({
         left: 0,
         width: 'max-content',
         padding: '2px 7px',
-        background: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(4px)',
+        background: 'rgba(15, 23, 42, 0.90)',
         border: '1px solid rgba(255, 255, 255, 0.12)',
         borderRadius: '4px',
         boxShadow: '0 3px 8px rgba(0, 0, 0, 0.3)',
@@ -2777,6 +2776,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   } | null>(null);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isErrorShown, setIsErrorShown] = useState<boolean>(false);
+  const isErrorShownRef = useRef<boolean>(false);
+  isErrorShownRef.current = isErrorShown;
   const [isHeartShaking, setIsHeartShaking] = useState<boolean>(false);
   const [runtimeMemory, setRuntimeMemory] = useState<Record<string, any>>({});
 
@@ -2835,8 +2836,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   // Stable callback for TypingStage (regular curriculum does NOT measure typing speed/CPM)
   const handleUserCodeChange = useCallback((c: string) => {
-    setUserCode(c);
-    setIsErrorShown(false);
+    userCodeRef.current = c;
+    if (isErrorShownRef.current) {
+      setIsErrorShown(false);
+    }
     if (problemStudio?.onDraftChange) {
       problemStudio.onDraftChange(problemStudio.problem.id, c, problemStudio.selectedLanguage);
     }
@@ -2970,8 +2973,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     targetType: 'block',
   });
 
-  // Direct Typing Mode Code
-  const [userCode, setUserCode] = useState<string>('');
+  // Direct Typing Mode Code (ref prevents full 10k-line parent re-renders on every keystroke)
+  const userCodeRef = useRef<string>('');
   const [selectedChoiceIndex, setSelectedChoiceIndex] = useState<number | null>(null);
   const [quizChoiceOrder, setQuizChoiceOrder] = useState<number[]>([]);
   const lastExecutedCodeRef = useRef<string>('');
@@ -3103,7 +3106,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const presetToolbox = extractPresetToolboxItems(nextInitialBlocks);
     setCustomVariables(presetToolbox.vars);
     setCustomCallBlocks(presetToolbox.calls);
-    setUserCode(getDevTypingPrefill(currentQuestion) ?? '');
+    userCodeRef.current = getDevTypingPrefill(currentQuestion) ?? '';
     setSelectedChoiceIndex(null);
     setQuizChoiceOrder(buildShuffledChoiceOrder((currentQuestion.choices || []).length));
     setTerminalOutput('');
@@ -3190,7 +3193,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // Generate python code from blocks (supports nested C-blocks and multi-branch E-blocks)
   const getAssembledCode = (): string => {
     if (mode === 'typing') {
-      return userCode;
+      return userCodeRef.current;
     }
     const orderedBlocks = getOrderedCanvasBlocks(canvasBlocks);
 
@@ -4992,7 +4995,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setCanvasBlocks(
       createInitialCanvasBlocks(round.questions[0], unlockedBlocks, isLocalServer && !problemStudio)
     );
-    setUserCode(getDevTypingPrefill(round.questions[0]) ?? '');
+    userCodeRef.current = getDevTypingPrefill(round.questions[0]) ?? '';
     setSelectedChoiceIndex(null);
     setQuizChoiceOrder(buildShuffledChoiceOrder((round.questions[0]?.choices || []).length));
     setTerminalOutput('');
@@ -8130,7 +8133,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           maxWidth: 'calc(100vw - 48px)',
                           padding: '14px 16px',
                           background: 'rgba(15, 23, 42, 0.97)',
-                          backdropFilter: 'blur(16px)',
                           border: '1px solid rgba(245, 158, 11, 0.45)',
                           borderRadius: '12px',
                           boxShadow: '0 16px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(245, 158, 11, 0.15)',
@@ -8699,8 +8701,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               top: contextMenu.y,
               left: contextMenu.x,
               zIndex: 9999,
-              background: 'rgba(15, 23, 42, 0.96)',
-              backdropFilter: 'blur(16px)',
+              background: 'rgba(15, 23, 42, 0.97)',
               border: '1px solid rgba(255, 255, 255, 0.14)',
               borderRadius: '12px',
               padding: '6px',
@@ -9131,8 +9132,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               zIndex: 9000,
               width: 'min(760px, calc(100% - 32px))',
               padding: '14px 22px',
-              background: 'rgba(13, 21, 39, 0.95)',
-              backdropFilter: 'blur(16px)',
+              background: 'rgba(13, 21, 39, 0.97)',
               border: '1.5px solid rgba(16, 185, 129, 0.5)',
               borderRadius: '18px',
               boxShadow: '0 20px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(16, 185, 129, 0.25)',
@@ -9278,8 +9278,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               position: 'fixed',
               inset: 0,
               zIndex: 9999,
-              background: 'rgba(2, 6, 23, 0.85)',
-              backdropFilter: 'blur(8px)',
+              background: 'rgba(2, 6, 23, 0.90)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -9434,8 +9433,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               position: 'fixed',
               inset: 0,
               zIndex: 9500,
-              background: 'rgba(2, 6, 23, 0.72)',
-              backdropFilter: 'blur(6px)',
+              background: 'rgba(2, 6, 23, 0.85)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -9615,8 +9613,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             position: 'fixed',
             inset: 0,
             zIndex: 9999,
-            background: 'rgba(0, 0, 0, 0.85)',
-            backdropFilter: 'blur(8px)',
+            background: 'rgba(0, 0, 0, 0.90)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -9684,8 +9681,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(2, 6, 23, 0.78)',
-              backdropFilter: 'blur(8px)',
+              background: 'rgba(2, 6, 23, 0.88)',
               zIndex: 1000,
               display: 'flex',
               alignItems: 'center',
@@ -9983,8 +9979,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(2, 6, 23, 0.78)',
-              backdropFilter: 'blur(8px)',
+              background: 'rgba(2, 6, 23, 0.88)',
               zIndex: 1000,
               display: 'flex',
               alignItems: 'center',

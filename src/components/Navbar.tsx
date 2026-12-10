@@ -130,9 +130,7 @@ export default function Navbar() {
         style={
           isLightPage
             ? {
-                background: 'rgba(226, 239, 246, 0.9)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
+                background: 'rgba(226, 239, 246, 0.96)',
                 borderBottom: '1px solid #cbd5e1',
                 boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.05)',
               }
@@ -366,9 +364,7 @@ export default function Navbar() {
                     right: 0,
                     width: '240px',
                     borderRadius: '18px',
-                    background: 'rgba(15, 23, 42, 0.96)',
-                    backdropFilter: 'blur(16px)',
-                    WebkitBackdropFilter: 'blur(16px)',
+                    background: 'rgba(15, 23, 42, 0.97)',
                     border: '1px solid rgba(148, 163, 184, 0.26)',
                     boxShadow: '0 22px 48px -8px rgba(2, 6, 23, 0.72)',
                     padding: '10px',
@@ -685,9 +681,7 @@ export default function Navbar() {
             left: 0,
             right: 0,
             zIndex: 999,
-            background: 'rgba(9, 15, 30, 0.97)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
+            background: 'rgba(9, 15, 30, 0.98)',
             borderBottom: '1px solid rgba(148, 163, 184, 0.22)',
             padding: '20px 24px',
             boxShadow: '0 22px 44px -10px rgba(2, 6, 23, 0.72)',

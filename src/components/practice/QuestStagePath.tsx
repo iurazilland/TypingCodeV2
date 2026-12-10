@@ -308,9 +308,7 @@ export default function QuestStagePath({
                   width: '100%',
                   maxWidth: '680px',
                   borderRadius: '20px',
-                  background: `linear-gradient(135deg, ${theme.main}33 0%, rgba(15, 23, 42, 0.92) 75%)`,
-                  backdropFilter: 'blur(10px)',
-                  WebkitBackdropFilter: 'blur(10px)',
+                  background: `linear-gradient(135deg, ${theme.main}33 0%, rgba(15, 23, 42, 0.94) 75%)`,
                   border: `1.8px solid ${hasActive || isSecComplete ? theme.light : `${theme.main}88`}`,
                   boxShadow: hasActive
                     ? `0 12px 30px -8px ${theme.glow}, inset 0 1px 0 rgba(255,255,255,0.12)`
@@ -423,6 +421,8 @@ export default function QuestStagePath({
                   width: '100%',
                   maxWidth: `${PATH_W}px`,
                   height: `${canvasH}px`,
+                  contentVisibility: hasActive ? undefined : 'auto',
+                  containIntrinsicSize: hasActive ? undefined : `auto ${canvasH}px`,
                 }}
               >
                 {/* SVG Star Clusters & Glowing S-Curve Trails */}
@@ -530,7 +530,6 @@ export default function QuestStagePath({
                         opacity={opacity}
                         className={animateFlow ? 'stage-dash-flow' : undefined}
                         style={{
-                          filter: isBothCleared ? `drop-shadow(0 0 6px ${theme.glow})` : undefined,
                           transition: 'stroke 0.2s ease, opacity 0.2s ease, stroke-width 0.2s ease',
                         }}
                       />
@@ -894,9 +893,7 @@ export default function QuestStagePath({
             gap: '4px',
             padding: '7px 5px',
             borderRadius: '999px',
-            background: 'rgba(15, 23, 42, 0.86)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
+            background: 'rgba(15, 23, 42, 0.94)',
             border: '1px solid rgba(51, 65, 85, 0.9)',
             boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45)',
             maxHeight: '72vh',
@@ -948,9 +945,7 @@ export default function QuestStagePath({
             transform: hoverCardPos.transform,
             width: 'min(420px, calc(100vw - 24px))',
             borderRadius: '16px',
-            background: 'rgba(15, 23, 42, 0.94)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
+            background: 'rgba(15, 23, 42, 0.96)',
             border: `1.5px solid ${hoveredLevel.isLocked ? 'rgba(71, 85, 105, 0.9)' : hoveredLevel.theme.light}`,
             boxShadow: hoveredLevel.isLocked
               ? '0 16px 34px rgba(0, 0, 0, 0.55)'

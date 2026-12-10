@@ -73,10 +73,27 @@ export default function SpotlightTour({
   const [stepCycleKey, setStepCycleKey] = useState(0);
 
   const elapsedRef = useRef(0);
+  const lastCommitMsRef = useRef(0);
+  const prevStepIdxRef = useRef(0);
+  const prevRunClickedRef = useRef(false);
   const playingRef = useRef(true);
   const finishedRef = useRef(false);
   const lastTsRef = useRef(0);
   const lastSoundStepRef = useRef(-1);
+  const progressFillRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const syncProgressBars = useCallback((ms: number) => {
+    let acc = 0;
+    for (let idx = 0; idx < STEP_DURS.length; idx++) {
+      const dur = STEP_DURS[idx];
+      const ratio = Math.max(0, Math.min(1, (ms - acc) / dur));
+      const el = progressFillRefs.current[idx];
+      if (el) {
+        el.style.transform = `scaleX(${ratio})`;
+      }
+      acc += dur;
+    }
+  }, []);
 
   const getStepInfo = useCallback((ms: number) => {
     let acc = 0;
@@ -155,14 +172,18 @@ export default function SpotlightTour({
   useEffect(() => {
     if (!isOpen) return;
     elapsedRef.current = 0;
+    lastCommitMsRef.current = 0;
+    prevStepIdxRef.current = 0;
+    prevRunClickedRef.current = false;
     playingRef.current = true;
     finishedRef.current = false;
     lastSoundStepRef.current = -1;
+    syncProgressBars(0);
     setElapsedMs(0);
     setPlaying(true);
     setIsFinished(false);
     setStepCycleKey((k) => k + 1);
-  }, [isOpen]);
+  }, [isOpen, syncProgressBars]);
 
   const handleFinish = useCallback(() => {
     try {
@@ -171,7 +192,7 @@ export default function SpotlightTour({
     onClose();
   }, [storageKey, onClose]);
 
-  // Single-playthrough 60fps loop
+  // 60fps progress bar transform + throttled React timeline sync
   useEffect(() => {
     if (!isOpen) return;
     let rafId = 0;
@@ -185,15 +206,27 @@ export default function SpotlightTour({
         const next = elapsedRef.current + dt;
         if (next >= TOTAL_MS) {
           elapsedRef.current = TOTAL_MS;
+          lastCommitMsRef.current = TOTAL_MS;
           playingRef.current = false;
           finishedRef.current = true;
+          syncProgressBars(TOTAL_MS);
           setElapsedMs(TOTAL_MS);
           setPlaying(false);
           setIsFinished(true);
           sfx.ding([523, 659, 784, 1046]);
         } else {
           elapsedRef.current = next;
-          setElapsedMs(next);
+          syncProgressBars(next);
+          const info = getStepInfo(next);
+          const nextRunClicked = info.index === 3 && info.localMs >= 850;
+          const stateChanged =
+            info.index !== prevStepIdxRef.current || nextRunClicked !== prevRunClickedRef.current;
+          if (stateChanged || next - lastCommitMsRef.current >= 100) {
+            prevStepIdxRef.current = info.index;
+            prevRunClickedRef.current = nextRunClicked;
+            lastCommitMsRef.current = next;
+            setElapsedMs(next);
+          }
         }
       }
       rafId = window.requestAnimationFrame(tick);
@@ -201,7 +234,7 @@ export default function SpotlightTour({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isOpen, sfx]);
+  }, [isOpen, sfx, getStepInfo, syncProgressBars]);
 
   // Notify parent when active guide step or Run trigger state changes
   const { index: stepIndex, localMs } = getStepInfo(elapsedMs);
@@ -261,9 +294,13 @@ export default function SpotlightTour({
         e.stopPropagation();
         if (finishedRef.current) {
           elapsedRef.current = 0;
+          lastCommitMsRef.current = 0;
+          prevStepIdxRef.current = 0;
+          prevRunClickedRef.current = false;
           finishedRef.current = false;
           playingRef.current = true;
           lastSoundStepRef.current = -1;
+          syncProgressBars(0);
           setIsFinished(false);
           setPlaying(true);
           setElapsedMs(0);
@@ -386,9 +423,13 @@ export default function SpotlightTour({
 
   const handleReplay = () => {
     elapsedRef.current = 0;
+    lastCommitMsRef.current = 0;
+    prevStepIdxRef.current = 0;
+    prevRunClickedRef.current = false;
     finishedRef.current = false;
     playingRef.current = true;
     lastSoundStepRef.current = -1;
+    syncProgressBars(0);
     setIsFinished(false);
     setPlaying(true);
     setElapsedMs(0);
@@ -524,7 +565,6 @@ export default function SpotlightTour({
             fontSize: '0.75rem',
             fontWeight: 800,
             cursor: 'pointer',
-            backdropFilter: 'blur(8px)',
           }}
         >
           {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
@@ -826,7 +866,6 @@ export default function SpotlightTour({
           borderRadius: '18px',
           padding: '10px 14px 12px',
           boxShadow: '0 20px 50px rgba(0, 0, 0, 0.65)',
-          backdropFilter: 'blur(12px)',
           zIndex: 10045,
           display: 'flex',
           flexDirection: 'column',
@@ -838,7 +877,7 @@ export default function SpotlightTour({
           {STEP_DURS.map((dur, idx) => {
             let start = 0;
             for (let i = 0; i < idx; i++) start += STEP_DURS[i];
-            const pct = Math.max(0, Math.min(1, (elapsedMs - start) / dur)) * 100;
+            const ratio = Math.max(0, Math.min(1, (elapsedMs - start) / dur));
             return (
               <div
                 key={idx}
@@ -850,9 +889,15 @@ export default function SpotlightTour({
                 }}
               >
                 <div
+                  ref={(el) => {
+                    progressFillRefs.current[idx] = el;
+                  }}
                   style={{
                     height: '100%',
-                    width: `${pct}%`,
+                    width: '100%',
+                    transformOrigin: 'left center',
+                    transform: `scaleX(${ratio})`,
+                    willChange: 'transform',
                     borderRadius: '999px',
                     background: STEP_ACCENTS[idx],
                   }}

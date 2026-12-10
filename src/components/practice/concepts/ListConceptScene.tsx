@@ -188,10 +188,7 @@ function LongListBox({
         style={{
           overflow: 'visible',
           zIndex: 3,
-          filter: glow
-            ? 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.55)) drop-shadow(0 12px 22px rgba(15, 23, 42, 0.26))'
-            : 'drop-shadow(0 12px 22px rgba(15, 23, 42, 0.24))',
-          transition: 'filter 0.25s ease',
+          filter: glow ? 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.45))' : undefined,
         }}
       >
         {/* Dark inside opening across all 3 compartments */}
