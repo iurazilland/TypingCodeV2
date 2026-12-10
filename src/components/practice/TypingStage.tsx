@@ -67,9 +67,37 @@ const PYTHON_BUILTINS = new Set([
  * Strings (like "print" inside print("print")) are parsed as continuous string literals,
  * ensuring inner words are not mistakenly highlighted as functions or keywords.
  */
-export function tokenizePythonLine(line: string): PythonToken[] {
+type TripleQuoteDelimiter = '"""' | "'''";
+
+function tokenizePythonLineWithState(
+  line: string,
+  initialTripleQuote: TripleQuoteDelimiter | null = null
+): { tokens: PythonToken[]; openTripleQuote: TripleQuoteDelimiter | null } {
   const tokens: PythonToken[] = [];
+  let openTripleQuote: TripleQuoteDelimiter | null = initialTripleQuote;
   let i = 0;
+
+  if (openTripleQuote) {
+    while (i < line.length && line.slice(i, i + 3) !== openTripleQuote) {
+      if (line[i] === '\\' && i + 1 < line.length) {
+        i += 2;
+      } else {
+        i++;
+      }
+    }
+    if (i < line.length && line.slice(i, i + 3) === openTripleQuote) {
+      i += 3;
+      openTripleQuote = null;
+    }
+    if (i > 0) {
+      tokens.push({
+        start: 0,
+        end: i,
+        type: 'string',
+        text: line.slice(0, i),
+      });
+    }
+  }
 
   while (i < line.length) {
     const ch = line[i];
@@ -96,7 +124,7 @@ export function tokenizePythonLine(line: string): PythonToken[] {
       (ch === '"' && line.slice(i, i + 3) === '"""') ||
       (ch === "'" && line.slice(i, i + 3) === "'''")
     ) {
-      const delimiter = line.slice(i, i + 3);
+      const delimiter = line.slice(i, i + 3) as TripleQuoteDelimiter;
       const start = i;
       i += 3;
       while (i < line.length && line.slice(i, i + 3) !== delimiter) {
@@ -108,6 +136,8 @@ export function tokenizePythonLine(line: string): PythonToken[] {
       }
       if (i < line.length && line.slice(i, i + 3) === delimiter) {
         i += 3;
+      } else {
+        openTripleQuote = delimiter;
       }
       tokens.push({
         start,
@@ -225,7 +255,22 @@ export function tokenizePythonLine(line: string): PythonToken[] {
     i++;
   }
 
-  return tokens;
+  return { tokens, openTripleQuote };
+}
+
+export function tokenizePythonLine(line: string): PythonToken[] {
+  return tokenizePythonLineWithState(line, null).tokens;
+}
+
+export function tokenizePythonLines(lines: string[]): PythonToken[][] {
+  const result: PythonToken[][] = [];
+  let openTripleQuote: TripleQuoteDelimiter | null = null;
+  for (const line of lines) {
+    const res = tokenizePythonLineWithState(line, openTripleQuote);
+    result.push(res.tokens);
+    openTripleQuote = res.openTripleQuote;
+  }
+  return result;
 }
 
 interface LineSegment {
@@ -721,6 +766,7 @@ export default function TypingStage({
   const targetLines = useMemo(() => guideCode.split('\n'), [guideCode]);
   const targetCodeLines = useMemo(() => targetCode.split('\n'), [targetCode]);
   const userLines = useMemo(() => typedCode.split('\n'), [typedCode]);
+  const userLineTokens = useMemo(() => tokenizePythonLines(userLines), [userLines]);
   const lineStartOffsets = useMemo(() => {
     const offsets: number[] = [];
     let acc = 0;
@@ -1676,7 +1722,7 @@ export default function TypingStage({
                       - 바닥 레이어 바로 위에 정확한 폰트와 위치로 겹쳐서 렌더링
                       ========================================================== */}
                   {userLineText !== null && (() => {
-                    const lineTokens = tokenizePythonLine(userLineText);
+                    const lineTokens = userLineTokens[lineIdx] || [];
                     const completedTokens = lineTokens.filter(
                       (t) => userLineText.length >= t.end
                     );

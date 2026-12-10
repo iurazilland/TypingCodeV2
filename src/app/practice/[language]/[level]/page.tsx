@@ -48,7 +48,7 @@ import { executeCode } from '@/lib/runner';
 import { BlockStack, CanvasBlockItem, getBranches, getMethodChain } from '@/components/practice/CanvasBlockItem';
 import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type SnapTarget } from '@/lib/blockGeometry';
 import { evaluateBlocksLocally, evaluatePythonLocally, evaluateBlocksWithTrace, evaluatePythonWithTrace, getOrderedCanvasBlocks } from '@/lib/blockEvaluator';
-import TypingStage, { tokenizePythonLine, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
+import TypingStage, { tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
 import {
   hasSubmittedSectionFeedbackLocal,
   isLevelClearedLocal,
@@ -2089,6 +2089,8 @@ function QuizCodeCanvas({ code }: { code: string }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, logicalWidth, logicalHeight);
 
+    const allLineTokens = tokenizePythonLines(lines);
+
     lines.forEach((codeLine, lIdx) => {
       const rowTop = padTop + lIdx * lineHeight;
       const rowCenterY = rowTop + lineHeight / 2;
@@ -2113,7 +2115,7 @@ function QuizCodeCanvas({ code }: { code: string }) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 
-      const tokens = tokenizePythonLine(codeLine);
+      const tokens = allLineTokens[lIdx] || [];
       let cursor = 0;
       const drawSegment = (text: string, startCol: number, color: string) => {
         if (!text) return;
