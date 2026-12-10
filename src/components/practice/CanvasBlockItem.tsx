@@ -970,6 +970,10 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       return <span>{type}</span>;
     }
 
+    if ((type === 'list' || type === 'tuple' || type === 'set' || type === 'dict') && block.isVarRef) {
+      return <span style={{ fontWeight: 900 }}>{block.varName || block.targetVarName || 'x'}</span>;
+    }
+
     // Collections (list / tuple / set / dict) and any other value block
     const nameLabel = (block.varName !== undefined || block.targetVarName !== undefined) && (
       <>

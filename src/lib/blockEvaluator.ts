@@ -2881,7 +2881,10 @@ export function evaluateBlocksWithTrace(
         else throw new Error(`TypeError: object of type '${typeof inner}' has no len()`);
       } else if (b.type === 'print') {
         val = b.argBlock ? evalBlockAsExpr(b.argBlock) : evalExpr(b.content || '');
-      } else if (b.type === 'variable') {
+      } else if (
+        b.type === 'variable' ||
+        ((b.type === 'list' || b.type === 'tuple' || b.type === 'set' || b.type === 'dict') && b.isVarRef)
+      ) {
         const baseVn = (b.varName || '').trim();
         const vn = b.indexExpr !== undefined ? `${baseVn}[${String(b.indexExpr).trim()}]` : baseVn;
         if (!vn) throw new Error('SyntaxError: invalid syntax');
@@ -3072,8 +3075,8 @@ export function evaluateBlocksWithTrace(
             throw new Error('SyntaxError: invalid syntax');
           }
 
-          // Pure method call statement via horizontal method block on variable: e.g. nums.append(10)
-          if (op === '=' && blk.attachedMethodId && !blk.argBlock && !rawRhs) {
+          // Pure method call statement or standalone reference block: e.g. nums.append(5)
+          if (blk.isVarRef || (op === '=' && blk.attachedMethodId && !blk.argBlock && !rawRhs)) {
             evalBlockAsExpr(blk);
             recordStep(blk);
             continue;
@@ -3363,6 +3366,12 @@ export function evaluateBlocksWithTrace(
           recordStep(blk);
         } else if (blk.type === 'math') {
           throw new Error('SyntaxError: select a math function from the dropdown');
+        } else if (
+          (blk.type === 'list' || blk.type === 'tuple' || blk.type === 'set' || blk.type === 'dict') &&
+          blk.isVarRef
+        ) {
+          evalBlockAsExpr(blk);
+          recordStep(blk);
         } else if (blk.type === 'list') {
           const vName = (blk.varName ?? '').trim();
           if (!isValidPythonIdentifier(vName)) throw new Error('SyntaxError: invalid syntax');

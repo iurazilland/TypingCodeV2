@@ -1999,8 +1999,8 @@ function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock
     methodName: bType === 'method' ? 'method' : undefined,
     content: bType === 'class' ? undefined : defaultContent,
     argBlock: bType === 'for_range' ? { id: `range-${stamp + 1}`, type: 'range', content: defaultContent, x: 0, y: 0 } : undefined,
-    items: bType === 'list' || bType === 'tuple' || bType === 'set' ? [''] : undefined,
-    dictPairs: bType === 'dict' ? [{ key: '', value: '' }] : undefined,
+    items: !extra?.isVarRef && (bType === 'list' || bType === 'tuple' || bType === 'set') ? [''] : undefined,
+    dictPairs: !extra?.isVarRef && bType === 'dict' ? [{ key: '', value: '' }] : undefined,
     innerBlocks: ['for_range', 'for_in', 'while', 'def', 'class'].includes(bType) ? [] : undefined,
     branches,
     x: 0,
@@ -3252,7 +3252,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           }
           return `${b.type}(${inner})${chain}`;
         }
-        if (b.type === 'variable') {
+        if (
+          b.type === 'variable' ||
+          ((b.type === 'list' || b.type === 'tuple' || b.type === 'set' || b.type === 'dict') && b.isVarRef)
+        ) {
           const baseName = (b.varName || 'x').trim();
           const vName = b.indexExpr !== undefined ? `${baseName}[${b.indexExpr.trim()}]` : baseName;
           return `${vName}${chain}`;
@@ -3282,6 +3285,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         } else {
           out.push(`${indentStr}${vName} ${op} ${expr || 'None'}${mSuffix}`);
         }
+      } else if (
+        (blk.type === 'list' || blk.type === 'tuple' || blk.type === 'set' || blk.type === 'dict') &&
+        blk.isVarRef
+      ) {
+        const vName = (blk.varName || 'x').trim();
+        out.push(`${indentStr}${vName}${mSuffix}`);
       } else if (blk.type === 'list') {
         const vName = (blk.varName || 'my_list').trim();
         const items = (blk.items || []).filter((i) => i.trim().length > 0).map((i) => i.trim()).join(', ');
@@ -7838,6 +7847,21 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         `${cv.name} (${getKindLabel(cv.kind)} 선언/대입) 블록 (드래그하여 배치)`,
                         { varName: cv.name }
                       )}
+                      {isBlockUnlocked('method') &&
+                        renderToolboxItem(
+                          {
+                            id: `tb-cv-ref-${cv.id}`,
+                            type: cv.kind,
+                            varName: cv.name,
+                            isVarRef: true,
+                            content: '',
+                            x: 0,
+                            y: 0,
+                          },
+                          cv.kind,
+                          `${cv.name} (${getKindLabel(cv.kind)} 참조 / 메서드 연결용) 블록 (드래그하여 배치)`,
+                          { varName: cv.name, isVarRef: true }
+                        )}
                       {(cv.kind === 'list' || cv.kind === 'dict') &&
                         renderToolboxItem(
                           {
