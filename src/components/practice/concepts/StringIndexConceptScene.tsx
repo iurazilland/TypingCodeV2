@@ -14,10 +14,12 @@ interface StringIndexConceptSceneProps {
 }
 
 const TITLE_TILES = [
-  { ch: 's', bg: '#F4C427', r0: '-22deg', r1: '6deg', r2: '-4deg', offsetY: 0, delay: 0.05 },
-  { ch: '[', bg: '#5BB7DF', r0: '20deg', r1: '-6deg', r2: '4deg', offsetY: -14, delay: 0.14 },
-  { ch: '0', bg: '#8BC34A', r0: '-18deg', r1: '5deg', r2: '-3deg', offsetY: 6, delay: 0.23 },
-  { ch: ']', bg: '#EF765E', r0: '16deg', r1: '-5deg', r2: '3deg', offsetY: -8, delay: 0.32 },
+  { ch: 'S', bg: '#F4C427', r0: '-22deg', r1: '6deg', r2: '-4deg', offsetY: 0, delay: 0.04 },
+  { ch: 'T', bg: '#5BB7DF', r0: '20deg', r1: '-6deg', r2: '4deg', offsetY: -14, delay: 0.11 },
+  { ch: 'R', bg: '#8BC34A', r0: '-18deg', r1: '5deg', r2: '-3deg', offsetY: 6, delay: 0.18 },
+  { ch: 'I', bg: '#EF765E', r0: '16deg', r1: '-5deg', r2: '3deg', offsetY: -10, delay: 0.25 },
+  { ch: 'N', bg: '#8B5CF6', r0: '-16deg', r1: '5deg', r2: '-3deg', offsetY: 8, delay: 0.32 },
+  { ch: 'G', bg: '#F59E0B', r0: '18deg', r1: '-5deg', r2: '4deg', offsetY: -6, delay: 0.39 },
 ];
 
 const DEFAULT_LETTERS = ['C', 'O', 'D', 'E'];
@@ -375,11 +377,11 @@ export function StringIndexConceptScene({
       : 3;
 
   const sc1Speech = isEn
-    ? 'A string is also a row of characters in slots!'
-    : '문자열도 한 글자씩 칸에 줄 서 있어요!';
+    ? 'A string is a collection of characters in order!'
+    : '문자열은 여러 문자들이 줄 서 있는 모음이에요!';
   const sc2Speech = isEn
-    ? 'Count from 0 at the front, -1 from the back!'
-    : '앞에서는 0부터, 뒤에서는 -1부터 꺼내요!';
+    ? 'Just like a list, pick one character by index!'
+    : '리스트처럼 번호로 한 글자씩 꺼낼 수 있어요!';
   const sc3Speech = isEn
     ? 'Strings cannot be edited! Build a new string instead!'
     : '문자열은 직접 수정 불가! 새 문자열로 만들어요!';
@@ -396,7 +398,7 @@ export function StringIndexConceptScene({
 
     if (sceneIndex === 0) {
       onSceneMetaChange({ bgColor: '#FFF7E0' });
-      TITLE_TILES.forEach((tile, i) => sfx.pop(460 + i * 80, tile.delay));
+      TITLE_TILES.forEach((tile, i) => sfx.pop(440 + i * 65, tile.delay));
     } else if (sceneIndex === 1) {
       onSceneMetaChange({
         bgColor: '#5EC2F2',
@@ -498,21 +500,20 @@ export function StringIndexConceptScene({
           </g>
         </svg>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', zIndex: 2 }}>
-          {TITLE_TILES.map((tile) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', zIndex: 2 }}>
+          {TITLE_TILES.map((tile, idx) => (
             <div
-              key={tile.ch}
+              key={idx}
               className="cm-tile-drop"
               style={
                 {
-                  width: '78px',
-                  height: '78px',
+                  width: '72px',
+                  height: '72px',
                   borderRadius: '18px',
                   background: tile.bg,
                   color: '#ffffff',
-                  fontFamily: 'var(--font-mono)',
                   fontWeight: 900,
-                  fontSize: '2.5rem',
+                  fontSize: '2.35rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
