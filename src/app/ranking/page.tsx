@@ -1085,7 +1085,7 @@ function RankingPageContent() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '52px minmax(160px, 1.35fr) 112px minmax(150px, 1.25fr) 78px 88px',
+                      gridTemplateColumns: '64px minmax(160px, 1.35fr) 112px minmax(150px, 1.25fr) 78px 88px',
                       padding: '13px 22px',
                       background: 'rgba(30, 41, 59, 0.65)',
                       borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
@@ -1097,7 +1097,7 @@ function RankingPageContent() {
                       textAlign: 'center',
                     }}
                   >
-                    <div>{isKo ? '순위' : 'Rank'}</div>
+                    <div style={{ textAlign: 'left' }}>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Learner'}</div>
                     <div>{isKo ? '진행 언어' : 'Course'}</div>
                     <div>{isKo ? '진도율' : 'Progress'}</div>
@@ -1136,7 +1136,7 @@ function RankingPageContent() {
                           key={entry.id}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '52px minmax(160px, 1.35fr) 112px minmax(150px, 1.25fr) 78px 88px',
+                            gridTemplateColumns: '64px minmax(160px, 1.35fr) 112px minmax(150px, 1.25fr) 78px 88px',
                             padding: '13px 22px',
                             borderBottom:
                               idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
@@ -1147,7 +1147,6 @@ function RankingPageContent() {
                         >
                           <div
                             style={{
-                              textAlign: 'center',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 800,
@@ -1330,7 +1329,7 @@ function RankingPageContent() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '56px minmax(165px, 1.45fr) 96px 84px minmax(110px, 1.15fr) 96px',
+                      gridTemplateColumns: '64px minmax(165px, 1.45fr) 96px 84px minmax(110px, 1.15fr) 96px',
                       padding: '13px 22px',
                       background: 'rgba(30, 41, 59, 0.65)',
                       borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
@@ -1342,7 +1341,7 @@ function RankingPageContent() {
                       textAlign: 'center',
                     }}
                   >
-                    <div>{isKo ? '순위' : 'Rank'}</div>
+                    <div style={{ textAlign: 'left' }}>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Typist'}</div>
                     <div>{isKo ? '언어' : 'Lang'}</div>
                     <div>{isKo ? '정확도' : 'Acc'}</div>
@@ -1384,7 +1383,7 @@ function RankingPageContent() {
                           key={`${entry.id}-${entry.display_language}`}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '56px minmax(165px, 1.45fr) 96px 84px minmax(110px, 1.15fr) 96px',
+                            gridTemplateColumns: '64px minmax(165px, 1.45fr) 96px 84px minmax(110px, 1.15fr) 96px',
                             padding: '13px 22px',
                             borderBottom:
                               idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
@@ -1395,7 +1394,6 @@ function RankingPageContent() {
                         >
                           <div
                             style={{
-                              textAlign: 'center',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 800,
