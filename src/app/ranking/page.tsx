@@ -1094,14 +1094,15 @@ function RankingPageContent() {
                       color: '#94a3b8',
                       letterSpacing: '0.02em',
                       textTransform: 'uppercase',
+                      textAlign: 'center',
                     }}
                   >
                     <div>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Learner'}</div>
-                    <div style={{ paddingLeft: '4px' }}>{isKo ? '진행 언어' : 'Course'}</div>
-                    <div style={{ paddingLeft: '6px' }}>{isKo ? '진도율' : 'Progress'}</div>
-                    <div style={{ textAlign: 'right' }}>{isKo ? '연속 출석' : 'Streak'}</div>
-                    <div style={{ textAlign: 'right' }}>{isKo ? '점수' : 'Points'}</div>
+                    <div>{isKo ? '진행 언어' : 'Course'}</div>
+                    <div>{isKo ? '진도율' : 'Progress'}</div>
+                    <div>{isKo ? '연속 출석' : 'Streak'}</div>
+                    <div>{isKo ? '점수' : 'Points'}</div>
                   </div>
 
                   {isLoading ? (
@@ -1338,14 +1339,15 @@ function RankingPageContent() {
                       color: '#94a3b8',
                       letterSpacing: '0.02em',
                       textTransform: 'uppercase',
+                      textAlign: 'center',
                     }}
                   >
                     <div>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Typist'}</div>
                     <div>{isKo ? '언어' : 'Lang'}</div>
-                    <div style={{ textAlign: 'right' }}>{isKo ? '정확도' : 'Acc'}</div>
-                    <div style={{ paddingLeft: '16px' }}>{isKo ? '속도 비교' : 'Speed'}</div>
-                    <div style={{ textAlign: 'right' }}>{isKo ? '최고 타수' : 'CPM'}</div>
+                    <div>{isKo ? '정확도' : 'Acc'}</div>
+                    <div>{isKo ? '속도 비교' : 'Speed'}</div>
+                    <div>{isKo ? '최고 타수' : 'CPM'}</div>
                   </div>
 
                   {isLoading ? (
