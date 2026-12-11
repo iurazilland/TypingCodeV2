@@ -13,6 +13,7 @@ import { IfConceptScene } from './concepts/IfConceptScene';
 import { ForConceptScene } from './concepts/ForConceptScene';
 import { WhileConceptScene } from './concepts/WhileConceptScene';
 import { ListConceptScene } from './concepts/ListConceptScene';
+import { StringIndexConceptScene } from './concepts/StringIndexConceptScene';
 import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
 
 interface ConceptMotionModalProps {
@@ -707,6 +708,16 @@ export function ConceptMotionModal({
           )}
           {concept.id === 'list_basic' && (
             <ListConceptScene
+              sceneIndex={sceneIndex}
+              sceneLocalMs={sceneLocalMs}
+              sceneCycleKey={sceneCycleKey}
+              isEn={isEn}
+              sfx={sfx}
+              onSceneMetaChange={handleSceneMetaChange}
+            />
+          )}
+          {concept.id === 'string_index' && (
+            <StringIndexConceptScene
               sceneIndex={sceneIndex}
               sceneLocalMs={sceneLocalMs}
               sceneCycleKey={sceneCycleKey}

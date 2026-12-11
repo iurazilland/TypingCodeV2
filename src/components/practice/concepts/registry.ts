@@ -14,7 +14,7 @@ export interface ConceptSceneState {
 }
 
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean' | 'if_stmt' | 'for_loop' | 'while_loop' | 'list_basic';
+  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean' | 'if_stmt' | 'for_loop' | 'while_loop' | 'list_basic' | 'string_index';
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -103,6 +103,14 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 4.6s 4 separate boxes piling up + 5.6s long connected list box + 5.2s [0]/[1]/[2] lookup = 17.4s
     sceneDurations: [2000, 4600, 5600, 5200],
   },
+  string_index: {
+    id: 'string_index',
+    titleKo: '문자열 인덱싱과 불변성',
+    titleEn: 'String Indexing & Immutability',
+    badge: 'str / s[0]',
+    // 2.0s title + 5.0s string splits into indexed character cells + 5.6s positive/negative index lookup + 5.2s immutability
+    sceneDurations: [2000, 5000, 5600, 5200],
+  },
 };
 
 /**
@@ -121,6 +129,7 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
     if (levelNum === 31) return CONCEPT_REGISTRY.for_loop;
     if (levelNum === 36) return CONCEPT_REGISTRY.while_loop;
     if (levelNum === 41) return CONCEPT_REGISTRY.list_basic;
+    if (levelNum === 51) return CONCEPT_REGISTRY.string_index;
   }
   return null;
 }
