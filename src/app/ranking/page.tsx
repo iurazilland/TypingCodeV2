@@ -1147,6 +1147,7 @@ function RankingPageContent() {
                         >
                           <div
                             style={{
+                              textAlign: 'center',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 800,
@@ -1211,7 +1212,7 @@ function RankingPageContent() {
                             </div>
                           </div>
 
-                          <div style={{ paddingLeft: '4px', paddingRight: '6px', minWidth: 0 }}>
+                          <div style={{ textAlign: 'center', padding: '0 4px', minWidth: 0 }}>
                             <span
                               style={{
                                 display: 'inline-block',
@@ -1232,7 +1233,7 @@ function RankingPageContent() {
                             </span>
                           </div>
 
-                          <div style={{ paddingLeft: '6px', paddingRight: '10px', minWidth: 0 }}>
+                          <div style={{ padding: '0 10px', minWidth: 0 }}>
                             <div
                               style={{
                                 display: 'flex',
@@ -1291,10 +1292,9 @@ function RankingPageContent() {
 
                           <div
                             style={{
-                              textAlign: 'right',
                               display: 'flex',
                               alignItems: 'center',
-                              justifyContent: 'flex-end',
+                              justifyContent: 'center',
                               gap: '4px',
                               color: entry.current_streak > 0 ? '#fb923c' : '#64748b',
                               fontWeight: 700,
@@ -1311,7 +1311,7 @@ function RankingPageContent() {
 
                           <div
                             style={{
-                              textAlign: 'right',
+                              textAlign: 'center',
                               fontWeight: 800,
                               color: '#f8fafc',
                               fontFamily: 'var(--font-mono)',
@@ -1395,6 +1395,7 @@ function RankingPageContent() {
                         >
                           <div
                             style={{
+                              textAlign: 'center',
                               fontFamily: 'var(--font-mono)',
                               fontVariantNumeric: 'tabular-nums',
                               fontWeight: 800,
@@ -1452,7 +1453,7 @@ function RankingPageContent() {
                             </div>
                           </div>
 
-                          <div>
+                          <div style={{ textAlign: 'center' }}>
                             <span
                               style={{
                                 display: 'inline-block',
@@ -1471,7 +1472,7 @@ function RankingPageContent() {
 
                           <div
                             style={{
-                              textAlign: 'right',
+                              textAlign: 'center',
                               fontWeight: 700,
                               color: '#34d399',
                               fontFamily: 'var(--font-mono)',
@@ -1481,7 +1482,7 @@ function RankingPageContent() {
                             {Number(entry.display_accuracy || 0).toFixed(1)}%
                           </div>
 
-                          <div style={{ paddingLeft: '16px', paddingRight: '8px' }}>
+                          <div style={{ padding: '0 10px' }}>
                             <div
                               style={{
                                 height: '6px',
@@ -1503,7 +1504,7 @@ function RankingPageContent() {
 
                           <div
                             style={{
-                              textAlign: 'right',
+                              textAlign: 'center',
                               fontWeight: 800,
                               color: '#f8fafc',
                               fontFamily: 'var(--font-mono)',
