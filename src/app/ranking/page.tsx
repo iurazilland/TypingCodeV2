@@ -48,18 +48,18 @@ const MEDAL_STYLES = [
     scoreColor: '#fde047',
     plinthHeight: '92px',
     plinthRadius: '14px 14px 0 0',
-    plinthBg: 'linear-gradient(180deg, #fde047 0%, #eab308 55%, #a16207 100%)',
-    plinthTopLine: '#fef9c3',
-    plinthBorder: '#ca8a04',
-    plinthText: '#422006',
+    plinthBg: 'linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%)',
+    plinthTopLine: '#facc15',
+    plinthBorder: 'rgba(250, 204, 21, 0.35)',
+    plinthText: '#fde047',
     plinthZ: 3,
-    plinthShadow: '0 -4px 22px rgba(250, 204, 21, 0.35), 0 12px 28px -6px rgba(2, 6, 23, 0.7), inset 0 -4px 10px rgba(0, 0, 0, 0.2)',
-    shadow: '0 14px 32px -8px rgba(250, 204, 21, 0.3), 0 6px 16px rgba(2, 6, 23, 0.65)',
-    monitorBg: 'linear-gradient(160deg, #423210 0%, #2b210b 52%, #1a1408 100%)',
-    monitorBorder: '2px solid rgba(250, 204, 21, 0.85)',
-    standNeckBg: 'linear-gradient(180deg, #1a1408 0%, #4d3a12 55%, #2b210b 100%)',
-    standBaseBg: 'linear-gradient(180deg, #6b5017 0%, #36280d 65%, #1a1408 100%)',
-    chinLogoBg: 'rgba(253, 224, 71, 0.5)',
+    plinthShadow: '0 -6px 24px rgba(250, 204, 21, 0.16), 0 12px 28px -6px rgba(2, 6, 23, 0.75)',
+    shadow: '0 14px 32px -8px rgba(250, 204, 21, 0.28), 0 6px 16px rgba(2, 6, 23, 0.6)',
+    monitorBg: 'linear-gradient(160deg, #f5d061 0%, #d49b1a 48%, #8f5b08 100%)',
+    monitorBorder: '1.5px solid rgba(254, 240, 138, 0.85)',
+    standNeckBg: 'linear-gradient(180deg, #713f12 0%, #ca8a04 55%, #854d0e 100%)',
+    standBaseBg: 'linear-gradient(180deg, #f5d061 0%, #b47b09 65%, #713f12 100%)',
+    chinLogoBg: 'rgba(66, 32, 6, 0.45)',
   },
   {
     rank: 2,
@@ -73,18 +73,18 @@ const MEDAL_STYLES = [
     scoreColor: '#e2e8f0',
     plinthHeight: '60px',
     plinthRadius: '14px 0 0 12px',
-    plinthBg: 'linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%)',
-    plinthTopLine: '#f8fafc',
-    plinthBorder: '#94a3b8',
-    plinthText: '#0f172a',
+    plinthBg: 'linear-gradient(180deg, rgba(26, 36, 54, 0.95) 0%, rgba(12, 19, 34, 0.98) 100%)',
+    plinthTopLine: '#cbd5e1',
+    plinthBorder: 'rgba(203, 213, 225, 0.28)',
+    plinthText: '#e2e8f0',
     plinthZ: 2,
-    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset -4px -4px 10px rgba(0, 0, 0, 0.16)',
-    shadow: '0 12px 26px -8px rgba(148, 163, 184, 0.26), 0 6px 14px rgba(2, 6, 23, 0.65)',
-    monitorBg: 'linear-gradient(160deg, #334155 0%, #1e293b 52%, #111827 100%)',
-    monitorBorder: '2px solid rgba(203, 213, 225, 0.78)',
-    standNeckBg: 'linear-gradient(180deg, #0f172a 0%, #475569 55%, #1e293b 100%)',
-    standBaseBg: 'linear-gradient(180deg, #64748b 0%, #334155 65%, #1e293b 100%)',
-    chinLogoBg: 'rgba(226, 232, 240, 0.45)',
+    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.7)',
+    shadow: '0 12px 26px -8px rgba(148, 163, 184, 0.22), 0 6px 14px rgba(2, 6, 23, 0.6)',
+    monitorBg: 'linear-gradient(160deg, #cbd5e1 0%, #94a3b8 48%, #475569 100%)',
+    monitorBorder: '1.5px solid rgba(226, 232, 240, 0.8)',
+    standNeckBg: 'linear-gradient(180deg, #334155 0%, #94a3b8 55%, #475569 100%)',
+    standBaseBg: 'linear-gradient(180deg, #cbd5e1 0%, #64748b 65%, #334155 100%)',
+    chinLogoBg: 'rgba(15, 23, 42, 0.42)',
   },
   {
     rank: 3,
@@ -98,18 +98,18 @@ const MEDAL_STYLES = [
     scoreColor: '#fdba74',
     plinthHeight: '38px',
     plinthRadius: '0 14px 12px 0',
-    plinthBg: 'linear-gradient(180deg, #fdba74 0%, #d97706 55%, #9a3412 100%)',
-    plinthTopLine: '#ffedd5',
-    plinthBorder: '#b45309',
-    plinthText: '#ffffff',
+    plinthBg: 'linear-gradient(180deg, rgba(26, 36, 54, 0.95) 0%, rgba(12, 19, 34, 0.98) 100%)',
+    plinthTopLine: '#fb923c',
+    plinthBorder: 'rgba(251, 146, 60, 0.3)',
+    plinthText: '#fdba74',
     plinthZ: 2,
-    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset 4px -4px 10px rgba(0, 0, 0, 0.18)',
-    shadow: '0 10px 24px -8px rgba(217, 119, 6, 0.28), 0 6px 14px rgba(2, 6, 23, 0.65)',
-    monitorBg: 'linear-gradient(160deg, #432314 0%, #2c170d 52%, #1a0e08 100%)',
-    monitorBorder: '2px solid rgba(251, 146, 60, 0.8)',
-    standNeckBg: 'linear-gradient(180deg, #1a0e08 0%, #572b16 55%, #2c170d 100%)',
-    standBaseBg: 'linear-gradient(180deg, #7c3a1d 0%, #3f1f10 65%, #1a0e08 100%)',
-    chinLogoBg: 'rgba(253, 186, 116, 0.48)',
+    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.7)',
+    shadow: '0 10px 24px -8px rgba(217, 119, 6, 0.24), 0 6px 14px rgba(2, 6, 23, 0.6)',
+    monitorBg: 'linear-gradient(160deg, #e59866 0%, #c25e1e 48%, #7c2d12 100%)',
+    monitorBorder: '1.5px solid rgba(253, 186, 116, 0.78)',
+    standNeckBg: 'linear-gradient(180deg, #5a1f0b 0%, #c25e1e 55%, #7c2d12 100%)',
+    standBaseBg: 'linear-gradient(180deg, #e59866 0%, #9a3412 65%, #5a1f0b 100%)',
+    chinLogoBg: 'rgba(67, 20, 7, 0.45)',
   },
 ] as const;
 
@@ -143,6 +143,21 @@ function getLangPillStyle(lang: string): { bg: string; border: string; color: st
   return { bg: 'rgba(148, 163, 184, 0.16)', border: 'rgba(148, 163, 184, 0.35)', color: '#cbd5e1' };
 }
 
+const SHORT_LANG_NAMES: Record<string, string> = {
+  python: 'Python',
+  c: 'C',
+  web: 'Web',
+  javascript: 'JavaScript',
+  java: 'Java',
+  sql: 'SQL',
+  go: 'Go',
+  rust: 'Rust',
+  cpp: 'C++',
+  csharp: 'C#',
+  swift: 'Swift',
+  linux: 'Linux',
+};
+
 function getLearnerTrackProgress(
   entry: UserProfile,
   isKo: boolean
@@ -165,11 +180,12 @@ function getLearnerTrackProgress(
     : entry.cleared_levels_count || 0;
   const totalLevels = Math.max(1, module.totalLevels || 1);
   const pct = Math.min(100, Math.round((clearedForTrack / totalLevels) * 100));
+  const rawCourseTitle = isKo ? module.title_ko : module.title_en;
 
   return {
     langKey: track.id,
-    langName: track.name,
-    courseTitle: isKo ? module.title_ko : module.title_en,
+    langName: SHORT_LANG_NAMES[track.id] || track.name.replace(/\s*\([^)]*\)\s*/g, '').trim(),
+    courseTitle: rawCourseTitle.replace(/\s*\([^)]*\)\s*/g, '').trim(),
     clearedForTrack,
     totalLevels,
     pct,
@@ -648,7 +664,7 @@ function RankingPageContent() {
                               background: medal.monitorBg,
                               border: medal.monitorBorder,
                               borderRadius: '13px 13px 9px 9px',
-                              boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.22)`,
+                              boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.45)`,
                               padding: '5px 5px 0',
                               overflow: 'hidden',
                             }}
@@ -784,9 +800,9 @@ function RankingPageContent() {
                         <div
                           style={{
                             background: medal.monitorBg,
-                            border: isMe ? '2px solid #38bdf8' : medal.monitorBorder,
+                            border: medal.monitorBorder,
                             borderRadius: '13px 13px 9px 9px',
-                            boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.22)`,
+                            boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.45)`,
                             padding: '5px 5px 0',
                             overflow: 'hidden',
                             minWidth: 0,
@@ -978,9 +994,9 @@ function RankingPageContent() {
                                 width: '5.5px',
                                 height: '5.5px',
                                 borderRadius: '999px',
-                                background: isMe ? '#38bdf8' : medal.border,
+                                background: isMe ? '#38bdf8' : '#4ade80',
                                 border: '1px solid rgba(15, 23, 42, 0.45)',
-                                boxShadow: `0 0 7px ${isMe ? '#38bdf8' : medal.border}`,
+                                boxShadow: `0 0 6px ${isMe ? '#38bdf8' : '#4ade80'}`,
                               }}
                             />
                           </div>
@@ -1065,11 +1081,11 @@ function RankingPageContent() {
               }}
             >
               {activeTab === 'learning' ? (
-                <div style={{ minWidth: '620px' }}>
+                <div style={{ minWidth: '640px' }}>
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '56px minmax(175px, 1.35fr) minmax(200px, 1.6fr) 82px 92px',
+                      gridTemplateColumns: '54px minmax(155px, 1.25fr) minmax(112px, 0.9fr) minmax(130px, 1.05fr) 76px 86px',
                       padding: '13px 22px',
                       background: 'rgba(30, 41, 59, 0.65)',
                       borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
@@ -1082,7 +1098,8 @@ function RankingPageContent() {
                   >
                     <div>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Learner'}</div>
-                    <div style={{ paddingLeft: '12px' }}>{isKo ? '진행 중인 언어 · 레벨' : 'Course & Level'}</div>
+                    <div style={{ paddingLeft: '8px' }}>{isKo ? '진행 언어' : 'Course'}</div>
+                    <div style={{ paddingLeft: '10px' }}>{isKo ? '진도율' : 'Progress'}</div>
                     <div style={{ textAlign: 'right' }}>{isKo ? '연속 출석' : 'Streak'}</div>
                     <div style={{ textAlign: 'right' }}>{isKo ? '점수' : 'Points'}</div>
                   </div>
@@ -1118,7 +1135,7 @@ function RankingPageContent() {
                           key={entry.id}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '56px minmax(175px, 1.35fr) minmax(200px, 1.6fr) 82px 92px',
+                            gridTemplateColumns: '54px minmax(155px, 1.25fr) minmax(112px, 0.9fr) minmax(130px, 1.05fr) 76px 86px',
                             padding: '13px 22px',
                             borderBottom:
                               idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
@@ -1193,48 +1210,63 @@ function RankingPageContent() {
                             </div>
                           </div>
 
-                          <div style={{ paddingLeft: '12px', paddingRight: '10px', minWidth: 0 }}>
+                          <div style={{ paddingLeft: '8px', paddingRight: '6px', minWidth: 0 }}>
+                            <span
+                              style={{
+                                display: 'inline-block',
+                                maxWidth: '100%',
+                                padding: '3px 9px',
+                                borderRadius: '9999px',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                background: langPill.bg,
+                                border: `1px solid ${langPill.border}`,
+                                color: langPill.color,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {trackProg.courseTitle}
+                            </span>
+                          </div>
+
+                          <div style={{ paddingLeft: '10px', paddingRight: '10px', minWidth: 0 }}>
                             <div
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
-                                gap: '8px',
-                                marginBottom: '6px',
+                                gap: '6px',
+                                marginBottom: '5px',
                               }}
                             >
                               <span
                                 style={{
-                                  display: 'inline-block',
-                                  padding: '2px 8px',
-                                  borderRadius: '9999px',
-                                  fontSize: '0.72rem',
-                                  fontWeight: 700,
-                                  background: langPill.bg,
-                                  border: `1px solid ${langPill.border}`,
-                                  color: langPill.color,
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                }}
-                              >
-                                {trackProg.courseTitle}
-                              </span>
-                              <span
-                                style={{
-                                  fontSize: '0.76rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 700,
                                   color: '#e2e8f0',
                                   fontFamily: 'var(--font-mono)',
                                   fontVariantNumeric: 'tabular-nums',
                                   whiteSpace: 'nowrap',
-                                  flexShrink: 0,
                                 }}
                               >
                                 Lv. {trackProg.clearedForTrack}
                                 <span style={{ color: '#64748b', fontWeight: 600 }}>
                                   /{trackProg.totalLevels}
                                 </span>
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  color: '#38bdf8',
+                                  fontFamily: 'var(--font-mono)',
+                                  fontVariantNumeric: 'tabular-nums',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {trackProg.pct}%
                               </span>
                             </div>
                             <div
