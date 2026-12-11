@@ -42,7 +42,7 @@ const MEDAL_STYLES = [
     tierLabelEn: 'GOLD',
     bg: 'rgba(250, 204, 21, 0.18)',
     border: '#facc15',
-    cardBorder: '2px solid rgba(250, 204, 21, 0.78)',
+    cardBorder: '4px solid rgba(250, 204, 21, 0.85)',
     text: '#fde047',
     scoreColor: '#fde047',
     plinthHeight: '92px',
@@ -62,7 +62,7 @@ const MEDAL_STYLES = [
     tierLabelEn: 'SILVER',
     bg: 'rgba(203, 213, 225, 0.16)',
     border: '#cbd5e1',
-    cardBorder: '2px solid rgba(203, 213, 225, 0.65)',
+    cardBorder: '4px solid rgba(203, 213, 225, 0.78)',
     text: '#e2e8f0',
     scoreColor: '#e2e8f0',
     plinthHeight: '60px',
@@ -82,7 +82,7 @@ const MEDAL_STYLES = [
     tierLabelEn: 'BRONZE',
     bg: 'rgba(251, 146, 60, 0.18)',
     border: '#fb923c',
-    cardBorder: '2px solid rgba(251, 146, 60, 0.72)',
+    cardBorder: '4px solid rgba(251, 146, 60, 0.82)',
     text: '#fdba74',
     scoreColor: '#fdba74',
     plinthHeight: '38px',
@@ -596,16 +596,17 @@ function RankingPageContent() {
                         <div className="ranking-podium-card-wrap">
                           <div
                             style={{
-                              background: 'rgba(15, 23, 42, 0.78)',
-                              border: '1.5px dashed rgba(148, 163, 184, 0.34)',
-                              borderRadius: '14px 14px 10px 10px',
-                              padding: '6px 6px 0',
+                              background: '#162033',
+                              border: '3px dashed rgba(148, 163, 184, 0.42)',
+                              borderRadius: '16px 16px 11px 11px',
+                              padding: '10px 10px 0',
                               overflow: 'hidden',
                             }}
                           >
                             <div
                               style={{
-                                border: '1px solid rgba(148, 163, 184, 0.14)',
+                                background: 'rgba(5, 9, 20, 0.75)',
+                                border: '1px solid rgba(148, 163, 184, 0.16)',
                                 borderRadius: '8px',
                                 padding: '14px 12px',
                                 display: 'flex',
@@ -616,13 +617,14 @@ function RankingPageContent() {
                                 color: '#94a3b8',
                                 fontSize: '0.86rem',
                                 fontWeight: 700,
+                                boxShadow: 'inset 0 2px 10px rgba(0, 0, 0, 0.5)',
                               }}
                             >
                               #{medal.rank} {isKo ? '도전 대기 중' : 'Open Spot'}
                             </div>
                             <div
                               style={{
-                                height: '18px',
+                                height: '24px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -631,18 +633,18 @@ function RankingPageContent() {
                             >
                               <span
                                 style={{
-                                  width: '22px',
-                                  height: '3px',
+                                  width: '28px',
+                                  height: '3.5px',
                                   borderRadius: '999px',
-                                  background: 'rgba(148, 163, 184, 0.25)',
+                                  background: 'rgba(148, 163, 184, 0.3)',
                                 }}
                               />
                               <span
                                 style={{
                                   position: 'absolute',
-                                  right: '8px',
-                                  width: '5px',
-                                  height: '5px',
+                                  right: '10px',
+                                  width: '6px',
+                                  height: '6px',
                                   borderRadius: '999px',
                                   background: '#64748b',
                                 }}
@@ -659,8 +661,8 @@ function RankingPageContent() {
                           >
                             <div
                               style={{
-                                width: '30px',
-                                height: '13px',
+                                width: '36px',
+                                height: '16px',
                                 background: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
                                 borderLeft: '1px solid rgba(148, 163, 184, 0.3)',
                                 borderRight: '1px solid rgba(148, 163, 184, 0.3)',
@@ -669,9 +671,9 @@ function RankingPageContent() {
                             />
                             <div
                               style={{
-                                width: '82px',
-                                height: '6px',
-                                borderRadius: '4px 4px 1px 1px',
+                                width: '96px',
+                                height: '8px',
+                                borderRadius: '5px 5px 1px 1px',
                                 background: 'linear-gradient(180deg, #475569 0%, #1e293b 100%)',
                                 border: '1px solid rgba(148, 163, 184, 0.35)',
                                 borderBottom: 'none',
@@ -730,11 +732,11 @@ function RankingPageContent() {
                       <div className="ranking-podium-card-wrap">
                         <div
                           style={{
-                            background: isMe ? '#0b2537' : '#0c1324',
-                            border: isMe ? '2px solid #38bdf8' : medal.cardBorder,
-                            borderRadius: '14px 14px 10px 10px',
+                            background: isMe ? '#103147' : '#18243b',
+                            border: isMe ? '4px solid #38bdf8' : medal.cardBorder,
+                            borderRadius: '16px 16px 11px 11px',
                             boxShadow: medal.shadow,
-                            padding: '6px 6px 0',
+                            padding: '10px 10px 0',
                             overflow: 'hidden',
                             minWidth: 0,
                           }}
@@ -742,9 +744,9 @@ function RankingPageContent() {
                         <div
                           style={{
                             background: isMe
-                              ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.28) 0%, rgba(12, 39, 56, 0.94) 100%)'
-                              : 'linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 14, 28, 0.98) 100%)',
-                            border: '1px solid rgba(148, 163, 184, 0.16)',
+                              ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.28) 0%, rgba(7, 24, 36, 0.98) 100%)'
+                              : 'linear-gradient(180deg, rgba(11, 17, 32, 0.98) 0%, rgba(5, 9, 20, 1) 100%)',
+                            border: '1px solid rgba(148, 163, 184, 0.18)',
                             borderRadius: '8px',
                             height: '170px',
                             padding: '12px 14px 10px',
@@ -752,6 +754,7 @@ function RankingPageContent() {
                             flexDirection: 'column',
                             justifyContent: 'space-between',
                             gap: '8px',
+                            boxShadow: 'inset 0 2px 10px rgba(0, 0, 0, 0.55)',
                             minWidth: 0,
                           }}
                         >
@@ -904,7 +907,7 @@ function RankingPageContent() {
                         {/* Monitor Chin + Power LED */}
                         <div
                           style={{
-                            height: '18px',
+                            height: '24px',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -913,18 +916,18 @@ function RankingPageContent() {
                         >
                           <span
                             style={{
-                              width: '22px',
-                              height: '3px',
+                              width: '28px',
+                              height: '3.5px',
                               borderRadius: '999px',
-                              background: 'rgba(148, 163, 184, 0.34)',
+                              background: 'rgba(148, 163, 184, 0.38)',
                             }}
                           />
                           <span
                             style={{
                               position: 'absolute',
-                              right: '8px',
-                              width: '5px',
-                              height: '5px',
+                              right: '10px',
+                              width: '6px',
+                              height: '6px',
                               borderRadius: '999px',
                               background: accentColor,
                               boxShadow: `0 0 6px ${accentColor}`,
@@ -942,8 +945,8 @@ function RankingPageContent() {
                         >
                           <div
                             style={{
-                              width: '30px',
-                              height: '13px',
+                              width: '36px',
+                              height: '16px',
                               background: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
                               borderLeft: '1px solid rgba(148, 163, 184, 0.3)',
                               borderRight: '1px solid rgba(148, 163, 184, 0.3)',
@@ -952,13 +955,13 @@ function RankingPageContent() {
                           />
                           <div
                             style={{
-                              width: '82px',
-                              height: '6px',
-                              borderRadius: '4px 4px 1px 1px',
+                              width: '96px',
+                              height: '8px',
+                              borderRadius: '5px 5px 1px 1px',
                               background: 'linear-gradient(180deg, #475569 0%, #1e293b 100%)',
                               border: '1px solid rgba(148, 163, 184, 0.35)',
                               borderBottom: 'none',
-                              borderTopColor: accentColor,
+                              borderTop: `2.5px solid ${accentColor}`,
                             }}
                           />
                         </div>
