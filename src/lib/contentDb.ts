@@ -9,7 +9,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v21_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v22_';
 
 export function clearContentDbCache(): void {
   cachedCodingProblems = null;
@@ -19,7 +19,7 @@ export function clearContentDbCache(): void {
     try {
       localStorage.removeItem('tc_coding_problems_cache_v1');
       localStorage.removeItem(STORAGE_PROBLEMS_KEY);
-      for (let lv = 1; lv <= 114; lv++) {
+      for (let lv = 1; lv <= 115; lv++) {
         localStorage.removeItem(`tc_curriculum_round_cache_v1_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v2_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v3_python-basic:${lv}`);
@@ -40,6 +40,7 @@ export function clearContentDbCache(): void {
         localStorage.removeItem(`tc_curriculum_round_cache_v18_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v19_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v20_python-basic:${lv}`);
+        localStorage.removeItem(`tc_curriculum_round_cache_v21_python-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
       }
     } catch {
@@ -99,7 +100,7 @@ export function getCachedCurriculumRoundSync(
 }
 
 export function prefetchCurriculumRound(rawLang: string, levelNumber: number): void {
-  if (levelNumber < 1 || levelNumber > 114) return;
+  if (levelNumber < 1 || levelNumber > 115) return;
   const cacheKey = `python-basic:${levelNumber}`;
   if (cachedCurriculumRounds.has(cacheKey) || inflightCurriculumRequests.has(cacheKey)) {
     return;
@@ -213,7 +214,7 @@ export function buildAllCurriculumRows(): {
   const roundRows: CurriculumRoundRow[] = [];
   const questionRows: CurriculumQuestionRow[] = [];
 
-  for (let lv = 1; lv <= 114; lv++) {
+  for (let lv = 1; lv <= 115; lv++) {
     const r = getPracticeRound('python', lv);
     const trackId = r.trackId || 'python-basic';
     roundRows.push({

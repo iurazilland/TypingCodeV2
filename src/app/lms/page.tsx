@@ -39,7 +39,7 @@ import type {
   UserProfile,
 } from '@/lib/supabase/types';
 
-const PYTHON_TOTAL_LEVELS = 114;
+const PYTHON_TOTAL_LEVELS = 115;
 
 const CURRICULUM_LABELS: Record<string, string> = {
   starter: '🌱 코딩 첫걸음',

@@ -239,7 +239,7 @@ export function normalizeProfileRow(
 
   const completedTracks = Array.isArray(raw.completed_tracks)
     ? raw.completed_tracks.filter((t): t is string => typeof t === 'string')
-    : (clearedMap['py-basic']?.length ?? 0) >= 114
+    : (clearedMap['py-basic']?.length ?? 0) >= 115
     ? ['py-basic']
     : [];
 

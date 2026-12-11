@@ -2445,7 +2445,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     };
     return {
       id: `problem-studio-${p.id}`,
-      level: 114,
+      level: 115,
       language: 'python' as const,
       title_ko: p.title,
       title_en: p.title_en || p.title,

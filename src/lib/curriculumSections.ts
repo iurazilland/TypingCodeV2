@@ -15,7 +15,7 @@ export interface LevelSection {
   levels: LevelItem[];
 }
 
-// Python Basic Sections & Levels (14 Sections, 114 Levels)
+// Python Basic Sections & Levels (14 Sections, 115 Levels)
 const PYTHON_BASIC_SECTIONS: LevelSection[] = [
   {
     id: 'py-sec-1',
@@ -603,60 +603,66 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
     levels: [
       {
         levelNumber: 84,
-        title_ko: '리스트 원하는 위치 삽입(.insert())과 값 찾아 삭제(.remove())',
-        title_en: 'List Insertion (.insert()) & Value Removal (.remove())',
-        syntaxTags: ['.insert(i, x)', '.remove(x)'],
-      },
-      {
-        levelNumber: 85,
-        title_ko: '리스트 확장(.extend()), 비우기(.clear())와 사본 복사(.copy(), [:])',
-        title_en: 'List .extend(), .clear() & Shallow Copy (.copy(), [:])',
-        syntaxTags: ['.extend(), .clear()', '.copy(), a[:]'],
-      },
-      {
-        levelNumber: 86,
-        title_ko: '리스트 탐색(.index(), .count()), 뒤집기(.reverse())와 sorted() 사본 정렬',
-        title_en: 'List .index(), .count(), .reverse() & sorted() Copy Sorting',
-        syntaxTags: ['.index(), .count()', '.reverse(), sorted()'],
-      },
-      {
-        levelNumber: 87,
         title_ko: '2차원 리스트(grid[r][c]) 인덱싱과 중첩 for문 행·열 집계',
         title_en: '2D Lists (grid[r][c]) & Nested Loop Row/Column Aggregations',
         syntaxTags: ['grid[r][c]', '2차원 행·열 집계'],
       },
       {
+        levelNumber: 85,
+        title_ko: '복합 중첩 자료구조 (가변 2차원 리스트, 리스트+튜플·딕셔너리)',
+        title_en: 'Nested Collections (Jagged Lists, Lists of Tuples & Dicts)',
+        syntaxTags: ['가변 중첩 리스트', '리스트+튜플·딕셔너리'],
+      },
+      {
+        levelNumber: 86,
+        title_ko: '리스트 원하는 위치 삽입(.insert())과 값 찾아 삭제(.remove())',
+        title_en: 'List Insertion (.insert()) & Value Removal (.remove())',
+        syntaxTags: ['.insert(i, x)', '.remove(x)'],
+      },
+      {
+        levelNumber: 87,
+        title_ko: '리스트 확장(.extend()), 비우기(.clear())와 사본 복사(.copy(), [:])',
+        title_en: 'List .extend(), .clear() & Shallow Copy (.copy(), [:])',
+        syntaxTags: ['.extend(), .clear()', '.copy(), a[:]'],
+      },
+      {
         levelNumber: 88,
+        title_ko: '리스트 탐색(.index(), .count()), 뒤집기(.reverse())와 sorted() 사본 정렬',
+        title_en: 'List .index(), .count(), .reverse() & sorted() Copy Sorting',
+        syntaxTags: ['.index(), .count()', '.reverse(), sorted()'],
+      },
+      {
+        levelNumber: 89,
         title_ko: '딕셔너리 안전 조회(.get()), 뷰 메서드(.keys(), .values())와 .pop(), .update()',
         title_en: 'Dictionary .get(), .keys(), .values(), .pop() & .update()',
         syntaxTags: ['.get(k, 기본값)', '.keys(), .values(), .update()'],
       },
       {
-        levelNumber: 89,
+        levelNumber: 90,
         title_ko: '집합 연산자(& 교집합, | 합집합, - 차집합)와 안전 삭제(.discard())',
         title_en: 'Set Operators (&, |, -) & Safe .discard()',
         syntaxTags: ['&, |, -', '.discard(x)'],
       },
       {
-        levelNumber: 90,
+        levelNumber: 91,
         title_ko: '한 줄 조건 표현식 (삼항 연산자 참값 if 조건 else 거짓값)',
         title_en: 'Inline Conditional Expressions (Ternary Operator)',
         syntaxTags: ['a if 조건 else b', '삼항 연산자'],
       },
       {
-        levelNumber: 91,
+        levelNumber: 92,
         title_ko: '리스트 컴프리헨션 기본 ([식 for 변수 in 시퀀스])',
         title_en: 'Basic List Comprehensions ([expr for x in seq])',
         syntaxTags: ['[x * 2 for x in seq]', '컴프리헨션 기본'],
       },
       {
-        levelNumber: 92,
+        levelNumber: 93,
         title_ko: '조건부 리스트 컴프리헨션([식 for 변수 in 시퀀스 if 조건])과 딕셔너리 컴프리헨션 기초',
         title_en: 'Conditional List Comprehensions & Dict Comprehensions Basics',
         syntaxTags: ['[x for x in seq if 조건]', '{k: v for ...}'],
       },
       {
-        levelNumber: 93,
+        levelNumber: 94,
         title_ko: '컬렉션 심화 & 컴프리헨션 누적 복습 종합',
         title_en: 'Section 11 Comprehensive Spiral Review',
         syntaxTags: ['컬렉션 심화 종합', '2회독 복습'],
@@ -670,43 +676,43 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
     title_en: '[Review & Expand 2] Extended String Methods & Formatting',
     levels: [
       {
-        levelNumber: 94,
+        levelNumber: 95,
         title_ko: '대소문자 변환 메서드 (.upper(), .lower(), .capitalize())',
         title_en: 'Case Conversion Methods (.upper(), .lower(), .capitalize())',
         syntaxTags: ['.upper(), .lower()', '.capitalize(), .title()'],
       },
       {
-        levelNumber: 95,
+        levelNumber: 96,
         title_ko: '문자열 리스트를 하나로 묶는 "구분자".join()과 .split() 결합',
         title_en: 'Joining String Lists with "sep".join() & .split()',
         syntaxTags: ['"-".join(list)', 'split & join'],
       },
       {
-        levelNumber: 96,
+        levelNumber: 97,
         title_ko: '문자열 위치·개수 탐색(.find(), .count())과 방향별 공백 제거(.lstrip(), .rstrip())',
         title_en: 'String .find(), .count() & Directional Stripping (.lstrip(), .rstrip())',
         syntaxTags: ['.find(), .count()', '.lstrip(), .rstrip()'],
       },
       {
-        levelNumber: 97,
+        levelNumber: 98,
         title_ko: '접두·접미사 검사(.startswith(), .endswith())와 문자 종류 판별(.isdigit(), .isalpha())',
         title_en: 'Prefix/Suffix (.startswith, .endswith) & Character Checks (.isdigit, .isalpha)',
         syntaxTags: ['.startswith(), .endswith()', '.isdigit(), .isalpha()'],
       },
       {
-        levelNumber: 98,
+        levelNumber: 99,
         title_ko: 'f-string 세부 서식 지정자 (:.2f 소수점, :, 천 단위 콤마)',
         title_en: 'f-string Format Specifiers (:.2f, :, & :03d)',
         syntaxTags: ['f"{x:.2f}"', 'f"{n:,}", f"{n:03d}"'],
       },
       {
-        levelNumber: 99,
+        levelNumber: 100,
         title_ko: '간격·역순 슬라이싱(s[::2], s[::-1])과 아스키 문자 코드(ord(), chr())',
         title_en: 'Step/Reverse Slicing (s[::2], s[::-1]) & Character Codes (ord, chr)',
         syntaxTags: ['s[::2], s[::-1]', 'ord(), chr()'],
       },
       {
-        levelNumber: 100,
+        levelNumber: 101,
         title_ko: '문자열 심화 기능 & 누적 복습 종합 문제풀이',
         title_en: 'Section 12 Comprehensive Spiral Review',
         syntaxTags: ['문자열 심화 종합', '2회독 복습'],
@@ -720,49 +726,49 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
     title_en: '[Review & Expand 3] Practical Built-ins, lambda & Standard Modules',
     levels: [
       {
-        levelNumber: 101,
+        levelNumber: 102,
         title_ko: '수치 내장 함수 (abs(), round(), divmod())',
         title_en: 'Numeric Built-in Functions (abs(), round(), divmod())',
         syntaxTags: ['abs(), round()', 'divmod(a, b)'],
       },
       {
-        levelNumber: 102,
+        levelNumber: 103,
         title_ko: 'map() 일괄 변환과 map(int, input().split()) 실전 패턴',
         title_en: 'Batch Mapping with map() & map(int, input().split())',
         syntaxTags: ['map(int, ...)', 'list(map(...))'],
       },
       {
-        levelNumber: 103,
+        levelNumber: 104,
         title_ko: '인덱스와 값을 함께 꺼내는 enumerate() 순회',
         title_en: 'Indexed Iteration with enumerate()',
         syntaxTags: ['enumerate(seq)', 'enumerate(seq, 1)'],
       },
       {
-        levelNumber: 104,
+        levelNumber: 105,
         title_ko: '병렬 묶기 zip(), dict(zip())과 역순 순회 reversed()',
         title_en: 'Parallel Pairing zip(), dict(zip()) & reversed()',
         syntaxTags: ['zip(), dict(zip())', 'reversed()'],
       },
       {
-        levelNumber: 105,
+        levelNumber: 106,
         title_ko: '논리 일괄 검사(all(), any())와 자료형 확인(isinstance())',
         title_en: 'Logical Quantifiers (all(), any()) & isinstance()',
         syntaxTags: ['all(), any()', 'isinstance(x, T)'],
       },
       {
-        levelNumber: 106,
+        levelNumber: 107,
         title_ko: '가변 인자(*args, **kwargs)와 익명 함수 lambda 정렬(key=lambda)',
         title_en: 'Variadic (*args, **kwargs) & lambda Key Sorting',
         syntaxTags: ['*args, **kwargs', 'sorted(..., key=lambda)'],
       },
       {
-        levelNumber: 107,
+        levelNumber: 108,
         title_ko: '표준 수학 모듈 import math 기초 (math.sqrt(), math.ceil(), math.floor())',
         title_en: 'Standard math Module Basics (sqrt, ceil, floor, gcd)',
         syntaxTags: ['import math', 'sqrt, ceil, floor'],
       },
       {
-        levelNumber: 108,
+        levelNumber: 109,
         title_ko: '실용 내장 함수·모듈 & 함수 확장 누적 복습 종합',
         title_en: 'Section 13 Comprehensive Spiral Review',
         syntaxTags: ['내장·모듈 종합', '2회독 복습'],
@@ -776,37 +782,37 @@ const PYTHON_BASIC_SECTIONS: LevelSection[] = [
     title_en: '[Review & Expand 4] Class Inheritance, Exception Extensions & Final Master',
     levels: [
       {
-        levelNumber: 109,
+        levelNumber: 110,
         title_ko: '객체 문자열 표현(__str__)과 매직 메서드 기초',
         title_en: 'Object String Representation (__str__) & Magic Methods',
         syntaxTags: ['def __str__(self):', 'print(obj)'],
       },
       {
-        levelNumber: 110,
+        levelNumber: 111,
         title_ko: '클래스 상속(class Child(Parent):), 메서드 오버라이딩과 super().__init__()',
         title_en: 'Class Inheritance, Method Overriding & super().__init__()',
         syntaxTags: ['class Child(Parent):', 'super().__init__()'],
       },
       {
-        levelNumber: 111,
+        levelNumber: 112,
         title_ko: 'try - except - else - finally 완전한 흐름과 에러 객체(as e)',
         title_en: 'Full try-except-else-finally Flow & Exception Object (as e)',
         syntaxTags: ['else:, finally:', 'except ... as e:'],
       },
       {
-        levelNumber: 112,
+        levelNumber: 113,
         title_ko: 'raise로 직접 예외 발생시키기와 클래스·함수 입력 검증',
         title_en: 'Raising Exceptions with raise & Input Validation',
         syntaxTags: ['raise ValueError("...")', '입력 검증'],
       },
       {
-        levelNumber: 113,
+        levelNumber: 114,
         title_ko: '객체 리스트와 컴프리헨션·lambda 정렬·예외 통합 실습',
         title_en: 'Object Lists with Comprehensions, lambda Sort & Exceptions',
         syntaxTags: ['객체 리스트 정렬', '전 과정 통합'],
       },
       {
-        levelNumber: 114,
+        levelNumber: 115,
         title_ko: '파이썬 베이직 전 과정(Part 1 + Part 2) 마스터 종합',
         title_en: 'Python Basic Complete (Part 1 + Part 2) Final Master Review',
         syntaxTags: ['전 과정 마스터', '베이직 완주'],
