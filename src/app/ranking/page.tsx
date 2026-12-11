@@ -13,6 +13,7 @@ import {
   normalizeProfileRow,
   PROGRESS_SYNCED_EVENT,
 } from '@/lib/progressSync';
+import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import { getRepresentativeBadge } from '@/lib/badges';
 import { isAdminUser } from '@/lib/admin';
 import UserAvatar from '@/components/UserAvatar';
@@ -25,13 +26,13 @@ const SPEED_FILTER_TABS: ReadonlyArray<{
   labelKo: string;
   labelEn: string;
 }> = [
-  { id: 'all', labelKo: '전체', labelEn: 'All' },
-  { id: 'python', labelKo: 'Python', labelEn: 'Python' },
-  { id: 'javascript', labelKo: 'JavaScript', labelEn: 'JS' },
-  { id: 'c', labelKo: 'C언어', labelEn: 'C' },
-  { id: 'java', labelKo: 'Java', labelEn: 'Java' },
-  { id: 'sql', labelKo: 'SQL', labelEn: 'SQL' },
-];
+    { id: 'all', labelKo: '전체', labelEn: 'All' },
+    { id: 'python', labelKo: 'Python', labelEn: 'Python' },
+    { id: 'javascript', labelKo: 'JavaScript', labelEn: 'JS' },
+    { id: 'c', labelKo: 'C언어', labelEn: 'C' },
+    { id: 'java', labelKo: 'Java', labelEn: 'Java' },
+    { id: 'sql', labelKo: 'SQL', labelEn: 'SQL' },
+  ];
 
 // Equal-size Top-3 cosmic glass cards floating cleanly above ONE unified stepped Gold / Silver / Bronze podium
 const MEDAL_STYLES = [
@@ -54,11 +55,11 @@ const MEDAL_STYLES = [
     plinthZ: 3,
     plinthShadow: '0 -4px 22px rgba(250, 204, 21, 0.35), 0 12px 28px -6px rgba(2, 6, 23, 0.7), inset 0 -4px 10px rgba(0, 0, 0, 0.2)',
     shadow: '0 14px 32px -8px rgba(250, 204, 21, 0.3), 0 6px 16px rgba(2, 6, 23, 0.65)',
-    monitorBg: 'linear-gradient(160deg, #273449 0%, #172033 52%, #0f172a 100%)',
+    monitorBg: 'linear-gradient(160deg, #423210 0%, #2b210b 52%, #1a1408 100%)',
     monitorBorder: '2px solid rgba(250, 204, 21, 0.85)',
-    standNeckBg: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
-    standBaseBg: 'linear-gradient(180deg, #475569 0%, #273449 65%, #172033 100%)',
-    chinLogoBg: 'rgba(148, 163, 184, 0.42)',
+    standNeckBg: 'linear-gradient(180deg, #1a1408 0%, #4d3a12 55%, #2b210b 100%)',
+    standBaseBg: 'linear-gradient(180deg, #6b5017 0%, #36280d 65%, #1a1408 100%)',
+    chinLogoBg: 'rgba(253, 224, 71, 0.5)',
   },
   {
     rank: 2,
@@ -79,11 +80,11 @@ const MEDAL_STYLES = [
     plinthZ: 2,
     plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset -4px -4px 10px rgba(0, 0, 0, 0.16)',
     shadow: '0 12px 26px -8px rgba(148, 163, 184, 0.26), 0 6px 14px rgba(2, 6, 23, 0.65)',
-    monitorBg: 'linear-gradient(160deg, #273449 0%, #172033 52%, #0f172a 100%)',
+    monitorBg: 'linear-gradient(160deg, #334155 0%, #1e293b 52%, #111827 100%)',
     monitorBorder: '2px solid rgba(203, 213, 225, 0.78)',
-    standNeckBg: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
-    standBaseBg: 'linear-gradient(180deg, #475569 0%, #273449 65%, #172033 100%)',
-    chinLogoBg: 'rgba(148, 163, 184, 0.42)',
+    standNeckBg: 'linear-gradient(180deg, #0f172a 0%, #475569 55%, #1e293b 100%)',
+    standBaseBg: 'linear-gradient(180deg, #64748b 0%, #334155 65%, #1e293b 100%)',
+    chinLogoBg: 'rgba(226, 232, 240, 0.45)',
   },
   {
     rank: 3,
@@ -104,11 +105,11 @@ const MEDAL_STYLES = [
     plinthZ: 2,
     plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset 4px -4px 10px rgba(0, 0, 0, 0.18)',
     shadow: '0 10px 24px -8px rgba(217, 119, 6, 0.28), 0 6px 14px rgba(2, 6, 23, 0.65)',
-    monitorBg: 'linear-gradient(160deg, #273449 0%, #172033 52%, #0f172a 100%)',
+    monitorBg: 'linear-gradient(160deg, #432314 0%, #2c170d 52%, #1a0e08 100%)',
     monitorBorder: '2px solid rgba(251, 146, 60, 0.8)',
-    standNeckBg: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
-    standBaseBg: 'linear-gradient(180deg, #475569 0%, #273449 65%, #172033 100%)',
-    chinLogoBg: 'rgba(148, 163, 184, 0.42)',
+    standNeckBg: 'linear-gradient(180deg, #1a0e08 0%, #572b16 55%, #2c170d 100%)',
+    standBaseBg: 'linear-gradient(180deg, #7c3a1d 0%, #3f1f10 65%, #1a0e08 100%)',
+    chinLogoBg: 'rgba(253, 186, 116, 0.48)',
   },
 ] as const;
 
@@ -140,6 +141,39 @@ function getLangPillStyle(lang: string): { bg: string; border: string; color: st
     return { bg: 'rgba(16, 185, 129, 0.16)', border: 'rgba(52, 211, 153, 0.42)', color: '#6ee7b7' };
   }
   return { bg: 'rgba(148, 163, 184, 0.16)', border: 'rgba(148, 163, 184, 0.35)', color: '#cbd5e1' };
+}
+
+function getLearnerTrackProgress(
+  entry: UserProfile,
+  isKo: boolean
+): {
+  langKey: string;
+  langName: string;
+  courseTitle: string;
+  clearedForTrack: number;
+  totalLevels: number;
+  pct: number;
+} {
+  const trackKey = entry.current_track_id || 'py-basic';
+  const { track, module } = findCurriculumModuleBySlug(trackKey);
+  const clearedList =
+    entry.cleared_levels?.[module.id] ??
+    entry.cleared_levels?.[trackKey] ??
+    entry.cleared_levels?.[track.id];
+  const clearedForTrack = Array.isArray(clearedList)
+    ? clearedList.length
+    : entry.cleared_levels_count || 0;
+  const totalLevels = Math.max(1, module.totalLevels || 1);
+  const pct = Math.min(100, Math.round((clearedForTrack / totalLevels) * 100));
+
+  return {
+    langKey: track.id,
+    langName: track.name,
+    courseTitle: isKo ? module.title_ko : module.title_en,
+    clearedForTrack,
+    totalLevels,
+    pct,
+  };
 }
 
 interface SpeedLeaderEntry extends UserProfile {
@@ -430,8 +464,8 @@ function RankingPageContent() {
       activeTab === 'learning'
         ? profile.activity_score
         : speedLangFilter === 'all'
-        ? profile.best_typing_cpm
-        : 0;
+          ? profile.best_typing_cpm
+          : 0;
     const diff = Math.max(1, targetVal - myVal);
     const pct = Math.max(4, Math.min(92, Math.round((myVal / Math.max(1, targetVal)) * 100)));
     const unit = activeTab === 'learning' ? 'PT' : 'CPM';
@@ -733,6 +767,7 @@ function RankingPageContent() {
                   const isMe = Boolean(user && entry.id === user.id);
                   const repBadge = getRepresentativeBadge(entry, isKo);
                   const speedEntry = entry as SpeedLeaderEntry;
+                  const trackProg = getLearnerTrackProgress(entry, isKo);
 
                   return (
                     <div
@@ -757,200 +792,198 @@ function RankingPageContent() {
                             minWidth: 0,
                           }}
                         >
-                        <div
-                          style={{
-                            background: isMe
-                              ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.36) 0%, #071824 100%)'
-                              : 'linear-gradient(180deg, #0b1222 0%, #050914 100%)',
-                            border: isMe ? '1.5px solid #38bdf8' : '1px solid rgba(2, 6, 23, 0.7)',
-                            borderRadius: '7px',
-                            height: '170px',
-                            padding: '12px 14px 10px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            gap: '8px',
-                            boxShadow: 'inset 0 2px 10px rgba(0, 0, 0, 0.65)',
-                            minWidth: 0,
-                          }}
-                        >
-                        {/* Rank Pill Row */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                          <span
+                          <div
                             style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              padding: '3px 10px',
-                              borderRadius: '9999px',
-                              background: medal.bg,
-                              border: `1px solid ${medal.border}`,
-                              color: medal.text,
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: '0.76rem',
-                              fontWeight: 800,
+                              background: isMe
+                                ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.36) 0%, #071824 100%)'
+                                : 'linear-gradient(180deg, #0b1222 0%, #050914 100%)',
+                              border: isMe ? '1.5px solid #38bdf8' : '1px solid rgba(2, 6, 23, 0.7)',
+                              borderRadius: '7px',
+                              height: '170px',
+                              padding: '12px 14px 10px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'space-between',
+                              gap: '8px',
+                              boxShadow: 'inset 0 2px 10px rgba(0, 0, 0, 0.65)',
+                              minWidth: 0,
                             }}
                           >
-                            {medal.rank === 1 && <Crown size={13} />}
-                            <span>{isKo ? `${medal.rank}위` : `#${medal.rank}`}</span>
-                          </span>
+                            {/* Rank Pill Row */}
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  padding: '3px 10px',
+                                  borderRadius: '9999px',
+                                  background: medal.bg,
+                                  border: `1px solid ${medal.border}`,
+                                  color: medal.text,
+                                  fontFamily: 'var(--font-mono)',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 800,
+                                }}
+                              >
+                                {medal.rank === 1 && <Crown size={13} />}
+                                <span>{isKo ? `${medal.rank}위` : `#${medal.rank}`}</span>
+                              </span>
 
-                          {isMe && (
-                            <span
-                              style={{
-                                fontSize: '0.64rem',
-                                padding: '2px 7px',
-                                borderRadius: '9999px',
-                                background: '#0ea5e9',
-                                color: '#ffffff',
-                                fontWeight: 800,
-                                flexShrink: 0,
-                              }}
-                            >
-                              YOU
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Middle Row: Identical Avatar Size + Points & Stats */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                          <UserAvatar
-                            avatarUrl={entry.avatar_url}
-                            avatarPreset={entry.avatar_preset}
-                            size={46}
-                            borderColor={medal.border}
-                            alt={entry.display_name}
-                          />
-
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div
-                              style={{
-                                fontFamily: 'var(--font-mono)',
-                                fontVariantNumeric: 'tabular-nums',
-                                fontSize: '1.38rem',
-                                fontWeight: 800,
-                                color: isMe ? '#38bdf8' : medal.scoreColor,
-                                letterSpacing: '-0.02em',
-                                lineHeight: 1.12,
-                              }}
-                            >
-                              {activeTab === 'learning' ? (
-                                <>
-                                  {entry.activity_score.toLocaleString()}{' '}
-                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
-                                    PT
-                                  </span>
-                                </>
-                              ) : (
-                                <>
-                                  {speedEntry.display_cpm}{' '}
-                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
-                                    CPM
-                                  </span>
-                                </>
+                              {isMe && (
+                                <span
+                                  style={{
+                                    fontSize: '0.64rem',
+                                    padding: '2px 7px',
+                                    borderRadius: '9999px',
+                                    background: '#0ea5e9',
+                                    color: '#ffffff',
+                                    fontWeight: 800,
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  YOU
+                                </span>
                               )}
                             </div>
 
+                            {/* Middle Row: Identical Avatar Size + Points & Stats */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                              <UserAvatar
+                                avatarUrl={entry.avatar_url}
+                                avatarPreset={entry.avatar_preset}
+                                size={46}
+                                borderColor={medal.border}
+                                alt={entry.display_name}
+                              />
+
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div
+                                  style={{
+                                    fontFamily: 'var(--font-mono)',
+                                    fontVariantNumeric: 'tabular-nums',
+                                    fontSize: '1.38rem',
+                                    fontWeight: 800,
+                                    color: isMe ? '#38bdf8' : medal.scoreColor,
+                                    letterSpacing: '-0.02em',
+                                    lineHeight: 1.12,
+                                  }}
+                                >
+                                  {activeTab === 'learning' ? (
+                                    <>
+                                      {entry.activity_score.toLocaleString()}{' '}
+                                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
+                                        PT
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      {speedEntry.display_cpm}{' '}
+                                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
+                                        CPM
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+
+                                <div
+                                  style={{
+                                    marginTop: '4px',
+                                    fontSize: '0.76rem',
+                                    fontWeight: 600,
+                                    color: '#94a3b8',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {activeTab === 'learning'
+                                    ? `${trackProg.langName} · Lv. ${trackProg.clearedForTrack}/${trackProg.totalLevels} · ${entry.current_streak}${isKo ? '일' : 'd'}`
+                                    : isKo
+                                      ? `정확도 ${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`
+                                      : `${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Bottom Row: Display Name (ID) + Achievement Badge */}
                             <div
                               style={{
-                                marginTop: '4px',
-                                fontSize: '0.76rem',
-                                fontWeight: 600,
-                                color: '#94a3b8',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
+                                borderTop: '1px solid rgba(148, 163, 184, 0.16)',
+                                paddingTop: '9px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                gap: '4px',
+                                minWidth: 0,
                               }}
                             >
-                              {activeTab === 'learning'
-                                ? isKo
-                                  ? `Lv. ${entry.cleared_levels_count} · ${entry.current_streak}일 · ${entry.solved_problems_count}문제`
-                                  : `Lv. ${entry.cleared_levels_count} · ${entry.current_streak}d · ${entry.solved_problems_count} solved`
-                                : isKo
-                                ? `정확도 ${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`
-                                : `${Number(speedEntry.display_accuracy || 0).toFixed(1)}% · ${speedEntry.display_language}`}
+                              <span
+                                style={{
+                                  fontSize: '0.96rem',
+                                  fontWeight: 800,
+                                  color: '#f8fafc',
+                                  maxWidth: '100%',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                  lineHeight: 1.25,
+                                }}
+                              >
+                                {entry.display_name}
+                              </span>
+
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: '9999px',
+                                  background: `${repBadge.color}14`,
+                                  border: `1px solid ${repBadge.color}38`,
+                                  color: repBadge.color,
+                                  maxWidth: '100%',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {repBadge.label}
+                              </span>
                             </div>
                           </div>
-                        </div>
-
-                        {/* Bottom Row: Display Name (ID) + Achievement Badge */}
-                        <div
-                          style={{
-                            borderTop: '1px solid rgba(148, 163, 184, 0.16)',
-                            paddingTop: '9px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'flex-start',
-                            gap: '4px',
-                            minWidth: 0,
-                          }}
-                        >
-                          <span
+                          {/* Monitor Chin + Power LED */}
+                          <div
                             style={{
-                              fontSize: '0.96rem',
-                              fontWeight: 800,
-                              color: '#f8fafc',
-                              maxWidth: '100%',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              lineHeight: 1.25,
+                              height: '22px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              position: 'relative',
                             }}
                           >
-                            {entry.display_name}
-                          </span>
-
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              background: `${repBadge.color}14`,
-                              border: `1px solid ${repBadge.color}38`,
-                              color: repBadge.color,
-                              maxWidth: '100%',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {repBadge.label}
-                          </span>
-                        </div>
-                        </div>
-                        {/* Monitor Chin + Power LED */}
-                        <div
-                          style={{
-                            height: '22px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            position: 'relative',
-                          }}
-                        >
-                          <span
-                            style={{
-                              width: '24px',
-                              height: '3px',
-                              borderRadius: '999px',
-                              background: medal.chinLogoBg,
-                            }}
-                          />
-                          <span
-                            style={{
-                              position: 'absolute',
-                              right: '9px',
-                              width: '5.5px',
-                              height: '5.5px',
-                              borderRadius: '999px',
-                              background: isMe ? '#38bdf8' : medal.border,
-                              border: '1px solid rgba(15, 23, 42, 0.45)',
-                              boxShadow: `0 0 7px ${isMe ? '#38bdf8' : medal.border}`,
-                            }}
-                          />
-                        </div>
+                            <span
+                              style={{
+                                width: '24px',
+                                height: '3px',
+                                borderRadius: '999px',
+                                background: medal.chinLogoBg,
+                              }}
+                            />
+                            <span
+                              style={{
+                                position: 'absolute',
+                                right: '9px',
+                                width: '5.5px',
+                                height: '5.5px',
+                                borderRadius: '999px',
+                                background: isMe ? '#38bdf8' : medal.border,
+                                border: '1px solid rgba(15, 23, 42, 0.45)',
+                                boxShadow: `0 0 7px ${isMe ? '#38bdf8' : medal.border}`,
+                              }}
+                            />
+                          </div>
                         </div>
                         {/* Monitor Stand Neck + Base Foot */}
                         <div
@@ -1036,7 +1069,7 @@ function RankingPageContent() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '64px 2.1fr 84px 86px 1.2fr 104px',
+                      gridTemplateColumns: '56px minmax(175px, 1.35fr) minmax(200px, 1.6fr) 82px 92px',
                       padding: '13px 22px',
                       background: 'rgba(30, 41, 59, 0.65)',
                       borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
@@ -1049,9 +1082,8 @@ function RankingPageContent() {
                   >
                     <div>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Learner'}</div>
-                    <div style={{ textAlign: 'right' }}>{isKo ? '완료 레벨' : 'Levels'}</div>
+                    <div style={{ paddingLeft: '12px' }}>{isKo ? '진행 중인 언어 · 레벨' : 'Course & Level'}</div>
                     <div style={{ textAlign: 'right' }}>{isKo ? '연속 출석' : 'Streak'}</div>
-                    <div style={{ paddingLeft: '16px' }}>{isKo ? '진행도' : 'Progress'}</div>
                     <div style={{ textAlign: 'right' }}>{isKo ? '점수' : 'Points'}</div>
                   </div>
 
@@ -1078,17 +1110,15 @@ function RankingPageContent() {
                       const rank = idx + 4;
                       const isMe = Boolean(user && entry.id === user.id);
                       const badge = getRepresentativeBadge(entry, isKo);
-                      const barPct = Math.max(
-                        8,
-                        Math.min(100, Math.round((entry.activity_score / topScore) * 100))
-                      );
+                      const trackProg = getLearnerTrackProgress(entry, isKo);
+                      const langPill = getLangPillStyle(trackProg.langKey);
 
                       return (
                         <div
                           key={entry.id}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '64px 2.1fr 84px 86px 1.2fr 104px',
+                            gridTemplateColumns: '56px minmax(175px, 1.35fr) minmax(200px, 1.6fr) 82px 92px',
                             padding: '13px 22px',
                             borderBottom:
                               idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
@@ -1163,16 +1193,67 @@ function RankingPageContent() {
                             </div>
                           </div>
 
-                          <div
-                            style={{
-                              textAlign: 'right',
-                              fontFamily: 'var(--font-mono)',
-                              fontVariantNumeric: 'tabular-nums',
-                              fontWeight: 700,
-                              color: '#cbd5e1',
-                            }}
-                          >
-                            {entry.cleared_levels_count}
+                          <div style={{ paddingLeft: '12px', paddingRight: '10px', minWidth: 0 }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                                marginBottom: '6px',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  padding: '2px 8px',
+                                  borderRadius: '9999px',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  background: langPill.bg,
+                                  border: `1px solid ${langPill.border}`,
+                                  color: langPill.color,
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                }}
+                              >
+                                {trackProg.courseTitle}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  color: '#e2e8f0',
+                                  fontFamily: 'var(--font-mono)',
+                                  fontVariantNumeric: 'tabular-nums',
+                                  whiteSpace: 'nowrap',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                Lv. {trackProg.clearedForTrack}
+                                <span style={{ color: '#64748b', fontWeight: 600 }}>
+                                  /{trackProg.totalLevels}
+                                </span>
+                              </span>
+                            </div>
+                            <div
+                              style={{
+                                height: '5px',
+                                borderRadius: '9999px',
+                                background: 'rgba(148, 163, 184, 0.2)',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  width: `${Math.max(trackProg.clearedForTrack > 0 ? 4 : 0, trackProg.pct)}%`,
+                                  height: '100%',
+                                  borderRadius: '9999px',
+                                  background: 'linear-gradient(90deg, #0ea5e9, #38bdf8)',
+                                }}
+                              />
+                            </div>
                           </div>
 
                           <div
@@ -1193,26 +1274,6 @@ function RankingPageContent() {
                               {entry.current_streak}
                               {isKo ? '일' : 'd'}
                             </span>
-                          </div>
-
-                          <div style={{ paddingLeft: '16px', paddingRight: '8px' }}>
-                            <div
-                              style={{
-                                height: '6px',
-                                borderRadius: '9999px',
-                                background: 'rgba(148, 163, 184, 0.2)',
-                                overflow: 'hidden',
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: `${barPct}%`,
-                                  height: '100%',
-                                  borderRadius: '9999px',
-                                  background: 'linear-gradient(90deg, #0ea5e9, #38bdf8)',
-                                }}
-                              />
-                            </div>
                           </div>
 
                           <div
@@ -1236,7 +1297,7 @@ function RankingPageContent() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '64px 2.1fr 96px 88px 1.15fr 104px',
+                      gridTemplateColumns: '56px minmax(165px, 1.45fr) 96px 84px minmax(110px, 1.15fr) 96px',
                       padding: '13px 22px',
                       background: 'rgba(30, 41, 59, 0.65)',
                       borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
@@ -1289,7 +1350,7 @@ function RankingPageContent() {
                           key={`${entry.id}-${entry.display_language}`}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '64px 2.1fr 96px 88px 1.15fr 104px',
+                            gridTemplateColumns: '56px minmax(165px, 1.45fr) 96px 84px minmax(110px, 1.15fr) 96px',
                             padding: '13px 22px',
                             borderBottom:
                               idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
@@ -1598,26 +1659,26 @@ function RankingPageContent() {
                           value: mySpeedEntry
                             ? `${mySpeedEntry.display_cpm}`
                             : profile.best_typing_cpm > 0 && speedLangFilter === 'all'
-                            ? `${profile.best_typing_cpm}`
-                            : '-',
+                              ? `${profile.best_typing_cpm}`
+                              : '-',
                         },
                         {
                           label: isKo ? '정확도' : 'Accuracy',
                           value: mySpeedEntry
                             ? `${Number(mySpeedEntry.display_accuracy || 0).toFixed(1)}%`
                             : profile.best_typing_cpm > 0 && speedLangFilter === 'all'
-                            ? `${Number(profile.best_typing_accuracy || 0).toFixed(1)}%`
-                            : '-',
+                              ? `${Number(profile.best_typing_accuracy || 0).toFixed(1)}%`
+                              : '-',
                         },
                         {
                           label: isKo ? '언어' : 'Lang',
                           value: mySpeedEntry
                             ? mySpeedEntry.display_language
                             : formatSpeedLangLabel(
-                                speedLangFilter === 'all'
-                                  ? profile.best_typing_language || profile.primary_language
-                                  : speedLangFilter
-                              ),
+                              speedLangFilter === 'all'
+                                ? profile.best_typing_language || profile.primary_language
+                                : speedLangFilter
+                            ),
                         },
                         {
                           label: isKo ? '현재 순위' : 'Rank',
@@ -1666,8 +1727,8 @@ function RankingPageContent() {
                           ? '학습 이어가기'
                           : 'Continue Learning'
                         : isKo
-                        ? '코드타자 도전하기'
-                        : 'Practice Code Typing'}
+                          ? '코드타자 도전하기'
+                          : 'Practice Code Typing'}
                     </span>
                     <ArrowRight size={14} />
                   </Link>
