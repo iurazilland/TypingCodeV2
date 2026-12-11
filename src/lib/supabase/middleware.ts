@@ -6,14 +6,30 @@ import {
   toSessionCookieOptions,
 } from './sessionCookie';
 
-const PROTECTED_PREFIXES = [
+const LOCAL_GUEST_ALLOWED_PREFIXES = [
   '/practice',
   '/problems',
   '/code-typing',
   '/challenges',
   '/compiler',
-  '/profile',
 ];
+
+const PROTECTED_PREFIXES = [...LOCAL_GUEST_ALLOWED_PREFIXES, '/profile'];
+
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+
+function isLocalServerRequest(request: NextRequest): boolean {
+  if (process.env.NODE_ENV === 'development') return true;
+  if (process.env.VERCEL) return false;
+  const host = (request.nextUrl.hostname || '').toLowerCase();
+  return LOCAL_HOSTNAMES.has(host) || host.endsWith('.local');
+}
+
+function isLocalGuestAllowedPathname(pathname: string): boolean {
+  return LOCAL_GUEST_ALLOWED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
 
 export function isProtectedPathname(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
@@ -91,7 +107,10 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl;
 
-  if (!claims && isProtectedPathname(pathname)) {
+  const allowLocalGuest =
+    isLocalServerRequest(request) && isLocalGuestAllowedPathname(pathname);
+
+  if (!claims && isProtectedPathname(pathname) && !allowLocalGuest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.search = '';

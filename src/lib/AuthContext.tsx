@@ -18,6 +18,9 @@ import {
   PROGRESS_SYNCED_EVENT,
   syncProgressOnLogin,
 } from '@/lib/progressSync';
+import { isLocalHostname } from '@/lib/localServer';
+
+const ACCOUNT_ONLY_PREFIXES = ['/profile', '/admin'];
 
 const PROTECTED_PREFIXES = [
   '/practice',
@@ -25,14 +28,17 @@ const PROTECTED_PREFIXES = [
   '/code-typing',
   '/challenges',
   '/compiler',
-  '/profile',
-  '/admin',
+  ...ACCOUNT_ONLY_PREFIXES,
 ];
 
-function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some(
+function matchesPrefix(pathname: string, prefixes: string[]): boolean {
+  return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+}
+
+function isProtectedPath(pathname: string): boolean {
+  return matchesPrefix(pathname, PROTECTED_PREFIXES);
 }
 
 interface AuthContextValue {
@@ -173,8 +179,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    if (typeof window !== 'undefined' && isProtectedPath(window.location.pathname)) {
-      router.push('/');
+    if (typeof window !== 'undefined') {
+      const currentPath = window.location.pathname;
+      const isLocal =
+        process.env.NODE_ENV === 'development' ||
+        isLocalHostname(window.location.hostname);
+      const shouldRedirectHome = isLocal
+        ? matchesPrefix(currentPath, ACCOUNT_ONLY_PREFIXES)
+        : isProtectedPath(currentPath);
+
+      if (shouldRedirectHome) {
+        router.push('/');
+      }
     }
     router.refresh();
   }, [router]);
