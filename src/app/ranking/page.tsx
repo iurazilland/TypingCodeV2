@@ -47,17 +47,17 @@ const MEDAL_STYLES = [
     scoreColor: '#fde047',
     plinthHeight: '92px',
     plinthRadius: '14px 14px 0 0',
-    plinthBg: 'linear-gradient(180deg, #fde047 0%, #eab308 55%, #a16207 100%)',
-    plinthTopLine: '#fef9c3',
-    plinthBorder: '#ca8a04',
-    plinthText: '#422006',
+    plinthBg: 'linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%)',
+    plinthTopLine: '#facc15',
+    plinthBorder: 'rgba(250, 204, 21, 0.35)',
+    plinthText: '#fde047',
     plinthZ: 3,
-    plinthShadow: '0 -4px 22px rgba(250, 204, 21, 0.35), 0 12px 28px -6px rgba(2, 6, 23, 0.7), inset 0 -4px 10px rgba(0, 0, 0, 0.2)',
-    shadow: '0 14px 32px -8px rgba(250, 204, 21, 0.32), 0 6px 16px rgba(2, 6, 23, 0.55)',
-    monitorBg: 'linear-gradient(160deg, #fef08a 0%, #eab308 42%, #a16207 100%)',
-    monitorBorder: '2px solid #fef9c3',
-    standNeckBg: 'linear-gradient(180deg, #854d0e 0%, #eab308 55%, #a16207 100%)',
-    standBaseBg: 'linear-gradient(180deg, #fef08a 0%, #ca8a04 60%, #854d0e 100%)',
+    plinthShadow: '0 -6px 24px rgba(250, 204, 21, 0.16), 0 12px 28px -6px rgba(2, 6, 23, 0.75)',
+    shadow: '0 14px 32px -8px rgba(250, 204, 21, 0.28), 0 6px 16px rgba(2, 6, 23, 0.6)',
+    monitorBg: 'linear-gradient(160deg, #f5d061 0%, #d49b1a 48%, #8f5b08 100%)',
+    monitorBorder: '1.5px solid rgba(254, 240, 138, 0.85)',
+    standNeckBg: 'linear-gradient(180deg, #713f12 0%, #ca8a04 55%, #854d0e 100%)',
+    standBaseBg: 'linear-gradient(180deg, #f5d061 0%, #b47b09 65%, #713f12 100%)',
     chinLogoBg: 'rgba(66, 32, 6, 0.45)',
   },
   {
@@ -72,17 +72,17 @@ const MEDAL_STYLES = [
     scoreColor: '#e2e8f0',
     plinthHeight: '60px',
     plinthRadius: '14px 0 0 12px',
-    plinthBg: 'linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%)',
-    plinthTopLine: '#f8fafc',
-    plinthBorder: '#94a3b8',
-    plinthText: '#0f172a',
+    plinthBg: 'linear-gradient(180deg, rgba(26, 36, 54, 0.95) 0%, rgba(12, 19, 34, 0.98) 100%)',
+    plinthTopLine: '#cbd5e1',
+    plinthBorder: 'rgba(203, 213, 225, 0.28)',
+    plinthText: '#e2e8f0',
     plinthZ: 2,
-    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset -4px -4px 10px rgba(0, 0, 0, 0.16)',
-    shadow: '0 12px 26px -8px rgba(148, 163, 184, 0.26), 0 6px 14px rgba(2, 6, 23, 0.55)',
-    monitorBg: 'linear-gradient(160deg, #f8fafc 0%, #cbd5e1 45%, #64748b 100%)',
-    monitorBorder: '2px solid #f8fafc',
-    standNeckBg: 'linear-gradient(180deg, #475569 0%, #cbd5e1 55%, #64748b 100%)',
-    standBaseBg: 'linear-gradient(180deg, #f1f5f9 0%, #94a3b8 60%, #475569 100%)',
+    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.7)',
+    shadow: '0 12px 26px -8px rgba(148, 163, 184, 0.22), 0 6px 14px rgba(2, 6, 23, 0.6)',
+    monitorBg: 'linear-gradient(160deg, #cbd5e1 0%, #94a3b8 48%, #475569 100%)',
+    monitorBorder: '1.5px solid rgba(226, 232, 240, 0.8)',
+    standNeckBg: 'linear-gradient(180deg, #334155 0%, #94a3b8 55%, #475569 100%)',
+    standBaseBg: 'linear-gradient(180deg, #cbd5e1 0%, #64748b 65%, #334155 100%)',
     chinLogoBg: 'rgba(15, 23, 42, 0.42)',
   },
   {
@@ -97,17 +97,17 @@ const MEDAL_STYLES = [
     scoreColor: '#fdba74',
     plinthHeight: '38px',
     plinthRadius: '0 14px 12px 0',
-    plinthBg: 'linear-gradient(180deg, #fdba74 0%, #d97706 55%, #9a3412 100%)',
-    plinthTopLine: '#ffedd5',
-    plinthBorder: '#b45309',
-    plinthText: '#ffffff',
+    plinthBg: 'linear-gradient(180deg, rgba(26, 36, 54, 0.95) 0%, rgba(12, 19, 34, 0.98) 100%)',
+    plinthTopLine: '#fb923c',
+    plinthBorder: 'rgba(251, 146, 60, 0.3)',
+    plinthText: '#fdba74',
     plinthZ: 2,
-    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.65), inset 4px -4px 10px rgba(0, 0, 0, 0.18)',
-    shadow: '0 10px 24px -8px rgba(217, 119, 6, 0.28), 0 6px 14px rgba(2, 6, 23, 0.55)',
-    monitorBg: 'linear-gradient(160deg, #fed7aa 0%, #ea580c 45%, #9a3412 100%)',
-    monitorBorder: '2px solid #ffedd5',
-    standNeckBg: 'linear-gradient(180deg, #7c2d12 0%, #ea580c 55%, #9a3412 100%)',
-    standBaseBg: 'linear-gradient(180deg, #fdba74 0%, #c2410c 60%, #7c2d12 100%)',
+    plinthShadow: '0 12px 24px -8px rgba(2, 6, 23, 0.7)',
+    shadow: '0 10px 24px -8px rgba(217, 119, 6, 0.24), 0 6px 14px rgba(2, 6, 23, 0.6)',
+    monitorBg: 'linear-gradient(160deg, #e59866 0%, #c25e1e 48%, #7c2d12 100%)',
+    monitorBorder: '1.5px solid rgba(253, 186, 116, 0.78)',
+    standNeckBg: 'linear-gradient(180deg, #5a1f0b 0%, #c25e1e 55%, #7c2d12 100%)',
+    standBaseBg: 'linear-gradient(180deg, #e59866 0%, #9a3412 65%, #5a1f0b 100%)',
     chinLogoBg: 'rgba(67, 20, 7, 0.45)',
   },
 ] as const;
@@ -613,17 +613,17 @@ function RankingPageContent() {
                             style={{
                               background: medal.monitorBg,
                               border: medal.monitorBorder,
-                              borderRadius: '16px 16px 11px 11px',
-                              boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.55)`,
-                              padding: '10px 10px 0',
+                              borderRadius: '13px 13px 9px 9px',
+                              boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.45)`,
+                              padding: '5px 5px 0',
                               overflow: 'hidden',
                             }}
                           >
                             <div
                               style={{
                                 background: 'rgba(5, 9, 20, 0.92)',
-                                border: '2px solid rgba(2, 6, 23, 0.72)',
-                                borderRadius: '8px',
+                                border: '1px solid rgba(2, 6, 23, 0.7)',
+                                borderRadius: '7px',
                                 padding: '14px 12px',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -640,7 +640,7 @@ function RankingPageContent() {
                             </div>
                             <div
                               style={{
-                                height: '24px',
+                                height: '22px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -649,8 +649,8 @@ function RankingPageContent() {
                             >
                               <span
                                 style={{
-                                  width: '28px',
-                                  height: '3.5px',
+                                  width: '24px',
+                                  height: '3px',
                                   borderRadius: '999px',
                                   background: medal.chinLogoBg,
                                 }}
@@ -658,9 +658,9 @@ function RankingPageContent() {
                               <span
                                 style={{
                                   position: 'absolute',
-                                  right: '10px',
-                                  width: '6px',
-                                  height: '6px',
+                                  right: '9px',
+                                  width: '5.5px',
+                                  height: '5.5px',
                                   borderRadius: '999px',
                                   background: '#64748b',
                                   border: '1px solid rgba(15, 23, 42, 0.45)',
@@ -677,22 +677,22 @@ function RankingPageContent() {
                           >
                             <div
                               style={{
-                                width: '36px',
-                                height: '16px',
+                                width: '32px',
+                                height: '14px',
                                 background: medal.standNeckBg,
-                                borderLeft: `1px solid ${medal.plinthBorder}`,
-                                borderRight: `1px solid ${medal.plinthBorder}`,
+                                borderLeft: '1px solid rgba(15, 23, 42, 0.45)',
+                                borderRight: '1px solid rgba(15, 23, 42, 0.45)',
                                 boxShadow: 'inset 0 4px 6px rgba(0, 0, 0, 0.35)',
                               }}
                             />
                             <div
                               style={{
-                                width: '96px',
-                                height: '8px',
-                                borderRadius: '5px 5px 1px 1px',
+                                width: '88px',
+                                height: '7px',
+                                borderRadius: '4px 4px 1px 1px',
                                 background: medal.standBaseBg,
-                                border: `1px solid ${medal.plinthBorder}`,
-                                borderTop: `1.5px solid ${medal.plinthTopLine}`,
+                                border: '1px solid rgba(15, 23, 42, 0.45)',
+                                borderTop: '1px solid rgba(255, 255, 255, 0.45)',
                                 borderBottom: 'none',
                               }}
                             />
@@ -750,9 +750,9 @@ function RankingPageContent() {
                           style={{
                             background: medal.monitorBg,
                             border: medal.monitorBorder,
-                            borderRadius: '16px 16px 11px 11px',
-                            boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.55)`,
-                            padding: '10px 10px 0',
+                            borderRadius: '13px 13px 9px 9px',
+                            boxShadow: `${medal.shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.45)`,
+                            padding: '5px 5px 0',
                             overflow: 'hidden',
                             minWidth: 0,
                           }}
@@ -762,8 +762,8 @@ function RankingPageContent() {
                             background: isMe
                               ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.36) 0%, #071824 100%)'
                               : 'linear-gradient(180deg, #0b1222 0%, #050914 100%)',
-                            border: isMe ? '2px solid #38bdf8' : '2px solid rgba(2, 6, 23, 0.72)',
-                            borderRadius: '8px',
+                            border: isMe ? '1.5px solid #38bdf8' : '1px solid rgba(2, 6, 23, 0.7)',
+                            borderRadius: '7px',
                             height: '170px',
                             padding: '12px 14px 10px',
                             display: 'flex',
@@ -923,7 +923,7 @@ function RankingPageContent() {
                         {/* Monitor Chin + Power LED */}
                         <div
                           style={{
-                            height: '24px',
+                            height: '22px',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -932,8 +932,8 @@ function RankingPageContent() {
                         >
                           <span
                             style={{
-                              width: '28px',
-                              height: '3.5px',
+                              width: '24px',
+                              height: '3px',
                               borderRadius: '999px',
                               background: medal.chinLogoBg,
                             }}
@@ -941,9 +941,9 @@ function RankingPageContent() {
                           <span
                             style={{
                               position: 'absolute',
-                              right: '10px',
-                              width: '6px',
-                              height: '6px',
+                              right: '9px',
+                              width: '5.5px',
+                              height: '5.5px',
                               borderRadius: '999px',
                               background: isMe ? '#38bdf8' : '#4ade80',
                               border: '1px solid rgba(15, 23, 42, 0.45)',
@@ -962,22 +962,22 @@ function RankingPageContent() {
                         >
                           <div
                             style={{
-                              width: '36px',
-                              height: '16px',
+                              width: '32px',
+                              height: '14px',
                               background: medal.standNeckBg,
-                              borderLeft: `1px solid ${medal.plinthBorder}`,
-                              borderRight: `1px solid ${medal.plinthBorder}`,
+                              borderLeft: '1px solid rgba(15, 23, 42, 0.45)',
+                              borderRight: '1px solid rgba(15, 23, 42, 0.45)',
                               boxShadow: 'inset 0 4px 6px rgba(0, 0, 0, 0.35)',
                             }}
                           />
                           <div
                             style={{
-                              width: '96px',
-                              height: '8px',
-                              borderRadius: '5px 5px 1px 1px',
+                              width: '88px',
+                              height: '7px',
+                              borderRadius: '4px 4px 1px 1px',
                               background: medal.standBaseBg,
-                              border: `1px solid ${medal.plinthBorder}`,
-                              borderTop: `1.5px solid ${medal.plinthTopLine}`,
+                              border: '1px solid rgba(15, 23, 42, 0.45)',
+                              borderTop: '1px solid rgba(255, 255, 255, 0.45)',
                               borderBottom: 'none',
                             }}
                           />
