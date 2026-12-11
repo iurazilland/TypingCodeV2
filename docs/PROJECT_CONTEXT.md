@@ -51,10 +51,11 @@ TypingCode_V2/
 │   ├── DATABASE_GUIDE.md           # Supabase V2.4 비누적 DB · B2B/B2G LMS · 결제 확장 가이드
 │   ├── visualizer-system.md        # 블록 스튜디오, 메모리 시각화, 타이핑·투어 UI 사양
 │   ├── CONTENT_AUTHORING.md        # 2-Part · 15단계/10단계 커리큘럼 및 누적 복습 작성 표준
-│   ├── python_curriculum.md        # Python Basic (14섹션 · 113레벨 · 1,625문항) 공식 SSOT
-│   ├── html-css-js-course-design.md# Web (HTML/CSS/JS) 코스 설계 사양서
 │   ├── LANGUAGE_ROADMAP.md         # 13개 지원 언어 런타임 및 커리큘럼 현황 로드맵
-│   └── LEVEL_VERIFICATION_REPORT.md# 커리큘럼 전수 검증 및 정적/실행 게이트 보고서
+│   ├── CONCEPT_ANIMATION_GUIDE.md  # 문법 개념 키네틱 모션그래픽 제작 표준
+│   ├── python-basic/               # Python Basic 커리큘럼 명세 (PYTHON_BASIC_CURRICULUM, python_curriculum)
+│   ├── web/                        # Web (HTML/CSS/JS) 코스 설계 사양서
+│   └── physical-ai/                # 피지컬 AI & 로보틱스 코스 설계 사양서
 ├── supabase/migrations/            # Supabase 통합 단일 마이그레이션 SQL (20261118000000_typingcode_v2_unified_schema.sql)
 └── src/
     ├── app/

@@ -3,7 +3,7 @@
 이 문서는 **TypingCode V2**의 학습 커리큘럼 및 연습 콘텐츠를 제작, 확장, 검증하는 공식 표준 규격(SSOT)을 설명합니다.
 
 > 📌 **참고 문서 안내**:
-> - 파이썬 베이직(2-Part · 14섹션 · 113레벨 · 1,625문항) 레벨별 세부 문제 설계 및 누적 복습 마스터 로드맵: [`docs/python_curriculum.md`](file:///d:/Projects/TypingCode_V2/docs/python_curriculum.md)
+> - 파이썬 베이직(2-Part · 14섹션 · 113레벨 · 1,625문항) 레벨별 세부 문제 설계 및 누적 복습 마스터 로드맵: [`docs/python-basic/python_curriculum.md`](file:///d:/Projects/TypingCode_V2/docs/python-basic/python_curriculum.md)
 > - 언어별 트랙 및 런타임 로드맵: [`docs/LANGUAGE_ROADMAP.md`](file:///d:/Projects/TypingCode_V2/docs/LANGUAGE_ROADMAP.md)
 
 ---
