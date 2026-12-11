@@ -811,7 +811,7 @@ function RankingPageContent() {
                           <div
                             style={{
                               background: isMe
-                                ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.36) 0%, #071824 100%)'
+                                ? 'linear-gradient(180deg, #0b1f33 0%, #060f1d 100%)'
                                 : 'linear-gradient(180deg, #0b1222 0%, #050914 100%)',
                               border: isMe ? '1.5px solid #38bdf8' : '1px solid rgba(2, 6, 23, 0.7)',
                               borderRadius: '7px',
@@ -1085,7 +1085,7 @@ function RankingPageContent() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '54px minmax(155px, 1.25fr) minmax(112px, 0.9fr) minmax(130px, 1.05fr) 76px 86px',
+                      gridTemplateColumns: '52px minmax(160px, 1.35fr) 112px minmax(150px, 1.25fr) 78px 88px',
                       padding: '13px 22px',
                       background: 'rgba(30, 41, 59, 0.65)',
                       borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
@@ -1098,8 +1098,8 @@ function RankingPageContent() {
                   >
                     <div>{isKo ? '순위' : 'Rank'}</div>
                     <div>{isKo ? '학습자' : 'Learner'}</div>
-                    <div style={{ paddingLeft: '8px' }}>{isKo ? '진행 언어' : 'Course'}</div>
-                    <div style={{ paddingLeft: '10px' }}>{isKo ? '진도율' : 'Progress'}</div>
+                    <div style={{ paddingLeft: '4px' }}>{isKo ? '진행 언어' : 'Course'}</div>
+                    <div style={{ paddingLeft: '6px' }}>{isKo ? '진도율' : 'Progress'}</div>
                     <div style={{ textAlign: 'right' }}>{isKo ? '연속 출석' : 'Streak'}</div>
                     <div style={{ textAlign: 'right' }}>{isKo ? '점수' : 'Points'}</div>
                   </div>
@@ -1135,7 +1135,7 @@ function RankingPageContent() {
                           key={entry.id}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '54px minmax(155px, 1.25fr) minmax(112px, 0.9fr) minmax(130px, 1.05fr) 76px 86px',
+                            gridTemplateColumns: '52px minmax(160px, 1.35fr) 112px minmax(150px, 1.25fr) 78px 88px',
                             padding: '13px 22px',
                             borderBottom:
                               idx === restLeaders.length - 1 ? 'none' : '1px solid rgba(148, 163, 184, 0.14)',
@@ -1210,7 +1210,7 @@ function RankingPageContent() {
                             </div>
                           </div>
 
-                          <div style={{ paddingLeft: '8px', paddingRight: '6px', minWidth: 0 }}>
+                          <div style={{ paddingLeft: '4px', paddingRight: '6px', minWidth: 0 }}>
                             <span
                               style={{
                                 display: 'inline-block',
@@ -1231,7 +1231,7 @@ function RankingPageContent() {
                             </span>
                           </div>
 
-                          <div style={{ paddingLeft: '10px', paddingRight: '10px', minWidth: 0 }}>
+                          <div style={{ paddingLeft: '6px', paddingRight: '10px', minWidth: 0 }}>
                             <div
                               style={{
                                 display: 'flex',
