@@ -1078,7 +1078,7 @@ button {
 }
 
 .ranking-podium-card-wrap {
-  padding: 0 7px 12px;
+  padding: 0 7px 0;
 }
 
 .ranking-podium-2 {
@@ -1180,7 +1180,7 @@ button {
     align-items: stretch;
   }
   .ranking-podium-card-wrap {
-    padding: 0 0 8px;
+    padding: 0;
   }
   .ranking-podium-plinth {
     height: 30px !important;

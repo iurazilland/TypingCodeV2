@@ -596,21 +596,87 @@ function RankingPageContent() {
                         <div className="ranking-podium-card-wrap">
                           <div
                             style={{
-                              background: 'rgba(15, 23, 42, 0.72)',
+                              background: 'rgba(15, 23, 42, 0.78)',
                               border: '1.5px dashed rgba(148, 163, 184, 0.34)',
-                              borderRadius: '18px',
-                              padding: '18px 16px',
+                              borderRadius: '14px 14px 10px 10px',
+                              padding: '6px 6px 0',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <div
+                              style={{
+                                border: '1px solid rgba(148, 163, 184, 0.14)',
+                                borderRadius: '8px',
+                                padding: '14px 12px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                height: '170px',
+                                color: '#94a3b8',
+                                fontSize: '0.86rem',
+                                fontWeight: 700,
+                              }}
+                            >
+                              #{medal.rank} {isKo ? '도전 대기 중' : 'Open Spot'}
+                            </div>
+                            <div
+                              style={{
+                                height: '18px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                position: 'relative',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: '22px',
+                                  height: '3px',
+                                  borderRadius: '999px',
+                                  background: 'rgba(148, 163, 184, 0.25)',
+                                }}
+                              />
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  right: '8px',
+                                  width: '5px',
+                                  height: '5px',
+                                  borderRadius: '999px',
+                                  background: '#64748b',
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div
+                            style={{
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
-                              justifyContent: 'center',
-                              height: '186px',
-                              color: '#94a3b8',
-                              fontSize: '0.86rem',
-                              fontWeight: 700,
+                              opacity: 0.72,
                             }}
                           >
-                            #{medal.rank} {isKo ? '도전 대기 중' : 'Open Spot'}
+                            <div
+                              style={{
+                                width: '30px',
+                                height: '13px',
+                                background: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
+                                borderLeft: '1px solid rgba(148, 163, 184, 0.3)',
+                                borderRight: '1px solid rgba(148, 163, 184, 0.3)',
+                                boxShadow: 'inset 0 3px 5px rgba(0, 0, 0, 0.45)',
+                              }}
+                            />
+                            <div
+                              style={{
+                                width: '82px',
+                                height: '6px',
+                                borderRadius: '4px 4px 1px 1px',
+                                background: 'linear-gradient(180deg, #475569 0%, #1e293b 100%)',
+                                border: '1px solid rgba(148, 163, 184, 0.35)',
+                                borderBottom: 'none',
+                              }}
+                            />
                           </div>
                         </div>
                         <div
@@ -648,6 +714,7 @@ function RankingPageContent() {
                   const isMe = Boolean(user && entry.id === user.id);
                   const repBadge = getRepresentativeBadge(entry, isKo);
                   const speedEntry = entry as SpeedLeaderEntry;
+                  const accentColor = isMe ? '#38bdf8' : medal.border;
 
                   return (
                     <div
@@ -659,22 +726,32 @@ function RankingPageContent() {
                         minWidth: 0,
                       }}
                     >
-                      {/* Standalone Equal-Size Card Floating Cleanly Above the Podium */}
+                      {/* Monitor Bezel + Recessed Display + Stand Resting Flush on the Podium */}
                       <div className="ranking-podium-card-wrap">
                         <div
                           style={{
-                            background: isMe ? 'rgba(14, 116, 144, 0.28)' : 'rgba(15, 23, 42, 0.88)',
-                            backdropFilter: 'blur(12px)',
-                            WebkitBackdropFilter: 'blur(12px)',
+                            background: isMe ? '#0b2537' : '#0c1324',
                             border: isMe ? '2px solid #38bdf8' : medal.cardBorder,
-                            borderRadius: '18px',
+                            borderRadius: '14px 14px 10px 10px',
                             boxShadow: medal.shadow,
-                            height: '186px',
-                            padding: '16px 18px 14px',
+                            padding: '6px 6px 0',
+                            overflow: 'hidden',
+                            minWidth: 0,
+                          }}
+                        >
+                        <div
+                          style={{
+                            background: isMe
+                              ? 'linear-gradient(180deg, rgba(14, 116, 144, 0.28) 0%, rgba(12, 39, 56, 0.94) 100%)'
+                              : 'linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 14, 28, 0.98) 100%)',
+                            border: '1px solid rgba(148, 163, 184, 0.16)',
+                            borderRadius: '8px',
+                            height: '170px',
+                            padding: '12px 14px 10px',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'space-between',
-                            gap: '10px',
+                            gap: '8px',
                             minWidth: 0,
                           }}
                         >
@@ -823,6 +900,67 @@ function RankingPageContent() {
                             {repBadge.label}
                           </span>
                         </div>
+                        </div>
+                        {/* Monitor Chin + Power LED */}
+                        <div
+                          style={{
+                            height: '18px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            position: 'relative',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '22px',
+                              height: '3px',
+                              borderRadius: '999px',
+                              background: 'rgba(148, 163, 184, 0.34)',
+                            }}
+                          />
+                          <span
+                            style={{
+                              position: 'absolute',
+                              right: '8px',
+                              width: '5px',
+                              height: '5px',
+                              borderRadius: '999px',
+                              background: accentColor,
+                              boxShadow: `0 0 6px ${accentColor}`,
+                            }}
+                          />
+                        </div>
+                        </div>
+                        {/* Monitor Stand Neck + Base Foot */}
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: '30px',
+                              height: '13px',
+                              background: 'linear-gradient(180deg, #0f172a 0%, #334155 55%, #1e293b 100%)',
+                              borderLeft: '1px solid rgba(148, 163, 184, 0.3)',
+                              borderRight: '1px solid rgba(148, 163, 184, 0.3)',
+                              boxShadow: 'inset 0 3px 5px rgba(0, 0, 0, 0.45)',
+                            }}
+                          />
+                          <div
+                            style={{
+                              width: '82px',
+                              height: '6px',
+                              borderRadius: '4px 4px 1px 1px',
+                              background: 'linear-gradient(180deg, #475569 0%, #1e293b 100%)',
+                              border: '1px solid rgba(148, 163, 184, 0.35)',
+                              borderBottom: 'none',
+                              borderTopColor: accentColor,
+                            }}
+                          />
                         </div>
                       </div>
 
