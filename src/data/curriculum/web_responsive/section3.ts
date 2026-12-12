@@ -322,11 +322,11 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         type: 'typing',
         kind: 'one_line',
         prompt_ko:
-          '[한 줄 완성] 알약 버튼의 배경색이 0.25초 동안 점차 느려지며 전환되도록 한 줄을 완성해보세요.',
+          '[한 줄 완성] 알약 버튼의 배경색이 0.25초 동안 처음엔 빠르게 시작해 끝으로 갈수록 느려지며 전환되도록 한 줄을 완성해보세요.',
         prompt_en:
-          '[One Line] Complete the line so the pill button background changes over 0.25s slowing down at the end.',
+          '[One Line] Complete the line so the pill button background changes over 0.25s, starting fast and decelerating toward the end.',
         hint_ko:
-          '대상 속성, 0.25초, 그리고 끝으로 갈수록 감속하는 타이밍 함수를 한 줄에 선언하세요.',
+          '시작부터 빠르게 움직이다 끝에서만 감속하는 타이밍 키워드를 사용하세요.',
         hint_en:
           'Declare the target property, 0.25s duration, and decelerating timing curve in one line.',
         starterCode: '<button class="pill-btn">Subscribe</button>',
