@@ -151,9 +151,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           'Assemble :root with --chip-bg (#e2e8f0) and --chip-hover (#cbd5e1), then style .chip to transition background-color over 0.2s linear to var(--chip-hover) on :hover.',
         hint_ko:
-          ':root 규칙으로 색상 변수를 먼저 정의한 뒤 .chip과 .chip:hover에서 var()로 참조하세요.',
+          ':root 규칙으로 색상 변수를 먼저 정의한 뒤 .chip과 .chip:hover에서 var()로 참조하세요. linear는 처음부터 끝까지 일정한 속도로 전환합니다.',
         hint_en:
-          'Define both custom properties inside :root, then reference them with var() in .chip and .chip:hover.',
+          'Define both custom properties inside :root, then reference them with var() in .chip and .chip:hover. linear keeps a constant speed from start to finish.',
         starterCode: '<button class="chip">Design</button>',
         targetCode:
           ':root {\n  --chip-bg: #e2e8f0;\n  --chip-hover: #cbd5e1;\n}\n.chip {\n  background-color: var(--chip-bg);\n  transition: background-color 0.2s linear;\n}\n.chip:hover {\n  background-color: var(--chip-hover);\n}',
@@ -196,16 +196,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         type: 'block',
         kind: 'standard',
         prompt_ko:
-          '.cta-btn에 유동 여백 padding: clamp(0.6rem, 2vw, 1rem)와 지연 시간이 포함된 transition: opacity 0.3s ease 0.1s를 지정하고, .cta-btn:hover에서 opacity: 0.85가 되도록 블록을 조립해보세요.',
+          '.cta-btn에 유동 여백 padding: clamp(0.6rem, 2vw, 1rem)와 지연 시간이 포함된 transition: opacity 0.3s ease-out 0.1s를 지정하고, .cta-btn:hover에서 opacity: 0.85가 되도록 블록을 조립해보세요.',
         prompt_en:
-          'Assemble .cta-btn with padding: clamp(0.6rem, 2vw, 1rem) and transition: opacity 0.3s ease 0.1s, then set opacity: 0.85 on .cta-btn:hover.',
+          'Assemble .cta-btn with padding: clamp(0.6rem, 2vw, 1rem) and transition: opacity 0.3s ease-out 0.1s, then set opacity: 0.85 on .cta-btn:hover.',
         hint_ko:
-          'transition 축약형에서 네 번째 값은 전환이 시작되기 전 대기하는 지연 시간입니다.',
+          'transition 축약형에서 네 번째 값은 전환이 시작되기 전 대기하는 지연 시간이며, ease-out은 처음엔 빠르게 시작해 끝으로 갈수록 느려지는 속도 곡선입니다.',
         hint_en:
-          'The fourth value in the transition shorthand sets the delay before the transition starts.',
+          'The fourth value in the transition shorthand sets the delay before the transition starts, and ease-out starts fast and decelerates toward the end.',
         starterCode: '<button class="cta-btn">Get Started</button>',
         targetCode:
-          '.cta-btn {\n  padding: clamp(0.6rem, 2vw, 1rem);\n  transition: opacity 0.3s ease 0.1s;\n}\n.cta-btn:hover {\n  opacity: 0.85;\n}',
+          '.cta-btn {\n  padding: clamp(0.6rem, 2vw, 1rem);\n  transition: opacity 0.3s ease-out 0.1s;\n}\n.cta-btn:hover {\n  opacity: 0.85;\n}',
         testCases: [
           {
             id: 1,
