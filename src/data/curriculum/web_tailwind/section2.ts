@@ -35,10 +35,10 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
   // ==========================================================================
   mkRound({
     roundNumber: 6,
-    title_ko: 'Flex 정렬 유틸리티(flex, items-*, justify-*, gap-*)',
+    title_ko: 'Flex 정렬 유틸리티(flex, flex-row/col, items-*, justify-*, gap-*)',
     title_en: 'Flexbox Utility Classes',
-    description_ko: 'Flex 컨테이너로 방향과 줄바꿈을 제어하고, 주축·교차축 정렬과 요소 간 간격을 유틸리티 클래스로 배치합니다.',
-    description_en: 'Arrange rows and columns with Flexbox utilities for alignment, spacing, and wrapping.',
+    description_ko: 'flex-row(기본 가로)와 flex-col(세로)로 배치 방향을 전환하고, 줄바꿈과 주축·교차축 정렬, 요소 간 간격을 조절합니다.',
+    description_en: 'Switch between the default horizontal flex-row and vertical flex-col, and control wrapping, alignment, and spacing.',
     unlockedBlocks: ['html_comment', 'html_container', 'html_tag'],
     questions: [
       {
@@ -110,8 +110,8 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         kind: 'fill_blank',
         prompt_ko: '[빈칸 채우기] 두 문단이 위에서 아래로 세로 방향 쌓이도록 빈칸을 채워보세요.',
         prompt_en: '[Fill Blank] Complete the class so the two paragraphs stack from top to bottom.',
-        hint_ko: '플렉스 배치 축을 세로 열 방향으로 바꾸는 유틸리티를 입력하세요.',
-        hint_en: 'Use the directional utility that switches flex flow to a vertical column.',
+        hint_ko: 'flex-col을 사용하면 기본 가로 배치(flex-row)에서 위에서 아래로 쌓이는 세로 배치로 바뀝니다.',
+        hint_en: 'Use flex-col to switch from the default horizontal row (flex-row) to a vertical column.',
         templateCode: `<div class="flex ${b('flex-col')} gap-2 p-4 bg-white border rounded-lg">\n  <p>Step 1</p>\n  <p>Step 2</p>\n</div>`,
         targetCode: '<div class="flex flex-col gap-2 p-4 bg-white border rounded-lg">\n  <p>Step 1</p>\n  <p>Step 2</p>\n</div>',
         testCases: [{ id: 1, input: '', expectedOutput: 'Vertical flex stack for Step 1 and Step 2' }],
@@ -469,10 +469,10 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
   // ==========================================================================
   mkRound({
     roundNumber: 8,
-    title_ko: '너비·높이·중앙 컨테이너(w-*, max-w-*, mx-auto)',
+    title_ko: '너비·높이·중앙 컨테이너(w-full, w-auto, max-w-*, mx-auto)',
     title_en: 'Sizing & Center Containers',
-    description_ko: '고정 크기, 비율 너비, 뷰포트 높이, 최대 너비 제한과 가로 중앙 정렬로 반응형 중심 레이아웃을 잡습니다.',
-    description_en: 'Control element width, height, viewport sizing, max-width bounds, and horizontal centering.',
+    description_ko: '버튼에서 내용 크기만 차지하는 w-auto와 달리 가로 전체를 채우는 w-full을 익히고, 고정 크기, 비율 너비, 뷰포트 높이, 최대 너비와 가로 중앙 정렬을 활용합니다.',
+    description_en: 'Unlike content-fit w-auto on a button, use w-full to fill the parent width, and learn to control fixed sizes, proportional widths, viewport heights, max-width bounds, and horizontal centering.',
     unlockedBlocks: ['html_comment', 'html_container', 'html_tag'],
     questions: [
       {
@@ -532,8 +532,8 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         kind: 'standard',
         prompt_ko: 'class="min-h-screen flex items-center justify-center bg-slate-100 p-4"인 section 안에 class="max-w-sm w-full p-6 bg-white rounded-xl shadow-md"인 div를 넣고, 그 안에 h2(Welcome Back)와 button(class="w-full py-2 bg-sky-600 text-white rounded-lg", 내용: Continue)을 조립해보세요.',
         prompt_en: 'Assemble a section (class="min-h-screen flex items-center justify-center bg-slate-100 p-4") wrapping a div (class="max-w-sm w-full p-6 bg-white rounded-xl shadow-md") containing h2 ("Welcome Back") and button (class="w-full py-2 bg-sky-600 text-white rounded-lg", "Continue").',
-        hint_ko: '전체 화면 높이 section 컨테이너 안에 카드 div 컨테이너를 중첩하고 제목과 전체 너비 버튼을 넣으세요.',
-        hint_en: 'Nest the card div inside the full-height centered section, then add the heading and full-width button.',
+        hint_ko: 'section에 min-h-screen flex items-center justify-center bg-slate-100 p-4를, 카드 div에 max-w-sm w-full p-6 bg-white rounded-xl shadow-md를 적용한 뒤, h2(Welcome Back)와 내용 크기만 차지하는 w-auto와 달리 가로 전체를 채우는 w-full에 py-2 bg-sky-600 text-white rounded-lg를 더한 버튼(Continue)을 넣으세요.',
+        hint_en: 'Use min-h-screen flex items-center justify-center bg-slate-100 p-4 on the section and max-w-sm w-full p-6 bg-white rounded-xl shadow-md on the card div, then add the Welcome Back h2 and a Continue button with py-2 bg-sky-600 text-white rounded-lg, using w-full to fill the card width in contrast to content-fit w-auto.',
         targetCode: '<section class="min-h-screen flex items-center justify-center bg-slate-100 p-4">\n  <div class="max-w-sm w-full p-6 bg-white rounded-xl shadow-md">\n    <h2>Welcome Back</h2>\n    <button class="w-full py-2 bg-sky-600 text-white rounded-lg">Continue</button>\n  </div>\n</section>',
         testCases: [{ id: 1, input: '', expectedOutput: 'Full-viewport centered card with full-width Continue button' }],
       },
