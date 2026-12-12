@@ -388,7 +388,7 @@ export const JS_BASIC_SECTION_5: PracticeRound[] = [
         step: 9,
         type: 'typing',
         kind: 'fill_blank',
-        prompt_ko: '[빈칸 채우기] 접속 상태에 맞게 요소의 클래스를 온라인 상태로 전환하도록 빈칸을 채워보세요.',
+        prompt_ko: '[빈칸 채우기] 접속 중일 때 요소가 온라인 상태 클래스를 갖도록 빈칸을 채워보세요.',
         prompt_en: '[Fill Blank] Complete the function so the dot element reflects online status.',
         hint_ko: '참과 거짓을 나누는 분기 안에서 요소의 클래스 상태를 바꾸는 원리를 떠올려보세요.',
         hint_en: 'Consider how a conditional branch updates the element class collection when online is true.',
