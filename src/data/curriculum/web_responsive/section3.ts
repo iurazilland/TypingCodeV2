@@ -1455,9 +1455,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the accessible themed hover card that shifts 6px upward on hover.',
         hint_ko:
-          '호버 시의 수직 변형과 시스템의 색상·동작 축소 선호 조건을 코드 문맥에 맞게 채워보세요.',
+          '어두운 테마에서도 잘 보이는 카드가 마우스를 올리면 떠오르고, 움직임을 줄이길 원하는 사용자에게는 조용히 멈춰 있는 모습을 떠올려보세요.',
         hint_en:
-          'Complete the vertical hover transform alongside the system color and motion preference rules from context.',
+          'Picture a card that stays readable in dark themes, lifts on hover, and stays still for users who prefer less motion.',
         starterCode: '<article class="motion-card">Accessibility</article>',
         templateCode: `:root {\n  --card-bg: #f8fafc;\n}\n@media (prefers-color-scheme: ${b('dark')}) {\n  :root {\n    --card-bg: #0f172a;\n  }\n}\n.motion-card {\n  background-color: var(--card-bg);\n  transition: transform 0.25s ease;\n}\n.motion-card:hover {\n  transform: ${b('translateY(-6px)')};\n}\n@media (${b('prefers-reduced-motion')}: reduce) {\n  .motion-card {\n    transition: none;\n  }\n}`,
         targetCode:
@@ -1661,9 +1661,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the responsive grid layout with fluid gap tokens and a 768px breakpoint.',
         hint_ko:
-          '반응형 기준 너비 조건과 유동 간격 토큰의 선언·참조 방식을 코드 문맥에서 추론해보세요.',
+          '화면이 넓어질수록 카드 사이 간격이 자연스럽게 커지고, 태블릿 이상에서 두 열로 펼쳐지는 모습을 떠올려보세요.',
         hint_en:
-          'Infer the responsive breakpoint feature alongside the fluid range function and gap token usage.',
+          'Picture the spacing between items growing naturally with the screen, then the layout opening into two columns on wider screens.',
         starterCode: '<div class="grid"><div class="item">A</div><div class="item">B</div></div>',
         templateCode: `:root {\n  --gap: ${b('clamp')}(1rem, 3vw, 2rem);\n}\n.grid {\n  display: grid;\n  gap: ${b('var(--gap)')};\n  grid-template-columns: 1fr;\n}\n@media (${b('min-width')}: 768px) {\n  .grid {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}`,
         targetCode:
@@ -1686,9 +1686,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the themed media card that zooms smoothly on hover.',
         hint_ko:
-          '호버 변형의 시간 제어, 화면 비율 고정, 시스템 어두운 테마 감지를 코드 문맥에 맞게 채워보세요.',
+          '어두운 테마에서도 배경이 맞춰 바뀌는 16대 9 카드가 마우스를 올리면 부드럽게 커지는 모습을 떠올려보세요.',
         hint_en:
-          'Complete the smooth timing, proportion lock, and night color-scheme detection from context.',
+          'Picture a 16:9 card whose background follows the system theme and that zooms in smoothly on hover.',
         starterCode: '<div class="media"><img src="hero.jpg" alt="Hero"></div>',
         templateCode: `@media (prefers-color-scheme: ${b('dark')}) {\n  :root {\n    --surface: #1e293b;\n  }\n}\n.media {\n  ${b('aspect-ratio')}: 16 / 9;\n  background-color: var(--surface, #f8fafc);\n  ${b('transition')}: transform 0.3s ease;\n}\n.media:hover {\n  transform: scale(1.04);\n}`,
         targetCode:
@@ -1711,9 +1711,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the accessible panel entrance animation.',
         hint_ko:
-          '모션 축소 조건과 단계별 애니메이션 정의 및 종료 상태 유지를 문맥에서 추론해 채워보세요.',
+          '패널이 아래에서 떠오르며 나타난 뒤 그 자리에 머물고, 움직임을 줄이길 원하는 사용자에게는 바로 보이는 모습을 떠올려보세요.',
         hint_en:
-          'Infer the reduced-motion condition, animation stage definition, and end-state retention from context.',
+          'Picture the panel rising into view and staying put, while users who prefer less motion simply see it appear.',
         starterCode: '<section class="panel">Summary</section>',
         templateCode: `${b('@keyframes')} fadeUp {\n  from {\n    opacity: 0;\n    transform: translateY(12px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n.panel {\n  max-width: 960px;\n  animation: fadeUp 0.5s ease ${b('forwards')};\n}\n@media (${b('prefers-reduced-motion')}: reduce) {\n  .panel {\n    animation: none;\n  }\n}`,
         targetCode:
