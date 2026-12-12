@@ -188,7 +188,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_ko:
           '[빈칸 채우기] 이 웹 문서의 기본 언어가 영어로 지정되도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the root element so English is declared as the page\'s spoken tongue.',
+          '[Fill Blank] Complete the root element so the page\'s main language is set to English.',
         hint_ko:
           '문서 언어를 알려주는 속성과 영어 코드 값을 쌍으로 작성하세요.',
         hint_en:
@@ -1467,7 +1467,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
           '<figure>\n  <img src="podcast.jpg" alt="Studio mic">\n  <figcaption>Host desk</figcaption>\n</figure>\n<audio src="ep1.mp3" controls></audio>',
         choices: [
           '깨진 이미지 자리에 "Studio mic" 대체 글자가 보이고, 아래에 "Host desk" 캡션과 오디오 플레이어가 표시됨',
-          '이미지가 실패하면 figma와 audio 전체가 화면에서 사라짐',
+          '이미지가 실패하면 figure와 audio 전체가 화면에서 사라짐',
           '대체 글자 대신 파일명 "podcast.jpg"가 자동으로 출력됨',
           'Host desk가 오디오 플레이어 안쪽 버튼 텍스트로 들어감',
         ],
