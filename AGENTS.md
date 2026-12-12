@@ -66,7 +66,7 @@
 ## 5. 커리큘럼 프롬프트 및 예제 코드 작성 규칙 (Curriculum Authoring Rules)
 
 > **📖 [선행 필수] 문제 작성·수정 전 문제 유형 규칙 문서 확인 의무**
-> 커리큘럼 문항(`curriculum_questions` / `curriculum_rounds` 및 `src/data/curriculum/**`)의 작성·수정·리뷰 요청이 있을 때는 **반드시 작업에 착수하기 전에 공식 문제 유형 규칙 문서(`docs/CONTENT_AUTHORING.md`)를 먼저 읽고**, 문서의 단계별 문제 유형 규격(15-Step / 10-Step 구조, 짝 구성, 누적 복습, 유형별 제약)과 아래 9대 규칙을 모두 확인한 뒤 진행합니다.
+> 커리큘럼 문항(`curriculum_questions` / `curriculum_rounds` 및 `src/data/curriculum/**`)의 작성·수정·리뷰 요청이 있을 때는 **반드시 작업에 착수하기 전에 공식 문제 유형 규칙 문서(`docs/CONTENT_AUTHORING.md`)를 먼저 읽고**, 문서의 단계별 문제 유형 규격(15-Step / 10-Step 구조, 짝 구성, 누적 복습, 유형별 제약)과 아래 10대 규칙을 모두 확인한 뒤 진행합니다.
 
 모든 커리큘럼 문항을 작성하거나 수정할 때는 아래 10대 규칙을 예외 없이 준수합니다:
 

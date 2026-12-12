@@ -3,18 +3,18 @@
 이 문서는 **TypingCode V2**의 학습 커리큘럼 및 연습 콘텐츠를 제작, 확장, 검증하는 공식 표준 규격(SSOT)을 설명합니다.
 
 > 📌 **참고 문서 안내**:
-> - 파이썬 베이직(2-Part · 14섹션 · 113레벨 · 1,625문항) 레벨별 세부 문제 설계 및 누적 복습 마스터 로드맵: [`docs/python-basic/python_curriculum.md`](file:///d:/Projects/TypingCode_V2/docs/python-basic/python_curriculum.md)
+> - 파이썬 베이직(2-Part · 14섹션 · 115레벨 · 1,655문항) 레벨별 세부 문제 설계 및 누적 복습 마스터 로드맵: [`docs/python-basic/python_curriculum.md`](file:///d:/Projects/TypingCode_V2/docs/python-basic/python_curriculum.md)
 > - 언어별 트랙 및 런타임 로드맵: [`docs/LANGUAGE_ROADMAP.md`](file:///d:/Projects/TypingCode_V2/docs/LANGUAGE_ROADMAP.md)
 
 ---
 
 ## 1. V2 콘텐츠 관리 아키텍처 (Content Architecture)
 
-TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src/data/curriculum/[course]/level[N].ts`, 예: `python_basic`)을 통해 커리큘럼을 관리합니다.
+TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curriculum_questions`)를 통해 제공되며, `c_basic`·`web_*`·`js_basic` 과정은 `src/data/curriculum/[course]/section[N].ts`를 저작 원본이자 로컬 폴백(`contentDb.ts` `loadLocalCourseRoundFallback`)으로 함께 관리합니다.
 
 | 대상 | 파일 경로 | 설명 |
 | :--- | :--- | :--- |
-| **코스별 레벨 파일** | `src/data/curriculum/[course]/level[N].ts` | 각 레벨 문항(일반 **15문항** / 종합 **10문항**), `unlockedBlocks`, 테스트 케이스 정의 |
+| **코스별 섹션·레벨 파일** | `src/data/curriculum/[course]/section[N].ts` | 각 레벨 문항(일반 **15문항** / 종합 **10문항**), `unlockedBlocks`, 테스트 케이스 정의 |
 | **언어 트랙 & 모듈** | [`src/lib/curriculum.ts`](file:///d:/Projects/TypingCode_V2/src/lib/curriculum.ts) | 13개 지원 언어의 트랙 정보, `totalLevels`, 스킬셋 메타데이터 |
 | **챕터(섹션) & 태그** | [`src/lib/curriculumSections.ts`](file:///d:/Projects/TypingCode_V2/src/lib/curriculumSections.ts) | 섹션 그룹화(`LevelSection`) 및 레벨 카드 문법 태그(`syntaxTags`) 정의 |
 | **연습 라운드 등록소** | [`src/lib/practiceData.ts`](file:///d:/Projects/TypingCode_V2/src/lib/practiceData.ts) | 레벨별 라운드 매핑(`PRACTICE_ROUNDS`) 및 `getPracticeRound` 제공 |
@@ -24,22 +24,24 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 
 ## 2. 2-Part 나선형 커리큘럼 & 다중 계층 누적 복습 원칙 (Cumulative Spiral Architecture)
 
-입문자가 한 레벨에서 과도한 개념에 치이지 않고 천천히 앞 내용을 체화하며 나아갈 수 있도록, **한 레벨당 핵심 개념을 1~2개로 잘게 쪼개고(총 113레벨)**, **전 구간 누적 복습**이 매 레벨마다 자동으로 이루어지도록 설계합니다.
+입문자가 한 레벨에서 과도한 개념에 치이지 않고 천천히 앞 내용을 체화하며 나아갈 수 있도록, **한 레벨당 핵심 개념을 1~2개로 잘게 쪼개고(총 115레벨)**, **전 구간 누적 복습**이 매 레벨마다 자동으로 이루어지도록 설계합니다.
 
-1. **Part 1 — 핵심 개념 기초편 (Python `섹션 1 ~ 섹션 10`, `Lv 1 ~ Lv 82`, 1,180문항)**
+1. **Part 1 — 핵심 개념 기초편 (Python `섹션 1 ~ 섹션 10`, `Lv 1 ~ Lv 83`, 1,195문항)**
    - 부가 메서드나 편의 내장 함수를 배제하고 가장 본질적인 필수 문법만으로 `기초 출력·연산(Sec 1)` ➔ `주석·변수·사용자 입력(Sec 2)` ➔ `불리언·조건문(Sec 3)` ➔ `반복문(Sec 4)` ➔ `리스트 기초(Sec 5)` ➔ `문자열 기초(Sec 6)` ➔ `튜플·None·딕셔너리·집합 기초(Sec 7)` ➔ `함수(def) 기초(Sec 8)` ➔ `클래스(class) 기초(Sec 9)` ➔ `예외 처리(try-except) 기초(Sec 10)`까지 언어의 전체 뼈대를 완주합니다.
    - **시퀀스·구조화 연결 최적화**:
      - `리스트(Sec 5)` ➔ `문자열(Sec 6)`: 시각적으로 요소가 구분되는 리스트에서 `len()`, 인덱싱(`[0]`, `[-1]`), 슬라이싱(`[a:b]`), `in`, `for` 순회를 먼저 익힌 뒤 문자열에서 즉시 복습하고 `.split()`으로 리스트와 재연결합니다.
      - `함수(Sec 8)` ➔ `클래스(Sec 9)` ➔ `예외 처리(Sec 10)`: `def`, 매개변수, `return` 학습 직후 클래스의 `__init__`과 메서드로 직결하고, 마지막 섹션에서 앞선 모든 런타임 에러를 `try-except`로 방어하며 Part 1을 마무리합니다.
-2. **Part 2 — 반복 심화 & 부가 함수·기능 확장편 (Python `섹션 11 ~ 섹션 14`, `Lv 83 ~ Lv 113`, 445문항)**
+2. **Part 2 — 반복 심화 & 부가 함수·기능 확장편 (Python `섹션 11 ~ 섹션 14`, `Lv 84 ~ Lv 115`, 460문항)**
    - Part 1의 순서를 그대로 대칭시켜 **2회독 나선형 복습**을 진행하면서 `컬렉션 심화·복사·컴프리헨션(Sec 11)` ➔ `문자열 심화 메서드·서식(Sec 12)` ➔ `실용 내장 함수·lambda·math 모듈(Sec 13)` ➔ `클래스 상속(super)·예외 확장(else/finally/raise)·파이널 마스터(Sec 14)`를 완성합니다.
 
 ---
 
 ## 3. V2 레벨 및 문항 구성 규격 (15-Step Regular / 10-Step Finale)
 
-> **📌 기초 전 과정 공통 적용 원칙**:
-> `py-basic`뿐 아니라 **`web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic` 등 모든 기초 커리큘럼 과정은 예외 없이 아래 15-Step(일반 레벨, 4:4 블록+빈칸 혼합) / 10-Step(섹션 종합 레벨) 표준 규격을 동일하게 적용**합니다.
+> **📌 기초 전 과정 공통 적용 원칙 (3-Tier 실습 UI 표준 준수)**:
+> - **Tier 1 — 기초(베이직) 과정**: `py-basic`, `web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic`, **`c-basic` 및 향후 모든 언어의 `*-basic` 입문 과정**은 예외 없이 아래 **15-Step(일반 레벨, 4:4 블록+빈칸 교차 학습) / 10-Step(섹션 종합 레벨)** 표준 규격을 동일하게 적용합니다.
+> - **Tier 2 — 일반 언어 중급·심화 과정**: `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced` 등 일반 프로그래밍 중급·심화 과정은 블록 모드 없이 **VS Code 스타일 IDE(파일 트리·에디터 탭·통합 실행 터미널) 화면**으로 실전 코딩 중심으로 구성합니다.
+> - **Tier 3 — 도메인 특화 과정**: `c-arduino`(아두이노), `linux-*`(리눅스 CLI) 등은 핀/회로 시뮬레이터 또는 가상 쉘 터미널 등 **도메인 전용 웹 디자인 UI**로 별도 구성합니다.
 
 ### 3.1 일반 학습 레벨 (`totalQuestions: 15`)
 전반부 **8문항(4:4 블록·빈칸 교차)**으로 핵심 개념을 부담 없이 익히고, 후반부 **7문항(복합 빈칸 1 + 오류 수정 2 + 한 줄 완성 2 + 코드 독해 2)**에서 **이전 모든 섹션·레벨의 누적 개념과 현재 개념을 종합 복습**합니다.
@@ -62,7 +64,7 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 ---
 
 ### 3.2 섹션 종합 문제풀이 레벨 (`totalQuestions: 10`)
-각 섹션의 마지막 레벨(Python `Lv 10, 20, 30, 40, 48, 56, 64, 71, 77, 82, 92, 99, 107, 113`)은 블록 없이 순수 타이핑·코드 독해로 해당 섹션 전체와 이전 모든 섹션의 누적 개념을 검증합니다 (`unlockedBlocks: []`).
+각 섹션의 마지막 레벨(Python `Lv 10, 20, 30, 40, 49, 57, 65, 72, 78, 83, 94, 101, 109, 115`, C `c-basic`: `Lv 5, 10, 15, 20, 25, 30, 35, 40`)은 블록 없이 순수 타이핑·코드 독해로 해당 섹션 전체와 이전 모든 섹션의 누적 개념을 검증합니다 (`unlockedBlocks: []`).
 - **Steps 1 ~ 3 (3문항)**: `type: 'typing'`, `kind: 'fill_blank'` (**빈칸 2~3곳 복합 빈칸**)
 - **Steps 4 ~ 6 (3문항)**: `type: 'typing'`, `kind: 'fix_bug'` (오류 수정)
 - **Steps 7 ~ 8 (2문항)**: `type: 'typing'`, `kind: 'one_line'` (한 줄 코드 완성)
@@ -84,6 +86,7 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 | **HTML · Tailwind 블록** | `'html_doctype'`, `'html_comment'`, `'html_tag'`, `'html_container'` | HTML5 문서 선언, 주석, 단일/인라인 태그, 여닫는 C-모양 컨테이너 블록 |
 | **CSS · 반응형 블록** | `'css_comment'`, `'css_rule'`, `'css_decl'` | CSS 주석, 선택자/`@media`/`@keyframes` C-모양 규칙 블록, `property: value;` 선언 블록 |
 | **JavaScript 블록** | `'js_comment'`, `'js_log'`, `'js_var'`, `'js_assign'`, `'js_if'`, `'js_for'`, `'js_while'`, `'js_func'`, `'js_return'`, `'js_stmt'` | JS 주석, `console.log`, `let/const` 선언·할당, `if/else if/else`, `for`/`while`, `function`/`return`, 일반 문장·DOM 호출 블록 |
+| **C 언어 블록** | `'c_include'`, `'c_comment'`, `'c_main'`, `'c_printf'`, `'c_scanf'`, `'c_var'`, `'c_assign'`, `'c_if'`, `'c_for'`, `'c_while'`, `'c_func'`, `'c_return'`, `'c_stmt'` | `#include` 전처리기, `//` 주석, `int main(void)` 진입점, `printf`/`scanf`, 자료형 선언·할당, 조건/반복, 함수/`return`, 일반 C 문장 블록 |
 
 ---
 
@@ -99,8 +102,8 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 3. **식별자·키워드 부분 쪼개기 빈칸 금지 (No Broken Partial Identifiers) & 길이 규격**:
    - `pr§§§(10)`, `whi§§`, `ap§§§§`처럼 하나의 식별자나 키워드 중간만 `§`로 뚫지 않습니다. 키워드·변수명·연산자·조건식 단위로 온전히 마스킹합니다.
    - `fill_blank`·`one_line`의 `§` 빈칸 길이는 **`정답 글자 수 + 1` (여유 1칸)**으로 작성하며, `fix_bug`만 **`templateCode.length === targetCode.length` (모든 줄 1:1 동일 길이)**를 만족해야 합니다.
-4. **코드 독해(`predict_output`) 문항 내 `input()` 절대 금지**:
-   - Step 14, Step 15(및 종합 레벨의 Step 9, Step 10) `predict_output` 문항에서는 터미널 입력 예제를 따로 찾아봐야 하는 `input()`을 절대 넣지 않고, 변수에 값을 직접 대입(`n = 15`, `s = "py"` 등)하여 코드창만 읽고 즉시 풀 수 있도록 작성합니다.
+4. **코드 독해(`predict_output`) 문항 내 `input()` / `scanf()` 절대 금지**:
+   - Step 14, Step 15(및 종합 레벨의 Step 9, Step 10) `predict_output` 문항에서는 터미널 입력 예제를 따로 찾아봐야 하는 `input()` / `scanf()`(언어별 표준 입력 호출)를 절대 넣지 않고, 변수에 값을 직접 대입(`n = 15`, `s = "py"` 등)하여 코드창만 읽고 즉시 풀 수 있도록 작성합니다.
 5. **모든 코드 영문(ASCII) 전용 원칙 (`AGENTS.md` 규칙 10)**:
    - 모든 문항의 `targetCode`, `templateCode`, `starterCode`, 블록 내부 텍스트와 출력 예시의 코드/문자열 리터럴은 100% 영문(ASCII)으로만 작성하며 코드 내에 한글을 넣지 않습니다. (`prompt_ko`, `hint_ko`, 4지선다 보기 설명은 한국어 유지)
 
@@ -123,6 +126,6 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 2. **필수 자동 점검 체크리스트**:
    - [ ] 일반 레벨은 정확히 **15문항**(`block/fill_blank` 4쌍 8문항 + 복합 `fill_blank` 1문항 + `fix_bug` 2문항 + `one_line` 2문항 + `predict_output` 2문항), 종합 레벨은 정확히 **10문항**인가?
    - [ ] Step 2, 4, 6, 8의 `fill_blank`는 **빈칸이 1곳**이고, Step 9의 `fill_blank`는 **빈칸이 2~3곳(이전 개념 + 현재 개념)**인가?
-   - [ ] Step 14, 15(종합 레벨 Step 9, 10) `predict_output`의 `targetCode`에 `input(`이 **0건**인가?
+   - [ ] Step 14, 15(종합 레벨 Step 9, 10) `predict_output`의 `targetCode`에 `input(` / `scanf(`가 **0건**인가?
    - [ ] 직전 레벨 개념만 편중되지 않고 이전 섹션·레벨들의 누적 개념이 후반부(Steps 9~15)에 고르게 결합되어 있는가?
    - [ ] 모든 문항의 `targetCode` 실행 결과가 `testCases`의 `expectedOutput`과 100% 일치하며, `fill_blank`·`one_line`은 각 빈칸 **`+1` 여유 칸**, `fix_bug`는 **`templateCode.length === targetCode.length` (줄별 1:1)**을 만족하는가?

@@ -38,6 +38,10 @@ async function loadLocalCourseRoundFallback(
       const mod = await import('@/data/curriculum/js_basic');
       return mod.getJsBasicRound(levelNumber);
     }
+    if (trackId === 'c-basic') {
+      const mod = await import('@/data/curriculum/c_basic');
+      return mod.getCBasicRound(levelNumber);
+    }
   } catch {
     return null;
   }
@@ -69,6 +73,9 @@ export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | n
   }
   if (clean === 'js-basic' || clean === 'js_basic' || clean === 'js' || clean === 'javascript') {
     return { trackId: 'js-basic', language: 'javascript', maxLevel: 25 };
+  }
+  if (clean === 'c' || clean === 'c-basic' || clean === 'c_basic') {
+    return { trackId: 'c-basic', language: 'c', maxLevel: 40 };
   }
   return null;
 }
@@ -105,6 +112,9 @@ export function clearContentDbCache(): void {
         localStorage.removeItem(`tc_curriculum_round_cache_v21_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v22_python-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
+      }
+      for (let lv = 1; lv <= 40; lv++) {
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}c-basic:${lv}`);
       }
       for (let lv = 1; lv <= 25; lv++) {
         localStorage.removeItem(`tc_curriculum_round_cache_v23_web-html:${lv}`);

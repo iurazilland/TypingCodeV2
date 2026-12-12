@@ -28,3 +28,25 @@ All 5 foundation tracks strictly follow `docs/CONTENT_AUTHORING.md` (15-Step Reg
 - [x] `npx tsc --noEmit` & `npm run build` pass with 0 errors
 - [x] Live Playwright Chromium E2E verification across `/languages` and all 5 courses (`100/100 levels · 1,400/1,400 questions · 0 console/page errors · 0 failures`) + `browser` subagent visual spot-check
 - [x] Final Claude Release Gatekeeper sign-off (`FINAL_APPROVED`) and local git commit
+
+---
+
+# TASK_PLAN: 3-Tier Practice UI Docs & C Language Basic (`c-basic`, 40 Lv / 560 Q)
+
+## 1. Living Docs & C Basic Roadmap (`ROADMAP_APPROVED`)
+- [x] Document 3-Tier Practice UI Standard (Tier 1 Basic Dual Studio / Tier 2 Intermediate-Advanced VS Code IDE + Terminal / Tier 3 Arduino & Linux Custom Web UI) in `docs/SYSTEM_DESIGN.md`, `docs/CONTENT_AUTHORING.md`, `docs/LANGUAGE_ROADMAP.md`, `docs/PROJECT_CONTEXT.md`
+- [x] Design & approve `docs/c-basic/C_BASIC_ROADMAP.md` (8 Sections · 40 Levels · 560 Questions) via GPT + Claude review (`ROADMAP_APPROVED`)
+
+## 2. Track B — 0ms Local C99 Engine, Block Codec & Practice Studio Wiring
+- [x] Enforce `-std=c99 -pedantic-errors` for C in `src/app/api/execute/route.ts` & `src/lib/runner.ts`
+- [x] Build 0ms local C99 AST interpreter & virtual memory model (`src/lib/cEvaluator.ts`) + C block parser/serializer (`src/lib/cBlockCodec.ts`)
+- [x] Extend `src/lib/blockGeometry.ts`, `src/components/practice/CanvasBlockItem.tsx`, `src/components/practice/TypingStage.tsx` (`tokenizeCLines`), `src/lib/curriculum.ts`, `src/lib/curriculumSections.ts`, `src/lib/practiceData.ts`, `src/lib/contentDb.ts`, `src/lib/progressSync.ts`, `src/components/SectionFeedbackModal.tsx`, and `src/app/practice/[language]/[level]/page.tsx`
+
+## 3. Track A — C Basic Curriculum (`c_basic`, 8 Sections · 40 Lv · 560 Q)
+- [x] Wave 1 (`section1.ts` .. `section4.ts`, Lv 1–20)
+- [x] Wave 2 (`section5.ts` .. `section8.ts`, Lv 21–40) + `index.ts`
+
+## 4. Verification Gates, Audit & 560/560 E2E
+- [x] Run `npx tsc --noEmit`, `validate_and_sync_c_basic.mjs`, `audit_c_forward_refs.mjs`, `verify_c_negative_paths.mjs` (`560/560`)
+- [x] Run Claude deep audit on 4 curriculum slices + technical slice -> fix & re-audit to `AUDIT_PASSED`
+- [x] Production build (`npm run build`), Playwright Chromium E2E (`40/40 levels · 560/560 questions · 0 Console/Page/Failure errors`), local commit & Final Gatekeeper (`FINAL_APPROVED`)

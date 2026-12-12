@@ -939,158 +939,110 @@ const VB_BASIC_SECTIONS: LevelSection[] = [
   },
 ];
 
-// C Language Sections & Levels
+// C Language Sections & Levels (8 Sections, 40 Levels — matches docs/c-basic/C_BASIC_ROADMAP.md)
 const C_BASIC_SECTIONS: LevelSection[] = [
   {
     id: 'c-sec-1',
     sectionNumber: 1,
-    title_ko: 'C 진입점과 표준 입출력',
-    title_en: 'Entry Point & Standard I/O',
+    title_ko: 'C 첫걸음과 표준 출력',
+    title_en: 'C First Steps & Standard Output',
     levels: [
-      {
-        levelNumber: 1,
-        title_ko: 'main() 함수와 printf() 첫 출력',
-        title_en: 'main() & printf() Basics',
-        syntaxTags: ['#include <stdio.h>', 'main()', 'printf()'],
-      },
-      {
-        levelNumber: 2,
-        title_ko: '서식 지정자(%d, %f)와 개행(\\n)',
-        title_en: 'Format Specifiers & Newlines',
-        syntaxTags: ['%d', '%f', '\\n'],
-      },
-      {
-        levelNumber: 3,
-        title_ko: '기본 정수형(int)과 변수 선언',
-        title_en: 'int Types & Variables',
-        syntaxTags: ['int x = 10;', '변수 선언'],
-      },
-      {
-        levelNumber: 4,
-        title_ko: '기본 사칙연산과 대입 연산자',
-        title_en: 'Basic Arithmetic Operations',
-        syntaxTags: ['+', '-', '*', '/', '='],
-      },
-      {
-        levelNumber: 5,
-        title_ko: 'scanf() 표준 입력과 주소(&)',
-        title_en: 'scanf() & Address Operator',
-        syntaxTags: ['scanf("%d", &x)', '주소연산자 &'],
-      },
+      { levelNumber: 1, title_ko: '첫 프로그램', title_en: 'First C Program', syntaxTags: ['#include <stdio.h>', 'main(void)', 'printf()'] },
+      { levelNumber: 2, title_ko: '이스케이프와 주석', title_en: 'Escapes & Comments', syntaxTags: ['\\n, \\t', '//, /* */'] },
+      { levelNumber: 3, title_ko: '정수 출력과 산술', title_en: 'Integer Output & Arithmetic', syntaxTags: ['%d', '+, -, *, /, %'] },
+      { levelNumber: 4, title_ko: '정수 변수', title_en: 'Integer Variables', syntaxTags: ['int x = 10;', '다중 %d'] },
+      { levelNumber: 5, title_ko: '섹션 1 종합 문제풀이', title_en: 'Section 1 Comprehensive Review', syntaxTags: ['표준 출력 종합', '타이핑·독해'] },
     ],
   },
   {
     id: 'c-sec-2',
     sectionNumber: 2,
-    title_ko: '연산자와 조건 분기',
-    title_en: 'Operators & Conditionals',
+    title_ko: '자료형, 복합 연산과 표준 입력',
+    title_en: 'Data Types, Compound Ops & Input',
     levels: [
-      {
-        levelNumber: 6,
-        title_ko: '실수형(float/double)과 형변환',
-        title_en: 'Float Types & Casting',
-        syntaxTags: ['float', 'double', '(int)캐스팅'],
-      },
-      {
-        levelNumber: 7,
-        title_ko: '비교 연산자와 논리 연산자',
-        title_en: 'Comparison & Logic Operators',
-        syntaxTags: ['==', '!=', '&&', '||'],
-      },
-      {
-        levelNumber: 8,
-        title_ko: 'if - else 조건 분기',
-        title_en: 'if - else Conditional Branch',
-        syntaxTags: ['if (cond) { }', 'else { }'],
-      },
-      {
-        levelNumber: 9,
-        title_ko: 'switch - case 다중 분기',
-        title_en: 'switch - case Statements',
-        syntaxTags: ['switch()', 'case', 'break'],
-      },
-      {
-        levelNumber: 10,
-        title_ko: '조건 분기 종합 판별 챌린지',
-        title_en: 'Conditionals Master Challenge',
-        syntaxTags: ['중첩 if', '판별 챌린지'],
-      },
+      { levelNumber: 6, title_ko: '실수와 출력 자릿수', title_en: 'Floating-Point & Precision', syntaxTags: ['double', '%f, %.2f', '(double)'] },
+      { levelNumber: 7, title_ko: '문자와 상수', title_en: 'Characters & Constants', syntaxTags: ['char, %c', 'const, #define'] },
+      { levelNumber: 8, title_ko: '복합 대입과 증감', title_en: 'Compound Assignment & Inc/Dec', syntaxTags: ['+=, -=, *=, /=', '++, --'] },
+      { levelNumber: 9, title_ko: '표준 입력', title_en: 'Standard Input (scanf)', syntaxTags: ['scanf()', '&x', '%d, %lf, " %c"'] },
+      { levelNumber: 10, title_ko: '섹션 2 종합 문제풀이', title_en: 'Section 2 Comprehensive Review', syntaxTags: ['자료형·입력 종합', '타이핑·독해'] },
     ],
   },
   {
     id: 'c-sec-3',
     sectionNumber: 3,
-    title_ko: '반복문과 루프 제어',
-    title_en: 'Loops & Iteration',
+    title_ko: '비교·논리 연산과 조건 분기',
+    title_en: 'Comparisons, Logic & Conditionals',
     levels: [
-      {
-        levelNumber: 11,
-        title_ko: 'for 반복문과 인덱스 제어',
-        title_en: 'for Loops & Counter',
-        syntaxTags: ['for (i=0; i<n; i++)'],
-      },
-      {
-        levelNumber: 12,
-        title_ko: 'while 조건 반복문',
-        title_en: 'while Loops',
-        syntaxTags: ['while (cond) { }'],
-      },
-      {
-        levelNumber: 13,
-        title_ko: 'do - while 후조건 반복',
-        title_en: 'do - while Loops',
-        syntaxTags: ['do { } while (cond);'],
-      },
-      {
-        levelNumber: 14,
-        title_ko: '이중 for 루프와 구구단',
-        title_en: 'Nested for Loops',
-        syntaxTags: ['이중 for문', '구구단'],
-      },
-      {
-        levelNumber: 15,
-        title_ko: 'break와 continue 루프 탈출',
-        title_en: 'break & continue Control',
-        syntaxTags: ['break', 'continue'],
-      },
+      { levelNumber: 11, title_ko: '비교와 참·거짓', title_en: 'Comparisons & Truth Values', syntaxTags: ['==, !=, <, >', '<=, >= (1/0)'] },
+      { levelNumber: 12, title_ko: '두 갈래 조건 분기', title_en: 'Two-Way if / else Branching', syntaxTags: ['if () {}', 'else {}'] },
+      { levelNumber: 13, title_ko: '다중 분기와 논리', title_en: 'else if & Logical Operators', syntaxTags: ['else if', '&&, ||, !'] },
+      { levelNumber: 14, title_ko: '두 값 선택과 고정 메뉴 분기', title_en: 'Ternary (? :) & switch Menu', syntaxTags: ['? :', 'switch/case/break'] },
+      { levelNumber: 15, title_ko: '섹션 3 종합 문제풀이', title_en: 'Section 3 Comprehensive Review', syntaxTags: ['조건 분기 종합', '타이핑·독해'] },
     ],
   },
   {
     id: 'c-sec-4',
     sectionNumber: 4,
-    title_ko: '배열과 포인터 입문',
-    title_en: 'Arrays & Pointer Foundations',
+    title_ko: '반복문과 루프 제어',
+    title_en: 'Loops & Iteration Control',
     levels: [
-      {
-        levelNumber: 16,
-        title_ko: '1차원 배열(Array) 선언과 초기화',
-        title_en: '1D Arrays Declaration',
-        syntaxTags: ['int arr[5];', '인덱스 0~n-1'],
-      },
-      {
-        levelNumber: 17,
-        title_ko: '배열 순회와 최대/최소값 탐색',
-        title_en: 'Array Iteration & Search',
-        syntaxTags: ['배열 순회', '최댓값 탐색'],
-      },
-      {
-        levelNumber: 18,
-        title_ko: '문자 배열(문자열)과 null(\\0)',
-        title_en: 'Strings & Null Terminator',
-        syntaxTags: ['char str[]', '\\0 널문자'],
-      },
-      {
-        levelNumber: 19,
-        title_ko: '포인터(Pointer)와 주소 참조',
-        title_en: 'Pointers & Address Reference',
-        syntaxTags: ['int *ptr = &x;', '역참조 *'],
-      },
-      {
-        levelNumber: 20,
-        title_ko: 'C언어 기초 완성 파이널 챌린지',
-        title_en: 'C Basics Master Challenge',
-        syntaxTags: ['C 기초 마스터', '메모리 & 제어'],
-      },
+      { levelNumber: 16, title_ko: 'for 반복문의 시작', title_en: 'Getting Started with for Loops', syntaxTags: ['for (int i=0; ...)', '카운트업/다운'] },
+      { levelNumber: 17, title_ko: '반복 누적과 배수', title_en: 'Loop Accumulation & Multiples', syntaxTags: ['누적 합계', '% 배수 선별'] },
+      { levelNumber: 18, title_ko: '조건 반복과 후조건 반복', title_en: 'while & do-while Loops', syntaxTags: ['while () {}', 'do {} while();'] },
+      { levelNumber: 19, title_ko: '반복 건너뛰기와 중첩', title_en: 'break, continue & Nested Loops', syntaxTags: ['break, continue', '이중 for문'] },
+      { levelNumber: 20, title_ko: '섹션 4 종합 문제풀이', title_en: 'Section 4 Comprehensive Review', syntaxTags: ['반복문 종합', '타이핑·독해'] },
+    ],
+  },
+  {
+    id: 'c-sec-5',
+    sectionNumber: 5,
+    title_ko: '1차원 배열과 문자열',
+    title_en: '1D Arrays & Strings',
+    levels: [
+      { levelNumber: 21, title_ko: '1차원 정수 배열', title_en: '1D Integer Arrays', syntaxTags: ['int arr[N]', '인덱스·수정'] },
+      { levelNumber: 22, title_ko: '배열 순회와 집계', title_en: 'Array Traversal & Aggregation', syntaxTags: ['sizeof(arr)/sizeof(arr[0])', '합계·최댓값'] },
+      { levelNumber: 23, title_ko: '문자 배열과 문자열', title_en: 'Char Arrays & Null-Terminated Strings', syntaxTags: ['char str[]', '%s, \\0'] },
+      { levelNumber: 24, title_ko: '문자열 라이브러리', title_en: 'String Library (<string.h>)', syntaxTags: ['<string.h>', 'strlen, strcpy, strcmp'] },
+      { levelNumber: 25, title_ko: '섹션 5 종합 문제풀이', title_en: 'Section 5 Comprehensive Review', syntaxTags: ['배열·문자열 종합', '타이핑·독해'] },
+    ],
+  },
+  {
+    id: 'c-sec-6',
+    sectionNumber: 6,
+    title_ko: '사용자 정의 함수와 변수 범위',
+    title_en: 'User Functions & Variable Scope',
+    levels: [
+      { levelNumber: 26, title_ko: '반환값 없는 함수', title_en: 'Void Functions & Prototypes', syntaxTags: ['void show(void)', '함수 원형'] },
+      { levelNumber: 27, title_ko: '매개변수와 반환값', title_en: 'Parameters & Return Values', syntaxTags: ['매개변수', 'return 값'] },
+      { levelNumber: 28, title_ko: '지역 변수와 값 전달', title_en: 'Local Scope & Call by Value', syntaxTags: ['지역/전역 변수', '값 전달'] },
+      { levelNumber: 29, title_ko: '배열 매개변수와 함수 집계', title_en: 'Array Parameters & Function Aggregation', syntaxTags: ['int values[]', 'int len'] },
+      { levelNumber: 30, title_ko: '섹션 6 종합 문제풀이', title_en: 'Section 6 Comprehensive Review', syntaxTags: ['함수·범위 종합', '타이핑·독해'] },
+    ],
+  },
+  {
+    id: 'c-sec-7',
+    sectionNumber: 7,
+    title_ko: '포인터와 메모리 주소',
+    title_en: 'Pointers & Memory Addresses',
+    levels: [
+      { levelNumber: 31, title_ko: '포인터의 시작', title_en: 'Pointers & Dereferencing', syntaxTags: ['int *p = &x;', '역참조 *p'] },
+      { levelNumber: 32, title_ko: '포인터 매개변수와 교환', title_en: 'Pointer Parameters & swap', syntaxTags: ['swap(&a, &b)', '주소 전달'] },
+      { levelNumber: 33, title_ko: '배열과 포인터 산술', title_en: 'Arrays & Pointer Arithmetic', syntaxTags: ['*(arr + i)', 'p++'] },
+      { levelNumber: 34, title_ko: '읽기 전용 문자열과 널 검사', title_en: 'const char * & NULL Safety', syntaxTags: ['const char *', 'p != NULL'] },
+      { levelNumber: 35, title_ko: '섹션 7 종합 문제풀이', title_en: 'Section 7 Comprehensive Review', syntaxTags: ['포인터 종합', '타이핑·독해'] },
+    ],
+  },
+  {
+    id: 'c-sec-8',
+    sectionNumber: 8,
+    title_ko: '구조체와 동적 메모리',
+    title_en: 'Structs & Dynamic Memory',
+    levels: [
+      { levelNumber: 36, title_ko: '구조체와 멤버', title_en: 'Structs & Member Access', syntaxTags: ['struct', '멤버 접근 .'] },
+      { levelNumber: 37, title_ko: '타입 별칭과 구조체 배열', title_en: 'typedef struct & Struct Arrays', syntaxTags: ['typedef struct', '구조체 배열'] },
+      { levelNumber: 38, title_ko: '구조체 포인터', title_en: 'Struct Pointers (->)', syntaxTags: ['p->member', 'NULL 방어'] },
+      { levelNumber: 39, title_ko: '동적 메모리의 수명', title_en: 'Dynamic Memory (malloc / free)', syntaxTags: ['<stdlib.h>', 'malloc, sizeof, free'] },
+      { levelNumber: 40, title_ko: 'C언어 베이직 파이널 마스터 종합', title_en: 'C Language Basics Final Master Review', syntaxTags: ['C 베이직 마스터', '포인터·구조체·동적할당'] },
     ],
   },
 ];
@@ -1480,7 +1432,7 @@ export function getCourseSections(trackId: string, moduleId: string, totalLevels
   const normTrack = trackId.toLowerCase();
   const normModule = moduleId.toLowerCase();
 
-  if (normTrack === 'python' && (normModule === 'py-basic' || normModule === 'python_basic')) {
+  if (normTrack === 'python' && (normModule === 'py-basic' || normModule === 'py_basic' || normModule === 'python-basic' || normModule === 'python_basic')) {
     return PYTHON_BASIC_SECTIONS;
   }
   if (normModule === 'web-html' || normModule === 'web_html' || (normTrack === 'web' && normModule === 'html')) {
@@ -1495,13 +1447,25 @@ export function getCourseSections(trackId: string, moduleId: string, totalLevels
   if (normModule === 'web-tailwind' || normModule === 'web_tailwind') {
     return WEB_TAILWIND_SECTIONS;
   }
-  if (normModule === 'js-basic' || normModule === 'js_basic' || normTrack === 'javascript') {
+  if (
+    normModule === 'js-basic' ||
+    normModule === 'js_basic' ||
+    (normTrack === 'javascript' && (normModule === 'javascript' || normModule === 'js'))
+  ) {
     return JS_BASIC_SECTIONS;
   }
-  if (normTrack === 'vb' || normModule === 'vb-basic') {
+  if (
+    normModule === 'vb-basic' ||
+    normModule === 'vb_basic' ||
+    (normTrack === 'vb' && normModule === 'vb')
+  ) {
     return VB_BASIC_SECTIONS;
   }
-  if (normTrack === 'c' && normModule === 'c-basic') {
+  if (
+    normModule === 'c-basic' ||
+    normModule === 'c_basic' ||
+    (normTrack === 'c' && normModule === 'c')
+  ) {
     return C_BASIC_SECTIONS;
   }
 

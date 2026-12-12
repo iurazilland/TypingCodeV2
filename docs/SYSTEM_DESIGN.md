@@ -14,10 +14,10 @@ TypingCode V2는 브라우저 내장 실행 엔진과 Supabase 클라우드 동�
 |  [Navbar / Footer] (연습실 풀스크린 진입 시 자동 숨김)                                |
 |  ├─ / (메인 랜딩 페이지)                                                              |
 |  ├─ /languages (단일 통합 탐색: 1행 언어별 선택 + 2행 학습 방향별 추천 6종)           |
-|  ├─ /practice/[language] (14섹션 · 113레벨 등 챕터별 Syllabus 리스트 & 잠금 가드)     |
+|  ├─ /practice/[language] (14섹션 · 115레벨 등 챕터별 Syllabus 리스트 & 잠금 가드)     |
 |  ├─ /practice/[language]/[level] (Dual Studio: Visual Block & § Typing / Quiz)        |
 |  ├─ /code-typing (25종 예제 순수 타자 속도 CPM·정확도 측정 및 언어별 기록 저장)       |
-|  ├─ /problems (26문항 다국어 온라인 저지 & 히든 테스트케이스 자동 채점)               |
+|  ├─ /problems (212문제 DB · 26문제 폴백 온라인 저지 & 자동 채점)                     |
 |  ├─ /compiler (13개 언어 멀티 샌드박스 IDE & 클라우드 스니펫 저장/불러오기)           |
 |  └─ /ranking · /profile · /login (실시간 리더보드 · 내 정보/출석/뱃지 · 필수 이메일 인증) |
 +---------------------------------------------------------------------------------------+
@@ -30,7 +30,7 @@ TypingCode V2는 브라우저 내장 실행 엔진과 Supabase 클라우드 동�
        (localStorage ⇄ profiles.cleared_levels JSONB)  - Wandbox Multi-Language Cloud API
      - SVG Block Renderer & Magnetic Snapping            (/api/execute & src/lib/runner.ts)
        (Fixed-Name Var/Def/Class + Ref/Call Pairs)     - WebPreview (iframe srcdoc)
-     - Anti-Hardcoding & Anti-Paste Practice Judge     - Client Bash & VB Evaluators
+     - Anti-Hardcoding & Anti-Paste Practice Judge     - Client VB Evaluator
 ```
 
 ---
@@ -58,8 +58,8 @@ export type SupportedLanguage =
   5. `public.user_saved_snippets`: 자유코딩(`/compiler`) 사용자 클라우드 저장 코드 스니펫(최대 20개).
 - **정규화 콘텐츠 3개 테이블 (`20261201000000_curriculum_and_coding_problems.sql`)**:
   6. `public.coding_problems`: MBPP + MBPP+ 기반 212문항(문항당 20~25개, 총 5,033 검증 테스트케이스), `is_free`(기본 `true`).
-  7. `public.curriculum_rounds`: 파이썬 기초 113레벨 메타데이터 및 `unlocked_blocks`, `is_free`.
-  8. `public.curriculum_questions`: 1,625개별 문항 정규화 테이블 (`/admin` 웹 편집기 연동).
+  7. `public.curriculum_rounds`: 파이썬 기초 115레벨 및 Web/JS/C 커리큘럼 라운드 메타데이터, `unlocked_blocks`, `is_free`.
+  8. `public.curriculum_questions`: 전 트랙 개별 문항 정규화 테이블 (Python 1,655 · Web/JS 1,400 · C 560문항, `/admin` 웹 편집기 연동).
 - **B2B · B2G 강사 LMS 대시보드 3개 테이블**:
   9. `public.organizations`: 학교·학원·기업·공공기관 정보, 대표 관리자(`owner_id`), 계약 좌석 수(`max_seats`, 기본 20), 기관별 동일 IP 차단(`block_same_ip`).
   10. `public.classrooms`: 담당 강사(`instructor_id`), 학급명, 초대 코드(`invite_code`), 지정 학습 트랙(`assigned_tracks`).
@@ -71,8 +71,8 @@ export type SupportedLanguage =
 ### 2.3 연습 라운드 및 문항 모델 ([`src/lib/practiceTypes.ts`](file:///d:/Projects/TypingCode_V2/src/lib/practiceTypes.ts))
 ```typescript
 export type ChallengeKind =
-  | 'fill_blank'      // § 글자 수 1:1 캡슐 빈칸 채우기
-  | 'fix_bug'         // 버그 1곳 정밀 수정
+  | 'fill_blank'      // § 빈칸 (정답 글자 수 + 1 여유 칸)
+  | 'fix_bug'         // 버그 수정 (template/target 줄별 1:1 동일 길이)
   | 'one_line'        // 빈 한 줄 코드 추가 작성
   | 'predict_output'  // 실행 결과 예측 4지선다 퀴즈 (input() 미사용)
   | 'standard';       // 블록 조립 기본형
@@ -80,7 +80,10 @@ export type ChallengeKind =
 - `PracticeRound`: `id`, `language`, `trackId`, `moduleId`, `roundNumber`, `title_ko/en`, `totalQuestions`(**일반 레벨 15문항 / 섹션 종합 복습 레벨 10문항**), `unlockedBlocks`, `questions: PracticeQuestion[]`.
 
 ### 2.4 캔버스 블록 기하학 및 고정 이름 블록 모델 ([`src/lib/blockGeometry.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockGeometry.ts) & [`CanvasBlockItem.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/CanvasBlockItem.tsx))
-- `BlockType`: Statement(`comment`, `print`, `variable`, `return`, `raise`, `break`, `continue`, `call` 등), C-Shape(`for_range`, `for_in`, `while`, `def`, `class`), E-Shape(`if`, `try`), 가로 체이닝(`method`), 내장 함수 드롭다운(`type`, `isinstance`, `ord`, `chr` 등).
+- `BlockType`:
+  - **Python**: Statement(`comment`, `print`, `variable`, `return`, `raise`, `break`, `continue`, `call` 등), C-Shape(`for_range`, `for_in`, `while`, `def`, `class`), E-Shape(`if`, `try`), 가로 체이닝(`method`), 내장 함수 드롭다운(`type`, `isinstance`, `ord`, `chr` 등).
+  - **Web / JS**: HTML/Tailwind(`html_doctype`, `html_comment`, `html_tag`, `html_container`, `html_text`), CSS/Responsive(`css_comment`, `css_rule`, `css_decl`, `css_stmt`), JavaScript(`js_comment`, `js_log`, `js_var`, `js_assign`, `js_if`, `js_for`, `js_while`, `js_func`, `js_return`, `js_stmt`).
+  - **C Language (`c-basic`)**: `c_include`, `c_comment`, `c_main`, `c_printf`, `c_scanf`, `c_var`, `c_assign`, `c_if`, `c_for`, `c_while`, `c_func`, `c_return`, `c_stmt` ([`src/lib/cBlockCodec.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cBlockCodec.ts) 기반 양방향 왕복 직렬화).
 - **고정 이름 선언 블록 + 참조/호출 블록 동시 생성 (`isVarRef`)**:
   - 변수·컬렉션(`variable`, `list`, `tuple`, `set`, `dict`) 및 함수·클래스(`def`, `class`) 생성 시 해당 이름으로 고정된 **선언/대입 블록**과 **참조/호출 블록(`isVarRef: true` / `type: 'call'`)** 이 동시에 생성되며, 예제 코드에 사용된 블록들은 문제 진입 시 `extractPresetToolboxItems()`로 도구함에 자동 사전 배치됩니다.
 
@@ -98,16 +101,32 @@ export type ChallengeKind =
 
 ## 4. 런타임 실행 및 채점 엔진
 
-1. **0ms 로컬 파이썬 AST 실행기 및 스텝 디버거 ([`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts))**:
-   - 외부 패키지 없이 TypeScript로 구현된 파이썬 인터프리터 및 블록 트리 평가기. 실행 스텝별 변수 `scope` 스냅샷과 `stdout`을 생성하여 한 줄씩 디버깅 및 메모리 시각화를 즉시 구동합니다.
+1. **0ms 로컬 AST/샌드박스 실행기 ([`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts), [`cEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cEvaluator.ts), [`jsEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/jsEvaluator.ts), [`htmlEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/htmlEvaluator.ts))**:
+   - **Python (`blockEvaluator.ts`)**: 외부 패키지 없이 TypeScript로 구현된 파이썬 인터프리터 및 블록 트리 평가기. 실행 스텝별 변수 `scope` 스냅샷과 `stdout`을 생성하여 한 줄씩 디버깅 및 메모리 시각화를 즉시 구동합니다.
+   - **C Language (`cEvaluator.ts`)**: 전처리기(`#include` 헤더 검증·`#define`), 재귀 하강 파서, 가상 스택/힙 메모리 주소 공간(`&`, `*`, `->`, 배열 산술, `malloc`/`free`), `printf`/`scanf` (`pauseOnMissingInput` 인라인 입력 대기 지원), `string.h`/`stdlib.h`를 0ms 브라우저 로컬로 실행·채점합니다.
+   - **Web / JS (`htmlEvaluator.ts`, `tailwindCompiler.ts`, `jsEvaluator.ts`)**: HTML/CSS DOM·스타일 정규화 비교, 실시간 Tailwind 컴파일, 모의 DOM(`MockElement`)·루프 가드 기반 JS 로컬 채점을 제공합니다.
 2. **구조적 제출 판정기 (`checkSubmissionPass`)**:
    - 다중 `testCases`의 출력·변수 상태와 함께 핵심 요구 문법 사용 여부를 검사해 하드코딩 답안을 반려하고 동치 해법은 허용합니다.
 3. **멀티 언어 클라우드 샌드박스 ([`runner.ts`](file:///d:/Projects/TypingCode_V2/src/lib/runner.ts))**:
-   - Wandbox REST API (`8초 AbortController` 타임아웃)로 C, C++, JS(Node 20), Java(OpenJDK 22), Python, Go, Rust, C#, Swift, SQL을 실행하며, Web(`iframe srcdoc`), Linux CLI, VB 클라이언트 런타임을 함께 지원합니다.
+   - Wandbox REST API (`9초 AbortController` 타임아웃)로 C, C++, JS(Node 20), Java(OpenJDK 22), Python, Go, Rust, C#, Swift, SQL을 실행하며, Web(`iframe srcdoc`), Linux(`Wandbox bash`), VB 클라이언트 런타임을 함께 지원합니다.
 
 ---
 
-## 5. UI 테마 이원화 원칙
+## 5. UI 테마 이원화 원칙 & 코스 난이도·도메인별 실습 화면 3대 표준 아키텍처 (3-Tier Practice UI Standard)
 
+### 5.1 UI 테마 이원화
 1. **상위 탐색·기능 페이지 (`/`, `/languages`, `/practice/[language]`, `/code-typing`, `/problems`, `/compiler`, `/ranking`, `/profile`, `/login`)**: 눈의 피로를 줄이는 라이트 에디토리얼 테마 (`#e2eff6` 배경 + 화이트 카드).
 2. **풀스크린 연습 스튜디오 (`/practice/[language]/[level]`)**: 몰입형 다크 스튜디오 테마 (`#0b1329`, `#0f172a`) + 의미론적 블록 컬러 팔레트 (`BLOCK_THEMES`) + VS Code Dark+ 구문 색상(`TypingStage`).
+
+### 5.2 코스 난이도·도메인별 실습 화면 3대 표준 아키텍처 (3-Tier Practice UI Standard)
+모든 학습 트랙은 학습자의 숙련도와 도메인 특성에 따라 아래 3가지 표준 실습 UI 티어 중 하나를 따릅니다.
+
+1. **Tier 1 — 기초(베이직) 과정 (항상 블록 + 타이핑 교차 학습 `Dual Studio`)**:
+   - **적용 대상**: `py-basic`, `web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic`, `c-basic` 및 향후 신설되는 모든 언어의 `*-basic` 입문 과정.
+   - **UI & 진행 규격**: 일반 레벨은 **15-Step(4:4 블록 조립 + 단일 빈칸 교차 8문항 + 후반부 누적 복습 7문항)**, 섹션 종합 레벨은 **10-Step(순수 타이핑·코드 독해)**으로 구성합니다.
+2. **Tier 2 — 일반 언어 중급·심화 과정 (VS Code 스타일 IDE + 통합 터미널)**:
+   - **적용 대상**: `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced`, `cpp-stl`, `go-backend`, `rust-advanced` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
+   - **UI & 진행 규격**: 블록 팔레트를 제거하고 **VS Code 화면과 유사한 IDE 레이아웃(좌측 파일 탐색기 · 에디터 탭 · 구문 강조 텍스트 에디터 · 우측/하단 통합 실행 터미널 & 테스트 결과 패널)**을 배치해 실제 개발 환경과 동일하게 코드를 작성·실행하며 학습합니다.
+3. **Tier 3 — 도메인 특화 과정 (전용 웹 시뮬레이터 / 커스텀 UI)**:
+   - **적용 대상**: `c-arduino`(아두이노·임베디드 하드웨어 제어), `linux-*`(리눅스 CLI 쉘) 등 특수 실행 맥락이 필요한 과정.
+   - **UI & 진행 규격**: 하드웨어 핀/LED/센서·시리얼 모니터 시뮬레이터(Arduino) 또는 가상 쉘·파일시스템 인터랙티브 터미널(Linux) 등 과정 특성에 맞춘 **전용 웹 디자인 및 시뮬레이터 UI**를 별도 구축합니다.

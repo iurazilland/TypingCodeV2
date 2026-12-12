@@ -80,7 +80,21 @@ export type BlockType =
   | 'js_while'
   | 'js_func'
   | 'js_return'
-  | 'js_stmt';
+  | 'js_stmt'
+  // C Language
+  | 'c_include'
+  | 'c_comment'
+  | 'c_main'
+  | 'c_printf'
+  | 'c_scanf'
+  | 'c_var'
+  | 'c_assign'
+  | 'c_if'
+  | 'c_for'
+  | 'c_while'
+  | 'c_func'
+  | 'c_return'
+  | 'c_stmt';
 
 export interface DictPair {
   key: string;
@@ -260,5 +274,20 @@ export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: 
   js_func: { bg: '#7c3aed', shadow: '#5b21b6', border: '#a78bfa' },
   js_return: { bg: '#7c3aed', shadow: '#5b21b6', border: '#a78bfa' },
   js_stmt: { bg: '#0891b2', shadow: '#0e7490', border: '#22d3ee' },
+
+  // 9. C Language 블록
+  c_include: { bg: '#059669', shadow: '#065f46', border: '#34d399' },
+  c_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
+  c_main: { bg: '#0284c7', shadow: '#0369a1', border: '#38bdf8' },
+  c_printf: { bg: '#2563eb', shadow: '#1d4ed8', border: '#60a5fa' },
+  c_scanf: { bg: '#4f46e5', shadow: '#3730a3', border: '#818cf8' },
+  c_var: { bg: '#ca8a04', shadow: '#854d0e', border: '#facc15' },
+  c_assign: { bg: '#d97706', shadow: '#92400e', border: '#fbbf24' },
+  c_if: { bg: '#ea580c', shadow: '#9a3412', border: '#fb923c' },
+  c_for: { bg: '#0d9488', shadow: '#0f766e', border: '#2dd4bf' },
+  c_while: { bg: '#0d9488', shadow: '#0f766e', border: '#2dd4bf' },
+  c_func: { bg: '#7c3aed', shadow: '#5b21b6', border: '#a78bfa' },
+  c_return: { bg: '#7c3aed', shadow: '#5b21b6', border: '#a78bfa' },
+  c_stmt: { bg: '#0891b2', shadow: '#0e7490', border: '#22d3ee' },
 };
 

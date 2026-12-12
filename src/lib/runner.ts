@@ -184,6 +184,7 @@ export async function executeCode(
         compiler,
         code: preparedCode,
         stdin,
+        ...(language === 'c' ? { 'compiler-option-raw': '-std=c99\n-pedantic-errors' } : {}),
       }),
       signal: controller.signal,
     });

@@ -18,7 +18,7 @@ interface TypingStageProps {
   initialCode?: string;
   hideVirtualKeyboard?: boolean;
   fileName?: string;
-  syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript';
+  syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript' | 'c';
 }
 
 // ============================================================================
@@ -492,6 +492,110 @@ export function tokenizeCssLines(lines: string[]): PythonToken[][] {
   return result;
 }
 
+const C_KEYWORDS = new Set([
+  'auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do',
+  'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if',
+  'inline', 'int', 'long', 'register', 'restrict', 'return', 'short', 'signed',
+  'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'unsigned',
+  'void', 'volatile', 'while', '_Bool', 'bool', 'size_t', 'NULL',
+]);
+
+const C_BUILTINS = new Set([
+  'printf', 'scanf', 'strlen', 'strcpy', 'strcmp', 'malloc', 'calloc', 'free', 'abs', 'main',
+]);
+
+export function tokenizeCLines(lines: string[]): PythonToken[][] {
+  const result: PythonToken[][] = [];
+  let inBlockComment = false;
+  for (const line of lines) {
+    const tokens: PythonToken[] = [];
+    let i = 0;
+    if (inBlockComment) {
+      const end = line.indexOf('*/');
+      if (end === -1) {
+        if (line.length > 0) tokens.push({ start: 0, end: line.length, type: 'comment', text: line });
+        result.push(tokens);
+        continue;
+      }
+      tokens.push({ start: 0, end: end + 2, type: 'comment', text: line.slice(0, end + 2) });
+      i = end + 2;
+      inBlockComment = false;
+    }
+    const trimmed = line.slice(i).trimStart();
+    if (trimmed.startsWith('#')) {
+      tokens.push({ start: i, end: line.length, type: 'keyword', text: line.slice(i) });
+      result.push(tokens);
+      continue;
+    }
+    while (i < line.length) {
+      if (line.startsWith('//', i)) {
+        tokens.push({ start: i, end: line.length, type: 'comment', text: line.slice(i) });
+        break;
+      }
+      if (line.startsWith('/*', i)) {
+        const close = line.indexOf('*/', i + 2);
+        if (close === -1) {
+          tokens.push({ start: i, end: line.length, type: 'comment', text: line.slice(i) });
+          inBlockComment = true;
+          break;
+        }
+        tokens.push({ start: i, end: close + 2, type: 'comment', text: line.slice(i, close + 2) });
+        i = close + 2;
+        continue;
+      }
+      if (line[i] === '"' || line[i] === "'") {
+        const q = line[i];
+        let j = i + 1;
+        while (j < line.length) {
+          if (line[j] === '\\') j += 2;
+          else if (line[j] === q) {
+            j++;
+            break;
+          } else j++;
+        }
+        tokens.push({ start: i, end: j, type: 'string', text: line.slice(i, j) });
+        i = j;
+        continue;
+      }
+      if (/[0-9]/.test(line[i])) {
+        const m = line.slice(i).match(/^(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFlLuU]*)/);
+        const txt = m ? m[0] : line[i];
+        tokens.push({ start: i, end: i + txt.length, type: 'number', text: txt });
+        i += txt.length;
+        continue;
+      }
+      if (/[A-Za-z_]/.test(line[i])) {
+        const m = line.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/)!;
+        const word = m[0];
+        const nextCh = line.slice(i + word.length).trimStart()[0];
+        const type: PythonToken['type'] = C_KEYWORDS.has(word)
+          ? 'keyword'
+          : C_BUILTINS.has(word) || nextCh === '('
+            ? 'builtin'
+            : 'default';
+        tokens.push({ start: i, end: i + word.length, type, text: word });
+        i += word.length;
+        continue;
+      }
+      if ('=+-*/%<>!&|?:{}()[];,.'.includes(line[i])) {
+        tokens.push({ start: i, end: i + 1, type: 'operator', text: line[i] });
+        i++;
+        continue;
+      }
+      const start = i;
+      while (i < line.length && !/[A-Za-z0-9_"'/=+*%<>!&|?:{}()[\];,.\-]/.test(line[i])) i++;
+      if (i === start) {
+        tokens.push({ start, end: start + 1, type: 'default', text: line[i] });
+        i++;
+      } else {
+        tokens.push({ start, end: i, type: 'default', text: line.slice(start, i) });
+      }
+    }
+    result.push(tokens);
+  }
+  return result;
+}
+
 export function tokenizeJsLines(lines: string[]): PythonToken[][] {
   return lines.map((line) => {
     const tokens: PythonToken[] = [];
@@ -543,7 +647,7 @@ export function tokenizeJsLines(lines: string[]): PythonToken[][] {
         continue;
       }
       const start = i;
-      while (i < line.length && !/[A-Za-z0-9_$"'`//=+*<>!&|?:{}()[\];,.\-]/.test(line[i])) i++;
+      while (i < line.length && !/[A-Za-z0-9_$"'`/=+*%<>!&|?:{}()[\];,.\-]/.test(line[i])) i++;
       if (i === start) {
         tokens.push({ start, end: start + 1, type: 'default', text: line[i] });
         i++;
@@ -1053,6 +1157,7 @@ export default function TypingStage({
     if (syntaxLanguage === 'html') return tokenizeHtmlLines(userLines);
     if (syntaxLanguage === 'css') return tokenizeCssLines(userLines);
     if (syntaxLanguage === 'javascript') return tokenizeJsLines(userLines);
+    if (syntaxLanguage === 'c') return tokenizeCLines(userLines);
     return tokenizePythonLines(userLines);
   }, [userLines, syntaxLanguage]);
   const lineStartOffsets = useMemo(() => {

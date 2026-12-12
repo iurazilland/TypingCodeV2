@@ -185,17 +185,17 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         id: 'c-basic',
         category: '베이직',
         categoryBadgeColor: '#10b981',
-        title_ko: 'C언어 베이직 (기초 문법 · 포인터 · 메모리)',
-        title_en: 'C Basics (Core Syntax, Pointers & Memory)',
+        title_ko: 'C언어 베이직 (기초 문법 · 포인터 · 메모리 · 구조체)',
+        title_en: 'C Basics (Core Syntax, Pointers, Memory & Structs)',
         difficulty: '입문',
         difficultyColor: '#10b981',
-        totalLevels: 45,
-        description_ko: 'main 함수와 printf/scanf 제어문부터 C언어의 본질인 메모리 주소, 포인터 연산, 구조체(struct), 동적 할당(malloc/free)까지 한 번에 마스터합니다.',
-        description_en: 'Master C fundamentals from printf/scanf and control flow to pointers, structs, and dynamic memory.',
-        skills: ['정밀 입출력 printf/scanf & 제어문', '메모리 주소 & 포인터 연산', '구조체(struct) 설계', '동적 메모리 malloc/free'],
+        totalLevels: 40,
+        description_ko: 'main 함수와 printf/scanf 제어문부터 C언어의 본질인 배열·함수·포인터 연산, 구조체(struct), 동적 할당(malloc/free)까지 40단계 블록·타이핑 교차 학습으로 마스터합니다.',
+        description_en: 'Master C fundamentals in 40 levels from printf/scanf and control flow to arrays, functions, pointers, structs, and malloc/free with block + typing hybrid.',
+        skills: ['정밀 입출력 printf/scanf & 제어문', '1차원 배열·문자열 & 사용자 정의 함수', '메모리 주소(&/*) & 포인터 산술', '구조체(struct) & 동적 할당(malloc/free)'],
         practiceUrl: '/practice/c-basic',
         isPopular: true,
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'c-arduino',
@@ -1223,7 +1223,7 @@ export function findCurriculumModuleBySlug(
         mod.practiceUrl.toLowerCase() === `/practice/${clean}` ||
         mod.id.toLowerCase() === clean ||
         ((clean === 'python_basic' || clean === 'python') && mod.id === 'py-basic') ||
-        (clean === 'c' && mod.id === 'c-basic') ||
+        ((clean === 'c' || clean === 'c-basic' || clean === 'c_basic') && mod.id === 'c-basic') ||
         ((clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') && mod.id === 'web-html') ||
         ((clean === 'css' || clean === 'web_css' || clean === 'web-css') && mod.id === 'web-css') ||
         ((clean === 'responsive' || clean === 'web_responsive' || clean === 'web-responsive') && mod.id === 'web-responsive') ||

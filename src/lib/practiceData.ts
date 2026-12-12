@@ -5,26 +5,31 @@ import { PracticeRound } from './practiceTypes';
  * (`public.curriculum_rounds` + `public.curriculum_questions`) finishes loading
  * or before dynamic local fallback resolves in `contentDb.ts`.
  */
+const PY_FINALES = new Set([10, 20, 30, 40, 49, 57, 65, 72, 78, 83, 94, 101, 109, 115]);
+
 export function getPracticeRound(language: string, roundNumber: number = 1): PracticeRound {
   const clean = (language || '').trim().toLowerCase();
+  const isC = clean === 'c' || clean === 'c-basic' || clean === 'c_basic';
   const isWeb =
     clean.startsWith('web') || clean === 'html' || clean === 'css' || clean === 'responsive' || clean === 'tailwind';
   const isJs =
-    clean === 'js' || clean === 'javascript' || clean.startsWith('js-') || clean.startsWith('js_');
+    clean === 'js' || clean === 'javascript' || clean === 'js-basic' || clean === 'js_basic';
 
-  const resolvedLang = isWeb ? 'web' : isJs ? 'javascript' : 'python';
+  const resolvedLang = isC ? 'c' : isWeb ? 'web' : isJs ? 'javascript' : 'python';
   const trackId =
-    clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
-      ? 'web-html'
-      : clean === 'web-css' || clean === 'web_css' || clean === 'css'
-        ? 'web-css'
-        : clean === 'web-responsive' || clean === 'web_responsive' || clean === 'responsive'
-          ? 'web-responsive'
-          : clean === 'web-tailwind' || clean === 'web_tailwind' || clean === 'tailwind'
-            ? 'web-tailwind'
-            : isJs
-              ? 'js-basic'
-              : 'python-basic';
+    isC
+      ? 'c-basic'
+      : clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
+        ? 'web-html'
+        : clean === 'web-css' || clean === 'web_css' || clean === 'css'
+          ? 'web-css'
+          : clean === 'web-responsive' || clean === 'web_responsive' || clean === 'responsive'
+            ? 'web-responsive'
+            : clean === 'web-tailwind' || clean === 'web_tailwind' || clean === 'tailwind'
+              ? 'web-tailwind'
+              : isJs
+                ? 'js-basic'
+                : 'python-basic';
 
   return {
     id: `loading-placeholder-${trackId}-${roundNumber}`,
@@ -36,7 +41,7 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
     title_en: '',
     description_ko: '',
     description_en: '',
-    totalQuestions: trackId === 'python-basic' ? 15 : roundNumber % 5 === 0 ? 10 : 15,
+    totalQuestions: trackId === 'python-basic' ? (PY_FINALES.has(roundNumber) ? 10 : 15) : roundNumber % 5 === 0 ? 10 : 15,
     unlockedBlocks: trackId === 'python-basic' ? ['print'] : [],
     questions: [
       {

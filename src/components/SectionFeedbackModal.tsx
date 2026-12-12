@@ -31,7 +31,7 @@ export function findCompletedSectionForLevel(
         mod.practiceUrl === `/practice/${clean}` ||
         mod.id.toLowerCase() === clean ||
         ((clean === 'python' || clean === 'python_basic') && mod.id === 'py-basic') ||
-        (clean === 'c' && mod.id === 'c-basic') ||
+        ((clean === 'c' || clean === 'c-basic' || clean === 'c_basic') && mod.id === 'c-basic') ||
         ((clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') &&
           mod.id === 'web-html') ||
         ((clean === 'css' || clean === 'web_css' || clean === 'web-css') && mod.id === 'web-css') ||

@@ -72,14 +72,19 @@ function normalizeSourceForSandbox(languageKey: string, rawCode: string): string
   return rawCode;
 }
 
-async function runWandbox(compiler: string, code: string, stdin: string) {
+async function runWandbox(compiler: string, code: string, stdin: string, languageKey: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
     return await fetch(WANDBOX_COMPILE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ compiler, code, stdin }),
+      body: JSON.stringify({
+        compiler,
+        code,
+        stdin,
+        ...(languageKey === 'c' ? { 'compiler-option-raw': '-std=c99\n-pedantic-errors' } : {}),
+      }),
       signal: controller.signal,
     });
   } finally {
@@ -112,15 +117,26 @@ export async function POST(req: Request) {
       );
     }
 
-    const compiler = DEFAULT_COMPILERS[lang] || DEFAULT_COMPILERS.python;
+    const compiler = DEFAULT_COMPILERS[lang];
+    if (!compiler) {
+      return NextResponse.json(
+        {
+          stdout: '',
+          stderr: `Unsupported language: ${lang}`,
+          exitCode: 1,
+          executionTimeMs: Date.now() - startedAt,
+        },
+        { status: 400 }
+      );
+    }
     const preparedCode = normalizeSourceForSandbox(lang, rawCode);
 
-    let res = await runWandbox(compiler, preparedCode, stdin);
+    let res = await runWandbox(compiler, preparedCode, stdin, lang);
     if (!res.ok) {
       const fallback = await resolveFallbackCompiler(lang);
       if (fallback && fallback !== compiler) {
         DEFAULT_COMPILERS[lang] = fallback;
-        res = await runWandbox(fallback, preparedCode, stdin);
+        res = await runWandbox(fallback, preparedCode, stdin, lang);
       }
     }
 

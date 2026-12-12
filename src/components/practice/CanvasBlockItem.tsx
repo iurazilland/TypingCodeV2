@@ -36,6 +36,10 @@ const LOOP_C_TYPES = new Set<string>([
   'js_for',
   'js_while',
   'js_func',
+  'c_main',
+  'c_for',
+  'c_while',
+  'c_func',
 ]);
 
 export interface CanvasBlockItemProps {
@@ -309,7 +313,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     type === 'call' && /^[A-Z]/.test((block.varName || block.targetVarName || '').trim())
       ? BLOCK_THEMES.class
       : BLOCK_THEMES[type] || BLOCK_THEMES.print;
-  const isBranchBlock = type === 'if' || type === 'try' || type === 'js_if';
+  const isBranchBlock = type === 'if' || type === 'try' || type === 'js_if' || type === 'c_if';
   const isCBlock = LOOP_C_TYPES.has(type) || isBranchBlock;
   const branches = isBranchBlock ? getBranches(block) : [];
   const isStackLevel = !isSlotArg && type !== 'method';
@@ -538,6 +542,47 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
         </>
       );
     }
+    if (type === 'c_main') {
+      return <span>int main(void) &#123;</span>;
+    }
+    if (type === 'c_for' || type === 'c_while') {
+      const kw = type === 'c_for' ? 'for' : 'while';
+      return (
+        <>
+          <span>{kw} (</span>
+          <BlockTraceInput
+            value={block.content ?? ''}
+            targetValue={block.targetContent}
+            minChars={6}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>) &#123;</span>
+        </>
+      );
+    }
+    if (type === 'c_func') {
+      const retType = block.methodName || 'void';
+      return (
+        <>
+          <span style={{ opacity: 0.9, fontSize: '0.82rem' }}>{retType}</span>
+          <BlockTraceInput
+            value={block.varName ?? ''}
+            targetValue={block.targetVarName}
+            minChars={3}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>(</span>
+          <BlockTraceInput
+            value={block.content ?? ''}
+            targetValue={block.targetContent}
+            minChars={2}
+            minWidthPx={24}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>) &#123;</span>
+        </>
+      );
+    }
     if (type === 'js_for' || type === 'js_while') {
       const kw = type === 'js_for' ? 'for' : 'while';
       return (
@@ -652,9 +697,11 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           ? branch.condition
           : branch.targetCondition !== undefined
             ? ''
-            : 'False';
+            : (type === 'c_if' || type === 'js_if')
+              ? ''
+              : 'False';
 
-    if (type === 'js_if') {
+    if (type === 'js_if' || type === 'c_if') {
       const showCond = branch.kind === 'if' || branch.kind === 'elif';
       const label = branch.kind === 'if' ? 'if (' : branch.kind === 'elif' ? '} else if (' : '} else {';
       const canRemove = branch.kind !== 'if';
@@ -665,7 +712,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
             <>
               <BlockTraceInput
                 value={condVal}
-                targetValue={branch.targetCondition ?? block.targetContent}
+                targetValue={branch.kind === 'if' ? (branch.targetCondition ?? block.targetContent) : branch.targetCondition}
                 onChange={(val) => onBranchConditionChange?.(block.id, branch.id, val)}
               />
               <span>) &#123;</span>
@@ -1255,7 +1302,128 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       );
     }
 
-    if (type === 'js_stmt' || type === 'html_text' || type === 'css_stmt') {
+    if (type === 'c_include') {
+      return (
+        <>
+          <span>#include &lt;</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={5}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>&gt;</span>
+        </>
+      );
+    }
+
+    if (type === 'c_comment') {
+      return (
+        <>
+          <span style={{ color: '#4ade80', fontWeight: 900, fontStyle: 'italic' }}>//</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={4}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+        </>
+      );
+    }
+
+    if (type === 'c_printf' || type === 'c_scanf') {
+      const fn = type === 'c_printf' ? 'printf' : 'scanf';
+      return (
+        <>
+          <span>{fn}(</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={4}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>);</span>
+        </>
+      );
+    }
+
+    if (type === 'c_var') {
+      const declType = block.methodName || 'int';
+      const hasInit = block.content !== undefined || block.targetContent !== undefined;
+      return (
+        <>
+          <span style={{ opacity: 0.9, fontSize: '0.82rem' }}>{declType}</span>
+          <BlockTraceInput
+            value={block.varName ?? 'x'}
+            targetValue={block.targetVarName}
+            minChars={1}
+            minWidthPx={24}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          {hasInit && (
+            <>
+              <span>=</span>
+              <BlockTraceInput
+                value={block.content || ''}
+                targetValue={block.targetContent}
+                allowAnyText={true}
+                minChars={2}
+                onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+              />
+            </>
+          )}
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'c_assign') {
+      return (
+        <>
+          <BlockTraceInput
+            value={block.varName ?? 'x'}
+            targetValue={block.targetVarName}
+            minChars={1}
+            minWidthPx={24}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>{block.assignOp || '='}</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={2}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'c_return') {
+      const hasExpr = block.content !== undefined || block.targetContent !== undefined;
+      return (
+        <>
+          <span>return</span>
+          {hasExpr && (
+            <BlockTraceInput
+              value={block.content || ''}
+              targetValue={block.targetContent}
+              allowAnyText={true}
+              minChars={1}
+              minWidthPx={22}
+              onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+            />
+          )}
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'js_stmt' || type === 'html_text' || type === 'css_stmt' || type === 'c_stmt') {
       return (
         <BlockTraceInput
           value={block.content || ''}
@@ -1525,7 +1693,16 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
         <div data-sec="arm" style={{ height: `${G.CLOSING_ARM_HEIGHT}px`, display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.82rem', opacity: 0.9 }}>
           {type === 'html_container'
             ? `</${block.varName || block.targetVarName || 'div'}>`
-            : type === 'css_rule' || type === 'js_if' || type === 'js_for' || type === 'js_while' || type === 'js_func'
+            : type === 'css_rule' ||
+                type === 'js_if' ||
+                type === 'js_for' ||
+                type === 'js_while' ||
+                type === 'js_func' ||
+                type === 'c_main' ||
+                type === 'c_if' ||
+                type === 'c_for' ||
+                type === 'c_while' ||
+                type === 'c_func'
               ? '}'
               : null}
         </div>

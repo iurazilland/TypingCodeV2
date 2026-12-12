@@ -49,9 +49,11 @@ import { executeCode } from '@/lib/runner';
 import { BlockStack, CanvasBlockItem, getBranches, getMethodChain } from '@/components/practice/CanvasBlockItem';
 import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type BlockType, type CanvasBlock, type DictPair, type IfBranch, type SnapTarget } from '@/lib/blockGeometry';
 import { evaluateBlocksLocally, evaluatePythonLocally, evaluateBlocksWithTrace, evaluatePythonWithTrace, getOrderedCanvasBlocks } from '@/lib/blockEvaluator';
-import TypingStage, { tokenizeCssLines, tokenizeHtmlLines, tokenizeJsLines, tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
+import TypingStage, { tokenizeCLines, tokenizeCssLines, tokenizeHtmlLines, tokenizeJsLines, tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
 import { evaluateCssSubmission, evaluateHtmlSubmission } from '@/lib/htmlEvaluator';
 import { evaluateJsLocally, evaluateJsSubmission } from '@/lib/jsEvaluator';
+import { evaluateCLocally, evaluateCSubmission } from '@/lib/cEvaluator';
+import { parseCToBlocks, serializeCBlocks } from '@/lib/cBlockCodec';
 import {
   parseCssToBlocks,
   parseHtmlToBlocks,
@@ -396,7 +398,7 @@ function createInitialCanvasBlocks(
   question?: PracticeQuestion,
   unlockedList?: string[],
   prefillForDev = false,
-  trackKind: 'python' | 'html' | 'css' | 'javascript' = 'python'
+  trackKind: 'python' | 'html' | 'css' | 'javascript' | 'c' = 'python'
 ): CanvasBlock[] {
   const startBlock: CanvasBlock = {
     ...createDefaultStartBlock(),
@@ -418,7 +420,9 @@ function createInitialCanvasBlocks(
         ? parseHtmlToBlocks(question.targetCode || '', false)
         : trackKind === 'css'
           ? parseCssToBlocks(question.targetCode || '', false)
-          : parseJsToBlocks(question.targetCode || '', false);
+          : trackKind === 'c'
+            ? parseCToBlocks(question.targetCode || '', false)
+            : parseJsToBlocks(question.targetCode || '', false);
     const derivedNonPy = parsedAll.filter((b) => b.type !== 'start');
     if (derivedNonPy.length === 0) {
       return [startBlock];
@@ -1997,7 +2001,7 @@ function QuizCodeCanvas({
 }: {
   code: string;
   isHtml?: boolean;
-  syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript';
+  syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript' | 'c';
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -2043,7 +2047,9 @@ function QuizCodeCanvas({
           ? tokenizeCssLines(lines)
           : effectiveLang === 'javascript'
             ? tokenizeJsLines(lines)
-            : tokenizePythonLines(lines);
+            : effectiveLang === 'c'
+              ? tokenizeCLines(lines)
+              : tokenizePythonLines(lines);
 
     lines.forEach((codeLine, lIdx) => {
       const rowTop = padTop + lIdx * lineHeight;
@@ -2424,16 +2430,23 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       cleanRawLang === 'javascript' ||
       cleanRawLang === 'js-basic' ||
       cleanRawLang === 'js_basic');
+  const isCBasic =
+    !problemStudio &&
+    (cleanRawLang === 'c' ||
+      cleanRawLang === 'c-basic' ||
+      cleanRawLang === 'c_basic');
   const isHtmlMarkupTrack = isWebHtml || isWebTailwind;
   const isCssTrack = isWebCss || isWebResponsive;
   const isWebPreviewTrack = isHtmlMarkupTrack || isCssTrack;
-  const blockTrackKind: 'python' | 'html' | 'css' | 'javascript' = isHtmlMarkupTrack
+  const blockTrackKind: 'python' | 'html' | 'css' | 'javascript' | 'c' = isHtmlMarkupTrack
     ? 'html'
     : isCssTrack
       ? 'css'
       : isJsBasic
         ? 'javascript'
-        : 'python';
+        : isCBasic
+          ? 'c'
+          : 'python';
   const courseSlug = isWebHtml
     ? 'web-html'
     : isWebCss
@@ -2444,7 +2457,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           ? 'web-tailwind'
           : isJsBasic
             ? 'js-basic'
-            : rawLang;
+            : isCBasic
+              ? 'c-basic'
+              : rawLang;
   const langKey =
     cleanRawLang.startsWith('python') || cleanRawLang.startsWith('py-') || cleanRawLang.startsWith('py_')
       ? 'python'
@@ -2977,7 +2992,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     createInitialCanvasBlocks(
       round.questions[initialStep] || round.questions[0],
       unlockedBlocks,
-      isLocalServer && !problemStudio
+      isLocalServer && !problemStudio,
+      blockTrackKind
     )
   );
 
@@ -3066,7 +3082,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const sampleIn = currentQuestion.testCases?.[0]?.input ?? '';
     const isPy =
       rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
-    if (!sampleIn || !currentQuestion.targetCode || !isPy) {
+    if (!sampleIn || !currentQuestion.targetCode) {
+      return rawExpected;
+    }
+    if (isCBasic) {
+      const sim = evaluateCLocally(currentQuestion.targetCode, sampleIn);
+      if (sim.success && sim.displayStdout) {
+        return sim.displayStdout.replace(/^\r?\n+|\r?\n+$/g, '');
+      }
+      return rawExpected ? `${sampleIn}\n${rawExpected}` : sampleIn;
+    }
+    if (!isPy) {
       return rawExpected;
     }
     const sim = evaluatePythonLocally(currentQuestion.targetCode, sampleIn);
@@ -3291,6 +3317,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
     if (blockTrackKind === 'javascript') {
       return serializeJsBlocks(canvasBlocks);
+    }
+    if (blockTrackKind === 'c') {
+      return serializeCBlocks(canvasBlocks);
     }
     const orderedBlocks = getOrderedCanvasBlocks(canvasBlocks);
 
@@ -4294,6 +4323,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           const jsOut = evaluateJsLocally(currentQuestion.targetCode, currentQuestion.starterCode || '');
           setTerminalOutput((jsOut.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').trim());
           markStepSolved(stepIdxAtRun);
+        } else if (isCBasic) {
+          const cOut = evaluateCLocally(currentQuestion.targetCode, currentQuestion.testCases?.[0]?.input ?? '');
+          if (cOut.scope) setRuntimeMemory(cOut.scope);
+          setTerminalOutput((cOut.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').replace(/^\r?\n+|\r?\n+$/g, ''));
+          markStepSolved(stepIdxAtRun);
         } else {
           const quizStdin = currentQuestion.testCases?.[0]?.input ?? '';
           const localRes = evaluatePythonLocally(currentQuestion.targetCode, quizStdin);
@@ -4440,6 +4474,83 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           expected: (currentQuestion.testCases?.[0]?.expectedOutput || currentQuestion.expectedOutput || '').trim(),
         });
         penalizeHeartOnError();
+      }
+      return;
+    }
+
+    if (isCBasic) {
+      lastExecutedCodeRef.current = codeToRun;
+      setIsExecuting(true);
+      try {
+        const providedLines: string[] = [];
+        let interactiveRes = evaluateCLocally(codeToRun, '', {
+          pauseOnMissingInput: true,
+          providedLines,
+        });
+        while (!debugAbortRef.current && interactiveRes.waitingForInput) {
+          setTerminalOutput((interactiveRes.displayStdout ?? interactiveRes.stdout ?? '').replace(/^\r?\n+/, ''));
+          const userLine = await waitForUserTerminalInput(interactiveRes.inputLineIndex ?? providedLines.length);
+          if (userLine === null || debugAbortRef.current) {
+            return;
+          }
+          providedLines.push(userLine);
+          interactiveRes = evaluateCLocally(codeToRun, '', {
+            pauseOnMissingInput: true,
+            providedLines,
+          });
+        }
+        if (debugAbortRef.current) return;
+
+        if (!interactiveRes.success) {
+          setIsSuccess(false);
+          setRuntimeMemory(interactiveRes.scope || {});
+          setTerminalOutput((interactiveRes.displayStdout ?? interactiveRes.stdout ?? '').replace(/^\r?\n+|\r?\n+$/g, ''));
+          setTerminalErrorText(interactiveRes.stderr || interactiveRes.errorMessage || '');
+          triggerErrorFeedback();
+          setWrongAnswerModal({
+            kind: 'error',
+            title: interactiveRes.errorTitle || (isEn ? 'C Compile / Runtime Error' : 'C 컴파일 · 실행 오류'),
+            message:
+              interactiveRes.errorMessage ||
+              interactiveRes.stderr ||
+              (isEn ? 'Check your C syntax and try again.' : 'C 문법과 실행 오류를 다시 확인해주세요.'),
+            actual: interactiveRes.stderr || '',
+          });
+          penalizeHeartOnError();
+          return;
+        }
+
+        const cGrade = evaluateCSubmission(codeToRun, currentQuestion, isEn);
+        const shownOut = (interactiveRes.displayStdout ?? interactiveRes.stdout ?? cGrade.stdout ?? '').replace(/^\r?\n+|\r?\n+$/g, '');
+        setTerminalOutput(shownOut);
+        if (interactiveRes.scope || cGrade.scope) {
+          setRuntimeMemory(interactiveRes.scope || cGrade.scope || {});
+        }
+        if (cGrade.passed) {
+          setTerminalErrorText('');
+          setWrongAnswerModal(null);
+          markStepSolved(stepIdxAtRun);
+          setIsErrorShown(false);
+        } else {
+          setIsSuccess(false);
+          const errTxt = cGrade.stderr || cGrade.errorMessage || '';
+          setTerminalErrorText(errTxt);
+          triggerErrorFeedback();
+          setWrongAnswerModal({
+            kind: cGrade.stderr ? 'error' : 'output',
+            title: cGrade.errorTitle || (isEn ? 'Check C Output' : 'C 실행 결과 확인'),
+            message:
+              cGrade.errorMessage ||
+              (isEn
+                ? 'Your C output does not match the expected result.'
+                : 'C 실행 결과가 목표 출력과 다릅니다.'),
+            actual: (cGrade.stderr || shownOut || '').trim(),
+            expected: (currentQuestion.testCases?.[0]?.expectedOutput || currentQuestion.expectedOutput || '').trim(),
+          });
+          penalizeHeartOnError();
+        }
+      } finally {
+        setIsExecuting(false);
       }
       return;
     }
@@ -6309,7 +6420,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 <span style={{
                   padding: '3px 8px',
                   borderRadius: '6px',
-                  background: isHtmlMarkupTrack ? '#ea580c' : isCssTrack ? '#2563eb' : isJsBasic ? '#ca8a04' : '#0284c7',
+                  background: isHtmlMarkupTrack ? '#ea580c' : isCssTrack ? '#2563eb' : isJsBasic ? '#ca8a04' : isCBasic ? '#0891b2' : '#0284c7',
                   color: '#ffffff',
                   fontSize: '0.72rem',
                   fontWeight: 800,
@@ -6326,7 +6437,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           ? 'TAILWIND CSS'
                           : isJsBasic
                             ? isEn ? 'JS BASIC' : 'JS 베이직'
-                            : rawLang.startsWith('python') || round.language === 'python'
+                            : isCBasic
+                              ? isEn ? 'C BASIC' : 'C 베이직'
+                              : rawLang.startsWith('python') || round.language === 'python'
                               ? isEn ? 'PYTHON BASIC' : '파이썬 베이직'
                               : round.language.toUpperCase()}
                 </span>
@@ -6978,13 +7091,51 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
               {/* Execution Controls: [0.5x | 1x | 2x | 3x] (when debug) + [🐞 디버깅 | ⚡ 일반] + [▶ 실행 / ■ 정지] */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {/* Debug Speed & Mode Toggle Switch Container */}
-                <div
-                  id="tour-debug-mode"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  {/* Debug Speed Selector (Placed to the left of the toggle switch) */}
-                  {execMode === 'debug' && (
+                {/* Debug Speed & Mode Toggle Switch Container (hidden for C Basic 0ms single-shot VM) */}
+                {!isCBasic && (
+                  <div
+                    id="tour-debug-mode"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    {/* Debug Speed Selector (Placed to the left of the toggle switch) */}
+                    {execMode === 'debug' && (
+                      <div style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        padding: '2px',
+                        borderRadius: '7px',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                      }}>
+                        {[0.2, 0.5, 1, 2, 3].map((spd) => (
+                          <button
+                            key={spd}
+                            type="button"
+                            onClick={() => {
+                              setDebugSpeed(spd);
+                              debugSpeedRef.current = spd;
+                            }}
+                            style={{
+                              padding: '3px 6px',
+                              borderRadius: '4px',
+                              border: 'none',
+                              cursor: 'pointer',
+                              background: debugSpeed === spd ? 'rgba(251, 146, 60, 0.35)' : 'transparent',
+                              color: debugSpeed === spd ? '#fed7aa' : '#64748b',
+                              fontWeight: 800,
+                              fontSize: '0.66rem',
+                              fontFamily: 'var(--font-mono)',
+                              transition: 'all 0.15s ease',
+                            }}
+                            title={`디버깅 실행 속도: ${spd}배속 (기준: 0.6초, 실행 중 즉시 변경 가능)`}
+                          >
+                            {spd}x
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Mode Toggle Switch: [🐞 디버깅 | ⚡ 일반] */}
                     <div style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -6993,90 +7144,54 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       borderRadius: '7px',
                       border: '1px solid rgba(255, 255, 255, 0.08)',
                     }}>
-                      {[0.2, 0.5, 1, 2, 3].map((spd) => (
-                        <button
-                          key={spd}
-                          type="button"
-                          onClick={() => {
-                            setDebugSpeed(spd);
-                            debugSpeedRef.current = spd;
-                          }}
-                          style={{
-                            padding: '3px 6px',
-                            borderRadius: '4px',
-                            border: 'none',
-                            cursor: 'pointer',
-                            background: debugSpeed === spd ? 'rgba(251, 146, 60, 0.35)' : 'transparent',
-                            color: debugSpeed === spd ? '#fed7aa' : '#64748b',
-                            fontWeight: 800,
-                            fontSize: '0.66rem',
-                            fontFamily: 'var(--font-mono)',
-                            transition: 'all 0.15s ease',
-                          }}
-                          title={`디버깅 실행 속도: ${spd}배속 (기준: 0.6초, 실행 중 즉시 변경 가능)`}
-                        >
-                          {spd}x
-                        </button>
-                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setExecMode('debug')}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '3px 8px',
+                          borderRadius: '5px',
+                          border: 'none',
+                          cursor: 'pointer',
+                          background: execMode === 'debug' ? 'rgba(234, 88, 12, 0.25)' : 'transparent',
+                          color: execMode === 'debug' ? '#fb923c' : '#94a3b8',
+                          fontWeight: execMode === 'debug' ? 800 : 600,
+                          fontSize: '0.72rem',
+                          transition: 'all 0.15s ease',
+                        }}
+                        title={isEn ? 'Debug Mode (Step-by-step trace)' : '디버깅 모드 (단계별 순차 실행 및 메모리 추적)'}
+                      >
+                        <Bug size={11} />
+                        <span>{isEn ? 'Debug' : '디버깅'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setExecMode('normal')}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '3px 8px',
+                          borderRadius: '5px',
+                          border: 'none',
+                          cursor: 'pointer',
+                          background: execMode === 'normal' ? 'rgba(56, 189, 248, 0.25)' : 'transparent',
+                          color: execMode === 'normal' ? '#38bdf8' : '#94a3b8',
+                          fontWeight: execMode === 'normal' ? 800 : 600,
+                          fontSize: '0.72rem',
+                          transition: 'all 0.15s ease',
+                        }}
+                        title={isEn ? 'Normal Run Mode (0ms instant)' : '일반 실행 모드 (0ms 즉각 실행)'}
+                      >
+                        <Zap size={11} />
+                        <span>{isEn ? 'Normal' : '일반'}</span>
+                      </button>
                     </div>
-                  )}
-
-                  {/* Mode Toggle Switch: [🐞 디버깅 | ⚡ 일반] */}
-                  <div style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    padding: '2px',
-                    borderRadius: '7px',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                  }}>
-                    <button
-                      type="button"
-                      onClick={() => setExecMode('debug')}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '3px 8px',
-                        borderRadius: '5px',
-                        border: 'none',
-                        cursor: 'pointer',
-                        background: execMode === 'debug' ? 'rgba(234, 88, 12, 0.25)' : 'transparent',
-                        color: execMode === 'debug' ? '#fb923c' : '#94a3b8',
-                        fontWeight: execMode === 'debug' ? 800 : 600,
-                        fontSize: '0.72rem',
-                        transition: 'all 0.15s ease',
-                      }}
-                      title={isEn ? 'Debug Mode (Step-by-step trace)' : '디버깅 모드 (단계별 순차 실행 및 메모리 추적)'}
-                    >
-                      <Bug size={11} />
-                      <span>{isEn ? 'Debug' : '디버깅'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setExecMode('normal')}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '3px 8px',
-                        borderRadius: '5px',
-                        border: 'none',
-                        cursor: 'pointer',
-                        background: execMode === 'normal' ? 'rgba(56, 189, 248, 0.25)' : 'transparent',
-                        color: execMode === 'normal' ? '#38bdf8' : '#94a3b8',
-                        fontWeight: execMode === 'normal' ? 800 : 600,
-                        fontSize: '0.72rem',
-                        transition: 'all 0.15s ease',
-                      }}
-                      title={isEn ? 'Normal Run Mode (0ms instant)' : '일반 실행 모드 (0ms 즉각 실행)'}
-                    >
-                      <Zap size={11} />
-                      <span>{isEn ? 'Normal' : '일반'}</span>
-                    </button>
                   </div>
-                </div>
+                )}
 
                 {/* Manual Run / Stop Button (Fixed 68px width: no size jumping!) */}
                 <button
@@ -7165,7 +7280,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       ? execMode === 'debug'
                         ? 'node --inspect script.js'
                         : 'node script.js'
-                      : execMode === 'debug'
+                      : isCBasic
+                        ? 'gcc main.c && ./a.out'
+                        : execMode === 'debug'
                         ? 'python -m pdb main.py'
                         : 'python main.py'}
                 </span>
@@ -7490,6 +7607,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         )}
                         <input
                           ref={terminalInputElRef}
+                          data-terminal-input="true"
                           type="text"
                           value={terminalInputValue}
                           onChange={(e) => setTerminalInputValue(e.target.value)}
@@ -8468,6 +8586,100 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
             )}
 
+            {/* C Language Basic Toolbox */}
+            {blockTrackKind === 'c' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#67e8f9', fontSize: '0.76rem', fontWeight: 800 }}>
+                  <TerminalIcon size={14} color="#22d3ee" />
+                  <span>C 언어 블록</span>
+                </div>
+                {isBlockUnlocked('c_comment') && renderToolboxItem(
+                  { id: 'tb-c-cmt', type: 'c_comment', content: '', targetContent: 'note', x: 0, y: 0 },
+                  'c_comment',
+                  '// 한 줄 주석 블록'
+                )}
+                {isBlockUnlocked('c_include') && renderToolboxItem(
+                  { id: 'tb-c-inc', type: 'c_include', content: 'stdio.h', targetContent: 'stdio.h', x: 0, y: 0 },
+                  'c_include',
+                  '#include <stdio.h> 헤더 블록'
+                )}
+                {isBlockUnlocked('c_main') && renderToolboxItem(
+                  { id: 'tb-c-main', type: 'c_main', innerBlocks: [], x: 0, y: 0 },
+                  'c_main',
+                  'int main(void) 진입점 블록'
+                )}
+                {(isBlockUnlocked('c_printf') || unlockedBlocks.length === 0) && renderToolboxItem(
+                  { id: 'tb-c-printf', type: 'c_printf', content: '"Hi"', targetContent: '"Hi"', x: 0, y: 0 },
+                  'c_printf',
+                  'printf() 표준 출력 블록'
+                )}
+                {isBlockUnlocked('c_scanf') && renderToolboxItem(
+                  { id: 'tb-c-scanf', type: 'c_scanf', content: '"%d", &x', targetContent: '"%d", &x', x: 0, y: 0 },
+                  'c_scanf',
+                  'scanf() 표준 입력 블록'
+                )}
+                {isBlockUnlocked('c_var') && (
+                  <>
+                    {renderToolboxItem(
+                      { id: 'tb-c-int', type: 'c_var', methodName: 'int', varName: 'x', content: '10', targetVarName: 'x', targetContent: '10', x: 0, y: 0 },
+                      'c_var',
+                      'int 정수 변수 선언 블록'
+                    )}
+                    {renderToolboxItem(
+                      { id: 'tb-c-dbl', type: 'c_var', methodName: 'double', varName: 'v', content: '2.5', targetVarName: 'v', targetContent: '2.5', x: 0, y: 0 },
+                      'c_var',
+                      'double 실수 변수 선언 블록'
+                    )}
+                  </>
+                )}
+                {isBlockUnlocked('c_assign') && renderToolboxItem(
+                  { id: 'tb-c-asg', type: 'c_assign', varName: 'x', assignOp: '=', content: '1', targetVarName: 'x', targetContent: '1', x: 0, y: 0 },
+                  'c_assign',
+                  '변수 값 변경 블록 (x = value;)'
+                )}
+                {isBlockUnlocked('c_if') && (
+                  <>
+                    {renderToolboxItem(
+                      { id: 'tb-c-if', type: 'c_if', branches: [{ id: 'tb-cif', kind: 'if', condition: 'x > 0', innerBlocks: [] }], x: 0, y: 0 },
+                      'c_if',
+                      'if 조건 블록'
+                    )}
+                    {renderToolboxItem(
+                      { id: 'tb-c-ifelse', type: 'c_if', isIfElse: true, branches: [{ id: 'tb-cif2', kind: 'if', condition: 'x > 0', innerBlocks: [] }, { id: 'tb-celse', kind: 'else', innerBlocks: [] }], x: 0, y: 0 },
+                      'c_if',
+                      'if ~ else 조건 분기 블록',
+                      { withElse: true }
+                    )}
+                  </>
+                )}
+                {isBlockUnlocked('c_for') && renderToolboxItem(
+                  { id: 'tb-c-for', type: 'c_for', content: 'int i = 0; i < 3; i++', targetContent: 'int i = 0; i < 3; i++', innerBlocks: [], x: 0, y: 0 },
+                  'c_for',
+                  'for 반복문 블록'
+                )}
+                {isBlockUnlocked('c_while') && renderToolboxItem(
+                  { id: 'tb-c-while', type: 'c_while', content: 'i < 3', targetContent: 'i < 3', innerBlocks: [], x: 0, y: 0 },
+                  'c_while',
+                  'while 반복문 블록'
+                )}
+                {isBlockUnlocked('c_func') && renderToolboxItem(
+                  { id: 'tb-c-func', type: 'c_func', methodName: 'void', varName: 'show', content: 'void', targetVarName: 'show', targetContent: 'void', innerBlocks: [], x: 0, y: 0 },
+                  'c_func',
+                  '사용자 정의 함수 블록'
+                )}
+                {isBlockUnlocked('c_return') && renderToolboxItem(
+                  { id: 'tb-c-ret', type: 'c_return', content: '0', targetContent: '0', x: 0, y: 0 },
+                  'c_return',
+                  'return 반환 블록'
+                )}
+                {isBlockUnlocked('c_stmt') && renderToolboxItem(
+                  { id: 'tb-c-stmt', type: 'c_stmt', content: 'i++;', targetContent: 'i++;', x: 0, y: 0 },
+                  'c_stmt',
+                  '일반 C 문장 / 배열 / 포인터 블록'
+                )}
+              </div>
+            )}
+
             {/* Empty state when no blocks are unlocked for this level */}
             {blockTrackKind === 'python' && !hasFunctionBlocks && !hasClassFuncBlocks && !hasControlBlocks && !hasVariableBlocks && !hasCommentBlocks && (
               <div style={{ padding: '32px 16px', textAlign: 'center', color: '#64748b', fontSize: '0.8rem', lineHeight: '1.6' }}>
@@ -9114,7 +9326,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                             ? 'css'
                             : isJsBasic
                               ? 'javascript'
-                              : 'python'
+                              : isCBasic
+                                ? 'c'
+                                : 'python'
                       }
                     />
                   </div>
@@ -9299,7 +9513,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         ? 'style.css'
                         : isJsBasic
                           ? 'script.js'
-                          : 'main.py'
+                          : isCBasic
+                            ? 'main.c'
+                            : 'main.py'
                 }
                 syntaxLanguage={
                   isHtmlMarkupTrack
@@ -9308,7 +9524,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       ? 'css'
                       : isJsBasic
                         ? 'javascript'
-                        : 'python'
+                        : isCBasic
+                          ? 'c'
+                          : 'python'
                 }
                 onCodeChange={isTourOpen && tourPreviewMode === 'typing' ? () => { } : handleUserCodeChange}
                 onSubmit={handleExecuteManual}
