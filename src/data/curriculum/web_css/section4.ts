@@ -1545,7 +1545,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         hint_ko:
           '여유 공간을 1의 비율로 채우는 아이템 확장 선언을 작성하세요.',
         hint_en:
-          'Write the declaration giving .main a flex growth factor of 1.',
+          'Write the item expansion declaration that fills leftover space at a ratio of 1.',
         starterCode:
           '<div class="layout">\n  <aside class="side">Nav</aside>\n  <main class="main">Content</main>\n</div>',
         templateCode: `.layout {\n  display: flex;\n  gap: 16px;\n}\n.main {\n  ${b('flex-grow: 1;')}\n  border: 1px solid #cbd5e1;\n}\n.main:hover {\n  border-color: #2563eb;\n}`,
