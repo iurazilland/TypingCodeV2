@@ -777,16 +777,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Predict Output] Select what visually happens when hovering .avatar with this CSS.',
         hint_ko:
-          'translateX 양수는 오른쪽 이동을 뜻하며, transform은 주변 형제 요소의 배치 간격을 밀어내지 않습니다.',
+          'translateY ?뚯닔???꾩そ ?대룞???삵븯硫? transform? 二쇰? ?뺤젣 ?붿냼??諛곗튂 媛꾧꺽??諛?대궡吏 ?딆뒿?덈떎.',
         hint_en:
-          'Positive translateX shifts right, and CSS transforms do not alter surrounding document layout flow.',
+          'Negative translateY shifts up, and CSS transforms do not alter surrounding document layout flow.',
         starterCode: '<div class="row"><img class="avatar" src="user.png" alt="User"><span>Alex</span></div>',
         targetCode:
-          '.avatar {\n  transition: transform 0.3s ease;\n}\n.avatar:hover {\n  transform: translateX(10px) scale(1.1);\n}',
+          '.avatar {\n  transition: transform 0.3s ease;\n}\n.avatar:hover {\n  transform: translateY(-10px) scale(1.1);\n}',
         choices: [
-          '주변 요소를 밀어내며 왼쪽으로 10px 이동하고 절반 크기로 줄어든다',
-          '주변 레이아웃을 밀어내지 않으면서 0.3초 동안 오른쪽으로 10px 이동하고 1.1배 커진다',
-          '먼저 선언된 translateX만 적용되고 scale은 무시된다',
+          '二쇰? ?붿냼瑜?諛?대궡硫??꾨옒濡?10px ?대룞?섍퀬 ?덈컲 ?ш린濡?以꾩뼱?좊떎',
+          '二쇰? ?덉씠?꾩썐??諛?대궡吏 ?딆쑝硫댁꽌 0.3珥??숈븞 ?꾨줈 10px ?대룞?섍퀬 1.1諛?而ㅼ쭊??',
+          '癒쇱? ?좎뼵??translateY留??곸슜?섍퀬 scale? 臾댁떆?쒕떎',
           '마우스를 올린 순간 0.3초 뒤에 한 번에 순간이동한다',
         ],
         correctChoiceIndex: 1,
@@ -795,7 +795,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
             id: 1,
             input: '',
             expectedOutput:
-              '주변 레이아웃을 밀어내지 않으면서 0.3초 동안 오른쪽으로 10px 이동하고 1.1배 커진다',
+              '二쇰? ?덉씠?꾩썐??諛?대궡吏 ?딆쑝硫댁꽌 0.3珥??숈븞 ?꾨줈 10px ?대룞?섍퀬 1.1諛?而ㅼ쭊??',
           },
         ],
       },

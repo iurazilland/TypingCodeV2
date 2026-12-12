@@ -346,7 +346,7 @@ export const WEB_RESPONSIVE_SECTION_2: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko: '[빈칸 채우기] .hero 여백 변수가 없을 때 화면 너비 3vw에 따라 1rem에서 2rem 사이로 자동 조절되도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the fallback expression so .hero padding scales between 1rem and 2rem with 3vw.',
+        prompt_en: '[Fill Blank] Complete the rule so .hero padding scales fluidly between 1rem and 2rem using 3vw when --hero-pad is unset.',
         hint_ko: '쉼표 뒤 기본값 자리에도 최솟값·선호값·최댓값을 받는 유동 크기 함수를 그대로 쓸 수 있습니다.',
         hint_en: 'You can nest a fluid range function directly inside the variable fallback slot.',
         starterCode: '<section class="hero"><h1>Welcome</h1></section>',
