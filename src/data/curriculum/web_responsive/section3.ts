@@ -270,9 +270,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         type: 'typing',
         kind: 'fix_bug',
         prompt_ko:
-          '[틀린 곳 수정] 버튼 배경색이 즉시 바뀌지 않고 0.3초 동안 부드럽게 이어지도록 틀린 곳을 수정해보세요.',
+          '[틀린 곳 수정] 버튼 배경색이 즉시 바뀌지 않고 부드럽게 이어지도록 틀린 곳을 수정해보세요.',
         prompt_en:
-          '[Fix Bug] Fix the wrong part so the button background changes smoothly over 0.3s instead of snapping instantly.',
+          '[Fix Bug] Fix the wrong part so the button background changes smoothly instead of snapping instantly.',
         hint_ko:
           '전환에 걸리는 시간 값이 0초이면 애니메이션 효과가 눈으로 보이지 않습니다.',
         hint_en:
