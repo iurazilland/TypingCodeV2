@@ -810,7 +810,7 @@ export const WEB_RESPONSIVE_SECTION_2: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko: '[빈칸 채우기] 배너 안쪽 여백이 화면 너비 4vw에 따라 1rem에서 2.5rem 사이로 부드럽게 변하도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the fluid padding expression scaling between 1rem and 2.5rem at 4vw.',
+        prompt_en: '[Fill Blank] Complete the rule so .banner padding scales fluidly between 1rem and 2.5rem at 4vw.',
         hint_ko: '최솟값, 화면 비례값, 최댓값을 순서대로 지정하는 CSS 함수를 입력하세요.',
         hint_en: 'Use the fluid sizing function with minimum, preferred 4vw, and maximum bounds.',
         starterCode: '<section class="banner"><img class="banner-img" src="hero.jpg" alt="Hero banner" /></section>',
