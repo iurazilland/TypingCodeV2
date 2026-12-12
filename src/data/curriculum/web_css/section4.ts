@@ -340,7 +340,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         prompt_en:
           '[Predict Output] Select the layout and hover effect produced by this CSS on .bar.',
         hint_ko:
-          'row-reverse는 가로 주축의 시작점을 오른쪽으로 바꾸고, :hover 의사 클래스는 포인터가 올라간 요소에만 적용됩니다.',
+          'row-reverse는 가로 주축의 시작점을 오른쪽으로 바꾸고, :hover 가상 클래스는 포인터가 올라간 요소에만 적용됩니다.',
         hint_en:
           'row-reverse starts the horizontal main axis from the right, and :hover applies only to the element under the pointer.',
         starterCode:
@@ -781,7 +781,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] .grid-row의 가로·세로 요소 사이 간격을 한 번에 16px로 지정하도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] .gap-row의 가로·세로 요소 사이 간격을 한 번에 16px로 지정하도록 빈칸을 채워보세요.',
         prompt_en:
           '[Fill Blank] Complete the shorthand property name that sets both row and column spacing to 16px.',
         hint_ko:
@@ -789,9 +789,9 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         hint_en:
           'Enter the shorthand CSS property for spacing between flex items.',
         starterCode:
-          '<div class="grid-row">\n  <div>Card A</div>\n  <div>Card B</div>\n</div>',
-        templateCode: `.grid-row {\n  display: flex;\n  flex-wrap: wrap;\n  ${b('gap')}: 16px;\n}`,
-        targetCode: '.grid-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}',
+          '<div class="gap-row">\n  <div>Card A</div>\n  <div>Card B</div>\n</div>',
+        templateCode: `.gap-row {\n  display: flex;\n  flex-wrap: wrap;\n  ${b('gap')}: 16px;\n}`,
+        targetCode: '.gap-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}',
         testCases: [{ id: 1, input: '', expectedOutput: 'Wrapped row with 16px gap' }],
       },
       {
@@ -1259,13 +1259,13 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         prompt_en:
           '[Fix Bug] Fix the wrong part so .grow expands to fill the remaining width of .row via its growth ratio.',
         hint_ko:
-          '비율 확장 속성은 부모 컨테이너가 플렉스 방식일 때만 작동합니다.',
+          '확장 비율이 0이면 남은 공간을 전혀 나눠 갖지 않습니다.',
         hint_en:
-          'Check the parent display mode required for flex item growth to take effect.',
+          'A growth ratio of 0 claims none of the remaining space.',
         starterCode:
           '<div class="row">\n  <span>Label</span>\n  <div class="grow">Input Area</div>\n</div>',
         templateCode:
-          '.row {\n  display: grid;\n  gap: 12px;\n}\n.grow {\n  flex-grow: 1;\n  padding: 12px;\n  border-radius: 8px;\n}',
+          '.row {\n  display: flex;\n  gap: 12px;\n}\n.grow {\n  flex-grow: 0;\n  padding: 12px;\n  border-radius: 8px;\n}',
         targetCode:
           '.row {\n  display: flex;\n  gap: 12px;\n}\n.grow {\n  flex-grow: 1;\n  padding: 12px;\n  border-radius: 8px;\n}',
         testCases: [{ id: 1, input: '', expectedOutput: 'Expanding .grow item inside flex .row' }],
@@ -1358,7 +1358,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         starterCode:
           '<div class="box">\n  <div class="item">One</div>\n  <div class="item special">Two</div>\n  <div class="item">Three</div>\n</div>',
         targetCode:
-          '.box {\n  display: flex;\n  align-items: flex-start;\n  height: 120px;\n  padding: 10px;\n  border: 1px solid #cbd5e1;\n}\n.item {\n  padding: 8px;\n  border-radius: 6px;\n}\n.item.special {\n  align-self: flex-end;\n  background-color: #2563eb;\n  color: #ffffff;\n}',
+          '.box {\n  display: flex;\n  align-items: flex-start;\n  height: 120px;\n  padding: 10px;\n  border: 1px solid #cbd5e1;\n}\n.item {\n  padding: 8px;\n  border-radius: 6px;\n}\n.special {\n  align-self: flex-end;\n  background-color: #2563eb;\n  color: #ffffff;\n}',
         choices: [
           '세 항목 모두 아래쪽 끝에 맞춰 나란히 배치됨',
           '모든 항목이 120px 전체 높이로 늘어나서 채워짐',
@@ -1396,9 +1396,9 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] 어두운 상단 바 .navbar가 양끝 균등 배분과 세로 한가운데 정렬을 갖춘 상자가 되도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] 어두운 상단 바 .navbar의 로고와 링크가 바의 양옆에 반듯하게 자리 잡도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the blanks so the dark .navbar places items at opposite edges and aligned in the middle vertically.',
+          '[Fill Blank] Complete the blanks so the logo and link sit neatly on each side of the dark .navbar.',
         hint_ko:
           '교차축 한가운데 맞춤과 양 끝 배분, 컨테이너 표시 모드가 하나의 헤더 규칙으로 합쳐지게 해보세요.',
         hint_en:
@@ -1416,9 +1416,9 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] 둥근 카드들이 공간에 맞춰 다음 줄로 넘어가며 균일한 간격으로 화면을 채우도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] 둥근 카드 목록이 공간에 맞춰 여러 줄로 고르게 펼쳐지도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the blanks so rounded .card items behave like a responsive card grid.',
+          '[Fill Blank] Complete the blanks so the rounded card list spreads evenly across multiple rows.',
         hint_ko:
           '여유 너비 확장 비율, 항목 간 간격, 줄바꿈 동작이 카드 목록 전체에 맞물리도록 떠올려보세요.',
         hint_en:
@@ -1456,7 +1456,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fix_bug',
         prompt_ko:
-          '[틀린 곳 수정] 높이 180px인 .sidebar 항목들이 위아래 세로 방향으로 배치되고 양끝에 놓이도록 틀린 곳을 수정해보세요.',
+          '[틀린 곳 수정] 높이 180px인 .sidebar 항목들이 위에서 아래 세로 방향으로 배치되도록 틀린 곳을 수정해보세요.',
         prompt_en:
           '[Fix Bug] Fix the wrong part so .sidebar arranges items vertically from top to bottom.',
         hint_ko:
@@ -1595,13 +1595,13 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         prompt_en:
           '[Predict Output] Select how the three cards render inside .container with these CSS rules.',
         hint_ko:
-          'box-sizing: border-box에서는 너비에서 양쪽 padding을 뺀 영역만 콘텐츠에 할당되며, flex-grow는 각 줄마다 남은 가로 공간을 독립적으로 나누어 채웁니다.',
+          'flex-grow는 각 줄마다 남은 가로 공간을 따로 나누어 채웁니다.',
         hint_en:
-          'With box-sizing: border-box, inner content width excludes padding, and flex-grow distributes remaining space independently on each wrapped flex line.',
+          'flex-grow distributes the remaining horizontal space independently on each line.',
         starterCode:
           '<div class="container">\n  <div class="card">Card 1</div>\n  <div class="card">Card 2</div>\n  <div class="card wide">Card 3</div>\n</div>',
         targetCode:
-          '.container {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  box-sizing: border-box;\n  width: 230px;\n  padding: 10px;\n}\n.card {\n  width: 100px;\n  border-radius: 8px;\n}\n.card.wide {\n  flex-grow: 1;\n}',
+          '.container {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  width: 210px;\n}\n.card {\n  width: 100px;\n  border-radius: 8px;\n}\n.wide {\n  flex-grow: 1;\n}',
         choices: [
           '세 카드 모두 폭이 줄어들어 첫 줄에 나란히 배치됨',
           'Card 1만 첫 줄에 남고 Card 2와 Card 3이 둘째 줄로 내려감',

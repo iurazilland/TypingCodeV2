@@ -480,7 +480,12 @@ export function tokenizeCssLines(lines: string[]): PythonToken[][] {
       }
       const start = i;
       while (i < line.length && !/[A-Za-z0-9_.#'"/@{}:;,()>+\-]/.test(line[i])) i++;
-      if (i > start) tokens.push({ start, end: i, type: 'default', text: line.slice(start, i) });
+      if (i === start) {
+        tokens.push({ start, end: start + 1, type: 'operator', text: line[i] });
+        i++;
+      } else {
+        tokens.push({ start, end: i, type: 'default', text: line.slice(start, i) });
+      }
     }
     result.push(tokens);
   }
@@ -539,7 +544,12 @@ export function tokenizeJsLines(lines: string[]): PythonToken[][] {
       }
       const start = i;
       while (i < line.length && !/[A-Za-z0-9_$"'`//=+*<>!&|?:{}()[\];,.\-]/.test(line[i])) i++;
-      if (i > start) tokens.push({ start, end: i, type: 'default', text: line.slice(start, i) });
+      if (i === start) {
+        tokens.push({ start, end: start + 1, type: 'default', text: line[i] });
+        i++;
+      } else {
+        tokens.push({ start, end: i, type: 'default', text: line.slice(start, i) });
+      }
     }
     return tokens;
   });

@@ -64,10 +64,12 @@ export type BlockType =
   | 'html_comment'
   | 'html_tag'
   | 'html_container'
+  | 'html_text'
   // Web CSS / Responsive
   | 'css_comment'
   | 'css_rule'
   | 'css_decl'
+  | 'css_stmt'
   // JavaScript
   | 'js_comment'
   | 'js_log'
@@ -104,6 +106,7 @@ export interface CanvasBlock {
   targetIndexExpr?: string;
   isVarRef?: boolean;
   assignOp?: AssignOperator;
+  targetAssignOp?: AssignOperator;
   content?: string;
   targetContent?: string;
   items?: string[];
@@ -238,11 +241,13 @@ export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: 
   html_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
   html_tag: { bg: '#ea580c', shadow: '#9a3412', border: '#fb923c' },
   html_container: { bg: '#d97706', shadow: '#92400e', border: '#fbbf24' },
+  html_text: { bg: '#0891b2', shadow: '#0e7490', border: '#22d3ee' },
 
   // 7. Web CSS / Responsive 블록
   css_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
   css_rule: { bg: '#4f46e5', shadow: '#3730a3', border: '#818cf8' },
   css_decl: { bg: '#2563eb', shadow: '#1d4ed8', border: '#60a5fa' },
+  css_stmt: { bg: '#0891b2', shadow: '#0e7490', border: '#22d3ee' },
 
   // 8. JavaScript 블록
   js_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },

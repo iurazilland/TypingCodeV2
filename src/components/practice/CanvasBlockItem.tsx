@@ -1255,7 +1255,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       );
     }
 
-    if (type === 'js_stmt') {
+    if (type === 'js_stmt' || type === 'html_text' || type === 'css_stmt') {
       return (
         <BlockTraceInput
           value={block.content || ''}

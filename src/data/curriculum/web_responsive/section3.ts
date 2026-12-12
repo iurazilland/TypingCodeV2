@@ -245,13 +245,13 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] 전역 테마 색상을 정의하고 알림 배너가 반응형 여백과 부드러운 색상 전환을 갖추도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] 전역 테마 색상을 쓰는 링크 버튼의 배경색이 마우스를 올리면 부드럽게 바뀌도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the stylesheet so global theme tokens and smooth color transitions work together.',
+          '[Fill Blank] Complete the stylesheet so the link button uses global theme colors and its background changes smoothly on hover.',
         hint_ko:
-          '최상위 변수 영역, 변수 참조 방식, 그리고 상태 변화 시간 속성을 문맥에서 추론해 채워보세요.',
+          '테마 색상으로 표시된 링크 버튼의 배경이 마우스를 올리면 부드럽게 바뀌는 모습을 떠올려보세요.',
         hint_en:
-          'Infer the root variable scope, custom property lookup, and smooth change property from context.',
+          'Picture the themed link button smoothly changing its background color on hover.',
         starterCode: '<a class="pill" href="#docs">Read Docs</a>',
         templateCode: `${b(':root')} {\n  --accent: #0ea5e9;\n}\n.pill {\n  background-color: ${b('var(--accent)')};\n  ${b('transition')}: background-color 0.25s ease;\n}\n.pill:hover {\n  background-color: #0284c7;\n}`,
         targetCode:
@@ -572,22 +572,22 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] 막대 밑줄이 가운데가 아닌 왼쪽 끝을 기준으로 가로로 늘어나도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] 막대가 가운데가 아닌 왼쪽 끝을 기준으로 커지도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the rule so the bar expands from its left edge rather than its center.',
+          '[Fill Blank] Complete the rule so the bar grows from its left edge rather than its center.',
         hint_ko:
           '변형 효과가 시작되는 기준 좌표(원점)를 지정하는 CSS 속성을 입력하세요.',
         hint_en:
           'Specify the CSS property that sets the anchor point for transforms.',
         starterCode: '<div class="underline-bar"></div>',
-        templateCode: `.underline-bar {\n  ${b('transform-origin')}: left center;\n  transition: transform 0.25s ease;\n}\n.underline-bar:hover {\n  transform: scaleX(1.2);\n}`,
+        templateCode: `.underline-bar {\n  ${b('transform-origin')}: left center;\n  transition: transform 0.25s ease;\n}\n.underline-bar:hover {\n  transform: scale(1.2);\n}`,
         targetCode:
-          '.underline-bar {\n  transform-origin: left center;\n  transition: transform 0.25s ease;\n}\n.underline-bar:hover {\n  transform: scaleX(1.2);\n}',
+          '.underline-bar {\n  transform-origin: left center;\n  transition: transform 0.25s ease;\n}\n.underline-bar:hover {\n  transform: scale(1.2);\n}',
         testCases: [
           {
             id: 1,
             input: '',
-            expectedOutput: '.underline-bar scales horizontally anchored at left center',
+            expectedOutput: '.underline-bar scales anchored at left center',
           },
         ],
       },
@@ -650,9 +650,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the stylesheet so the square thumbnail keeps its proportions and zooms smoothly to 1.08x on hover.',
         hint_ko:
-          '비율을 고정하고 상태 변화에 시간을 부여하며 호버 시 크기를 조절하는 규칙을 문맥에 맞게 채워보세요.',
+          '마우스를 올렸을 때 썸네일이 정사각형을 유지하며 부드럽게 커지는 모습을 떠올려보세요.',
         hint_en:
-          'Complete the missing proportion, smooth timing, and zoom rules from context.',
+          'Picture the thumbnail growing smoothly on hover while keeping its square shape.',
         starterCode: '<div class="thumb"><img src="avatar.jpg" alt="Profile"></div>',
         templateCode: `.thumb {\n  ${b('aspect-ratio')}: 1 / 1;\n  ${b('transition')}: transform 0.25s ease;\n}\n.thumb:hover {\n  transform: ${b('scale(1.08)')};\n}`,
         targetCode:
@@ -1053,9 +1053,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the stylesheet so the fluidly sized hero title rises smoothly into view.',
         hint_ko:
-          '장면 정의 규칙, 위치 변형 속성, 그리고 제목에 효과를 연결하는 속성을 문맥에서 추론해 채우세요.',
+          '히어로 제목이 제자리보다 아래에서 시작해 위로 움직이며 나타나는 모습을 떠올려보세요.',
         hint_en:
-          'Infer the keyframe rule, transform property inside the stage, and animation shorthand property.',
+          'Picture the hero title rising from below its resting position as it comes into view.',
         starterCode: '<h1 class="hero-title">Build Fast</h1>',
         templateCode: `${b('@keyframes')} riseIn {\n  from {\n    opacity: 0;\n    ${b('transform')}: translateY(16px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n.hero-title {\n  font-size: clamp(1.5rem, 4vw, 2.5rem);\n  ${b('animation')}: riseIn 0.6s ease forwards;\n}`,
         targetCode:
@@ -1109,14 +1109,14 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
           'Check that the animation name applied to .loader matches the defined @keyframes name.',
         starterCode: '<div class="loader">Syncing</div>',
         templateCode:
-          ':root {\n  --accent: #3b82f6;\n}\n@keyframes spinLogo {\n  from {\n    transform: rotate(0deg);\n  }\n  to {\n    transform: rotate(360deg);\n  }\n}\n.loader {\n  color: var(--accent);\n  animation-name: spinIcon;\n  animation-duration: 1s;\n  animation-iteration-count: infinite;\n}',
+          ':root {\n  --accent: #3b82f6;\n}\n@keyframes spinLogo {\n  from {\n    transform: rotate(0deg);\n  }\n  to {\n    transform: rotate(360deg);\n  }\n}\n.loader {\n  color: var(--accent);\n  animation-name: spinIcon;\n  animation-duration: 1s;\n  animation-fill-mode: forwards;\n}',
         targetCode:
-          ':root {\n  --accent: #3b82f6;\n}\n@keyframes spinLogo {\n  from {\n    transform: rotate(0deg);\n  }\n  to {\n    transform: rotate(360deg);\n  }\n}\n.loader {\n  color: var(--accent);\n  animation-name: spinLogo;\n  animation-duration: 1s;\n  animation-iteration-count: infinite;\n}',
+          ':root {\n  --accent: #3b82f6;\n}\n@keyframes spinLogo {\n  from {\n    transform: rotate(0deg);\n  }\n  to {\n    transform: rotate(360deg);\n  }\n}\n.loader {\n  color: var(--accent);\n  animation-name: spinLogo;\n  animation-duration: 1s;\n  animation-fill-mode: forwards;\n}',
         testCases: [
           {
             id: 1,
             input: '',
-            expectedOutput: '.loader runs spinLogo animation infinitely',
+            expectedOutput: '.loader runs spinLogo animation once and retains final state',
           },
         ],
       },
@@ -1402,9 +1402,9 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         type: 'block',
         kind: 'standard',
         prompt_ko:
-          ':root(--card-bg: #ffffff)와 다크모드 미디어 쿼리(@media (prefers-color-scheme: dark) 내 :root --card-bg: #1e293b)를 두고, .info-card에 background-color: var(--card-bg)와 transition: transform 0.25s ease, .info-card:hover에 transform: translateY(-4px), @media (prefers-reduced-motion: reduce)에 .info-card transition: none을 조립해보세요.',
+          ':root 카드 배경 변수와 다크 모드 재정의, 호버 시 4px 떠오르는 .info-card, 동작 줄이기 시 전환을 끄는 규칙을 조립해보세요.',
         prompt_en:
-          'Assemble light/dark :root --card-bg tokens, .info-card using var(--card-bg) and transition: transform 0.25s ease, .info-card:hover with translateY(-4px), and reduced-motion transition: none.',
+          'Assemble the :root card background variable and its dark-mode override, the .info-card that rises 4px on hover, and the rule that disables its transition for reduced motion.',
         hint_ko:
           '테마 색상 변수, 카드 호버 모션, 접근성 미디어 쿼리 규칙을 차례대로 조립하세요.',
         hint_en:
@@ -1816,7 +1816,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '최솟값, 선호값, 최댓값 세 인자를 받는 유동 크기 함수로 글자 크기를 선언하세요.',
         hint_en:
-          'Declare the text-size declaration using the three-argument fluid range function.',
+          'Write the text-size declaration using the three-argument fluid range function.',
         starterCode: '<h1 class="hero-title">Responsive Web</h1>',
         templateCode: `:root {\n  --text: #0f172a;\n}\n@keyframes fadeIn {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}\n.hero-title {\n  color: var(--text);\n  ${b('font-size: clamp(1.25rem, 3vw, 2rem);')}\n  animation: fadeIn 0.5s ease forwards;\n}`,
         targetCode:

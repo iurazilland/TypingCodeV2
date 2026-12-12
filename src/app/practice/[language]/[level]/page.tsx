@@ -366,6 +366,7 @@ function prefillCanvasBlockForDev(blk: CanvasBlock): CanvasBlock {
   return {
     ...blk,
     varName: blk.targetVarName !== undefined ? blk.targetVarName : blk.varName,
+    assignOp: blk.targetAssignOp !== undefined ? blk.targetAssignOp : blk.assignOp,
     indexExpr: blk.targetIndexExpr !== undefined ? blk.targetIndexExpr : blk.indexExpr,
     content: blk.targetContent !== undefined ? blk.targetContent : blk.content,
     items: blk.targetItems !== undefined ? [...blk.targetItems] : blk.items,
@@ -3172,7 +3173,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const initialText = getDevTypingPrefill(currentQuestion) ?? '';
     userCodeRef.current = initialText;
     if (isWebPreviewTrack) {
-      if (currentQuestion.type === 'block') {
+      if (mode === 'block' && !isQuiz) {
         setLiveHtmlCode(
           blockTrackKind === 'css'
             ? serializeCssBlocks(nextInitialBlocks)
@@ -4277,7 +4278,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     if (isQuiz) {
       if (selectedChoiceIndex === null) {
-        showToast(isEn ? '💡 먼저 출력될 결과를 보기에서 선택해주세요!' : '💡 먼저 출력될 결과를 보기에서 선택해주세요!');
+        showToast(isEn ? '💡 Select the expected output from the choices first!' : '💡 먼저 출력될 결과를 보기에서 선택해주세요!');
         return;
       }
       setIsSuccess(false);
@@ -4351,6 +4352,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
     // Yield briefly so React flushes the cleared terminal state to the DOM
     await new Promise((r) => setTimeout(r, 60));
+    if (debugAbortRef.current) return;
 
     const primaryStdin = currentQuestion.testCases?.[0]?.input ?? '';
 
@@ -7159,9 +7161,13 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 <span style={{ color: '#e2e8f0', whiteSpace: 'nowrap' }}>
                   {problemStudio
                     ? getJudgeRunCommand(judgeLang, execMode === 'debug')
-                    : execMode === 'debug'
-                      ? 'python -m pdb main.py'
-                      : 'python main.py'}
+                    : isJsBasic
+                      ? execMode === 'debug'
+                        ? 'node --inspect script.js'
+                        : 'node script.js'
+                      : execMode === 'debug'
+                        ? 'python -m pdb main.py'
+                        : 'python main.py'}
                 </span>
                 {((isTourOpen && tourRunTriggered) || (!isTourOpen && isSuccess && (!hasInputExample || showVerdictBadge))) && (
                   <span

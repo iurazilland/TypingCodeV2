@@ -22,7 +22,9 @@ All 5 foundation tracks strictly follow `docs/CONTENT_AUTHORING.md` (15-Step Reg
 - [x] `web-tailwind` (3 Sections · 15 Lv · 210 Q, 100% ASCII code, 15/10 steps) -> Validate -> Sync -> Claude `CODE_APPROVED`
 - [x] `js-basic` (5 Sections · 25 Lv · 350 Q, 100% ASCII code, 15/10 steps) -> Validate -> Sync -> Claude `CODE_APPROVED`
 
-## 4. Verification Gates
+## 4. Verification Gates & `/audit-team` Closeout
+- [x] Deep pedagogical & technical audit across all 11 slices (100/100 rounds) + evaluator/UI bugfixes (`TypingStage.tsx` CSS/JS tokenizer loop guards, `page.tsx` `assignOp` block prefill & JS terminal label, `htmlEvaluator.ts` media/CSP sanitization, `icon.svg`) -> All 11 curriculum slices **`AUDIT_PASSED`**
+- [x] Negative-path grading validation (`verify_negative_paths.mjs`: `fix_bug` 220/220, `fill_blank`/`one_line` 660/660, `standard` 320/320 rejected, 0 false passes) & Supabase sync across all 1,400 questions
 - [x] `npx tsc --noEmit` & `npm run build` pass with 0 errors
-- [ ] Live Chrome E2E verification across `/languages` and all 5 courses (BLOCKED: `chrome_devtools` MCP `list_pages` timed out after 60s awaiting Chrome remote-debugging Allow dialog at `chrome://inspect/#remote-debugging`; UI verification deferred to manual browser check)
+- [x] Live Playwright Chromium E2E verification across `/languages` and all 5 courses (`100/100 levels · 1,400/1,400 questions · 0 console/page errors · 0 failures`) + `browser` subagent visual spot-check
 - [x] Final Claude Release Gatekeeper sign-off (`FINAL_APPROVED`) and local git commit

@@ -18,6 +18,8 @@ const HTML_VOID_TAGS = new Set([
   'wbr',
 ]);
 
+const RAW_TEXT_TAGS = new Set(['style', 'script', 'textarea', 'title']);
+
 export interface HtmlValidationResult {
   valid: boolean;
   errorTitle?: string;
@@ -25,22 +27,25 @@ export interface HtmlValidationResult {
   errorDetail?: string;
 }
 
-interface ParsedTagToken {
+export interface ParsedTagToken {
   raw: string;
   kind: 'open' | 'close' | 'self' | 'doctype' | 'comment';
   name: string;
   attrs: string;
+  start: number;
+  end: number;
 }
 
 /**
  * Scans HTML into tag tokens and checks bracket balance cleanly outside quotes/comments.
  */
-function scanHtmlTags(
+export function scanHtmlTags(
   code: string
 ): { tokens: ParsedTagToken[]; bracketError?: { code: 'unclosed_lt' | 'stray_gt'; detail: string } } {
   const tokens: ParsedTagToken[] = [];
   let i = 0;
   const n = code.length;
+  let foreignDepth = 0;
 
   while (i < n) {
     const ch = code[i];
@@ -56,8 +61,20 @@ function scanHtmlTags(
           kind: 'comment',
           name: 'comment',
           attrs: code.slice(i + 4, endIdx).trim(),
+          start: i,
+          end: endIdx + 3,
         });
         i = endIdx + 3;
+        continue;
+      }
+
+      // Only start a tag when '<' is immediately followed by [A-Za-z], '/' + [A-Za-z], or '!'
+      const nextCh = i + 1 < n ? code[i + 1] : '';
+      const startsTag =
+        /[A-Za-z!]/.test(nextCh) ||
+        (nextCh === '/' && i + 2 < n && /[A-Za-z]/.test(code[i + 2]));
+      if (!startsTag) {
+        i++;
         continue;
       }
 
@@ -86,23 +103,35 @@ function scanHtmlTags(
       const raw = code.slice(i, j + 1);
 
       if (/^!doctype\b/i.test(inner)) {
-        tokens.push({ raw, kind: 'doctype', name: '!doctype', attrs: inner });
+        tokens.push({ raw, kind: 'doctype', name: '!doctype', attrs: inner, start: i, end: j + 1 });
+        i = j + 1;
       } else if (inner.startsWith('/')) {
         const closeName = inner.slice(1).trim().toLowerCase().split(/\s+/)[0] || '';
-        tokens.push({ raw, kind: 'close', name: closeName, attrs: '' });
+        if ((closeName === 'svg' || closeName === 'math') && foreignDepth > 0) foreignDepth--;
+        tokens.push({ raw, kind: 'close', name: closeName, attrs: '', start: i, end: j + 1 });
+        i = j + 1;
       } else {
-        const isExplicitSelf = inner.endsWith('/');
+        const isExplicitSelf =
+          inner.endsWith('/') &&
+          inner.length > 1 &&
+          (/[\s"']$/.test(inner.slice(0, -1)) || /^[A-Za-z][A-Za-z0-9:-]*\/$/.test(inner));
         const body = isExplicitSelf ? inner.slice(0, -1).trim() : inner;
         const m = body.match(/^([A-Za-z][A-Za-z0-9:-]*)([\s\S]*)$/);
         const tagName = (m ? m[1] : body).toLowerCase();
         const attrs = m ? m[2].trim() : '';
-        const kind = isExplicitSelf || HTML_VOID_TAGS.has(tagName) ? 'self' : 'open';
-        tokens.push({ raw, kind, name: tagName, attrs });
-      }
+        const isSelfInForeign = isExplicitSelf && (foreignDepth > 0 || tagName === 'svg' || tagName === 'math');
+        const kind = HTML_VOID_TAGS.has(tagName) || isSelfInForeign ? 'self' : 'open';
+        if (kind === 'open' && (tagName === 'svg' || tagName === 'math')) foreignDepth++;
+        tokens.push({ raw, kind, name: tagName, attrs, start: i, end: j + 1 });
+        i = j + 1;
 
-      i = j + 1;
-    } else if (ch === '>') {
-      return { tokens, bracketError: { code: 'stray_gt', detail: '>' } };
+        if (kind === 'open' && RAW_TEXT_TAGS.has(tagName)) {
+          const rest = code.slice(i);
+          const closeRe = new RegExp(`</${tagName}(?=[\\s>/])`, 'i');
+          const rm = closeRe.exec(rest);
+          i = rm ? i + rm.index : n;
+        }
+      }
     } else {
       i++;
     }
@@ -213,19 +242,66 @@ export function validateHtmlSyntax(code: string, isEn: boolean): HtmlValidationR
 /**
  * Parses HTML attributes into a sorted canonical string (e.g. `alt="logo" src="a.png"`).
  */
+const HTML_BOOLEAN_ATTRS = new Set([
+  'required', 'disabled', 'checked', 'selected', 'readonly', 'multiple',
+  'autofocus', 'controls', 'autoplay', 'loop', 'muted', 'hidden', 'open', 'novalidate',
+  'defer', 'async', 'default', 'reversed', 'allowfullscreen', 'playsinline', 'inert',
+  'formnovalidate', 'ismap', 'nomodule',
+]);
+
+function normalizeCssDeclVal(val: string): string {
+  return normalizeCssSegment(val, true).replace(
+    /"(?:\\.|[^"])*"|url\([^)]*\)|var\([^)]*\)|#[0-9A-Fa-f]{3,8}\b|(\s*!\s*important\b)/gi,
+    (tok, imp) => (imp ? ' !important' : tok.startsWith('#') ? tok.toLowerCase() : tok)
+  );
+}
+
+function canonicalizeInlineStyle(rawStyle: string): string {
+  const parts = String(rawStyle || '').split(';').map((s) => s.trim()).filter(Boolean);
+  const normDecls = parts.map((decl) => {
+    const colonIdx = decl.indexOf(':');
+    if (colonIdx === -1) return normalizeCssSegment(decl, true);
+    const prop = decl.slice(0, colonIdx).trim();
+    const val = decl.slice(colonIdx + 1).trim();
+    const normProp = prop.startsWith('--') ? prop : prop.toLowerCase();
+    return `${normProp}:${normalizeCssDeclVal(val)}`;
+  });
+  return normDecls.filter(Boolean).join(';');
+}
+
 function canonicalizeAttributes(attrStr: string): string {
   if (!attrStr.trim()) return '';
   const attrs: string[] = [];
+  const seenAttrs = new Set<string>();
   const re = /([A-Za-z_:][A-Za-z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let lastIdx = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(attrStr)) !== null) {
-    const name = m[1].toLowerCase();
-    const val = m[2] ?? m[3] ?? m[4];
-    if (val === undefined) {
-      attrs.push(name);
-    } else {
-      attrs.push(`${name}="${val.trim().replace(/\s+/g, ' ')}"`);
+    const gap = attrStr.slice(lastIdx, m.index).trim();
+    if (gap && gap !== '/') {
+      attrs.push(`!residue:${gap}`);
     }
+    lastIdx = re.lastIndex;
+
+    const name = m[1].toLowerCase();
+    if (seenAttrs.has(name)) continue;
+    seenAttrs.add(name);
+    const rawVal = m[2] ?? m[3] ?? m[4] ?? '';
+    if (HTML_BOOLEAN_ATTRS.has(name) && (rawVal.trim() === '' || rawVal.trim().toLowerCase() === name)) {
+      attrs.push(name);
+    } else if (name === 'class') {
+      const classTokens = Array.from(new Set(rawVal.trim().split(/\s+/).filter(Boolean))).sort();
+      attrs.push(`class="${classTokens.join(' ')}"`);
+    } else if (name === 'style') {
+      const canonStyle = canonicalizeInlineStyle(rawVal);
+      if (canonStyle) attrs.push(`style="${canonStyle}"`);
+    } else {
+      attrs.push(`${name}="${rawVal.trim().replace(/\s+/g, ' ')}"`);
+    }
+  }
+  const tail = attrStr.slice(lastIdx).trim();
+  if (tail && tail !== '/') {
+    attrs.push(`!residue:${tail}`);
   }
   attrs.sort();
   return attrs.join(' ');
@@ -243,37 +319,43 @@ function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
     return `data:image/svg+xml;charset=utf-8,${svg.replace(/"/g, '%22')}`;
   };
 
-  let out = html.replace(/<img\b([^>]*)>/gi, (full, attrs: string) => {
+  let out = html.replace(/<meta\b[^>]*http-equiv\s*=\s*(?:"refresh"|'refresh'|refresh)[^>]*>/gi, '');
+  out = out.replace(/<img\b([^>]*)(>|$)/gi, (full, attrs: string, closeTok: string) => {
     const altMatch = attrs.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
-    const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
-    if (!srcMatch) return full;
-    const rawSrc = (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? '').trim();
-    if (/^data:/i.test(rawSrc)) return full;
+    const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|"([^"]*)$|'([^']*)$|([^\s"'=<>`]+))/i);
+    if (!srcMatch) return closeTok ? full : `${full}>`;
+    const rawSrc = (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? srcMatch[4] ?? srcMatch[5] ?? '').trim();
     const label = altMatch ? (altMatch[1] ?? altMatch[2] ?? rawSrc) : rawSrc;
     const dataUri = makeImgDataUri(label);
+    let replacedAny = false;
     const updatedAttrs = attrs.replace(
-      /\bsrc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
-      `src="${dataUri}"`
+      /\bsrc\s*=\s*(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^\s"'=<>`]+)/gi,
+      (m) => {
+        if (/^src\s*=\s*["']?data:/i.test(m) && (m.endsWith('"') || m.endsWith("'"))) return m;
+        replacedAny = true;
+        return `src="${dataUri}"`;
+      }
     );
+    if (!replacedAny && closeTok) return full;
     return `<img${updatedAttrs}>`;
   });
 
-  out = out.replace(/<(audio|video|source)\b([^>]*)>/gi, (full, tag: string, attrs: string) => {
+  out = out.replace(/<(audio|video|source)\b([^>]*)(>|$)/gi, (full, tag: string, attrs: string, closeTok: string) => {
     let updatedAttrs = attrs.replace(
-      /\s+\bsrc\s*=\s*(?:"(?!data:)[^"]*"|'(?!data:)[^']*'|(?!(?:data:))[^\s"'=<>`]+)/gi,
+      /\s+\bsrc\s*=\s*(?:"(?!data:)[^"]*(?:"|$)|'(?!data:)[^']*(?:'|$)|(?!(?:data:))[^\s"'=<>`]+)/gi,
       ''
     );
     updatedAttrs = updatedAttrs.replace(
-      /\bposter\s*=\s*(?:"((?!data:)[^"]*)"|'((?!data:)[^']*)'|(?!(?:data:))([^\s"'=<>`]+))/gi,
+      /\bposter\s*=\s*(?:"((?!data:)[^"]*)(?:"|$)|'((?!data:)[^']*)(?:'|$)|(?!(?:data:))([^\s"'=<>`]+))/gi,
       () => `poster="${makeImgDataUri('VIDEO')}"`
     );
-    return `<${tag}${updatedAttrs}>`;
+    return `<${tag}${updatedAttrs}${closeTok || '>'}`;
   });
 
   return out;
 }
 
-const HTML_BLOCK_TAGS = new Set([
+export const HTML_BLOCK_TAGS = new Set([
   '!doctype',
   'html',
   'head',
@@ -326,67 +408,157 @@ const HTML_BLOCK_TAGS = new Set([
   'audio',
   'video',
   'source',
+  'details',
+  'summary',
+  'address',
+  'dialog',
+  'menu',
+  'hgroup',
+  'search',
+  'datalist',
+  'script',
+  'noscript',
+  'template',
 ]);
 
 function isBlockBoundaryToken(tok: ParsedTagToken | null): boolean {
   if (!tok) return true;
-  if (tok.kind === 'doctype' || tok.kind === 'comment') return true;
+  if (tok.kind === 'doctype') return true;
+  if (tok.kind === 'comment') return false;
   return HTML_BLOCK_TAGS.has(tok.name);
 }
 
 /**
  * Normalizes HTML markup into a canonical form for resilient whitespace/quote/attribute-order comparison.
  */
-export function normalizeHtmlForCompare(code: string, preserveComments = false): string {
-  const clean = (code || '').replace(/\r\n/g, '\n').trim();
+export function normalizeHtmlForCompare(
+  code: string,
+  preserveComments = false,
+  preserveCssComments = preserveComments
+): string {
+  const raw = (code || '').replace(/\r\n/g, '\n').trim();
+  let clean = raw;
+  if (!preserveComments) {
+    const { tokens: preToks } = scanHtmlTags(raw);
+    if (preToks.some((t) => t.kind === 'comment')) {
+      let stripped = '';
+      let p = 0;
+      for (const t of preToks) {
+        if (t.kind === 'comment') {
+          stripped += raw.slice(p, t.start);
+          p = t.end;
+        }
+      }
+      stripped += raw.slice(p);
+      clean = stripped.trim();
+    }
+  }
   const { tokens } = scanHtmlTags(clean);
   if (tokens.length === 0) {
     return clean.replace(/\s+/g, ' ').trim();
   }
 
+  // Comments are transparent for block-boundary whitespace trimming: look across adjacent whitespace-only comments
+  const isEffectivePrevBoundary = (tokIdx: number): boolean => {
+    let k = tokIdx - 1;
+    let gapEnd = tokens[tokIdx]?.start ?? clean.length;
+    while (k >= 0 && tokens[k].kind === 'comment') {
+      if (clean.slice(tokens[k].end, gapEnd).trim().length > 0) return false;
+      gapEnd = tokens[k].start;
+      k--;
+    }
+    if (k < 0) return clean.slice(0, gapEnd).trim().length === 0;
+    return clean.slice(tokens[k].end, gapEnd).trim().length === 0 && isBlockBoundaryToken(tokens[k]);
+  };
+
+  const isEffectiveNextBoundary = (tokIdx: number): boolean => {
+    let k = tokIdx;
+    while (k < tokens.length && tokens[k].kind === 'comment') {
+      const nextStart = k + 1 < tokens.length ? tokens[k + 1].start : clean.length;
+      if (clean.slice(tokens[k].end, nextStart).trim().length > 0) return false;
+      k++;
+    }
+    if (k >= tokens.length) return true;
+    return isBlockBoundaryToken(tokens[k]);
+  };
+
   let result = '';
   let idx = 0;
   let prevTok: ParsedTagToken | null = null;
+  let rawPreDepth = 0;
+  let stripOneLeadingNl = false;
 
-  for (const tok of tokens) {
-    const pos = clean.indexOf(tok.raw, idx);
+  for (let ti = 0; ti < tokens.length; ti++) {
+    const tok = tokens[ti];
+    const pos = tok.start;
     if (pos > idx) {
-      let text = clean.slice(idx, pos).replace(/\s+/g, ' ');
-      if (isBlockBoundaryToken(prevTok)) {
-        text = text.replace(/^ +/, '');
-      }
-      if (isBlockBoundaryToken(tok)) {
-        text = text.replace(/ +$/, '');
-      }
-      if (text) {
-        result += text;
+      let rawText = clean.slice(idx, pos);
+      if (prevTok?.kind === 'open' && prevTok.name === 'style' && tok.kind === 'close' && tok.name === 'style') {
+        result += normalizeCssForCompare(rawText, preserveCssComments);
+      } else if (rawPreDepth > 0) {
+        if (stripOneLeadingNl) {
+          stripOneLeadingNl = false;
+          if (rawText.startsWith('\n')) rawText = rawText.slice(1);
+        }
+        result += rawText;
+      } else {
+        let text = rawText.replace(/\s+/g, ' ');
+        if (ti === 0 ? true : isEffectivePrevBoundary(ti)) {
+          text = text.replace(/^ +/, '');
+        }
+        if (isEffectiveNextBoundary(ti)) {
+          text = text.replace(/ +$/, '');
+        }
+        if (text) {
+          result += text;
+        }
       }
     }
 
     if (tok.kind === 'comment') {
+      stripOneLeadingNl = false;
       if (preserveComments) {
         result += `<!--${tok.attrs.replace(/\s+/g, ' ').trim()}-->`;
       }
     } else if (tok.kind === 'doctype') {
+      stripOneLeadingNl = false;
       result += `<${tok.attrs.replace(/\s+/g, ' ').trim().toLowerCase()}>`;
     } else if (tok.kind === 'close') {
+      stripOneLeadingNl = false;
+      if ((tok.name === 'pre' || tok.name === 'textarea') && rawPreDepth > 0) {
+        rawPreDepth--;
+      }
       result += `</${tok.name}>`;
     } else {
       const canonAttrs = canonicalizeAttributes(tok.attrs);
       result += canonAttrs ? `<${tok.name} ${canonAttrs}>` : `<${tok.name}>`;
+      if (tok.kind === 'open' && (tok.name === 'pre' || tok.name === 'textarea')) {
+        rawPreDepth++;
+        stripOneLeadingNl = true;
+      } else {
+        stripOneLeadingNl = false;
+      }
     }
 
     prevTok = tok;
-    idx = pos >= 0 ? pos + tok.raw.length : idx;
+    idx = tok.end;
   }
 
   if (idx < clean.length) {
-    let tail = clean.slice(idx).replace(/\s+/g, ' ');
-    if (isBlockBoundaryToken(prevTok)) {
-      tail = tail.replace(/^ +/, '');
+    let rawTail = clean.slice(idx);
+    if (rawPreDepth > 0) {
+      if (stripOneLeadingNl && rawTail.startsWith('\n')) {
+        rawTail = rawTail.slice(1);
+      }
+      result += rawTail;
+    } else {
+      let tail = rawTail.replace(/\s+/g, ' ');
+      if (isEffectivePrevBoundary(tokens.length)) {
+        tail = tail.replace(/^ +/, '');
+      }
+      tail = tail.replace(/ +$/, '');
+      if (tail) result += tail;
     }
-    tail = tail.replace(/ +$/, '');
-    if (tail) result += tail;
   }
 
   return result.trim();
@@ -420,8 +592,10 @@ export function evaluateHtmlSubmission(
   }
 
   const preserveComments = /<!--/.test(question.targetCode || '');
-  const normUser = normalizeHtmlForCompare(userCode, preserveComments);
-  const normTarget = normalizeHtmlForCompare(question.targetCode || '', preserveComments);
+  const styleBodies = (question.targetCode || '').match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || [];
+  const preserveCssComments = styleBodies.some((s) => /\/\*/.test(s));
+  const normUser = normalizeHtmlForCompare(userCode, preserveComments, preserveCssComments);
+  const normTarget = normalizeHtmlForCompare(question.targetCode || '', preserveComments, preserveCssComments);
 
   // Guard fill_blank skeleton so non-blank lines stay intact
   if (question.kind === 'fill_blank' && question.templateCode && question.templateCode.includes('§')) {
@@ -468,8 +642,10 @@ export function evaluateHtmlSubmission(
   }
 
   if (question.kind === 'fix_bug' && question.templateCode) {
-    const normTemplate = normalizeHtmlForCompare(question.templateCode, preserveComments);
-    if (normUser === normTemplate && normTemplate !== normTarget) {
+    const normTemplate = normalizeHtmlForCompare(question.templateCode, preserveComments, preserveCssComments);
+    const trimLines = (s: string) => s.replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).join('\n').trim();
+    const rawMatchesTarget = trimLines(userCode) === trimLines(question.targetCode || '');
+    if ((normUser === normTemplate && normTemplate !== normTarget) || (normTemplate === normTarget && !rawMatchesTarget)) {
       return {
         passed: false,
         isSyntaxError: false,
@@ -508,7 +684,22 @@ export function buildHtmlPreviewSrcDoc(
   const hasFullDoc = /<!doctype|<html[\s>]/i.test(cleanHtml);
   const tailwindCss = enableTailwind ? compileTailwindUtilities(cleanHtml) : '';
 
-  const baseCss = `
+  const baseCss = enableTailwind
+    ? `
+    *, *::before, *::after { box-sizing: border-box; border: 0 solid currentColor; }
+    body {
+      margin: 0;
+      padding: 16px 18px;
+      background-color: ${isDark ? '#0f172a' : '#ffffff'};
+      color: ${isDark ? '#f8fafc' : '#0f172a'};
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote { margin: 0; }
+    ul, ol { list-style: none; padding: 0; }
+  `
+    : `
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
@@ -519,24 +710,24 @@ export function buildHtmlPreviewSrcDoc(
       font-size: 14px;
       line-height: 1.55;
     }
-    h1, h2, h3, h4, h5, h6 { margin: 0 0 8px 0; font-weight: 800; line-height: 1.25; }
-    h1 { font-size: 1.55rem; }
-    h2 { font-size: 1.25rem; }
-    h3 { font-size: 1.08rem; }
-    p { margin: 0 0 8px 0; }
-    a { color: ${isDark ? '#38bdf8' : '#0284c7'}; text-decoration: underline; }
-    ul, ol { margin: 0 0 10px 0; padding-left: 22px; }
-    dl { margin: 0 0 10px 0; }
-    dt { font-weight: 700; margin-top: 6px; }
-    dd { margin-left: 16px; color: ${isDark ? '#cbd5e1' : '#334155'}; }
-    hr { border: none; border-top: 1px solid ${isDark ? '#334155' : '#cbd5e1'}; margin: 10px 0; }
-    img { max-width: 100%; border-radius: 6px; border: 1px solid ${isDark ? '#334155' : '#cbd5e1'}; background: ${isDark ? '#1e293b' : '#f1f5f9'}; padding: 2px; }
-    table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
-    th, td { border: 1px solid ${isDark ? '#475569' : '#cbd5e1'}; padding: 6px 10px; text-align: left; }
-    th { background: ${isDark ? '#1e293b' : '#f1f5f9'}; font-weight: 700; }
-    form { display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
-    label { font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
-    input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    :where(h1, h2, h3, h4, h5, h6) { margin: 0 0 8px 0; font-weight: 800; line-height: 1.25; }
+    :where(h1) { font-size: 1.55rem; }
+    :where(h2) { font-size: 1.25rem; }
+    :where(h3) { font-size: 1.08rem; }
+    :where(p) { margin: 0 0 8px 0; }
+    :where(a) { color: ${isDark ? '#38bdf8' : '#0284c7'}; text-decoration: underline; }
+    :where(ul, ol) { margin: 0 0 10px 0; padding-left: 22px; }
+    :where(dl) { margin: 0 0 10px 0; }
+    :where(dt) { font-weight: 700; margin-top: 6px; }
+    :where(dd) { margin-left: 16px; color: ${isDark ? '#cbd5e1' : '#334155'}; }
+    :where(hr) { border: none; border-top: 1px solid ${isDark ? '#334155' : '#cbd5e1'}; margin: 10px 0; }
+    :where(img) { max-width: 100%; border-radius: 6px; border: 1px solid ${isDark ? '#334155' : '#cbd5e1'}; background: ${isDark ? '#1e293b' : '#f1f5f9'}; padding: 2px; }
+    :where(table) { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
+    :where(th, td) { border: 1px solid ${isDark ? '#475569' : '#cbd5e1'}; padding: 6px 10px; text-align: left; }
+    :where(th) { background: ${isDark ? '#1e293b' : '#f1f5f9'}; font-weight: 700; }
+    :where(form) { display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+    :where(label) { font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+    :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
       font: inherit;
       padding: 6px 9px;
       border-radius: 6px;
@@ -544,7 +735,7 @@ export function buildHtmlPreviewSrcDoc(
       background: ${isDark ? '#1e293b' : '#ffffff'};
       color: ${isDark ? '#f8fafc' : '#0f172a'};
     }
-    button {
+    :where(button) {
       font: inherit;
       font-weight: 700;
       padding: 6px 12px;
@@ -555,35 +746,88 @@ export function buildHtmlPreviewSrcDoc(
       cursor: pointer;
       width: fit-content;
     }
-    header, nav, main, section, article, aside, footer, figure {
+    :where(header, nav, main, section, article, aside, footer, figure) {
       padding: 8px 10px;
       margin-bottom: 6px;
       border-radius: 6px;
       border: 1px dashed ${isDark ? 'rgba(148,163,184,0.35)' : 'rgba(14,165,233,0.35)'};
       background: ${isDark ? 'rgba(30,41,59,0.45)' : 'rgba(240,249,255,0.6)'};
     }
-    figcaption { font-size: 12px; color: ${isDark ? '#94a3b8' : '#475569'}; margin-top: 4px; }
-    audio, video { max-width: 100%; display: block; margin-top: 4px; }
+    :where(figcaption) { font-size: 12px; color: ${isDark ? '#94a3b8' : '#475569'}; margin-top: 4px; }
+    :where(audio, video) { max-width: 100%; display: block; margin-top: 4px; }
   `;
 
   const safeHtml = sanitizePreviewMediaSrc(cleanHtml, isDark);
   const headGuard =
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:;" /><base target="_blank" />';
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:; form-action \'none\';" /><base target="_blank" />';
 
   if (hasFullDoc) {
     let doc = safeHtml;
-    if (/<head\b[^>]*>/i.test(doc)) {
-      doc = doc.replace(/<head\b[^>]*>/i, (m) => `${m}${headGuard}`);
-    } else if (/<html\b[^>]*>/i.test(doc)) {
-      doc = doc.replace(/<html\b[^>]*>/i, (m) => `${m}<head>${headGuard}</head>`);
-    } else {
-      doc = `<head>${headGuard}</head>${doc}`;
+    const { tokens } = scanHtmlTags(doc);
+    const htmlTok = tokens.find((t) => t.kind === 'open' && t.name === 'html');
+    const bodyTok = tokens.find((t) => t.kind === 'open' && t.name === 'body');
+    const headCloseTok = tokens.find((t) => t.kind === 'close' && t.name === 'head');
+    const firstNonCommentTok = tokens.find((t) => t.kind !== 'comment');
+    const doctypeTok = firstNonCommentTok?.kind === 'doctype' ? firstNonCommentTok : undefined;
+    const doctypeIsFirst =
+      Boolean(doctypeTok) &&
+      doc.slice(0, doctypeTok!.start).replace(/<!--[\s\S]*?-->/g, '').trim() === '';
+
+    const edits: Array<{ pos: number; delLen: number; ins: string }> = [];
+
+    // Guard first: only after <!DOCTYPE> if nothing precedes it; otherwise at offset 0
+    const guardPos = doctypeIsFirst ? doctypeTok!.end : 0;
+    edits.push({
+      pos: guardPos,
+      delLen: 0,
+      ins: headCloseTok ? headGuard : `${headGuard}<style>${baseCss}\n${tailwindCss}</style>`,
+    });
+
+    if (headCloseTok) {
+      edits.push({
+        pos: headCloseTok.start,
+        delLen: 0,
+        ins: `<style>${baseCss}\n${tailwindCss}</style>`,
+      });
     }
 
-    if (/<\/head>/i.test(doc)) {
-      return doc.replace(/<\/head>/i, `<style>${baseCss}\n${tailwindCss}</style></head>`);
+    if (htmlTok && !/\bdata-theme\s*=/i.test(htmlTok.raw)) {
+      edits.push({
+        pos: htmlTok.end - 1,
+        delLen: 0,
+        ins: ` data-theme="${theme}"`,
+      });
     }
-    return `<style>${baseCss}\n${tailwindCss}</style>${doc}`;
+
+    if (isDark && bodyTok) {
+      const classAttrMatch = bodyTok.raw.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+      if (!classAttrMatch) {
+        edits.push({
+          pos: bodyTok.end - 1,
+          delLen: 0,
+          ins: ' class="dark"',
+        });
+      } else {
+        const existing = (classAttrMatch[1] ?? classAttrMatch[2] ?? classAttrMatch[3] ?? '').split(/\s+/);
+        if (!existing.includes('dark')) {
+          const updatedTag = bodyTok.raw.replace(
+            classAttrMatch[0],
+            `class="${[...existing.filter(Boolean), 'dark'].join(' ')}"`
+          );
+          edits.push({
+            pos: bodyTok.start,
+            delLen: bodyTok.raw.length,
+            ins: updatedTag,
+          });
+        }
+      }
+    }
+
+    edits.sort((a, b) => b.pos - a.pos);
+    for (const e of edits) {
+      doc = doc.slice(0, e.pos) + e.ins + doc.slice(e.pos + e.delLen);
+    }
+    return doc;
   }
 
   return `<!DOCTYPE html>
@@ -693,23 +937,263 @@ export function validateCssSyntax(code: string, isEn: boolean): HtmlValidationRe
   return { valid: true };
 }
 
+function normalizeCssSegment(segment: string, isDeclaration: boolean): string {
+  // Collapse whitespace outside strings, normalize single quotes to double quotes
+  let out = '';
+  let i = 0;
+  const n = segment.length;
+  let inSpace = false;
+
+  while (i < n) {
+    const ch = segment[i];
+    if (ch === '"' || ch === "'") {
+      if (inSpace && out && !/[{}:;,>+~()]$/.test(out)) {
+        out += ' ';
+      } else if (inSpace && !isDeclaration && out && /[:(]$/.test(out) === false) {
+        // handled below
+      }
+      inSpace = false;
+      const q = ch;
+      let s = '"';
+      i++;
+      while (i < n) {
+        const c = segment[i];
+        if (c === '\\' && i + 1 < n) {
+          s += c + segment[i + 1];
+          i += 2;
+          continue;
+        }
+        if (c === q) {
+          i++;
+          break;
+        }
+        s += c === '"' ? '\\"' : c;
+        i++;
+      }
+      s += '"';
+      out += s;
+      continue;
+    }
+
+    // Preserve url(...) contents verbatim
+    if (segment.slice(i, i + 4).toLowerCase() === 'url(') {
+      if (inSpace && out && !/[{}:;,]$/.test(out)) out += ' ';
+      inSpace = false;
+      let j = i + 4;
+      let urlQuote: '"' | "'" | null = null;
+      let urlClosed = false;
+      while (j < n) {
+        const c = segment[j];
+        if (urlQuote) {
+          if (c === '\\' && j + 1 < n) {
+            j += 2;
+            continue;
+          }
+          if (c === urlQuote) urlQuote = null;
+        } else if (c === '"' || c === "'") {
+          urlQuote = c;
+        } else if (c === ')') {
+          urlClosed = true;
+          j++;
+          break;
+        }
+        j++;
+      }
+      let innerUrl = segment.slice(i + 4, urlClosed ? j - 1 : n).trim();
+      if (urlClosed) {
+        if (
+          innerUrl.length >= 2 &&
+          ((innerUrl.startsWith('"') && innerUrl.endsWith('"')) || (innerUrl.startsWith("'") && innerUrl.endsWith("'")))
+        ) {
+          innerUrl = innerUrl.slice(1, -1).trim();
+        }
+        out += `url(${innerUrl})`;
+      } else {
+        out += `url(${innerUrl}`;
+      }
+      i = j;
+      continue;
+    }
+
+    if (/\s/.test(ch)) {
+      inSpace = true;
+      i++;
+      continue;
+    }
+
+    if (isDeclaration) {
+      const noSpacePunct = ch === ';' || ch === ':' || ch === ',' || ch === '(' || ch === ')';
+      if (noSpacePunct) {
+        if (ch === '(' && inSpace && out && /[A-Za-z0-9_-]$/.test(out)) {
+          out += ' ';
+        }
+        inSpace = false;
+        out += ch;
+      } else {
+        if (inSpace && out && !/[;:,()]/.test(out[out.length - 1])) {
+          out += ' ';
+        }
+        inSpace = false;
+        out += ch;
+      }
+    } else {
+      // Selector or at-rule prelude: preserve space before ':'/'(' and after ':' (so invalid 'a: hover' != 'a:hover')
+      const stripBefore = ch === ',' || ch === '>' || ch === '+' || ch === '~' || ch === ')';
+      const noSpaceAfter = ch === ',' || ch === '>' || ch === '+' || ch === '~' || ch === '(';
+      if (stripBefore) {
+        inSpace = false;
+        out += ch;
+      } else {
+        if (inSpace && out) {
+          const prev = out[out.length - 1];
+          const keepSpaceBefore = ch === ':' || ch === '(';
+          const prevAllows = !/[,>+~(]/.test(prev);
+          if (prevAllows && (!noSpaceAfter || keepSpaceBefore)) {
+            out += ' ';
+          }
+        }
+        inSpace = false;
+        out += ch;
+      }
+    }
+    i++;
+  }
+  return out.trim();
+}
+
 export function normalizeCssForCompare(code: string, preserveComments = false): string {
-  let clean = (code || '').replace(/\r\n/g, '\n');
-  if (preserveComments) {
-    clean = clean.replace(/\/\*([\s\S]*?)\*\//g, (_, inner: string) => {
-      return `/*${inner.replace(/\s+/g, ' ').trim()}*/`;
-    });
-  } else {
-    clean = clean.replace(/\/\*[\s\S]*?\*\//g, '');
+  const src = (code || '').replace(/\r\n/g, '\n');
+  let out = '';
+  let buf = '';
+  const blockStack: boolean[] = []; // true = rule/prelude container (@media, @keyframes), false = declaration block
+  let i = 0;
+  const n = src.length;
+  let quote: '"' | "'" | null = null;
+  let parenDepth = 0;
+
+  const preservedComments: string[] = [];
+  const restorePlaceholders = (s: string) =>
+    s.replace(/\u0001(\d+)\u0001/g, (_, idxStr: string) => preservedComments[Number(idxStr)] ?? '');
+
+  const flushSegment = (isDecl: boolean) => {
+    if (!buf.trim()) {
+      buf = '';
+      return;
+    }
+    if (isDecl) {
+      // Keep placeholders intact while splitting on ';' so missing ';' between prop:val /* c */ prop2:val2 still fails!
+      const parts = buf.split(';').map((s) => s.trim()).filter(Boolean);
+      const normDecls = parts.map((decl) => {
+        const cleanDecl = decl.replace(/^\u0001\d+\u0001\s*/, '');
+        const leadingCmts = decl.slice(0, decl.length - cleanDecl.length).trim();
+        const prefix = leadingCmts ? restorePlaceholders(leadingCmts) : '';
+        if (!cleanDecl) return prefix;
+        const colonIdx = cleanDecl.indexOf(':');
+        if (colonIdx === -1) return prefix + normalizeCssSegment(restorePlaceholders(cleanDecl), true);
+        const prop = restorePlaceholders(cleanDecl.slice(0, colonIdx)).trim();
+        const val = restorePlaceholders(cleanDecl.slice(colonIdx + 1)).trim();
+        const normProp = prop.startsWith('--') ? prop : prop.toLowerCase();
+        return `${prefix}${normProp}:${normalizeCssDeclVal(val)}`;
+      });
+      out += normDecls.join(';');
+    } else {
+      let norm = normalizeCssSegment(restorePlaceholders(buf), false);
+      norm = norm.replace(/\[([^\]]+)\]/g, (_, inner: string) => `[${inner.replace(/\s*=\s*/g, '=')}]`);
+      if (/^@(media|supports|container)\b/i.test(norm)) {
+        norm = norm
+          .replace(/^(@(?:media|supports|container)\b)\s+\(/i, '$1(')
+          .replace(/\(([^()]*)\)/g, (_, inner: string) => `(${inner.replace(/\s*:\s*/g, ':').toLowerCase()})`);
+      }
+      out += norm;
+    }
+    buf = '';
+  };
+
+  while (i < n) {
+    const ch = src[i];
+    if (quote) {
+      buf += ch;
+      if (ch === '\\' && i + 1 < n) {
+        buf += src[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i++;
+      continue;
+    }
+
+    if (src.startsWith('/*', i)) {
+      const end = src.indexOf('*/', i + 2);
+      const commentEnd = end === -1 ? n : end + 2;
+      if (preserveComments) {
+        const inner = src.slice(i + 2, end === -1 ? n : end).replace(/\s+/g, ' ').trim();
+        const cText = `/*${inner}*/`;
+        const inDecl = blockStack.length > 0 && !blockStack[blockStack.length - 1];
+        if (inDecl) {
+          const id = preservedComments.length;
+          preservedComments.push(cText);
+          buf += `\u0001${id}\u0001`;
+        } else {
+          flushSegment(false);
+          out += cText;
+        }
+      } else {
+        buf += ' ';
+      }
+      i = commentEnd;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      buf += ch;
+      i++;
+      continue;
+    }
+
+    if (ch === '(') parenDepth++;
+    else if (ch === ')' && parenDepth > 0) parenDepth--;
+
+    if (ch === '{' && parenDepth === 0) {
+      const preludeTrim = buf.trim().toLowerCase();
+      flushSegment(false);
+      out += '{';
+      const isNestedContainer =
+        preludeTrim.startsWith('@media') ||
+        preludeTrim.startsWith('@supports') ||
+        preludeTrim.startsWith('@container') ||
+        preludeTrim.startsWith('@keyframes') ||
+        preludeTrim.startsWith('@-webkit-keyframes') ||
+        preludeTrim.startsWith('@layer');
+      blockStack.push(isNestedContainer);
+      i++;
+      continue;
+    }
+
+    if (ch === '}' && parenDepth === 0) {
+      const inDecl = blockStack.length > 0 && !blockStack[blockStack.length - 1];
+      flushSegment(inDecl);
+      out += '}';
+      blockStack.pop();
+      i++;
+      continue;
+    }
+
+    if (ch === ';' && parenDepth === 0 && blockStack.length === 0) {
+      flushSegment(false);
+      out += ';';
+      i++;
+      continue;
+    }
+
+    buf += ch;
+    i++;
   }
 
-  return clean
-    .replace(/'([^']*)'/g, '"$1"')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([{};:,>+~()])\s*/g, '$1')
-    .replace(/;}/g, '}')
-    .toLowerCase()
-    .trim();
+  const tailDecl = blockStack.length > 0 && !blockStack[blockStack.length - 1];
+  flushSegment(tailDecl);
+  return out.trim();
 }
 
 export function evaluateCssSubmission(
@@ -777,7 +1261,9 @@ export function evaluateCssSubmission(
 
   if (question.kind === 'fix_bug' && question.templateCode) {
     const normTemplate = normalizeCssForCompare(question.templateCode, preserveComments);
-    if (normUser === normTemplate && normTemplate !== normTarget) {
+    const trimLines = (s: string) => s.replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).join('\n').trim();
+    const rawMatchesTarget = trimLines(userCode) === trimLines(question.targetCode || '');
+    if ((normUser === normTemplate && normTemplate !== normTarget) || (normTemplate === normTarget && !rawMatchesTarget)) {
       return {
         passed: false,
         isSyntaxError: false,
@@ -812,10 +1298,13 @@ export function buildCssPreviewSrcDoc(
   theme: 'light' | 'dark' = 'light'
 ): string {
   const isDark = theme === 'dark';
-  const cleanCss = (rawCss || '').replace(/§+/g, '').replace(/<\/style>/gi, '');
+  const cleanCss = (rawCss || '')
+    .replace(/§+/g, '')
+    .replace(/\burl\s*\((?!\s*['"]?data:)[^)]*\)/gi, 'none')
+    .replace(/<\/style/gi, '<\\/style');
   const safeHtml = sanitizePreviewMediaSrc(fixtureHtml || '<div class="card"><h1>Preview Box</h1><p>Sample text</p></div>', isDark);
   const headGuard =
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:;" /><base target="_blank" />';
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:; form-action \'none\';" /><base target="_blank" />';
 
   const baseCss = `
     *, *::before, *::after { box-sizing: border-box; }

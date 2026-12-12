@@ -230,9 +230,9 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fix_bug',
         prompt_ko:
-          '[틀린 곳 수정] 문서 정보 영역을 올바른 짝으로 닫아 구조가 동작하도록 틀린 곳을 수정해보세요.',
+          '[틀린 곳 수정] 문서 정보 영역이 올바른 짝으로 열리고 닫히도록 틀린 곳을 수정해보세요.',
         prompt_en:
-          '[Fix Bug] Fix the wrong part so the document metadata section opens and closes properly.',
+          '[Fix Bug] Fix the wrong part so the document metadata section opens with its matching tag.',
         hint_ko:
           '문서 상단 설정이 시작되는 위치의 영역 이름이 닫는 부분과 일치하는지 확인해보세요.',
         hint_en:
@@ -274,7 +274,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         hint_ko:
           '닫는 태그 없이 머리 영역에서 문서의 글자 해석 방식을 알려주는 설정 요소의 형태를 떠올려보세요.',
         hint_en:
-          "Recall the void head element that tells the browser how to decode the document's characters.",
+          'Recall the head setting tag with no closing tag that tells the browser how to read characters.',
         templateCode: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    ${b('<meta charset="UTF-8">')}\n    <title>Web Guide</title>\n  </head>\n  <body>\n    <h1>Start</h1>\n  </body>\n</html>`,
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8">\n    <title>Web Guide</title>\n  </head>\n  <body>\n    <h1>Start</h1>\n  </body>\n</html>',
@@ -288,11 +288,11 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_ko:
           '[한 줄 완성] 문서 본문에서 "Learn HTML5 basics." 문장 중 HTML5를 강하게 강조한 문단 한 줄을 완성해보세요.',
         prompt_en:
-          '[One Line] Complete the body paragraph "Learn HTML5 basics." with HTML5 strongly emphasized.',
+          '[One Line] Complete the body paragraph "Learn HTML5 basics." with HTML5 marked as important.',
         hint_ko:
           '일반 문단 요소 내부에서 핵심 단어를 의미 있게 강조하는 인라인 요소를 함께 감싸보세요.',
         hint_en:
-          'Combine a paragraph wrapper with an inline strong-emphasis element around the key term.',
+          'Combine a paragraph wrapper with an inline importance element around the key term.',
         templateCode: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8">\n    <title>Lesson</title>\n  </head>\n  <body>\n    ${b('<p>Learn <strong>HTML5</strong> basics.</p>')}\n  </body>\n</html>`,
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8">\n    <title>Lesson</title>\n  </head>\n  <body>\n    <p>Learn <strong>HTML5</strong> basics.</p>\n  </body>\n</html>',
@@ -482,7 +482,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_en:
           'Assemble blocks placing header, main, and footer landmarks inside an HTML5 document titled Layout Demo.',
         hint_ko:
-          '먼저 HTML5 문서 선언과 머리말, 본문을 만든 뒤 본문 내부에 세 시맨틱 컨테이너를 차례로 끼워 넣으세요.',
+          'HTML5 문서 선언과 머리 영역, 본문 영역을 만든 뒤 본문 내부에 세 시맨틱 컨테이너를 차례로 끼워 넣으세요.',
         hint_en:
           'Wrap the three layout landmarks sequentially inside the body of the HTML5 document.',
         targetCode:
@@ -623,7 +623,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_ko:
           '[틀린 곳 수정] 페이지 상단 구역과 하단 구역이 각각의 역할에 맞게 배치되도록 틀린 곳을 수정해보세요.',
         prompt_en:
-          '[Fix Bug] Fix the wrong parts so the top navigation landmark and bottom copyright landmark match their roles.',
+          '[Fix Bug] Fix the wrong parts so the top region and bottom copyright region match their roles.',
         hint_ko:
           '페이지 맨 위와 맨 아래를 감싼 구역 태그 이름이 각자의 역할과 맞게 쓰였는지 살펴보세요.',
         hint_en:
@@ -812,7 +812,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         type: 'block',
         kind: 'standard',
         prompt_ko:
-          '보조 팁 구역과 이미지·캡션 묶음 구역이 나란히 놓이도록 블록을 조립해보세요.',
+          '보조 팁 구역과 이미지·캡션 묶음 구역이 차례로 놓이도록 블록을 조립해보세요.',
         prompt_en:
           'Assemble blocks for a supplementary side note followed by an image figure with its caption.',
         hint_ko:
@@ -1178,7 +1178,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_en:
           '[Fill Blank] Complete the audio element so a playback bar appears on screen.',
         hint_ko:
-          '미디어 요소에 재생·일시정지·음량 막대를 표시하는 불리언 속성을 입력하세요.',
+          '미디어 요소에 재생·일시정지·음량 막대를 표시하는 값 없이 이름만 쓰는 속성을 입력하세요.',
         hint_en:
           'Add the boolean attribute that enables the browser playback bar.',
         templateCode: `<audio ${b('controls')}>\n  <source src="podcast.mp3" type="audio/mpeg">\n</audio>`,
@@ -1360,11 +1360,11 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_en:
           '[Fix Bug] Fix the wrong part so the video player renders a visible playback control bar.',
         hint_ko:
-          '자동 실행 설정 대신 사용자 조작 UI를 화면에 띄우는 속성이 지정되어 있는지 확인해보세요.',
+          '사용자가 재생을 조작할 수 있는 막대를 화면에 띄우는 속성이 지정되어 있는지 확인해보세요.',
         hint_en:
-          'Check whether an automatic start attribute was used instead of displaying the user-operated playback bar.',
+          'Check whether the attribute that shows the playback controls on screen is present.',
         templateCode:
-          '<video src="guide.mp4" autoplay></video>\n<p>Tutorial clip</p>',
+          '<video src="guide.mp4" required></video>\n<p>Tutorial clip</p>',
         targetCode:
           '<video src="guide.mp4" controls></video>\n<p>Tutorial clip</p>',
         testCases: [
@@ -1527,9 +1527,9 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] 뉴스 구독 페이지가 의미 구조와 입력 검증을 갖추도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] 뉴스 구독 페이지가 올바르게 동작하도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the news signup page with proper semantic structure and form validation.',
+          '[Fill Blank] Complete the news subscription page so it works correctly.',
         hint_ko:
           '문맥에 맞는 구역 의미와 입력 양식 제약을 떠올려 비어 있는 부분을 채워보세요.',
         hint_en:
@@ -1551,9 +1551,9 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'fill_blank',
         prompt_ko:
-          '[빈칸 채우기] 학습 요약 표와 강의 소개 자료가 올바르게 동작하도록 빈칸을 채워보세요.',
+          '[빈칸 채우기] 학습 요약 페이지가 올바르게 표시되도록 빈칸을 채워보세요.',
         prompt_en:
-          '[Fill Blank] Complete the study summary table and captioned course introduction.',
+          '[Fill Blank] Complete the study summary page so it displays correctly.',
         hint_ko:
           '표와 미디어 영역 주변의 닫는 태그와 구조를 단서로 비어 있는 부분을 추론해보세요.',
         hint_en:
