@@ -32,7 +32,15 @@ export function findCompletedSectionForLevel(
         mod.id.toLowerCase() === clean ||
         ((clean === 'python' || clean === 'python_basic') && mod.id === 'py-basic') ||
         (clean === 'c' && mod.id === 'c-basic') ||
-        (clean === 'web' && mod.id === 'web-html')
+        ((clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') &&
+          mod.id === 'web-html') ||
+        ((clean === 'css' || clean === 'web_css' || clean === 'web-css') && mod.id === 'web-css') ||
+        ((clean === 'responsive' || clean === 'web_responsive' || clean === 'web-responsive') &&
+          mod.id === 'web-responsive') ||
+        ((clean === 'tailwind' || clean === 'web_tailwind' || clean === 'web-tailwind') &&
+          mod.id === 'web-tailwind') ||
+        ((clean === 'js' || clean === 'javascript' || clean === 'js_basic' || clean === 'js-basic') &&
+          mod.id === 'js-basic')
       ) {
         matchedTrack = track;
         matchedModule = mod;

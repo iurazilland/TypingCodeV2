@@ -58,7 +58,27 @@ export type BlockType =
   | 'dict'
   | 'del'
   // 주석
-  | 'comment';
+  | 'comment'
+  // Web HTML / Tailwind
+  | 'html_doctype'
+  | 'html_comment'
+  | 'html_tag'
+  | 'html_container'
+  // Web CSS / Responsive
+  | 'css_comment'
+  | 'css_rule'
+  | 'css_decl'
+  // JavaScript
+  | 'js_comment'
+  | 'js_log'
+  | 'js_var'
+  | 'js_assign'
+  | 'js_if'
+  | 'js_for'
+  | 'js_while'
+  | 'js_func'
+  | 'js_return'
+  | 'js_stmt';
 
 export interface DictPair {
   key: string;
@@ -212,5 +232,28 @@ export const BLOCK_THEMES: Record<string, { bg: string; shadow: string; border: 
 
   // 5. 주석 (슬레이트 다크)
   comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
+
+  // 6. Web HTML / Tailwind 블록
+  html_doctype: { bg: '#059669', shadow: '#065f46', border: '#34d399' },
+  html_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
+  html_tag: { bg: '#ea580c', shadow: '#9a3412', border: '#fb923c' },
+  html_container: { bg: '#d97706', shadow: '#92400e', border: '#fbbf24' },
+
+  // 7. Web CSS / Responsive 블록
+  css_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
+  css_rule: { bg: '#4f46e5', shadow: '#3730a3', border: '#818cf8' },
+  css_decl: { bg: '#2563eb', shadow: '#1d4ed8', border: '#60a5fa' },
+
+  // 8. JavaScript 블록
+  js_comment: { bg: '#334155', shadow: '#1e293b', border: '#64748b' },
+  js_log: { bg: '#2563eb', shadow: '#1d4ed8', border: '#60a5fa' },
+  js_var: { bg: '#ca8a04', shadow: '#854d0e', border: '#facc15' },
+  js_assign: { bg: '#d97706', shadow: '#92400e', border: '#fbbf24' },
+  js_if: { bg: '#ea580c', shadow: '#9a3412', border: '#fb923c' },
+  js_for: { bg: '#0d9488', shadow: '#0f766e', border: '#2dd4bf' },
+  js_while: { bg: '#0d9488', shadow: '#0f766e', border: '#2dd4bf' },
+  js_func: { bg: '#7c3aed', shadow: '#5b21b6', border: '#a78bfa' },
+  js_return: { bg: '#7c3aed', shadow: '#5b21b6', border: '#a78bfa' },
+  js_stmt: { bg: '#0891b2', shadow: '#0e7490', border: '#22d3ee' },
 };
 

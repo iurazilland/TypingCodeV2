@@ -58,7 +58,11 @@ export function normalizeTrackKey(rawLang: string): string {
   const clean = rawLang.trim().toLowerCase();
   if (clean === 'python' || clean === 'python_basic') return 'py-basic';
   if (clean === 'c') return 'c-basic';
-  if (clean === 'web') return 'web-html';
+  if (clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') return 'web-html';
+  if (clean === 'css' || clean === 'web_css' || clean === 'web-css') return 'web-css';
+  if (clean === 'responsive' || clean === 'web_responsive' || clean === 'web-responsive') return 'web-responsive';
+  if (clean === 'tailwind' || clean === 'web_tailwind' || clean === 'web-tailwind') return 'web-tailwind';
+  if (clean === 'js' || clean === 'javascript' || clean === 'js_basic' || clean === 'js-basic') return 'js-basic';
   return clean;
 }
 

@@ -28,7 +28,8 @@ import {
   Compass,
   Clapperboard,
   Volume2,
-  VolumeX
+  VolumeX,
+  Globe
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/AuthContext';
@@ -46,9 +47,20 @@ import {
 import { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
 import { executeCode } from '@/lib/runner';
 import { BlockStack, CanvasBlockItem, getBranches, getMethodChain } from '@/components/practice/CanvasBlockItem';
-import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type SnapTarget } from '@/lib/blockGeometry';
+import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type BlockType, type CanvasBlock, type DictPair, type IfBranch, type SnapTarget } from '@/lib/blockGeometry';
 import { evaluateBlocksLocally, evaluatePythonLocally, evaluateBlocksWithTrace, evaluatePythonWithTrace, getOrderedCanvasBlocks } from '@/lib/blockEvaluator';
-import TypingStage, { tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
+import TypingStage, { tokenizeCssLines, tokenizeHtmlLines, tokenizeJsLines, tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
+import { evaluateCssSubmission, evaluateHtmlSubmission } from '@/lib/htmlEvaluator';
+import { evaluateJsLocally, evaluateJsSubmission } from '@/lib/jsEvaluator';
+import {
+  parseCssToBlocks,
+  parseHtmlToBlocks,
+  parseJsToBlocks,
+  serializeCssBlocks,
+  serializeHtmlBlocks,
+  serializeJsBlocks,
+} from '@/lib/webBlockCodec';
+import WebPreview from '@/components/WebPreview';
 import {
   hasSubmittedSectionFeedbackLocal,
   isLevelClearedLocal,
@@ -92,122 +104,6 @@ interface MemoryBoxItem {
   fullValue?: string; // Full un-truncated value shown in hover tooltip
   type: string;      // int, float, str, result
   active: boolean;   // glowing when active
-}
-
-type BlockType =
-  // 시작 블록 (실시간 실행 엔트리포인트)
-  | 'start'
-  // 함수 / 입출력
-  | 'print'
-  | 'input'
-  | 'len'
-  | 'int'
-  | 'float'
-  | 'str'
-  | 'type'
-  | 'isinstance'
-  | 'ord'
-  | 'chr'
-  | 'round'
-  | 'abs'
-  | 'sum'
-  | 'min'
-  | 'max'
-  | 'open'
-  | 'math'
-  | 'range'
-  | 'map'
-  | 'sorted'
-  | 'bool'
-  | 'iter'
-  | 'enumerate'
-  | 'zip'
-  | 'all'
-  | 'any'
-  | 'reversed'
-  | 'def'
-  | 'return'
-  | 'call'
-  // 클래스 (객체지향)
-  | 'class'
-  // 메서드
-  | 'method'
-  // 반복 (루프)
-  | 'for_range'
-  | 'for_in'
-  | 'while'
-  | 'break'
-  | 'continue'
-  | 'pass'
-  // 논리 (조건) 및 예외 처리
-  | 'if'
-  | 'elif'
-  | 'else'
-  | 'try'
-  | 'except'
-  | 'finally'
-  | 'raise'
-  // 변수 / 자료형
-  | 'variable'
-  | 'list'
-  | 'tuple'
-  | 'set'
-  | 'dict'
-  | 'del'
-  // 주석
-  | 'comment';
-
-interface DictPair {
-  key: string;
-  value: string;
-}
-
-interface IfBranch {
-  id: string;
-  kind: 'if' | 'elif' | 'else' | 'try' | 'except' | 'finally';
-  condition?: string;
-  targetCondition?: string;
-  innerBlocks: CanvasBlock[];
-}
-
-// Canvas Block Item (Supports Single Statements, ㄷ자 C-blocks, and E-shape Branching Blocks)
-interface CanvasBlock {
-  id: string;
-  type: BlockType;
-  varName?: string;
-  targetVarName?: string;
-  indexExpr?: string;
-  targetIndexExpr?: string;
-  isVarRef?: boolean;
-  assignOp?: AssignOperator;
-  content?: string;
-  targetContent?: string;
-  items?: string[];
-  targetItems?: string[];
-  dictPairs?: DictPair[];
-  targetDictPairs?: DictPair[];
-  isIfElse?: boolean;
-  hasSep?: boolean;
-  sepVal?: string;
-  targetSepVal?: string;
-  hasEnd?: boolean;
-  endVal?: string;
-  targetEndVal?: string;
-  // Method block properties
-  methodName?: string;
-  attachedMethodId?: string;   // Attached to right notch (horizontal method chain)
-  attachedToBlockId?: string;  // Attached to left tab (target block on left)
-  argBlock?: CanvasBlock;      // Inline argument block (nested in function parentheses)
-  // C-shape loop inner blocks:
-  innerBlocks?: CanvasBlock[];
-  // E-shape multi-branch condition branches:
-  branches?: IfBranch[];
-  x: number;
-  y: number;
-  // Scratch Stack Linking
-  nextBlockId?: string;
-  prevBlockId?: string;
-  zIndex?: number;
 }
 
 interface CustomVariableTemplate {
@@ -498,7 +394,8 @@ function prefillCanvasBlockForDev(blk: CanvasBlock): CanvasBlock {
 function createInitialCanvasBlocks(
   question?: PracticeQuestion,
   unlockedList?: string[],
-  prefillForDev = false
+  prefillForDev = false,
+  trackKind: 'python' | 'html' | 'css' | 'javascript' = 'python'
 ): CanvasBlock[] {
   const startBlock: CanvasBlock = {
     ...createDefaultStartBlock(),
@@ -512,6 +409,26 @@ function createInitialCanvasBlocks(
     question.kind === 'predict_output'
   ) {
     return [startBlock];
+  }
+
+  if (trackKind !== 'python') {
+    const parsedAll =
+      trackKind === 'html'
+        ? parseHtmlToBlocks(question.targetCode || '', false)
+        : trackKind === 'css'
+          ? parseCssToBlocks(question.targetCode || '', false)
+          : parseJsToBlocks(question.targetCode || '', false);
+    const derivedNonPy = parsedAll.filter((b) => b.type !== 'start');
+    if (derivedNonPy.length === 0) {
+      return [startBlock];
+    }
+    startBlock.nextBlockId = derivedNonPy[0].id;
+    for (let i = 0; i < derivedNonPy.length; i++) {
+      derivedNonPy[i].prevBlockId = i === 0 ? startBlock.id : derivedNonPy[i - 1].id;
+      derivedNonPy[i].nextBlockId = i + 1 < derivedNonPy.length ? derivedNonPy[i + 1].id : undefined;
+    }
+    const finalNonPy = [startBlock, ...derivedNonPy];
+    return prefillForDev ? finalNonPy.map(prefillCanvasBlockForDev) : finalNonPy;
   }
 
   const isPaletteAllowed = (paletteKey: string): boolean =>
@@ -1964,7 +1881,14 @@ function commitDrop(
   return updateAnyBlockInTree(rest, snap.targetBlockId, (b) => ({ ...b, argBlock: arg }));
 }
 
-type ToolboxExtra = { varName?: string; withElse?: boolean; isVarRef?: boolean; withIndex?: boolean };
+type ToolboxExtra = {
+  varName?: string;
+  withElse?: boolean;
+  isVarRef?: boolean;
+  withIndex?: boolean;
+  varKind?: 'const' | 'let';
+  extraAttrs?: string;
+};
 
 // A fresh canvas block for a palette item (same defaults as the palette preview).
 function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock {
@@ -1976,12 +1900,25 @@ function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock
         : bType === 'for_in' ? 'item'
           : bType === 'class' ? 'MyClass'
             : bType === 'def' || bType === 'call' ? 'my_func'
-              : undefined);
-  const defaultContent = bType === 'for_range' ? '5' : bType === 'for_in' ? 'items' : bType === 'while' ? 'False' : '';
-  const isIfElse = bType === 'if' && !!extra?.withElse;
+              : bType === 'html_container' ? 'div'
+                : bType === 'html_tag' ? 'p'
+                  : bType === 'css_rule' ? '.card'
+                    : bType === 'css_decl' ? 'color'
+                      : bType === 'js_var' || bType === 'js_assign' ? 'x'
+                        : bType === 'js_func' ? 'greet'
+                          : undefined);
+  const defaultContent =
+    bType === 'for_range' ? '5'
+      : bType === 'for_in' ? 'items'
+        : bType === 'while' ? 'False'
+          : bType === 'js_for' ? 'let i = 0; i < 3; i++'
+            : bType === 'js_while' ? 'i < 3'
+              : '';
+  const isIfElse = (bType === 'if' || bType === 'js_if') && !!extra?.withElse;
   let branches: IfBranch[] | undefined;
-  if (bType === 'if') {
-    branches = [{ id: `br-if-${stamp}`, kind: 'if', condition: 'False', innerBlocks: [] }];
+  if (bType === 'if' || bType === 'js_if') {
+    const initCond = bType === 'js_if' ? 'true' : 'False';
+    branches = [{ id: `br-if-${stamp}`, kind: 'if', condition: initCond, innerBlocks: [] }];
     if (isIfElse) branches.push({ id: `br-else-${stamp + 1}`, kind: 'else', innerBlocks: [] });
   } else if (bType === 'try') {
     branches = [
@@ -1994,14 +1931,14 @@ function createToolboxBlock(bType: BlockType, extra?: ToolboxExtra): CanvasBlock
     type: bType,
     isIfElse: isIfElse ? true : undefined,
     varName,
-    indexExpr: extra?.withIndex ? '' : undefined,
+    indexExpr: extra?.withIndex ? '' : bType === 'html_tag' || bType === 'html_container' ? extra?.extraAttrs : undefined,
     isVarRef: extra?.isVarRef ? true : undefined,
-    methodName: bType === 'method' ? 'method' : undefined,
+    methodName: bType === 'method' ? 'method' : bType === 'js_var' ? (extra?.varKind || 'const') : undefined,
     content: bType === 'class' ? undefined : defaultContent,
     argBlock: bType === 'for_range' ? { id: `range-${stamp + 1}`, type: 'range', content: defaultContent, x: 0, y: 0 } : undefined,
     items: !extra?.isVarRef && (bType === 'list' || bType === 'tuple' || bType === 'set') ? [''] : undefined,
     dictPairs: !extra?.isVarRef && bType === 'dict' ? [{ key: '', value: '' }] : undefined,
-    innerBlocks: ['for_range', 'for_in', 'while', 'def', 'class'].includes(bType) ? [] : undefined,
+    innerBlocks: ['for_range', 'for_in', 'while', 'def', 'class', 'html_container', 'css_rule', 'js_for', 'js_while', 'js_func'].includes(bType) ? [] : undefined,
     branches,
     x: 0,
     y: 0,
@@ -2052,7 +1989,15 @@ interface DragSession {
 
 // evaluatePythonLocally and evaluateBlocksLocally are imported from @/lib/blockEvaluator
 
-function QuizCodeCanvas({ code }: { code: string }) {
+function QuizCodeCanvas({
+  code,
+  isHtml = false,
+  syntaxLanguage,
+}: {
+  code: string;
+  isHtml?: boolean;
+  syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript';
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -2089,7 +2034,15 @@ function QuizCodeCanvas({ code }: { code: string }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, logicalWidth, logicalHeight);
 
-    const allLineTokens = tokenizePythonLines(lines);
+    const effectiveLang = syntaxLanguage ?? (isHtml ? 'html' : 'python');
+    const allLineTokens =
+      effectiveLang === 'html'
+        ? tokenizeHtmlLines(lines)
+        : effectiveLang === 'css'
+          ? tokenizeCssLines(lines)
+          : effectiveLang === 'javascript'
+            ? tokenizeJsLines(lines)
+            : tokenizePythonLines(lines);
 
     lines.forEach((codeLine, lIdx) => {
       const rowTop = padTop + lIdx * lineHeight;
@@ -2135,7 +2088,7 @@ function QuizCodeCanvas({ code }: { code: string }) {
         drawSegment(codeLine.slice(cursor), cursor, VSCODE_DARK_PLUS.default);
       }
     });
-  }, [code]);
+  }, [code, isHtml, syntaxLanguage]);
 
   return (
     <div
@@ -2275,12 +2228,13 @@ function explainPythonError(errText: string, isEn: boolean): { title: string; me
 }
 
 export default function PracticePage(props: PracticePageProps) {
+  const problemStudio = useContext(ProblemStudioContext);
   const { language } = useLanguage();
   const isEn = language === 'en';
   const rawSlug = props.params.language || 'python_basic';
-  const { module: matchedModule } = findCurriculumModuleBySlug(rawSlug);
+  const matchedModule = findCurriculumModuleBySlug(rawSlug)?.module;
 
-  if (matchedModule.isLocked) {
+  if (!problemStudio && matchedModule?.isLocked) {
     return (
       <div style={{ minHeight: 'calc(100vh - 70px)', background: '#e2eff6', padding: '72px 24px 100px' }}>
         <div
@@ -2355,6 +2309,54 @@ export default function PracticePage(props: PracticePageProps) {
     );
   }
 
+  const parsedLevel = Number(props.params.level || '1');
+  const maxModuleLevels = matchedModule?.totalLevels || 115;
+  if (!problemStudio && (!Number.isInteger(parsedLevel) || parsedLevel < 1 || parsedLevel > maxModuleLevels)) {
+    const backHref = matchedModule?.practiceUrl || '/languages';
+    return (
+      <div style={{ minHeight: 'calc(100vh - 70px)', background: '#0b1120', padding: '72px 24px 100px' }}>
+        <div
+          style={{
+            maxWidth: '540px',
+            margin: '0 auto',
+            background: '#0f172a',
+            borderRadius: '20px',
+            border: '1px solid rgba(148, 163, 184, 0.25)',
+            padding: '36px 28px',
+            textAlign: 'center',
+            color: '#f8fafc',
+          }}
+        >
+          <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 10px 0' }}>
+            {isEn ? 'Level Not Found' : '존재하지 않는 레벨입니다'}
+          </h1>
+          <p style={{ fontSize: '0.9rem', color: '#94a3b8', margin: '0 0 24px 0', lineHeight: 1.55 }}>
+            {isEn
+              ? `Available levels for this course are 1 through ${maxModuleLevels}.`
+              : `이 과정은 1단계부터 ${maxModuleLevels}단계까지만 학습할 수 있습니다.`}
+          </p>
+          <Link
+            href={backHref}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '10px 20px',
+              borderRadius: '10px',
+              background: '#0284c7',
+              color: '#ffffff',
+              fontSize: '0.88rem',
+              fontWeight: 800,
+              textDecoration: 'none',
+            }}
+          >
+            {isEn ? 'Back to Course Levels' : '단계 목록으로 돌아가기'}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return <PracticePageInner key={`${rawSlug}-${props.params.level || '1'}`} {...props} />;
 }
 
@@ -2395,8 +2397,63 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   }, []);
 
   const rawLang = params.language || 'python_basic';
-  const langKey = (rawLang.startsWith('python') || rawLang.startsWith('py-') || rawLang.startsWith('py_')) ? 'python' : rawLang;
+  const cleanRawLang = rawLang.toLowerCase();
+  const isWebHtml =
+    !problemStudio &&
+    (cleanRawLang === 'web' ||
+      cleanRawLang === 'html' ||
+      cleanRawLang === 'web-html' ||
+      cleanRawLang === 'web_html');
+  const isWebCss =
+    !problemStudio &&
+    (cleanRawLang === 'css' || cleanRawLang === 'web-css' || cleanRawLang === 'web_css');
+  const isWebResponsive =
+    !problemStudio &&
+    (cleanRawLang === 'responsive' ||
+      cleanRawLang === 'web-responsive' ||
+      cleanRawLang === 'web_responsive');
+  const isWebTailwind =
+    !problemStudio &&
+    (cleanRawLang === 'tailwind' ||
+      cleanRawLang === 'web-tailwind' ||
+      cleanRawLang === 'web_tailwind');
+  const isJsBasic =
+    !problemStudio &&
+    (cleanRawLang === 'js' ||
+      cleanRawLang === 'javascript' ||
+      cleanRawLang === 'js-basic' ||
+      cleanRawLang === 'js_basic');
+  const isHtmlMarkupTrack = isWebHtml || isWebTailwind;
+  const isCssTrack = isWebCss || isWebResponsive;
+  const isWebPreviewTrack = isHtmlMarkupTrack || isCssTrack;
+  const blockTrackKind: 'python' | 'html' | 'css' | 'javascript' = isHtmlMarkupTrack
+    ? 'html'
+    : isCssTrack
+      ? 'css'
+      : isJsBasic
+        ? 'javascript'
+        : 'python';
+  const courseSlug = isWebHtml
+    ? 'web-html'
+    : isWebCss
+      ? 'web-css'
+      : isWebResponsive
+        ? 'web-responsive'
+        : isWebTailwind
+          ? 'web-tailwind'
+          : isJsBasic
+            ? 'js-basic'
+            : rawLang;
+  const langKey =
+    cleanRawLang.startsWith('python') || cleanRawLang.startsWith('py-') || cleanRawLang.startsWith('py_')
+      ? 'python'
+      : courseSlug;
   const levelNum = parseInt(params.level || '1', 10);
+  const courseModule = useMemo(
+    () => findCurriculumModuleBySlug(courseSlug)?.module,
+    [courseSlug]
+  );
+  const [liveHtmlCode, setLiveHtmlCode] = useState<string>('');
 
   const activeConcept = useMemo(
     () => (problemStudio ? null : getConceptForLevel(langKey, levelNum)),
@@ -2530,7 +2587,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     if (onboardingCheckedKeyRef.current === runKey) return;
 
     const needConcept = Boolean(activeConcept);
-    const needTour = levelNum === 1;
+    const needTour = levelNum === 1 && langKey === 'python';
 
     if (needConcept) {
       const timer = setTimeout(() => {
@@ -2743,7 +2800,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // Sync cleared status from user_cleared_levels cache; allow ?step= jump ONLY if level is already cleared
   useEffect(() => {
     const syncClearedState = () => {
-      const cleared = isLevelClearedLocal(rawLang, levelNum);
+      const cleared = isLevelClearedLocal(courseSlug, levelNum);
       setIsLevelAlreadyCleared(cleared);
       if (cleared && searchParams?.step) {
         const s = parseInt(searchParams.step, 10) - 1;
@@ -2764,7 +2821,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       window.addEventListener(PROGRESS_SYNCED_EVENT, syncClearedState);
       return () => window.removeEventListener(PROGRESS_SYNCED_EVENT, syncClearedState);
     }
-  }, [rawLang, levelNum, round.questions.length, searchParams?.step]);
+  }, [courseSlug, levelNum, round.questions.length, searchParams?.step]);
 
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
   const [terminalOutput, setTerminalOutput] = useState<string>('');
@@ -2839,13 +2896,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // Stable callback for TypingStage (regular curriculum does NOT measure typing speed/CPM)
   const handleUserCodeChange = useCallback((c: string) => {
     userCodeRef.current = c;
+    if (isWebPreviewTrack) {
+      setLiveHtmlCode(c);
+    }
     if (isErrorShownRef.current) {
       setIsErrorShown(false);
     }
     if (problemStudio?.onDraftChange) {
       problemStudio.onDraftChange(problemStudio.problem.id, c, problemStudio.selectedLanguage);
     }
-  }, [problemStudio]);
+  }, [problemStudio, isWebHtml]);
 
   // Execution Mode & Step Debugging States
   const [execMode, setExecMode] = useState<'normal' | 'debug'>('debug');
@@ -3102,13 +3162,28 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const nextInitialBlocks = createInitialCanvasBlocks(
       currentQuestion,
       unlockedBlocks,
-      isLocalServer && !problemStudio
+      isLocalServer && !problemStudio,
+      blockTrackKind
     );
     setCanvasBlocks(nextInitialBlocks);
     const presetToolbox = extractPresetToolboxItems(nextInitialBlocks);
     setCustomVariables(presetToolbox.vars);
     setCustomCallBlocks(presetToolbox.calls);
-    userCodeRef.current = getDevTypingPrefill(currentQuestion) ?? '';
+    const initialText = getDevTypingPrefill(currentQuestion) ?? '';
+    userCodeRef.current = initialText;
+    if (isWebPreviewTrack) {
+      if (currentQuestion.type === 'block') {
+        setLiveHtmlCode(
+          blockTrackKind === 'css'
+            ? serializeCssBlocks(nextInitialBlocks)
+            : serializeHtmlBlocks(nextInitialBlocks)
+        );
+      } else {
+        setLiveHtmlCode(initialText);
+      }
+    } else {
+      setLiveHtmlCode(initialText);
+    }
     setSelectedChoiceIndex(null);
     setQuizChoiceOrder(buildShuffledChoiceOrder((currentQuestion.choices || []).length));
     setTerminalOutput('');
@@ -3138,7 +3213,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       }, 40);
       return () => clearTimeout(focusTimer);
     }
-  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, currentQuestion.templateCode, currentQuestion.choices, mode, isLocalServer, problemStudio, getDevTypingPrefill, buildShuffledChoiceOrder]);
+  }, [currentStepIndex, round.id, currentQuestion.id, currentQuestion.targetCode, currentQuestion.templateCode, currentQuestion.choices, mode, isLocalServer, problemStudio, getDevTypingPrefill, buildShuffledChoiceOrder, blockTrackKind, isWebPreviewTrack]);
+
+  // Keep WebPreview synchronized in real time when editing HTML/CSS/Tailwind blocks on canvas
+  useEffect(() => {
+    if (!isWebPreviewTrack || mode !== 'block' || isQuiz) return;
+    const serialized =
+      blockTrackKind === 'css'
+        ? serializeCssBlocks(canvasBlocks)
+        : serializeHtmlBlocks(canvasBlocks);
+    setLiveHtmlCode(serialized);
+  }, [canvasBlocks, mode, isWebPreviewTrack, blockTrackKind, isQuiz]);
 
   // Prevent default browser context menu globally across the practice studio
   useEffect(() => {
@@ -3196,6 +3281,15 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const getAssembledCode = (): string => {
     if (mode === 'typing') {
       return userCodeRef.current;
+    }
+    if (blockTrackKind === 'html') {
+      return serializeHtmlBlocks(canvasBlocks);
+    }
+    if (blockTrackKind === 'css') {
+      return serializeCssBlocks(canvasBlocks);
+    }
+    if (blockTrackKind === 'javascript') {
+      return serializeJsBlocks(canvasBlocks);
     }
     const orderedBlocks = getOrderedCanvasBlocks(canvasBlocks);
 
@@ -4140,12 +4234,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     if (solvedIdx >= totalQuestions - 1) {
       setIsLevelAlreadyCleared(true);
       setIsForcedReviewRun(false);
-      void recordLevelCleared(rawLang, levelNum);
+      void recordLevelCleared(courseSlug, levelNum);
 
-      const completedSec = findCompletedSectionForLevel(rawLang, levelNum);
+      const completedSec = findCompletedSectionForLevel(courseSlug, levelNum);
       if (
         completedSec &&
-        !hasSubmittedSectionFeedbackLocal(rawLang, completedSec.sectionNumber)
+        !hasSubmittedSectionFeedbackLocal(courseSlug, completedSec.sectionNumber)
       ) {
         setPendingSectionSurvey(completedSec);
       }
@@ -4192,12 +4286,21 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       setWrongAnswerModal(null);
       const correctIdx = currentQuestion.correctChoiceIndex ?? 0;
       if (selectedChoiceIndex === correctIdx) {
-        const quizStdin = currentQuestion.testCases?.[0]?.input ?? '';
-        const localRes = evaluatePythonLocally(currentQuestion.targetCode, quizStdin);
-        if (localRes.scope) setRuntimeMemory(localRes.scope);
-        const out = (localRes.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').replace(/^\r?\n+|\r?\n+$/g, '');
-        setTerminalOutput(out);
-        markStepSolved(stepIdxAtRun);
+        if (isWebPreviewTrack) {
+          setTerminalOutput('');
+          markStepSolved(stepIdxAtRun);
+        } else if (isJsBasic) {
+          const jsOut = evaluateJsLocally(currentQuestion.targetCode, currentQuestion.starterCode || '');
+          setTerminalOutput((jsOut.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').trim());
+          markStepSolved(stepIdxAtRun);
+        } else {
+          const quizStdin = currentQuestion.testCases?.[0]?.input ?? '';
+          const localRes = evaluatePythonLocally(currentQuestion.targetCode, quizStdin);
+          if (localRes.scope) setRuntimeMemory(localRes.scope);
+          const out = (localRes.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').replace(/^\r?\n+|\r?\n+$/g, '');
+          setTerminalOutput(out);
+          markStepSolved(stepIdxAtRun);
+        }
       } else {
         setTerminalOutput('');
         triggerErrorFeedback();
@@ -4267,6 +4370,74 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         setTerminalErrorText(err?.message || (isEn ? 'Execution error.' : '실행 중 오류가 발생했습니다.'));
       } finally {
         setIsExecuting(false);
+      }
+      return;
+    }
+
+    // 0b. HTML / CSS / TAILWIND / JS LOCAL EVALUATION (0ms sandbox verification)
+    if (isHtmlMarkupTrack || isCssTrack) {
+      lastExecutedCodeRef.current = codeToRun;
+      const webGrade = isCssTrack
+        ? evaluateCssSubmission(codeToRun, currentQuestion, isEn)
+        : evaluateHtmlSubmission(codeToRun, currentQuestion, isEn);
+      if (webGrade.passed) {
+        setTerminalErrorText('');
+        setWrongAnswerModal(null);
+        markStepSolved(stepIdxAtRun);
+        setIsErrorShown(false);
+      } else {
+        setIsSuccess(false);
+        setTerminalErrorText(webGrade.errorDetail || webGrade.errorMessage || '');
+        triggerErrorFeedback();
+        setWrongAnswerModal({
+          kind: webGrade.isSyntaxError ? 'error' : 'output',
+          title:
+            webGrade.errorTitle ||
+            (isEn
+              ? isCssTrack
+                ? 'Check CSS'
+                : 'Check HTML'
+              : isCssTrack
+                ? 'CSS 확인 필요'
+                : 'HTML 확인 필요'),
+          message:
+            webGrade.errorMessage ||
+            (isEn
+              ? 'Check your syntax, properties, and values and try again.'
+              : '태그, 속성 및 스타일 값을 다시 확인해주세요.'),
+          actual: webGrade.errorDetail,
+        });
+        penalizeHeartOnError();
+      }
+      return;
+    }
+
+    if (isJsBasic) {
+      lastExecutedCodeRef.current = codeToRun;
+      const jsGrade = evaluateJsSubmission(codeToRun, currentQuestion, isEn);
+      setTerminalOutput(jsGrade.stdout || '');
+      if (jsGrade.passed) {
+        setTerminalErrorText('');
+        setWrongAnswerModal(null);
+        markStepSolved(stepIdxAtRun);
+        setIsErrorShown(false);
+      } else {
+        setIsSuccess(false);
+        const errTxt = jsGrade.stderr || jsGrade.errorMessage || '';
+        setTerminalErrorText(errTxt);
+        triggerErrorFeedback();
+        setWrongAnswerModal({
+          kind: jsGrade.stderr ? 'error' : 'output',
+          title: jsGrade.errorTitle || (isEn ? 'Check JavaScript Output' : 'JavaScript 결과 확인'),
+          message:
+            jsGrade.errorMessage ||
+            (isEn
+              ? 'Your JavaScript output does not match the expected result.'
+              : 'JavaScript 실행 결과가 목표 출력과 다릅니다.'),
+          actual: (jsGrade.stderr || jsGrade.stdout || '').trim(),
+          expected: (currentQuestion.testCases?.[0]?.expectedOutput || currentQuestion.expectedOutput || '').trim(),
+        });
+        penalizeHeartOnError();
       }
       return;
     }
@@ -5004,7 +5175,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setCurrentStepIndex(0);
     setIsGameOver(false);
     setCanvasBlocks(
-      createInitialCanvasBlocks(round.questions[0], unlockedBlocks, isLocalServer && !problemStudio)
+      createInitialCanvasBlocks(round.questions[0], unlockedBlocks, isLocalServer && !problemStudio, blockTrackKind)
     );
     userCodeRef.current = getDevTypingPrefill(round.questions[0]) ?? '';
     setSelectedChoiceIndex(null);
@@ -6050,7 +6221,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             </button>
           ) : (
             <Link
-              href={`/practice/${rawLang}`}
+              href={`/practice/${courseSlug}`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -6136,18 +6307,26 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 <span style={{
                   padding: '3px 8px',
                   borderRadius: '6px',
-                  background: '#0284c7',
+                  background: isHtmlMarkupTrack ? '#ea580c' : isCssTrack ? '#2563eb' : isJsBasic ? '#ca8a04' : '#0284c7',
                   color: '#ffffff',
                   fontSize: '0.72rem',
                   fontWeight: 800,
                   textTransform: 'uppercase',
                   letterSpacing: '0.02em',
                 }}>
-                  {rawLang.startsWith('python') || round.language === 'python'
-                    ? isEn
-                      ? 'PYTHON BASIC'
-                      : '파이썬 베이직'
-                    : round.language.toUpperCase()}
+                  {isWebHtml
+                    ? isEn ? 'HTML5 WEB' : 'HTML5 웹'
+                    : isWebCss
+                      ? isEn ? 'CSS3 DESIGN' : 'CSS3 디자인'
+                      : isWebResponsive
+                        ? isEn ? 'RESPONSIVE UI' : '반응형 웹'
+                        : isWebTailwind
+                          ? 'TAILWIND CSS'
+                          : isJsBasic
+                            ? isEn ? 'JS BASIC' : 'JS 베이직'
+                            : rawLang.startsWith('python') || round.language === 'python'
+                              ? isEn ? 'PYTHON BASIC' : '파이썬 베이직'
+                              : round.language.toUpperCase()}
                 </span>
                 <span
                   style={{
@@ -6520,7 +6699,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         overflow: 'hidden',
       }}>
         {/* ==================================================================
-            COLUMN 1 (LEFT ~38%): Spacious Terminal + Compact RAM Storage Boxes
+            COLUMN 1 (LEFT ~34%): Terminal/Memory OR Web Live/Expected Preview
             ================================================================== */}
         <section
           id="tour-col-terminal"
@@ -6533,6 +6712,238 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             overflow: 'hidden',
           }}
         >
+          {isWebPreviewTrack ? (
+            <>
+              {/* Top Half: Live HTML Preview + Run Button */}
+              <div
+                style={{
+                  flex: '1 1 52%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+                  background: '#131c2e',
+                  minHeight: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '46px',
+                    padding: '0 12px',
+                    background: '#1e293b',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    flexShrink: 0,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+                    <Globe size={16} color="#38bdf8" />
+                    <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#e2e8f0' }}>
+                      {isEn ? 'Live Preview' : '실시간 미리보기'}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {isSuccess && (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          height: '26px',
+                          fontSize: '0.74rem',
+                          fontWeight: 800,
+                          color: '#34d399',
+                          background: 'rgba(16, 185, 129, 0.18)',
+                          padding: '0 9px',
+                          borderRadius: '5px',
+                          border: '1px solid rgba(16, 185, 129, 0.4)',
+                        }}
+                      >
+                        <CheckCircle2 size={13} color="#10b981" />
+                        <span>{isEn ? 'Passed' : '정답'}</span>
+                      </span>
+                    )}
+                    {isErrorShown && (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          height: '26px',
+                          fontSize: '0.74rem',
+                          fontWeight: 800,
+                          color: '#f87171',
+                          background: 'rgba(239, 68, 68, 0.18)',
+                          padding: '0 9px',
+                          borderRadius: '5px',
+                          border: '1px solid rgba(239, 68, 68, 0.4)',
+                        }}
+                      >
+                        <AlertCircle size={13} color="#ef4444" />
+                        <span>{isEn ? 'Failed' : '오답'}</span>
+                      </span>
+                    )}
+
+                    <button
+                      id="tour-run-btn"
+                      type="button"
+                      onClick={handleExecuteManual}
+                      title={isEn ? 'Check HTML (Ctrl+Enter)' : '실행 및 채점 (Ctrl+Enter)'}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '5px',
+                        width: '72px',
+                        height: '28px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(16, 185, 129, 0.5)',
+                        background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.38) 100%)',
+                        color: '#34d399',
+                        fontSize: '0.74rem',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Play size={12} fill="currentColor" />
+                      <span>{isEn ? 'Run' : '실행'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ flex: 1, minHeight: 0 }}>
+                    <WebPreview
+                      htmlCode={
+                        isCssTrack
+                          ? (currentQuestion.starterCode || '<div class="card"><h1>Preview</h1><p>Sample text</p></div>')
+                          : isQuiz
+                            ? (isSuccess ? currentQuestion.targetCode : '')
+                            : liveHtmlCode
+                      }
+                      cssCode={
+                        isCssTrack
+                          ? (isQuiz ? (isSuccess ? currentQuestion.targetCode : '') : liveHtmlCode)
+                          : undefined
+                      }
+                      enableTailwind={isWebTailwind}
+                      showViewportToggle={isWebResponsive || isWebTailwind}
+                      theme="light"
+                      hideHeader
+                      title={isEn ? 'Live Preview' : '실시간 미리보기'}
+                    />
+                  </div>
+                  {terminalErrorText && (
+                    <div
+                      style={{
+                        padding: '8px 12px',
+                        background: 'rgba(127, 29, 29, 0.92)',
+                        borderTop: '1px solid rgba(248, 113, 113, 0.45)',
+                        color: '#fecaca',
+                        fontSize: '0.78rem',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 600,
+                      }}
+                    >
+                      ⚠ {terminalErrorText}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Bottom Half: Expected Target Preview */}
+              <div
+                style={{
+                  flex: '1 1 48%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  background: '#182338',
+                  minHeight: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '46px',
+                    padding: '0 14px',
+                    background: '#1e293b',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexShrink: 0,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CheckCircle2 size={15} color="#34d399" />
+                    <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#e2e8f0' }}>
+                      {isEn ? 'Expected Preview' : '목표 화면'}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: isCssTrack
+                        ? 'rgba(59, 130, 246, 0.18)'
+                        : isWebTailwind
+                          ? 'rgba(6, 182, 212, 0.18)'
+                          : 'rgba(249, 115, 22, 0.16)',
+                      color: isCssTrack ? '#93c5fd' : isWebTailwind ? '#67e8f9' : '#fdba74',
+                      border: `1px solid ${isCssTrack ? 'rgba(96, 165, 250, 0.35)' : isWebTailwind ? 'rgba(34, 211, 238, 0.35)' : 'rgba(251, 146, 60, 0.35)'}`,
+                    }}
+                  >
+                    {isWebTailwind ? 'TAILWIND' : isWebResponsive ? 'RESPONSIVE' : isWebCss ? 'CSS3' : 'HTML5'}
+                  </span>
+                </div>
+
+                <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                  {isQuiz && !isSuccess ? (
+                    <div
+                      style={{
+                        flex: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '20px',
+                        textAlign: 'center',
+                        color: '#94a3b8',
+                        fontSize: '0.84rem',
+                        fontWeight: 600,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {isEn
+                        ? 'Select the right answer and click Check Answer to reveal the preview.'
+                        : '보기를 선택한 뒤 정답 확인을 누르면 결과 화면이 표시됩니다.'}
+                    </div>
+                  ) : (
+                    <WebPreview
+                      htmlCode={
+                        isCssTrack
+                          ? (currentQuestion.starterCode || '<div class="card"><h1>Preview</h1><p>Sample text</p></div>')
+                          : (currentQuestion.targetCode || '')
+                      }
+                      cssCode={isCssTrack ? (currentQuestion.targetCode || '') : undefined}
+                      enableTailwind={isWebTailwind}
+                      showViewportToggle={false}
+                      theme="light"
+                      hideHeader
+                      compact
+                      title={isEn ? 'Expected Preview' : '목표 화면'}
+                    />
+                  )}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
           {/* Top Half: Terminal Console (Locked to flex bounds with internal scrollbar) */}
           <div
             id="tour-terminal-console"
@@ -7429,10 +7840,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
             </div>
           </div>
+            </>
+          )}
         </section>
 
         {/* ==================================================================
-            COLUMN 2 (MIDDLE 248px): Scratch-style Continuous Block Toolbox
+            COLUMN 2 (MIDDLE 268px): Scratch-style Continuous Block Toolbox
             ================================================================== */}
         <section
           id="tour-col-toolbox"
@@ -7891,8 +8304,166 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </div>
             )}
 
+            {/* Web HTML / Tailwind Toolbox */}
+            {blockTrackKind === 'html' && (
+              <>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#fdba74', fontSize: '0.76rem', fontWeight: 800 }}>
+                    <Globe size={14} color="#fb923c" />
+                    <span>{isWebTailwind ? 'Tailwind · HTML 블록' : 'HTML5 태그 블록'}</span>
+                  </div>
+                  {isBlockUnlocked('html_doctype') && renderToolboxItem(
+                    { id: 'tb-html-doc', type: 'html_doctype', x: 0, y: 0 },
+                    'html_doctype',
+                    '<!DOCTYPE html> 선언 블록'
+                  )}
+                  {isBlockUnlocked('html_comment') && renderToolboxItem(
+                    { id: 'tb-html-cmt', type: 'html_comment', content: '', targetContent: 'memo', x: 0, y: 0 },
+                    'html_comment',
+                    '<!-- 주석 --> 블록'
+                  )}
+                  {(isBlockUnlocked('html_tag') || unlockedBlocks.length === 0) && (
+                    <>
+                      {renderToolboxItem(
+                        { id: 'tb-html-tag', type: 'html_tag', varName: 'h1', content: '', targetVarName: 'h1', targetContent: 'Title', x: 0, y: 0 },
+                        'html_tag',
+                        '기본 태그 블록 (<h1>텍스트</h1>)'
+                      )}
+                      {renderToolboxItem(
+                        { id: 'tb-html-tag-attr', type: 'html_tag', varName: 'a', indexExpr: 'href="#"', content: '', targetVarName: 'a', targetIndexExpr: 'href="#"', x: 0, y: 0 },
+                        'html_tag',
+                        '속성 포함 태그 블록 (<태그 속성>내용</태그>)',
+                        { extraAttrs: 'class=""' }
+                      )}
+                    </>
+                  )}
+                  {(isBlockUnlocked('html_container') || unlockedBlocks.length === 0) && (
+                    <>
+                      {renderToolboxItem(
+                        { id: 'tb-html-cnt', type: 'html_container', varName: 'div', targetVarName: 'div', innerBlocks: [], x: 0, y: 0 },
+                        'html_container',
+                        '컨테이너 태그 블록 (<div>...</div>)'
+                      )}
+                      {renderToolboxItem(
+                        { id: 'tb-html-cnt-attr', type: 'html_container', varName: 'div', indexExpr: 'class=""', targetVarName: 'div', targetIndexExpr: 'class=""', innerBlocks: [], x: 0, y: 0 },
+                        'html_container',
+                        '속성 포함 컨테이너 (<div class="...">...</div>)',
+                        { extraAttrs: 'class=""' }
+                      )}
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Web CSS / Responsive Toolbox */}
+            {blockTrackKind === 'css' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#93c5fd', fontSize: '0.76rem', fontWeight: 800 }}>
+                  <Globe size={14} color="#60a5fa" />
+                  <span>{isWebResponsive ? '반응형 · CSS 블록' : 'CSS3 스타일 블록'}</span>
+                </div>
+                {isBlockUnlocked('css_comment') && renderToolboxItem(
+                  { id: 'tb-css-cmt', type: 'css_comment', content: '', targetContent: 'note', x: 0, y: 0 },
+                  'css_comment',
+                  '/* CSS 주석 */ 블록'
+                )}
+                {(isBlockUnlocked('css_rule') || unlockedBlocks.length === 0) && renderToolboxItem(
+                  { id: 'tb-css-rule', type: 'css_rule', varName: '.card', targetVarName: '.card', innerBlocks: [], x: 0, y: 0 },
+                  'css_rule',
+                  'CSS 선택자/규칙 블록 (selector { ... })'
+                )}
+                {(isBlockUnlocked('css_decl') || unlockedBlocks.length === 0) && renderToolboxItem(
+                  { id: 'tb-css-decl', type: 'css_decl', varName: 'color', content: 'blue', targetVarName: 'color', targetContent: 'blue', x: 0, y: 0 },
+                  'css_decl',
+                  'CSS 속성 선언 블록 (property: value;)'
+                )}
+              </div>
+            )}
+
+            {/* JavaScript Basic Toolbox */}
+            {blockTrackKind === 'javascript' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#fde047', fontSize: '0.76rem', fontWeight: 800 }}>
+                  <TerminalIcon size={14} color="#facc15" />
+                  <span>JavaScript 블록</span>
+                </div>
+                {isBlockUnlocked('js_comment') && renderToolboxItem(
+                  { id: 'tb-js-cmt', type: 'js_comment', content: '', targetContent: 'note', x: 0, y: 0 },
+                  'js_comment',
+                  '// 한 줄 주석 블록'
+                )}
+                {(isBlockUnlocked('js_log') || unlockedBlocks.length === 0) && renderToolboxItem(
+                  { id: 'tb-js-log', type: 'js_log', content: '"Hello"', targetContent: '"Hello"', x: 0, y: 0 },
+                  'js_log',
+                  'console.log() 출력 블록'
+                )}
+                {isBlockUnlocked('js_var') && (
+                  <>
+                    {renderToolboxItem(
+                      { id: 'tb-js-const', type: 'js_var', methodName: 'const', varName: 'x', content: '10', targetVarName: 'x', targetContent: '10', x: 0, y: 0 },
+                      'js_var',
+                      'const 상수 선언 블록',
+                      { varKind: 'const' }
+                    )}
+                    {renderToolboxItem(
+                      { id: 'tb-js-let', type: 'js_var', methodName: 'let', varName: 'count', content: '0', targetVarName: 'count', targetContent: '0', x: 0, y: 0 },
+                      'js_var',
+                      'let 변수 선언 블록',
+                      { varKind: 'let' }
+                    )}
+                  </>
+                )}
+                {isBlockUnlocked('js_assign') && renderToolboxItem(
+                  { id: 'tb-js-assign', type: 'js_assign', varName: 'count', assignOp: '=', content: '1', targetVarName: 'count', targetContent: '1', x: 0, y: 0 },
+                  'js_assign',
+                  '변수 값 변경 블록 (x = value;)'
+                )}
+                {isBlockUnlocked('js_if') && (
+                  <>
+                    {renderToolboxItem(
+                      { id: 'tb-js-if', type: 'js_if', branches: [{ id: 'tb-jif', kind: 'if', condition: 'true', innerBlocks: [] }], x: 0, y: 0 },
+                      'js_if',
+                      'if 조건 블록'
+                    )}
+                    {renderToolboxItem(
+                      { id: 'tb-js-ifelse', type: 'js_if', isIfElse: true, branches: [{ id: 'tb-jif2', kind: 'if', condition: 'true', innerBlocks: [] }, { id: 'tb-jelse', kind: 'else', innerBlocks: [] }], x: 0, y: 0 },
+                      'js_if',
+                      'if ~ else 조건 분기 블록',
+                      { withElse: true }
+                    )}
+                  </>
+                )}
+                {isBlockUnlocked('js_for') && renderToolboxItem(
+                  { id: 'tb-js-for', type: 'js_for', content: 'let i = 0; i < 3; i++', targetContent: 'let i = 0; i < 3; i++', innerBlocks: [], x: 0, y: 0 },
+                  'js_for',
+                  'for 반복문 블록'
+                )}
+                {isBlockUnlocked('js_while') && renderToolboxItem(
+                  { id: 'tb-js-while', type: 'js_while', content: 'i < 3', targetContent: 'i < 3', innerBlocks: [], x: 0, y: 0 },
+                  'js_while',
+                  'while 반복문 블록'
+                )}
+                {isBlockUnlocked('js_func') && renderToolboxItem(
+                  { id: 'tb-js-func', type: 'js_func', varName: 'greet', content: 'name', targetVarName: 'greet', targetContent: 'name', innerBlocks: [], x: 0, y: 0 },
+                  'js_func',
+                  'function 함수 정의 블록'
+                )}
+                {isBlockUnlocked('js_return') && renderToolboxItem(
+                  { id: 'tb-js-ret', type: 'js_return', content: 'res', targetContent: 'res', x: 0, y: 0 },
+                  'js_return',
+                  'return 반환 블록'
+                )}
+                {isBlockUnlocked('js_stmt') && renderToolboxItem(
+                  { id: 'tb-js-stmt', type: 'js_stmt', content: 'btn.click();', targetContent: 'btn.click();', x: 0, y: 0 },
+                  'js_stmt',
+                  '일반 JS / DOM 문장 블록'
+                )}
+              </div>
+            )}
+
             {/* Empty state when no blocks are unlocked for this level */}
-            {!hasFunctionBlocks && !hasClassFuncBlocks && !hasControlBlocks && !hasVariableBlocks && !hasCommentBlocks && (
+            {blockTrackKind === 'python' && !hasFunctionBlocks && !hasClassFuncBlocks && !hasControlBlocks && !hasVariableBlocks && !hasCommentBlocks && (
               <div style={{ padding: '32px 16px', textAlign: 'center', color: '#64748b', fontSize: '0.8rem', lineHeight: '1.6' }}>
                 사용 가능한 블록이 없습니다.<br />커리큘럼 진행에 따라 해금됩니다.
               </div>
@@ -8528,7 +9099,18 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       background: '#1b263b',
                     }}
                   >
-                    <QuizCodeCanvas code={currentQuestion.targetCode || ''} />
+                    <QuizCodeCanvas
+                      code={currentQuestion.targetCode || ''}
+                      syntaxLanguage={
+                        isHtmlMarkupTrack
+                          ? 'html'
+                          : isCssTrack
+                            ? 'css'
+                            : isJsBasic
+                              ? 'javascript'
+                              : 'python'
+                      }
+                    />
                   </div>
 
                   {/* 2. Inline Multiple-Choice Output Section right below the last line of code */}
@@ -8702,7 +9284,26 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 }
                 initialCode={problemStudio ? problemStudio.initialCode : devTypingInitialCode}
                 hideVirtualKeyboard={Boolean(problemStudio)}
-                fileName={problemStudio ? getJudgeFileName(judgeLang) : 'main.py'}
+                fileName={
+                  problemStudio
+                    ? getJudgeFileName(judgeLang)
+                    : isHtmlMarkupTrack
+                      ? 'index.html'
+                      : isCssTrack
+                        ? 'style.css'
+                        : isJsBasic
+                          ? 'script.js'
+                          : 'main.py'
+                }
+                syntaxLanguage={
+                  isHtmlMarkupTrack
+                    ? 'html'
+                    : isCssTrack
+                      ? 'css'
+                      : isJsBasic
+                        ? 'javascript'
+                        : 'python'
+                }
                 onCodeChange={isTourOpen && tourPreviewMode === 'typing' ? () => { } : handleUserCodeChange}
                 onSubmit={handleExecuteManual}
                 onJudgeSubmit={problemStudio ? handleJudgeSubmit : undefined}
@@ -8756,7 +9357,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 }
 
                 const isPrintBlock = target?.type === 'print';
-                const isIfBlock = target?.type === 'if';
+                const isIfBlock = target?.type === 'if' || target?.type === 'js_if';
                 const isTryBlock = target?.type === 'try';
                 const isClassBlock = target?.type === 'class';
                 const hasElseBranch = target?.branches?.some((br) => br.kind === 'else') ?? false;
@@ -9374,8 +9975,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+                {levelNum < (courseModule?.totalLevels ?? 115) && (
                 <Link
-                  href={`/practice/${rawLang}/${levelNum + 1}`}
+                  href={`/practice/${courseSlug}/${levelNum + 1}`}
                   className="tactile-btn tactile-btn-green"
                   style={{
                     width: '100%',
@@ -9393,6 +9995,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                   <span>{isEn ? 'Next Level' : '다음 레벨 도전하기'}</span>
                   <ChevronRight size={16} />
                 </Link>
+                )}
                 <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
                   <button
                     onClick={() => handleResetRound(false)}
@@ -9411,7 +10014,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                     {isEn ? 'Retry Round' : '다시 풀기'}
                   </button>
                   <Link
-                    href={`/practice/${rawLang}`}
+                    href={`/practice/${courseSlug}`}
                     style={{
                       flex: 1,
                       padding: '11px',
@@ -9442,7 +10045,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           <SectionFeedbackModal
             isOpen={Boolean(pendingSectionSurvey)}
             isEn={isEn}
-            rawLang={rawLang}
+            rawLang={courseSlug}
             sectionInfo={pendingSectionSurvey}
             onClose={() => setPendingSectionSurvey(null)}
           />

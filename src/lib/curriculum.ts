@@ -255,7 +255,7 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         skills: ['시맨틱 구조 태그(header, section)', '사용자 입력 폼과 입력창', '표와 목록 마크업', '웹 표준 & 접근성 원칙'],
         practiceUrl: '/practice/web-html',
         isPopular: true,
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'web-css',
@@ -271,7 +271,7 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         skills: ['플렉스박스 주축/교차축 정렬', '그리드 2차원 레이아웃', '화면 전환 & 키프레임 애니메이션', '모바일 반응형 미디어쿼리'],
         practiceUrl: '/practice/web-css',
         isPopular: true,
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'web-responsive',
@@ -286,7 +286,7 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         description_en: 'Design flexible layouts for mobile, tablet, and desktop with smooth UI motion.',
         skills: ['모바일 우선 반응형 설계', 'CSS 사용자 정의 변수', '다크모드 지원 테마 시스템', '벡터 그래픽 & 애니메이션 효과'],
         practiceUrl: '/practice/web-responsive',
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'web-tailwind',
@@ -301,7 +301,7 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         description_en: 'Build modern UI rapidly using utility-first Tailwind CSS classes and responsive prefixes.',
         skills: ['Flex/Grid 유틸리티 클래스', '간격·색상·타이포 토큰', '반응형(sm/md/lg) 클래스', '호버·상태 스타일 조합'],
         practiceUrl: '/practice/web-tailwind',
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'web-http',
@@ -346,7 +346,7 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         skills: ['변수(let/const) & 화살표 함수', '웹 문서(DOM) 요소 선택/수정', '클릭·키보드 이벤트 제어', '배열 고차함수(map, filter)'],
         practiceUrl: '/practice/js-basic',
         isPopular: true,
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'js-npm',
@@ -1224,7 +1224,11 @@ export function findCurriculumModuleBySlug(
         mod.id.toLowerCase() === clean ||
         ((clean === 'python_basic' || clean === 'python') && mod.id === 'py-basic') ||
         (clean === 'c' && mod.id === 'c-basic') ||
-        (clean === 'web' && mod.id === 'web-html') ||
+        ((clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') && mod.id === 'web-html') ||
+        ((clean === 'css' || clean === 'web_css' || clean === 'web-css') && mod.id === 'web-css') ||
+        ((clean === 'responsive' || clean === 'web_responsive' || clean === 'web-responsive') && mod.id === 'web-responsive') ||
+        ((clean === 'tailwind' || clean === 'web_tailwind' || clean === 'web-tailwind') && mod.id === 'web-tailwind') ||
+        ((clean === 'js' || clean === 'javascript' || clean === 'js_basic' || clean === 'js-basic') && mod.id === 'js-basic') ||
         (clean === 'linux' && mod.id === 'linux-basic')
       ) {
         return { track, module: mod };

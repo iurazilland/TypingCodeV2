@@ -4,12 +4,74 @@ import { getPracticeRound } from '@/lib/practiceData';
 import type { PracticeQuestion, PracticeRound, TestCase, ChallengeKind } from '@/lib/practiceTypes';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import type { SupportedLanguage } from './types';
+
 let cachedCodingProblems: JudgeProblem[] | null = null;
 const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v22_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v24_';
+
+async function loadLocalCourseRoundFallback(
+  trackId: string,
+  levelNumber: number
+): Promise<PracticeRound | null> {
+  try {
+    if (trackId === 'web-html') {
+      const mod = await import('@/data/curriculum/web_html');
+      return mod.getWebHtmlRound(levelNumber);
+    }
+    if (trackId === 'web-css') {
+      const mod = await import('@/data/curriculum/web_css');
+      return mod.getWebCssRound(levelNumber);
+    }
+    if (trackId === 'web-responsive') {
+      const mod = await import('@/data/curriculum/web_responsive');
+      return mod.getWebResponsiveRound(levelNumber);
+    }
+    if (trackId === 'web-tailwind') {
+      const mod = await import('@/data/curriculum/web_tailwind');
+      return mod.getWebTailwindRound(levelNumber);
+    }
+    if (trackId === 'js-basic') {
+      const mod = await import('@/data/curriculum/js_basic');
+      return mod.getJsBasicRound(levelNumber);
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export interface CurriculumTrackMeta {
+  trackId: string;
+  language: SupportedLanguage;
+  maxLevel: number;
+}
+
+export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | null {
+  const clean = (rawLang || '').trim().toLowerCase();
+  if (clean.startsWith('python') || clean === 'py-basic' || clean === 'py_basic') {
+    return { trackId: 'python-basic', language: 'python', maxLevel: 115 };
+  }
+  if (clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web') {
+    return { trackId: 'web-html', language: 'web', maxLevel: 20 };
+  }
+  if (clean === 'web-css' || clean === 'web_css' || clean === 'css') {
+    return { trackId: 'web-css', language: 'web', maxLevel: 25 };
+  }
+  if (clean === 'web-responsive' || clean === 'web_responsive' || clean === 'responsive') {
+    return { trackId: 'web-responsive', language: 'web', maxLevel: 15 };
+  }
+  if (clean === 'web-tailwind' || clean === 'web_tailwind' || clean === 'tailwind') {
+    return { trackId: 'web-tailwind', language: 'web', maxLevel: 15 };
+  }
+  if (clean === 'js-basic' || clean === 'js_basic' || clean === 'js' || clean === 'javascript') {
+    return { trackId: 'js-basic', language: 'javascript', maxLevel: 25 };
+  }
+  return null;
+}
 
 export function clearContentDbCache(): void {
   cachedCodingProblems = null;
@@ -41,7 +103,16 @@ export function clearContentDbCache(): void {
         localStorage.removeItem(`tc_curriculum_round_cache_v19_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v20_python-basic:${lv}`);
         localStorage.removeItem(`tc_curriculum_round_cache_v21_python-basic:${lv}`);
+        localStorage.removeItem(`tc_curriculum_round_cache_v22_python-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
+      }
+      for (let lv = 1; lv <= 25; lv++) {
+        localStorage.removeItem(`tc_curriculum_round_cache_v23_web-html:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-html:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-css:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-responsive:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-tailwind:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}js-basic:${lv}`);
       }
     } catch {
       // Ignore storage errors
@@ -74,11 +145,10 @@ export function getCachedCurriculumRoundSync(
   rawLang: string,
   levelNumber: number
 ): PracticeRound | null {
-  const isPythonBasic =
-    rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
-  if (!isPythonBasic) return null;
+  const meta = resolveCurriculumTrack(rawLang);
+  if (!meta) return null;
 
-  const cacheKey = `python-basic:${levelNumber}`;
+  const cacheKey = `${meta.trackId}:${levelNumber}`;
   if (cachedCurriculumRounds.has(cacheKey)) {
     return cachedCurriculumRounds.get(cacheKey)!;
   }
@@ -100,8 +170,9 @@ export function getCachedCurriculumRoundSync(
 }
 
 export function prefetchCurriculumRound(rawLang: string, levelNumber: number): void {
-  if (levelNumber < 1 || levelNumber > 115) return;
-  const cacheKey = `python-basic:${levelNumber}`;
+  const meta = resolveCurriculumTrack(rawLang);
+  if (!meta || levelNumber < 1 || levelNumber > meta.maxLevel) return;
+  const cacheKey = `${meta.trackId}:${levelNumber}`;
   if (cachedCurriculumRounds.has(cacheKey) || inflightCurriculumRequests.has(cacheKey)) {
     return;
   }
@@ -300,13 +371,12 @@ export async function fetchCurriculumRoundFromDb(
   forceRefresh = false
 ): Promise<PracticeRound> {
   const localRound = getPracticeRound(rawLang, levelNumber);
-  const isPythonBasic =
-    rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
-  if (!isPythonBasic) {
+  const meta = resolveCurriculumTrack(rawLang);
+  if (!meta) {
     return localRound;
   }
 
-  const cacheKey = `python-basic:${levelNumber}`;
+  const cacheKey = `${meta.trackId}:${levelNumber}`;
   if (!forceRefresh && cachedCurriculumRounds.has(cacheKey)) {
     return cachedCurriculumRounds.get(cacheKey)!;
   }
@@ -321,13 +391,13 @@ export async function fetchCurriculumRoundFromDb(
         supabase
           .from('curriculum_rounds')
           .select('*')
-          .eq('track_id', 'python-basic')
+          .eq('track_id', meta.trackId)
           .eq('round_number', levelNumber)
           .maybeSingle(),
         supabase
           .from('curriculum_questions')
           .select('*')
-          .eq('track_id', 'python-basic')
+          .eq('track_id', meta.trackId)
           .eq('round_number', levelNumber)
           .order('step', { ascending: true }),
       ]);
@@ -339,7 +409,11 @@ export async function fetchCurriculumRoundFromDb(
         !Array.isArray(questionsRes.data) ||
         questionsRes.data.length === 0
       ) {
-        return getCachedCurriculumRoundSync(rawLang, levelNumber) || localRound;
+        return (
+          getCachedCurriculumRoundSync(rawLang, levelNumber) ||
+          (await loadLocalCourseRoundFallback(meta.trackId, levelNumber)) ||
+          localRound
+        );
       }
 
       const rRow = roundRes.data as CurriculumRoundRow;
@@ -366,7 +440,7 @@ export async function fetchCurriculumRoundFromDb(
 
       const mergedRound: PracticeRound = {
         id: rRow.id,
-        language: 'python',
+        language: (rRow.language as SupportedLanguage) || meta.language,
         trackId: rRow.track_id,
         moduleId: rRow.module_id,
         roundNumber: rRow.round_number,
@@ -394,7 +468,11 @@ export async function fetchCurriculumRoundFromDb(
       }
       return mergedRound;
     } catch {
-      return getCachedCurriculumRoundSync(rawLang, levelNumber) || localRound;
+      return (
+        getCachedCurriculumRoundSync(rawLang, levelNumber) ||
+        (await loadLocalCourseRoundFallback(meta.trackId, levelNumber)) ||
+        localRound
+      );
     } finally {
       inflightCurriculumRequests.delete(cacheKey);
     }

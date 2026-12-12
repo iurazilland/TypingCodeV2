@@ -38,6 +38,9 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 
 ## 3. V2 레벨 및 문항 구성 규격 (15-Step Regular / 10-Step Finale)
 
+> **📌 기초 전 과정 공통 적용 원칙**:
+> `py-basic`뿐 아니라 **`web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic` 등 모든 기초 커리큘럼 과정은 예외 없이 아래 15-Step(일반 레벨, 4:4 블록+빈칸 혼합) / 10-Step(섹션 종합 레벨) 표준 규격을 동일하게 적용**합니다.
+
 ### 3.1 일반 학습 레벨 (`totalQuestions: 15`)
 전반부 **8문항(4:4 블록·빈칸 교차)**으로 핵심 개념을 부담 없이 익히고, 후반부 **7문항(복합 빈칸 1 + 오류 수정 2 + 한 줄 완성 2 + 코드 독해 2)**에서 **이전 모든 섹션·레벨의 누적 개념과 현재 개념을 종합 복습**합니다.
 
@@ -78,6 +81,9 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
 | **클래스 / 함수 정의** | `'def'`, `'return'`, `'class'` | `+ 함수 / 클래스 생성` 모달 및 `def`, `return`, `class` 블록 활성화 |
 | **제어·예외** | `'if'`, `'for_range'`, `'for_in'`, `'while'`, `'break'`, `'continue'`, `'try'`, `'raise'` | `'try'` 해금 시 `try-except-else-finally` 다단 블록 활성화 |
 | **변수·컬렉션** | `'variable'`, `'list'`, `'tuple'`, `'dict'`, `'set'` | 사용자 변수 생성·재할당·복합 대입 및 컬렉션 블록 |
+| **HTML · Tailwind 블록** | `'html_doctype'`, `'html_comment'`, `'html_tag'`, `'html_container'` | HTML5 문서 선언, 주석, 단일/인라인 태그, 여닫는 C-모양 컨테이너 블록 |
+| **CSS · 반응형 블록** | `'css_comment'`, `'css_rule'`, `'css_decl'` | CSS 주석, 선택자/`@media`/`@keyframes` C-모양 규칙 블록, `property: value;` 선언 블록 |
+| **JavaScript 블록** | `'js_comment'`, `'js_log'`, `'js_var'`, `'js_assign'`, `'js_if'`, `'js_for'`, `'js_while'`, `'js_func'`, `'js_return'`, `'js_stmt'` | JS 주석, `console.log`, `let/const` 선언·할당, `if/else if/else`, `for`/`while`, `function`/`return`, 일반 문장·DOM 호출 블록 |
 
 ---
 
@@ -95,6 +101,8 @@ TypingCode V2는 각 코스 모듈별로 독립된 TypeScript 모듈 파일(`src
    - `fill_blank`·`one_line`의 `§` 빈칸 길이는 **`정답 글자 수 + 1` (여유 1칸)**으로 작성하며, `fix_bug`만 **`templateCode.length === targetCode.length` (모든 줄 1:1 동일 길이)**를 만족해야 합니다.
 4. **코드 독해(`predict_output`) 문항 내 `input()` 절대 금지**:
    - Step 14, Step 15(및 종합 레벨의 Step 9, Step 10) `predict_output` 문항에서는 터미널 입력 예제를 따로 찾아봐야 하는 `input()`을 절대 넣지 않고, 변수에 값을 직접 대입(`n = 15`, `s = "py"` 등)하여 코드창만 읽고 즉시 풀 수 있도록 작성합니다.
+5. **모든 코드 영문(ASCII) 전용 원칙 (`AGENTS.md` 규칙 10)**:
+   - 모든 문항의 `targetCode`, `templateCode`, `starterCode`, 블록 내부 텍스트와 출력 예시의 코드/문자열 리터럴은 100% 영문(ASCII)으로만 작성하며 코드 내에 한글을 넣지 않습니다. (`prompt_ko`, `hint_ko`, 4지선다 보기 설명은 한국어 유지)
 
 ### 4.2 💡 힌트(`hint_ko` / `hint_en`) 작성 절대 원칙 — 1문장 간결성 & 유추 유도
 1. **1문장 간결성**: 모든 힌트는 군더더기 없이 **핵심 단서 1문장**으로 명확하게 작성합니다.

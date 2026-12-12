@@ -1095,6 +1095,386 @@ const C_BASIC_SECTIONS: LevelSection[] = [
   },
 ];
 
+// Web HTML5 Sections & Levels (4 Sections, 20 Levels)
+const WEB_HTML_SECTIONS: LevelSection[] = [
+  {
+    id: 'web-html-sec-1',
+    sectionNumber: 1,
+    title_ko: 'HTML 기본 구조와 텍스트 마크업',
+    title_en: 'HTML Text, Links & Media Basics',
+    levels: [
+      {
+        levelNumber: 1,
+        title_ko: '제목(<h1>~<h6>)과 문단(<p>) 태그 작성하기',
+        title_en: 'Headings (<h1>~<h6>) & Paragraphs (<p>)',
+        syntaxTags: ['<h1> ~ <h6>', '<p> 문단'],
+      },
+      {
+        levelNumber: 2,
+        title_ko: '강조(<strong>, <em>)와 줄바꿈(<br>, <hr>)',
+        title_en: 'Emphasis (<strong>, <em>) & Line Breaks (<br>, <hr>)',
+        syntaxTags: ['<strong>, <em>', '<br>, <hr>'],
+      },
+      {
+        levelNumber: 3,
+        title_ko: '하이퍼링크(<a href>)와 이미지(<img src alt>)',
+        title_en: 'Hyperlinks (<a href>) & Images (<img src alt>)',
+        syntaxTags: ['<a href="...">', '<img src alt>'],
+      },
+      {
+        levelNumber: 4,
+        title_ko: '영역 묶기(<div>, <span>)와 HTML 주석(<!-- -->)',
+        title_en: 'Containers (<div>, <span>) & HTML Comments',
+        syntaxTags: ['<div>, <span>', '<!-- 주석 -->'],
+      },
+      {
+        levelNumber: 5,
+        title_ko: '텍스트·링크·이미지 마크업 종합 문제풀이',
+        title_en: 'Section 1 HTML Text & Media Review',
+        syntaxTags: ['텍스트 종합', '링크·이미지'],
+      },
+    ],
+  },
+  {
+    id: 'web-html-sec-2',
+    sectionNumber: 2,
+    title_ko: '목록과 표 마크업',
+    title_en: 'Lists & Tables Markup',
+    levels: [
+      {
+        levelNumber: 6,
+        title_ko: '순서 없는 목록(<ul>)과 순서 있는 목록(<ol>, <li>)',
+        title_en: 'Unordered (<ul>) & Ordered (<ol>, <li>) Lists',
+        syntaxTags: ['<ul>, <ol>', '<li> 항목'],
+      },
+      {
+        levelNumber: 7,
+        title_ko: '중첩 목록과 정의 목록(<dl>, <dt>, <dd>)',
+        title_en: 'Nested Lists & Description Lists (<dl>, <dt>, <dd>)',
+        syntaxTags: ['중첩 목록', '<dl><dt><dd>'],
+      },
+      {
+        levelNumber: 8,
+        title_ko: '표 기본 구조(<table>, <tr>, <td>, <th>)',
+        title_en: 'Basic Tables (<table>, <tr>, <td>, <th>)',
+        syntaxTags: ['<table><tr>', '<th><td>'],
+      },
+      {
+        levelNumber: 9,
+        title_ko: '표 머리·본문 분리(<thead>, <tbody>)와 셀 병합(colspan, rowspan)',
+        title_en: 'Table Sections (<thead>, <tbody>) & Cell Spans',
+        syntaxTags: ['<thead><tbody>', 'colspan, rowspan'],
+      },
+      {
+        levelNumber: 10,
+        title_ko: '목록과 표 마크업 종합 문제풀이',
+        title_en: 'Section 2 Lists & Tables Review',
+        syntaxTags: ['목록 종합', '표 구조 종합'],
+      },
+    ],
+  },
+  {
+    id: 'web-html-sec-3',
+    sectionNumber: 3,
+    title_ko: '사용자 입력 폼과 인터랙션',
+    title_en: 'User Forms & Input Controls',
+    levels: [
+      {
+        levelNumber: 11,
+        title_ko: '입력 폼(<form>), 텍스트 입력(<input>)과 라벨(<label>)',
+        title_en: 'Forms (<form>), Text Inputs (<input>) & Labels (<label>)',
+        syntaxTags: ['<form><input>', '<label for>'],
+      },
+      {
+        levelNumber: 12,
+        title_ko: '선택 입력(checkbox, radio)과 드롭다운(<select>, <option>)',
+        title_en: 'Checkboxes, Radios & Dropdowns (<select>, <option>)',
+        syntaxTags: ['checkbox, radio', '<select><option>'],
+      },
+      {
+        levelNumber: 13,
+        title_ko: '긴 글 입력(<textarea>)과 전송 버튼(<button>)',
+        title_en: 'Multi-line Text (<textarea>) & Buttons (<button>)',
+        syntaxTags: ['<textarea>', '<button type>'],
+      },
+      {
+        levelNumber: 14,
+        title_ko: '입력 검증 속성(required, placeholder, type="email")',
+        title_en: 'Form Validation Attributes (required, placeholder, email)',
+        syntaxTags: ['required', 'placeholder, type="email"'],
+      },
+      {
+        levelNumber: 15,
+        title_ko: '사용자 입력 폼 종합 문제풀이',
+        title_en: 'Section 3 HTML Forms Review',
+        syntaxTags: ['입력 폼 종합', '속성 검증'],
+      },
+    ],
+  },
+  {
+    id: 'web-html-sec-4',
+    sectionNumber: 4,
+    title_ko: '시맨틱 웹과 실전 문서 구조',
+    title_en: 'Semantic Web & Document Architecture',
+    levels: [
+      {
+        levelNumber: 16,
+        title_ko: 'HTML5 전체 문서 골격(<!DOCTYPE html>, <html>, <head>, <body>)',
+        title_en: 'HTML5 Document Skeleton (<!DOCTYPE html>, <head>, <body>)',
+        syntaxTags: ['<!DOCTYPE html>', '<head><body>'],
+      },
+      {
+        levelNumber: 17,
+        title_ko: '페이지 레이아웃 시맨틱(<header>, <nav>, <main>, <footer>)',
+        title_en: 'Layout Semantics (<header>, <nav>, <main>, <footer>)',
+        syntaxTags: ['<header><nav>', '<main><footer>'],
+      },
+      {
+        levelNumber: 18,
+        title_ko: '콘텐츠 구획(<section>, <article>, <aside>, <figure>)',
+        title_en: 'Content Sections (<section>, <article>, <aside>, <figure>)',
+        syntaxTags: ['<section><article>', '<aside><figure>'],
+      },
+      {
+        levelNumber: 19,
+        title_ko: '멀티미디어(<audio>, <video>)와 웹 접근성(alt, aria-label)',
+        title_en: 'Multimedia (<audio>, <video>) & Accessibility (alt, aria-label)',
+        syntaxTags: ['<audio><video>', 'alt, aria-label'],
+      },
+      {
+        levelNumber: 20,
+        title_ko: 'HTML5 시맨틱 웹 전 과정 마스터 종합',
+        title_en: 'HTML5 Semantic Web Final Master Review',
+        syntaxTags: ['HTML5 마스터', '시맨틱 종합'],
+      },
+    ],
+  },
+];
+
+// Web CSS3 Sections & Levels (5 Sections, 25 Levels)
+const WEB_CSS_SECTIONS: LevelSection[] = [
+  {
+    id: 'web-css-sec-1',
+    sectionNumber: 1,
+    title_ko: '선택자·색상·타이포그래피 기초',
+    title_en: 'Selectors, Colors & Typography',
+    levels: [
+      { levelNumber: 1, title_ko: 'CSS 기본 선택자(태그, .class, #id)', title_en: 'Basic Selectors (Tag, .class, #id)', syntaxTags: ['tag', '.class', '#id'] },
+      { levelNumber: 2, title_ko: '글자 색상(color)과 배경(background-color)', title_en: 'Text Color & Background Colors', syntaxTags: ['color', 'background-color'] },
+      { levelNumber: 3, title_ko: '글꼴 크기(font-size)·두께(font-weight)·글꼴', title_en: 'Font Size, Weight & Family', syntaxTags: ['font-size', 'font-weight'] },
+      { levelNumber: 4, title_ko: '줄 간격(line-height)과 글자 정렬·장식', title_en: 'Line Height, Alignment & Decoration', syntaxTags: ['text-align', 'line-height'] },
+      { levelNumber: 5, title_ko: '선택자·색상·텍스트 스타일 종합', title_en: 'Section 1 CSS Basics Review', syntaxTags: ['선택자 종합', '텍스트 스타일'] },
+    ],
+  },
+  {
+    id: 'web-css-sec-2',
+    sectionNumber: 2,
+    title_ko: '박스 모델과 시각 효과',
+    title_en: 'Box Model & Visual Effects',
+    levels: [
+      { levelNumber: 6, title_ko: '안쪽 여백(padding)과 바깥 여백(margin)', title_en: 'Padding & Margin Spacing', syntaxTags: ['padding', 'margin'] },
+      { levelNumber: 7, title_ko: '테두리(border)와 모서리 둥글기(border-radius)', title_en: 'Borders & Border Radius', syntaxTags: ['border', 'border-radius'] },
+      { levelNumber: 8, title_ko: '크기 지정(width, height)과 box-sizing', title_en: 'Width, Height & Box Sizing', syntaxTags: ['width/height', 'box-sizing'] },
+      { levelNumber: 9, title_ko: '그림자(box-shadow)와 투명도(opacity)', title_en: 'Box Shadow & Opacity', syntaxTags: ['box-shadow', 'opacity'] },
+      { levelNumber: 10, title_ko: '박스 모델·여백·시각 효과 종합', title_en: 'Section 2 Box Model Review', syntaxTags: ['박스 모델', '테두리·여백'] },
+    ],
+  },
+  {
+    id: 'web-css-sec-3',
+    sectionNumber: 3,
+    title_ko: '배치(display/position)와 상태 선택자',
+    title_en: 'Display, Position & Pseudo-Classes',
+    levels: [
+      { levelNumber: 11, title_ko: '화면 표시 방식(block, inline, inline-block)', title_en: 'Display Modes', syntaxTags: ['display', 'inline-block'] },
+      { levelNumber: 12, title_ko: '상대·절대 위치 배치(relative, absolute)', title_en: 'Relative & Absolute Positioning', syntaxTags: ['position', 'top/left'] },
+      { levelNumber: 13, title_ko: '고정 위치(fixed, sticky)와 쌓임 순서(z-index)', title_en: 'Fixed, Sticky & Z-Index', syntaxTags: ['fixed/sticky', 'z-index'] },
+      { levelNumber: 14, title_ko: '넘침 제어(overflow)와 가상 클래스(:hover, :focus)', title_en: 'Overflow & Pseudo-Classes', syntaxTags: ['overflow', ':hover/:focus'] },
+      { levelNumber: 15, title_ko: '배치·포지션·상태 선택자 종합', title_en: 'Section 3 Positioning Review', syntaxTags: ['배치 종합', '가상 클래스'] },
+    ],
+  },
+  {
+    id: 'web-css-sec-4',
+    sectionNumber: 4,
+    title_ko: 'Flexbox 1차원 레이아웃',
+    title_en: 'Flexbox 1D Layouts',
+    levels: [
+      { levelNumber: 16, title_ko: 'Flex 컨테이너와 주축 방향(flex-direction)', title_en: 'Flex Container & Direction', syntaxTags: ['display: flex', 'flex-direction'] },
+      { levelNumber: 17, title_ko: '주축 정렬(justify-content)과 교차축 정렬(align-items)', title_en: 'Justify Content & Align Items', syntaxTags: ['justify-content', 'align-items'] },
+      { levelNumber: 18, title_ko: '줄바꿈(flex-wrap)과 요소 간격(gap)', title_en: 'Flex Wrap & Gap Spacing', syntaxTags: ['flex-wrap', 'gap'] },
+      { levelNumber: 19, title_ko: '비율 확장(flex-grow)과 개별 정렬(align-self)', title_en: 'Flex Grow & Align Self', syntaxTags: ['flex-grow', 'align-self'] },
+      { levelNumber: 20, title_ko: 'Flexbox 레이아웃 종합', title_en: 'Section 4 Flexbox Review', syntaxTags: ['Flexbox 종합', '정렬·간격'] },
+    ],
+  },
+  {
+    id: 'web-css-sec-5',
+    sectionNumber: 5,
+    title_ko: 'CSS Grid 2차원 레이아웃',
+    title_en: 'CSS Grid 2D Layouts',
+    levels: [
+      { levelNumber: 21, title_ko: 'Grid 컨테이너와 열 정의(grid-template-columns)', title_en: 'Grid Container & Columns', syntaxTags: ['display: grid', 'fr 단위'] },
+      { levelNumber: 22, title_ko: '격자 간격(gap)과 행 크기(grid-template-rows)', title_en: 'Grid Gap & Row Tracks', syntaxTags: ['grid-template-rows', 'gap'] },
+      { levelNumber: 23, title_ko: '셀 칸 합치기(grid-column, grid-row)', title_en: 'Grid Span Placement', syntaxTags: ['grid-column', 'grid-row'] },
+      { levelNumber: 24, title_ko: '자동 채우기(auto-fit)와 유연 크기(minmax)', title_en: 'Responsive auto-fit & minmax', syntaxTags: ['repeat()', 'minmax()'] },
+      { levelNumber: 25, title_ko: 'CSS3 모던 스타일링 파이널 종합', title_en: 'CSS3 Styling Final Master Review', syntaxTags: ['CSS3 마스터', 'Flex & Grid'] },
+    ],
+  },
+];
+
+// Web Responsive UI & Animations Sections & Levels (3 Sections, 15 Levels)
+const WEB_RESPONSIVE_SECTIONS: LevelSection[] = [
+  {
+    id: 'web-responsive-sec-1',
+    sectionNumber: 1,
+    title_ko: '유연한 단위와 미디어 쿼리',
+    title_en: 'Fluid Units & Media Queries',
+    levels: [
+      { levelNumber: 1, title_ko: '유연한 크기 단위(%, rem, vw, vh)', title_en: 'Fluid Viewport & Relative Units', syntaxTags: ['%', 'rem', 'vw/vh'] },
+      { levelNumber: 2, title_ko: '최대 너비 제한(max-width)과 clamp() 함수', title_en: 'Max-Width Containers & clamp()', syntaxTags: ['max-width', 'clamp()'] },
+      { levelNumber: 3, title_ko: '모바일 우선 미디어 쿼리(@media min-width)', title_en: 'Mobile-First Media Queries', syntaxTags: ['@media', 'min-width'] },
+      { levelNumber: 4, title_ko: '화면 크기별 Flex·Grid 열 전환 설계', title_en: 'Responsive Flex & Grid Breakpoints', syntaxTags: ['반응형 열', 'grid/flex'] },
+      { levelNumber: 5, title_ko: '반응형 단위·브레이크포인트 종합', title_en: 'Section 1 Responsive Layout Review', syntaxTags: ['미디어쿼리', '유동 단위'] },
+    ],
+  },
+  {
+    id: 'web-responsive-sec-2',
+    sectionNumber: 2,
+    title_ko: 'CSS 변수와 다크 모드 테마',
+    title_en: 'CSS Variables & Dark Theme',
+    levels: [
+      { levelNumber: 6, title_ko: 'CSS 사용자 정의 변수(:root, var()) 선언', title_en: 'CSS Custom Properties (:root & var())', syntaxTags: [':root', 'var(--*)'] },
+      { levelNumber: 7, title_ko: '변수 기본값과 영역별 테마 재정의', title_en: 'Fallback Values & Scoped Overrides', syntaxTags: ['var(x, fallback)', '테마 토큰'] },
+      { levelNumber: 8, title_ko: '시스템 다크 모드 감지(prefers-color-scheme)', title_en: 'System Dark Mode Media Query', syntaxTags: ['prefers-color-scheme', 'dark'] },
+      { levelNumber: 9, title_ko: '비율 고정 카드(aspect-ratio)와 반응형 여백', title_en: 'Aspect Ratio & Fluid Spacing', syntaxTags: ['aspect-ratio', 'object-fit'] },
+      { levelNumber: 10, title_ko: '테마 변수·다크모드 시스템 종합', title_en: 'Section 2 Theme System Review', syntaxTags: ['CSS 변수', '다크모드'] },
+    ],
+  },
+  {
+    id: 'web-responsive-sec-3',
+    sectionNumber: 3,
+    title_ko: 'CSS 전환(transition)과 키프레임 애니메이션',
+    title_en: 'Transitions, Transforms & Keyframes',
+    levels: [
+      { levelNumber: 11, title_ko: '부드러운 상태 전환(transition)과 타이밍', title_en: 'Smooth CSS Transitions', syntaxTags: ['transition', 'ease-in-out'] },
+      { levelNumber: 12, title_ko: '요소 변형(translate, scale, rotate)', title_en: '2D CSS Transforms', syntaxTags: ['transform', 'scale/translate'] },
+      { levelNumber: 13, title_ko: '단계별 애니메이션(@keyframes, animation)', title_en: 'Keyframe Animations', syntaxTags: ['@keyframes', 'animation'] },
+      { levelNumber: 14, title_ko: '호버 카드 모션과 접근성(reduced-motion)', title_en: 'Interactive Card Motion & Accessibility', syntaxTags: ['hover 모션', 'reduced-motion'] },
+      { levelNumber: 15, title_ko: '반응형 웹·애니메이션 파이널 종합', title_en: 'Responsive UI Final Master Review', syntaxTags: ['반응형 마스터', '애니메이션'] },
+    ],
+  },
+];
+
+// Tailwind CSS Sections & Levels (3 Sections, 15 Levels)
+const WEB_TAILWIND_SECTIONS: LevelSection[] = [
+  {
+    id: 'web-tailwind-sec-1',
+    sectionNumber: 1,
+    title_ko: '간격·타이포·색상 유틸리티 기초',
+    title_en: 'Spacing, Typography & Color Utilities',
+    levels: [
+      { levelNumber: 1, title_ko: '여백 유틸리티(p-*, m-*, px/py, space-y)', title_en: 'Padding, Margin & Space Utilities', syntaxTags: ['p-4 / m-2', 'space-y-3'] },
+      { levelNumber: 2, title_ko: '글자 크기·굵기·정렬(text-*, font-*)', title_en: 'Typography Utilities', syntaxTags: ['text-xl', 'font-bold'] },
+      { levelNumber: 3, title_ko: '배경·글자 색상 팔레트(bg-*, text-*)', title_en: 'Color Palette Classes', syntaxTags: ['bg-sky-500', 'text-white'] },
+      { levelNumber: 4, title_ko: '테두리·모서리·그림자(border, rounded, shadow)', title_en: 'Borders, Radius & Shadows', syntaxTags: ['rounded-xl', 'shadow-md'] },
+      { levelNumber: 5, title_ko: '유틸리티 기초 스타일 종합', title_en: 'Section 1 Tailwind Basics Review', syntaxTags: ['유틸리티 기초', '토큰 조합'] },
+    ],
+  },
+  {
+    id: 'web-tailwind-sec-2',
+    sectionNumber: 2,
+    title_ko: 'Flex·Grid·크기 레이아웃 조립',
+    title_en: 'Flexbox, Grid & Sizing Utilities',
+    levels: [
+      { levelNumber: 6, title_ko: 'Flex 정렬 유틸리티(flex, items-*, justify-*, gap-*)', title_en: 'Flexbox Utility Classes', syntaxTags: ['flex', 'items-center'] },
+      { levelNumber: 7, title_ko: 'Grid 열·간격 유틸리티(grid, grid-cols-*, col-span-*)', title_en: 'Grid Utility Classes', syntaxTags: ['grid-cols-3', 'col-span-2'] },
+      { levelNumber: 8, title_ko: '너비·높이·중앙 컨테이너(w-*, max-w-*, mx-auto)', title_en: 'Sizing & Center Containers', syntaxTags: ['max-w-md', 'mx-auto'] },
+      { levelNumber: 9, title_ko: '프로필 카드와 내비게이션 바 조합하기', title_en: 'Composing Cards & Navbars', syntaxTags: ['카드 UI', '네비게이션'] },
+      { levelNumber: 10, title_ko: 'Flex·Grid 유틸리티 레이아웃 종합', title_en: 'Section 2 Layout Utilities Review', syntaxTags: ['레이아웃 종합', 'Flex/Grid'] },
+    ],
+  },
+  {
+    id: 'web-tailwind-sec-3',
+    sectionNumber: 3,
+    title_ko: '반응형 접두사·상태·다크모드',
+    title_en: 'Responsive Prefixes, States & Dark Mode',
+    levels: [
+      { levelNumber: 11, title_ko: '반응형 브레이크포인트(sm:, md:, lg:)', title_en: 'Responsive Breakpoint Prefixes', syntaxTags: ['md:grid-cols-2', 'lg:flex'] },
+      { levelNumber: 12, title_ko: '상호작용 상태(hover:, focus:, active:)', title_en: 'Interactive State Variants', syntaxTags: ['hover:bg-*', 'focus:ring-2'] },
+      { levelNumber: 13, title_ko: '다크모드(dark:)와 전환 모션(transition, duration-*)', title_en: 'Dark Variants & Transitions', syntaxTags: ['dark:bg-*', 'transition'] },
+      { levelNumber: 14, title_ko: '반응형 대시보드 카드 완성하기', title_en: 'Complete Responsive Component', syntaxTags: ['반응형 카드', '실전 UI'] },
+      { levelNumber: 15, title_ko: 'Tailwind CSS 파이널 마스터 종합', title_en: 'Tailwind CSS Final Master Review', syntaxTags: ['Tailwind 마스터', '실전 컴포넌트'] },
+    ],
+  },
+];
+
+// JavaScript Basic Sections & Levels (5 Sections, 25 Levels)
+const JS_BASIC_SECTIONS: LevelSection[] = [
+  {
+    id: 'js-basic-sec-1',
+    sectionNumber: 1,
+    title_ko: '출력·변수·자료형과 연산',
+    title_en: 'Console Output, Variables & Operators',
+    levels: [
+      { levelNumber: 1, title_ko: 'console.log() 출력과 문자열', title_en: 'console.log() & Strings', syntaxTags: ['console.log()', '문자열'] },
+      { levelNumber: 2, title_ko: '변수 선언(let, const)과 재할당', title_en: 'Variables (let, const)', syntaxTags: ['const', 'let'] },
+      { levelNumber: 3, title_ko: '산술 연산과 템플릿 리터럴(` `)', title_en: 'Arithmetic & Template Literals', syntaxTags: ['+ - * / %', '${expr}'] },
+      { levelNumber: 4, title_ko: '불리언과 엄격 비교(===, !==, <, >)', title_en: 'Booleans & Strict Comparisons', syntaxTags: ['=== / !==', 'true / false'] },
+      { levelNumber: 5, title_ko: '변수·연산·비교 기초 종합', title_en: 'Section 1 JS Fundamentals Review', syntaxTags: ['변수·연산', '기초 종합'] },
+    ],
+  },
+  {
+    id: 'js-basic-sec-2',
+    sectionNumber: 2,
+    title_ko: '조건 분기와 논리 제어',
+    title_en: 'Conditionals & Logical Control',
+    levels: [
+      { levelNumber: 6, title_ko: 'if / else 조건 분기문', title_en: 'if / else Statements', syntaxTags: ['if () {}', 'else {}'] },
+      { levelNumber: 7, title_ko: '다중 조건 분기(else if)', title_en: 'Multi-branch else if', syntaxTags: ['else if ()', '다중 분기'] },
+      { levelNumber: 8, title_ko: '논리 연산자(&&, ||, !)', title_en: 'Logical Operators (&&, ||, !)', syntaxTags: ['&&', '||', '!'] },
+      { levelNumber: 9, title_ko: '삼항 연산자(? :)와 switch 분기', title_en: 'Ternary (? :) & switch Statements', syntaxTags: ['? :', 'switch/case'] },
+      { levelNumber: 10, title_ko: '조건문·논리 연산 종합', title_en: 'Section 2 Conditionals Review', syntaxTags: ['조건문 종합', '논리 제어'] },
+    ],
+  },
+  {
+    id: 'js-basic-sec-3',
+    sectionNumber: 3,
+    title_ko: '반복문과 함수',
+    title_en: 'Loops & Functions',
+    levels: [
+      { levelNumber: 11, title_ko: 'for 반복문과 카운터 변수', title_en: 'for Loops & Counters', syntaxTags: ['for (let i=0; ...)', 'i++'] },
+      { levelNumber: 12, title_ko: 'while 반복문과 break·continue', title_en: 'while Loops, break & continue', syntaxTags: ['while ()', 'break/continue'] },
+      { levelNumber: 13, title_ko: '배열 순회(for...of)와 누적 합계', title_en: 'for...of Loops', syntaxTags: ['for (const x of arr)', '누적'] },
+      { levelNumber: 14, title_ko: '함수 선언(function), return과 화살표 함수(=>)', title_en: 'Functions, return & Arrow Functions', syntaxTags: ['function', '=>'] },
+      { levelNumber: 15, title_ko: '반복문·함수 설계 종합', title_en: 'Section 3 Loops & Functions Review', syntaxTags: ['반복문 종합', '함수·화살표'] },
+    ],
+  },
+  {
+    id: 'js-basic-sec-4',
+    sectionNumber: 4,
+    title_ko: '배열 메서드와 객체 다루기',
+    title_en: 'Array Methods & Objects',
+    levels: [
+      { levelNumber: 16, title_ko: '배열 인덱싱, length와 push·pop', title_en: 'Arrays, length, push & pop', syntaxTags: ['arr[i]', '.push/.pop'] },
+      { levelNumber: 17, title_ko: '배열 고차함수(map, filter, reduce)', title_en: 'map, filter & reduce', syntaxTags: ['.map()', '.filter()'] },
+      { levelNumber: 18, title_ko: '객체 리터럴({ key: value })과 속성 접근', title_en: 'Object Literals & Properties', syntaxTags: ['{ key: val }', 'obj.key'] },
+      { levelNumber: 19, title_ko: '구조 분해 할당과 전개 연산자(...)', title_en: 'Destructuring & Spread Syntax', syntaxTags: ['const { a }', '...spread'] },
+      { levelNumber: 20, title_ko: '배열 고차함수·객체 종합', title_en: 'Section 4 Arrays & Objects Review', syntaxTags: ['자료구조 종합', '고차함수'] },
+    ],
+  },
+  {
+    id: 'js-basic-sec-5',
+    sectionNumber: 5,
+    title_ko: '웹 문서(DOM) 제어와 이벤트',
+    title_en: 'DOM Manipulation & Events',
+    levels: [
+      { levelNumber: 21, title_ko: 'DOM 요소 선택(querySelector)과 textContent', title_en: 'querySelector & textContent', syntaxTags: ['querySelector', '.textContent'] },
+      { levelNumber: 22, title_ko: '클래스 제어(classList.add/remove/toggle)', title_en: 'classList Controls', syntaxTags: ['classList.add', '.toggle()'] },
+      { levelNumber: 23, title_ko: '인라인 스타일 수정과 요소 생성(createElement)', title_en: 'Dynamic Styles & createElement', syntaxTags: ['el.style', 'createElement'] },
+      { levelNumber: 24, title_ko: '클릭 이벤트 처리(addEventListener)', title_en: 'Click Events (addEventListener)', syntaxTags: ['addEventListener', 'click'] },
+      { levelNumber: 25, title_ko: '자바스크립트 베이직 파이널 종합', title_en: 'JavaScript Basics Final Master Review', syntaxTags: ['JS 마스터', 'DOM & 로직'] },
+    ],
+  },
+];
+
 // Generic Section Generator for Any Track
 export function getCourseSections(trackId: string, moduleId: string, totalLevels: number = 20, skills: string[] = []): LevelSection[] {
   const normTrack = trackId.toLowerCase();
@@ -1102,6 +1482,21 @@ export function getCourseSections(trackId: string, moduleId: string, totalLevels
 
   if (normTrack === 'python' && (normModule === 'py-basic' || normModule === 'python_basic')) {
     return PYTHON_BASIC_SECTIONS;
+  }
+  if (normModule === 'web-html' || normModule === 'web_html' || (normTrack === 'web' && normModule === 'html')) {
+    return WEB_HTML_SECTIONS;
+  }
+  if (normModule === 'web-css' || normModule === 'web_css') {
+    return WEB_CSS_SECTIONS;
+  }
+  if (normModule === 'web-responsive' || normModule === 'web_responsive') {
+    return WEB_RESPONSIVE_SECTIONS;
+  }
+  if (normModule === 'web-tailwind' || normModule === 'web_tailwind') {
+    return WEB_TAILWIND_SECTIONS;
+  }
+  if (normModule === 'js-basic' || normModule === 'js_basic' || normTrack === 'javascript') {
+    return JS_BASIC_SECTIONS;
   }
   if (normTrack === 'vb' || normModule === 'vb-basic') {
     return VB_BASIC_SECTIONS;

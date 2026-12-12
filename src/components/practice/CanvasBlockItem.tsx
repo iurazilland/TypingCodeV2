@@ -25,7 +25,18 @@ const G = BLOCK_GEOMETRY;
 export const METHOD_HOST_TYPES = new Set<string>([
   'input', 'str', 'open', 'list', 'dict', 'set', 'tuple', 'sorted', 'call', 'variable', 'method',
 ]);
-const LOOP_C_TYPES = new Set<string>(['for_range', 'for_in', 'while', 'def', 'class']);
+const LOOP_C_TYPES = new Set<string>([
+  'for_range',
+  'for_in',
+  'while',
+  'def',
+  'class',
+  'html_container',
+  'css_rule',
+  'js_for',
+  'js_while',
+  'js_func',
+]);
 
 export interface CanvasBlockItemProps {
   block: CanvasBlock;
@@ -298,7 +309,7 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
     type === 'call' && /^[A-Z]/.test((block.varName || block.targetVarName || '').trim())
       ? BLOCK_THEMES.class
       : BLOCK_THEMES[type] || BLOCK_THEMES.print;
-  const isBranchBlock = type === 'if' || type === 'try';
+  const isBranchBlock = type === 'if' || type === 'try' || type === 'js_if';
   const isCBlock = LOOP_C_TYPES.has(type) || isBranchBlock;
   const branches = isBranchBlock ? getBranches(block) : [];
   const isStackLevel = !isSlotArg && type !== 'method';
@@ -488,6 +499,82 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
   };
 
   const renderCHeader = () => {
+    if (type === 'html_container') {
+      const tag = block.varName || block.targetVarName || 'div';
+      const hasAttrs = block.indexExpr !== undefined || block.targetIndexExpr !== undefined;
+      return (
+        <>
+          <span>&lt;</span>
+          <BlockTraceInput
+            value={tag}
+            targetValue={block.targetVarName}
+            minChars={2}
+            minWidthPx={24}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          {hasAttrs && (
+            <BlockTraceInput
+              value={block.indexExpr ?? ''}
+              targetValue={block.targetIndexExpr}
+              minChars={4}
+              onChange={(val) => onIndexExprChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+            />
+          )}
+          <span>&gt;</span>
+        </>
+      );
+    }
+    if (type === 'css_rule') {
+      return (
+        <>
+          <BlockTraceInput
+            value={block.varName ?? ''}
+            targetValue={block.targetVarName}
+            minChars={2}
+            minWidthPx={44}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>&#123;</span>
+        </>
+      );
+    }
+    if (type === 'js_for' || type === 'js_while') {
+      const kw = type === 'js_for' ? 'for' : 'while';
+      return (
+        <>
+          <span>{kw} (</span>
+          <BlockTraceInput
+            value={block.content ?? ''}
+            targetValue={block.targetContent}
+            minChars={6}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>) &#123;</span>
+        </>
+      );
+    }
+    if (type === 'js_func') {
+      return (
+        <>
+          <span>function</span>
+          <BlockTraceInput
+            value={block.varName ?? ''}
+            targetValue={block.targetVarName}
+            minChars={3}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>(</span>
+          <BlockTraceInput
+            value={block.content ?? ''}
+            targetValue={block.targetContent}
+            minChars={2}
+            minWidthPx={24}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>) &#123;</span>
+        </>
+      );
+    }
     if (type === 'for_range' || type === 'for_in') {
       return (
         <>
@@ -566,6 +653,39 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
           : branch.targetCondition !== undefined
             ? ''
             : 'False';
+
+    if (type === 'js_if') {
+      const showCond = branch.kind === 'if' || branch.kind === 'elif';
+      const label = branch.kind === 'if' ? 'if (' : branch.kind === 'elif' ? '} else if (' : '} else {';
+      const canRemove = branch.kind !== 'if';
+      return (
+        <>
+          <span>{label}</span>
+          {showCond && (
+            <>
+              <BlockTraceInput
+                value={condVal}
+                targetValue={branch.targetCondition ?? block.targetContent}
+                onChange={(val) => onBranchConditionChange?.(block.id, branch.id, val)}
+              />
+              <span>) &#123;</span>
+            </>
+          )}
+          {canRemove && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemoveBranch?.(block.id, branch.id);
+              }}
+              title="분기 삭제"
+              style={{ ...deleteButtonStyle, width: '14px', height: '14px', marginLeft: 'auto', background: 'rgba(0, 0, 0, 0.35)' }}
+            >
+              ×
+            </button>
+          )}
+        </>
+      );
+    }
 
     if (brIdx === 0) {
       return type === 'try' ? (
@@ -942,6 +1062,211 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
       );
     }
 
+    if (type === 'html_doctype') {
+      return <span>&lt;!DOCTYPE html&gt;</span>;
+    }
+
+    if (type === 'html_comment') {
+      return (
+        <>
+          <span style={{ opacity: 0.75 }}>&lt;!--</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={4}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span style={{ opacity: 0.75 }}>--&gt;</span>
+        </>
+      );
+    }
+
+    if (type === 'html_tag') {
+      const tag = (block.varName || block.targetVarName || 'p').trim().toLowerCase();
+      const hasAttrs = block.indexExpr !== undefined || block.targetIndexExpr !== undefined;
+      const isVoid = ['br', 'hr', 'img', 'input', 'meta', 'link', 'source'].includes(tag);
+      return (
+        <>
+          <span>&lt;</span>
+          <BlockTraceInput
+            value={block.varName ?? 'p'}
+            targetValue={block.targetVarName}
+            minChars={1}
+            minWidthPx={20}
+            padding="1px 5px"
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          {hasAttrs && (
+            <BlockTraceInput
+              value={block.indexExpr ?? ''}
+              targetValue={block.targetIndexExpr}
+              minChars={4}
+              onChange={(val) => onIndexExprChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+            />
+          )}
+          <span>&gt;</span>
+          {!isVoid && (
+            <>
+              <BlockTraceInput
+                value={block.content || ''}
+                targetValue={block.targetContent}
+                allowAnyText={true}
+                minChars={3}
+                onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+              />
+              <span>&lt;/{tag}&gt;</span>
+            </>
+          )}
+        </>
+      );
+    }
+
+    if (type === 'css_comment') {
+      return (
+        <>
+          <span style={{ opacity: 0.75 }}>/*</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={4}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span style={{ opacity: 0.75 }}>*/</span>
+        </>
+      );
+    }
+
+    if (type === 'css_decl') {
+      return (
+        <>
+          <BlockTraceInput
+            value={block.varName ?? ''}
+            targetValue={block.targetVarName}
+            minChars={4}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>:</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={3}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'js_comment') {
+      return (
+        <>
+          <span style={{ color: '#4ade80', fontWeight: 900, fontStyle: 'italic' }}>//</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={4}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+        </>
+      );
+    }
+
+    if (type === 'js_log') {
+      return (
+        <>
+          <span>console.log(</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={3}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>);</span>
+        </>
+      );
+    }
+
+    if (type === 'js_var') {
+      const kind = block.methodName || 'const';
+      return (
+        <>
+          <span style={{ opacity: 0.9, fontSize: '0.82rem' }}>{kind}</span>
+          <BlockTraceInput
+            value={block.varName ?? 'x'}
+            targetValue={block.targetVarName}
+            minChars={1}
+            minWidthPx={24}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>=</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={2}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'js_assign') {
+      return (
+        <>
+          <BlockTraceInput
+            value={block.varName ?? 'x'}
+            targetValue={block.targetVarName}
+            minChars={1}
+            minWidthPx={24}
+            onChange={(val) => onVarNameChange?.(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>{block.assignOp || '='}</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={2}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'js_return') {
+      return (
+        <>
+          <span>return</span>
+          <BlockTraceInput
+            value={block.content || ''}
+            targetValue={block.targetContent}
+            allowAnyText={true}
+            minChars={2}
+            onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+          />
+          <span>;</span>
+        </>
+      );
+    }
+
+    if (type === 'js_stmt') {
+      return (
+        <BlockTraceInput
+          value={block.content || ''}
+          targetValue={block.targetContent}
+          allowAnyText={true}
+          minChars={6}
+          onChange={(val) => onContentChange(val, block.id, parentBlockId, cIdx, branchId)}
+        />
+      );
+    }
+
     if (type === 'comment') {
       return (
         <>
@@ -1197,7 +1522,13 @@ export const CanvasBlockItem: React.FC<CanvasBlockItemProps> = (props) => {
             {renderMouth(block.innerBlocks || [], undefined, `mouth-${block.id}`)}
           </>
         )}
-        <div data-sec="arm" style={{ height: `${G.CLOSING_ARM_HEIGHT}px` }} />
+        <div data-sec="arm" style={{ height: `${G.CLOSING_ARM_HEIGHT}px`, display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.82rem', opacity: 0.9 }}>
+          {type === 'html_container'
+            ? `</${block.varName || block.targetVarName || 'div'}>`
+            : type === 'css_rule' || type === 'js_if' || type === 'js_for' || type === 'js_while' || type === 'js_func'
+              ? '}'
+              : null}
+        </div>
       </>
     );
   } else if (type === 'method') {
