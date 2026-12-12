@@ -260,7 +260,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
           '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <title>Signup</title>\n  </head>\n  <body>\n    <form>\n      <label for="name">Name</label>\n      <input id="name" type="text">\n      <label for="name">Email</label>\n      <input id="mail" type="email" required>\n      <button type="submit">Send</button>\n    </form>\n  </body>\n</html>',
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <title>Signup</title>\n  </head>\n  <body>\n    <form>\n      <label for="name">Name</label>\n      <input id="name" type="text">\n      <label for="mail">Email</label>\n      <input id="mail" type="email" required>\n      <button type="submit">Send</button>\n    </form>\n  </body>\n</html>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Name [ ] Email [ ] [Send]' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Name [text input] Email [email input] [Send]' }],
       },
       {
         id: 12,
@@ -625,9 +625,9 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         prompt_en:
           '[Fix Bug] Fix the wrong parts so the top navigation landmark and bottom copyright landmark match their roles.',
         hint_ko:
-          '문서 맨 위의 탐색 메뉴 구역과 맨 아래의 저작권 구역이 서로 뒤바뀌어 쓰이지 않았는지 살펴보세요.',
+          '페이지 맨 위와 맨 아래를 감싼 구역 태그 이름이 각자의 역할과 맞게 쓰였는지 살펴보세요.',
         hint_en:
-          'Check whether the top introductory region and bottom closing region were swapped.',
+          'Check whether the wrappers at the very top and very bottom use names that match their roles.',
         templateCode:
           '<footer>\n  <nav><a href="#docs">Docs</a></nav>\n</footer>\n<main>\n  <p>Read the guide.</p>\n</main>\n<header>\n  <p>Copyright 2026</p>\n</header>',
         targetCode:
@@ -1700,7 +1700,7 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
           '탭 제목 "Master", 본문에 "Home" 링크와 점 목록 "HTML5", 바닥글 "Done"이 차례로 표시',
           '"Master"가 본문 첫 줄에 가장 큰 제목으로 출력됨',
           'nav와 footer 구역은 화면에서 숨겨지고 목록만 표시됨',
-          '목록 항목 "HTML5" 앞에 숫자 1. 이 붙어서 표시됨',
+          '목록 항목 "HTML5" 앞에 번호 1이 붙어서 표시됨',
         ],
         correctChoiceIndex: 0,
         testCases: [
