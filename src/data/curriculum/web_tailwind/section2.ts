@@ -51,7 +51,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: '여닫는 div 컨테이너 블록의 속성에 flex와 gap-4 클래스를 넣고 안에 세 개의 span 블록을 쌓으세요.',
         hint_en: 'Add class="flex gap-4" to the div container and place three span blocks inside.',
         targetCode: '<div class="flex gap-4">\n  <span>Home</span>\n  <span>Docs</span>\n  <span>Blog</span>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Horizontal flex row with 1rem gap: Home Docs Blog' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Home\nDocs\nBlog' }],
       },
       {
         id: 2,
@@ -64,7 +64,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the four-letter display utility that activates a flex container.',
         templateCode: `<div class="${b('flex')} gap-3">\n  <button>Prev</button>\n  <button>Next</button>\n</div>`,
         targetCode: '<div class="flex gap-3">\n  <button>Prev</button>\n  <button>Next</button>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Flex row buttons Prev and Next with 0.75rem gap' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Prev\nNext' }],
       },
       {
         id: 3,
@@ -76,7 +76,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: 'header 컨테이너 블록 안에 제목 블록과 버튼 블록 두 개를 차례로 배치하세요.',
         hint_en: 'Place an h2 block and a button block inside the header container.',
         targetCode: '<header class="flex items-center justify-between">\n  <h2>Studio</h2>\n  <button>Sign In</button>\n</header>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Header vertically centered with Studio left and Sign In right' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Studio\nSign In' }],
       },
       {
         id: 4,
@@ -89,7 +89,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the main-axis alignment utility that pushes items to opposite edges.',
         templateCode: `<nav class="flex items-center ${b('justify-between')}">\n  <span>Logo</span>\n  <a href="#menu">Menu</a>\n</nav>`,
         targetCode: '<nav class="flex items-center justify-between">\n  <span>Logo</span>\n  <a href="#menu">Menu</a>\n</nav>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Nav bar with Logo on left and Menu on right' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Logo\nMenu' }],
       },
       {
         id: 5,
@@ -101,7 +101,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: '세로 방향 Flex와 1단원 배경·여백·모서리 클래스를 함께 div 속성에 적어보세요.',
         hint_en: 'Set the column flex classes and Section 1 surface styles on the div container.',
         targetCode: '<div class="flex flex-col gap-3 p-4 bg-slate-100 rounded-lg">\n  <h3>Daily Tasks</h3>\n  <p>Review layout</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Vertical flex column card with slate background and rounded corners' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Daily Tasks\nReview layout' }],
       },
       {
         id: 6,
@@ -114,7 +114,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the direction utility that switches the default horizontal flex-row flow to a top-to-bottom column.',
         templateCode: `<div class="flex ${b('flex-col')} gap-2 p-4 bg-white border rounded-lg">\n  <p>Step 1</p>\n  <p>Step 2</p>\n</div>`,
         targetCode: '<div class="flex flex-col gap-2 p-4 bg-white border rounded-lg">\n  <p>Step 1</p>\n  <p>Step 2</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Vertical flex stack for Step 1 and Step 2' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Step 1\nStep 2' }],
       },
       {
         id: 7,
@@ -126,7 +126,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: '줄바꿈이 허용된 section 컨테이너 안에 둥근 알약 모양의 span 블록 세 개를 넣으세요.',
         hint_en: 'Place three pill-styled span blocks inside the wrapping section container.',
         targetCode: '<section class="flex flex-wrap items-center gap-2 p-4 bg-sky-50 rounded-xl">\n  <span class="px-3 py-1 bg-white rounded-full text-sm">HTML</span>\n  <span class="px-3 py-1 bg-white rounded-full text-sm">CSS</span>\n  <span class="px-3 py-1 bg-white rounded-full text-sm">Tailwind</span>\n</section>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Wrapping flex pill group on light sky surface' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'HTML\nCSS\nTailwind' }],
       },
       {
         id: 8,
@@ -139,7 +139,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the cross-axis alignment utility that centers items vertically in a row.',
         templateCode: `<div class="flex ${b('items-center')} gap-3 p-3 bg-white rounded-lg shadow-sm">\n  <span class="px-2 py-1 bg-sky-100 text-sky-700 text-xs rounded-full">NEW</span>\n  <p>Release notes</p>\n</div>`,
         targetCode: '<div class="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm">\n  <span class="px-2 py-1 bg-sky-100 text-sky-700 text-xs rounded-full">NEW</span>\n  <p>Release notes</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Badge and release notes vertically centered in card' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'NEW\nRelease notes' }],
       },
       {
         id: 9,
@@ -152,7 +152,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Check that the bar\'s corner finish, layout mode, and edge alignment are all in place.',
         templateCode: `<!-- Flex toolbar -->\n<div class="${b('flex')} items-center ${b('justify-between')} gap-4 p-4 bg-slate-900 text-white ${b('rounded-lg')}">\n  <span class="font-bold">Workspace</span>\n  <button class="px-3 py-1 bg-sky-500 rounded-md">Share</button>\n</div>`,
         targetCode: '<!-- Flex toolbar -->\n<div class="flex items-center justify-between gap-4 p-4 bg-slate-900 text-white rounded-lg">\n  <span class="font-bold">Workspace</span>\n  <button class="px-3 py-1 bg-sky-500 rounded-md">Share</button>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Dark rounded flex toolbar with Workspace and Share button' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Workspace\nShare' }],
       },
       {
         id: 10,
@@ -165,7 +165,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Utility tokens must be placed in the HTML class attribute rather than style.',
         templateCode: '<div style="flex items-center gap-4 p-4">\n  <span>Item A</span>\n  <span>Item B</span>\n</div>',
         targetCode: '<div class="flex items-center gap-4 p-4">\n  <span>Item A</span>\n  <span>Item B</span>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Flex container applies gap-4 and items-center via class' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Item A\nItem B' }],
       },
       {
         id: 11,
@@ -178,7 +178,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Switch the flex direction from horizontal row flow to vertical column flow.',
         templateCode: '<aside class="flex flex-row gap-3 p-4 bg-slate-100 rounded-lg">\n  <a href="#home">Home</a>\n  <a href="#settings">Settings</a>\n</aside>',
         targetCode: '<aside class="flex flex-col gap-3 p-4 bg-slate-100 rounded-lg">\n  <a href="#home">Home</a>\n  <a href="#settings">Settings</a>\n</aside>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Sidebar links stacked vertically in a rounded slate panel' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Home\nSettings' }],
       },
       {
         id: 12,
@@ -191,7 +191,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Combine flex activation, vertical centering, horizontal centering, and spacing scale 4 on the opening div.',
         templateCode: `${b('<div class="flex items-center justify-center gap-4">')}\n  <button>Cancel</button>\n  <button>Confirm</button>\n</div>`,
         targetCode: '<div class="flex items-center justify-center gap-4">\n  <button>Cancel</button>\n  <button>Confirm</button>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered button group with 1rem gap' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Cancel\nConfirm' }],
       },
       {
         id: 13,
@@ -204,7 +204,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Combine the flexible growth utility with semibold font weight on the span element.',
         templateCode: `<div class="flex items-center gap-3 p-4 bg-white border rounded-xl">\n  ${b('<span class="flex-1 font-semibold">Project Plan</span>')}\n  <button class="px-3 py-1 bg-sky-500 text-white rounded-md">Open</button>\n</div>`,
         targetCode: '<div class="flex items-center gap-3 p-4 bg-white border rounded-xl">\n  <span class="flex-1 font-semibold">Project Plan</span>\n  <button class="px-3 py-1 bg-sky-500 text-white rounded-md">Open</button>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Flexible Project Plan title pushing Open button to the right' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Project Plan\nOpen' }],
       },
       {
         id: 14,
@@ -268,7 +268,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: 'div 컨테이너 블록의 클래스 속성에 2열 그리드와 간격을 넣고 안에 span 두 개를 배치하세요.',
         hint_en: 'Add class="grid grid-cols-2 gap-4" to the div container and place two spans inside.',
         targetCode: '<div class="grid grid-cols-2 gap-4">\n  <span>Column 1</span>\n  <span>Column 2</span>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Two-column grid displaying Column 1 and Column 2' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Column 1\nColumn 2' }],
       },
       {
         id: 2,
@@ -281,7 +281,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the four-letter display utility that creates a grid container.',
         templateCode: `<div class="${b('grid')} grid-cols-3 gap-4">\n  <div>One</div>\n  <div>Two</div>\n  <div>Three</div>\n</div>`,
         targetCode: '<div class="grid grid-cols-3 gap-4">\n  <div>One</div>\n  <div>Two</div>\n  <div>Three</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Three-column grid with One, Two, Three' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'One\nTwo\nThree' }],
       },
       {
         id: 3,
@@ -293,7 +293,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: 'section 컨테이너 안에 첫 번째 div에는 두 칸 차지 클래스를 넣고, 두 번째 div는 일반 태그 블록으로 넣으세요.',
         hint_en: 'Place a 2-column spanning div and a sidebar div inside the 3-column section.',
         targetCode: '<section class="grid grid-cols-3 gap-4">\n  <div class="col-span-2">Main Area</div>\n  <div>Sidebar</div>\n</section>',
-        testCases: [{ id: 1, input: '', expectedOutput: '3-column grid with 2-column Main Area and 1-column Sidebar' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Main Area\nSidebar' }],
       },
       {
         id: 4,
@@ -306,7 +306,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the grid template column utility for four equal tracks.',
         templateCode: `<div class="grid ${b('grid-cols-4')} gap-3">\n  <div>Q1</div>\n  <div>Q2</div>\n  <div>Q3</div>\n  <div>Q4</div>\n</div>`,
         targetCode: '<div class="grid grid-cols-4 gap-3">\n  <div>Q1</div>\n  <div>Q2</div>\n  <div>Q3</div>\n  <div>Q4</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: '4-column grid containing Q1 through Q4' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Q1\nQ2\nQ3\nQ4' }],
       },
       {
         id: 5,
@@ -318,7 +318,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: '회색 둥근 그리드 컨테이너 안에 흰색 카드 스타일의 div 블록 두 개를 넣으세요.',
         hint_en: 'Nest two white shadow-sm card divs inside the 2-column slate grid container.',
         targetCode: '<div class="grid grid-cols-2 gap-4 p-4 bg-slate-100 rounded-xl">\n  <div class="p-4 bg-white rounded-lg shadow-sm">Users</div>\n  <div class="p-4 bg-white rounded-lg shadow-sm">Orders</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: '2-column grid card panel with Users and Orders cards' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Users\nOrders' }],
       },
       {
         id: 6,
@@ -331,7 +331,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the column-span class that occupies two tracks.',
         templateCode: `<section class="grid grid-cols-3 gap-4 p-4 bg-white rounded-xl">\n  <div class="${b('col-span-2')} p-3 bg-sky-100 rounded-lg">Featured</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Side</div>\n</section>`,
         targetCode: '<section class="grid grid-cols-3 gap-4 p-4 bg-white rounded-xl">\n  <div class="col-span-2 p-3 bg-sky-100 rounded-lg">Featured</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Side</div>\n</section>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Featured panel spanning 2 columns beside Side panel' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Featured\nSide' }],
       },
       {
         id: 7,
@@ -343,7 +343,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: 'Dashboard grid 주석 아래 컨테이너에 grid grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl을 적용하고, 각 카드에 p-3 bg-white rounded-lg를 공통으로 넣은 다음 Summary Bar에는 col-span-3을, Revenue Chart에는 col-span-2를 추가하세요.',
         hint_en: 'Below the Dashboard grid comment, use grid grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl on the container and p-3 bg-white rounded-lg on each card, adding col-span-3 to Summary Bar and col-span-2 to Revenue Chart.',
         targetCode: '<!-- Dashboard grid -->\n<div class="grid grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl">\n  <div class="col-span-3 p-3 bg-white rounded-lg">Summary Bar</div>\n  <div class="p-3 bg-white rounded-lg">Sales</div>\n  <div class="col-span-2 p-3 bg-white rounded-lg">Revenue Chart</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Dashboard grid with full-width header and 1+2 second row' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Summary Bar\nSales\nRevenue Chart' }],
       },
       {
         id: 8,
@@ -356,7 +356,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Enter the gap utility corresponding to spacing scale 6.',
         templateCode: `<div class="grid grid-cols-2 ${b('gap-6')} p-6 bg-slate-100 rounded-xl">\n  <div class="p-4 bg-white rounded-lg">Plan A</div>\n  <div class="p-4 bg-white rounded-lg">Plan B</div>\n</div>`,
         targetCode: '<div class="grid grid-cols-2 gap-6 p-6 bg-slate-100 rounded-xl">\n  <div class="p-4 bg-white rounded-lg">Plan A</div>\n  <div class="p-4 bg-white rounded-lg">Plan B</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: '2-column grid with 1.5rem gap between Plan A and Plan B' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Plan A\nPlan B' }],
       },
       {
         id: 9,
@@ -369,7 +369,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Consider how a multi-column grid frames the outer card and lets the summary header span across all tracks.',
         templateCode: `<section class="${b('grid')} grid-cols-3 gap-4 p-4 bg-white border ${b('rounded-xl')}">\n  <div class="${b('col-span-3')} p-3 bg-indigo-50 font-bold rounded-lg">Overview</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Metric A</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Metric B</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Metric C</div>\n</section>`,
         targetCode: '<section class="grid grid-cols-3 gap-4 p-4 bg-white border rounded-xl">\n  <div class="col-span-3 p-3 bg-indigo-50 font-bold rounded-lg">Overview</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Metric A</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Metric B</div>\n  <div class="p-3 bg-slate-100 rounded-lg">Metric C</div>\n</section>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Rounded 3-column grid with spanning Overview header and three metrics' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Overview\nMetric A\nMetric B\nMetric C' }],
       },
       {
         id: 10,
@@ -382,7 +382,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Column track utilities only apply when the parent display mode is grid.',
         templateCode: '<div class="flex grid-cols-3 gap-4 p-4">\n  <div class="p-3 bg-white border">Card 1</div>\n  <div class="p-3 bg-white border">Card 2</div>\n  <div class="p-3 bg-white border">Card 3</div>\n</div>',
         targetCode: '<div class="grid grid-cols-3 gap-4 p-4">\n  <div class="p-3 bg-white border">Card 1</div>\n  <div class="p-3 bg-white border">Card 2</div>\n  <div class="p-3 bg-white border">Card 3</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Three cards placed in 3 equal grid columns' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Card 1\nCard 2\nCard 3' }],
       },
       {
         id: 11,
@@ -395,7 +395,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Increase the banner column span to cover both tracks of the 2-column grid.',
         templateCode: '<div class="grid grid-cols-2 gap-4 p-4 bg-slate-100 rounded-xl">\n  <div class="col-span-1 p-4 bg-sky-600 text-white rounded-lg">Full Banner</div>\n  <div class="p-4 bg-white rounded-lg">Item 1</div>\n  <div class="p-4 bg-white rounded-lg">Item 2</div>\n</div>',
         targetCode: '<div class="grid grid-cols-2 gap-4 p-4 bg-slate-100 rounded-xl">\n  <div class="col-span-2 p-4 bg-sky-600 text-white rounded-lg">Full Banner</div>\n  <div class="p-4 bg-white rounded-lg">Item 1</div>\n  <div class="p-4 bg-white rounded-lg">Item 2</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Full Banner spans 2 columns with Item 1 and Item 2 below' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Full Banner\nItem 1\nItem 2' }],
       },
       {
         id: 12,
@@ -408,7 +408,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Enable a 3-column grid layout with spacing scale 4 on the opening div tag.',
         templateCode: `${b('<div class="grid grid-cols-3 gap-4">')}\n  <div>A</div>\n  <div>B</div>\n  <div>C</div>\n</div>`,
         targetCode: '<div class="grid grid-cols-3 gap-4">\n  <div>A</div>\n  <div>B</div>\n  <div>C</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: '3-column grid with 1rem gap containing A, B, C' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'A\nB\nC' }],
       },
       {
         id: 13,
@@ -421,7 +421,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Combine a 2-column span with padding, surface color, corner rounding, and subtle shadow on one div line.',
         templateCode: `<div class="grid grid-cols-3 gap-4 p-4 bg-slate-100">\n  ${b('<div class="col-span-2 p-4 bg-white rounded-lg shadow-sm">Main Feed</div>')}\n  <div class="p-4 bg-white rounded-lg shadow-sm">Recent</div>\n</div>`,
         targetCode: '<div class="grid grid-cols-3 gap-4 p-4 bg-slate-100">\n  <div class="col-span-2 p-4 bg-white rounded-lg shadow-sm">Main Feed</div>\n  <div class="p-4 bg-white rounded-lg shadow-sm">Recent</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: '2-column Main Feed card beside 1-column Recent card' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Main Feed\nRecent' }],
       },
       {
         id: 14,
@@ -485,7 +485,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: 'div 컨테이너에 최대 너비와 자동 가로 여백, 카드 스타일 클래스를 넣고 안에 제목과 문단을 배치하세요.',
         hint_en: 'Set max-w-md, mx-auto, and card styling on the div container, then add h2 and p inside.',
         targetCode: '<div class="max-w-md mx-auto p-6 bg-white rounded-xl shadow-md">\n  <h2>Centered Box</h2>\n  <p>Auto horizontal margins</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered max-w-md white card with shadow-md' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Centered Box\nAuto horizontal margins' }],
       },
       {
         id: 2,
@@ -498,7 +498,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the horizontal auto-margin utility for centering blocks.',
         templateCode: `<div class="max-w-lg ${b('mx-auto')} p-4 bg-slate-100 rounded-lg">\n  <p>Article wrapper</p>\n</div>`,
         targetCode: '<div class="max-w-lg mx-auto p-4 bg-slate-100 rounded-lg">\n  <p>Article wrapper</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Horizontally centered max-w-lg article wrapper' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Article wrapper' }],
       },
       {
         id: 3,
@@ -510,7 +510,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: 'flex 컨테이너 안에 고정 정사각형 크기의 원형 div 블록과 이름 문단 블록을 넣으세요.',
         hint_en: 'Place the 12x12 rounded-full avatar div and name paragraph inside the flex container.',
         targetCode: '<div class="flex items-center gap-4">\n  <div class="w-12 h-12 bg-sky-500 rounded-full">AV</div>\n  <p>Alex Kim</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Circular 3rem avatar next to Alex Kim in a flex row' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'AV\nAlex Kim' }],
       },
       {
         id: 4,
@@ -523,19 +523,19 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Enter the max-width utility for the xl container bound.',
         templateCode: `<section class="${b('max-w-xl')} mx-auto p-6 bg-white border rounded-xl">\n  <h3>Notice</h3>\n  <p>Container width limit</p>\n</section>`,
         targetCode: '<section class="max-w-xl mx-auto p-6 bg-white border rounded-xl">\n  <h3>Notice</h3>\n  <p>Container width limit</p>\n</section>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered max-w-xl bordered notice card' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Notice\nContainer width limit' }],
       },
       {
         id: 5,
         step: 5,
         type: 'block',
         kind: 'standard',
-        prompt_ko: 'class="min-h-screen flex items-center justify-center bg-slate-100 p-4"인 section 안에 class="max-w-sm w-full p-6 bg-white rounded-xl shadow-md"인 div를 넣고, 그 안에 h2(Welcome Back)와 button(class="w-full py-2 bg-sky-600 text-white rounded-lg", 내용: Continue)을 조립해보세요.',
+        prompt_ko: '화면 중앙에 Welcome Back 제목과 너비를 꽉 채우는 Continue 버튼이 있는 카드를 조립해보세요.',
         prompt_en: 'Assemble a section (class="min-h-screen flex items-center justify-center bg-slate-100 p-4") wrapping a div (class="max-w-sm w-full p-6 bg-white rounded-xl shadow-md") containing h2 ("Welcome Back") and button (class="w-full py-2 bg-sky-600 text-white rounded-lg", "Continue").',
         hint_ko: 'section에 min-h-screen flex items-center justify-center bg-slate-100 p-4를, 카드 div에 max-w-sm w-full p-6 bg-white rounded-xl shadow-md를 적용한 뒤, h2(Welcome Back)와 내용 크기만 차지하는 w-auto와 달리 가로 전체를 채우는 w-full에 py-2 bg-sky-600 text-white rounded-lg를 더한 버튼(Continue)을 넣으세요.',
         hint_en: 'Use min-h-screen flex items-center justify-center bg-slate-100 p-4 on the section and max-w-sm w-full p-6 bg-white rounded-xl shadow-md on the card div, then add the Welcome Back h2 and a Continue button with py-2 bg-sky-600 text-white rounded-lg, using w-full to fill the card width in contrast to content-fit w-auto.',
         targetCode: '<section class="min-h-screen flex items-center justify-center bg-slate-100 p-4">\n  <div class="max-w-sm w-full p-6 bg-white rounded-xl shadow-md">\n    <h2>Welcome Back</h2>\n    <button class="w-full py-2 bg-sky-600 text-white rounded-lg">Continue</button>\n  </div>\n</section>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Full-viewport centered card with full-width Continue button' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Welcome Back\nContinue' }],
       },
       {
         id: 6,
@@ -548,7 +548,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the minimum-height utility matching the full viewport height.',
         templateCode: `<div class="${b('min-h-screen')} bg-slate-50 p-6">\n  <div class="max-w-2xl mx-auto bg-white p-6 rounded-xl">Page Body</div>\n</div>`,
         targetCode: '<div class="min-h-screen bg-slate-50 p-6">\n  <div class="max-w-2xl mx-auto bg-white p-6 rounded-xl">Page Body</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Full-height slate-50 backdrop with centered max-w-2xl page body' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Page Body' }],
       },
       {
         id: 7,
@@ -560,7 +560,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_ko: '주석 블록 아래에 중앙 정렬 2열 그리드 컨테이너를 두고 고정 높이 패널 두 개를 넣으세요.',
         hint_en: 'Place the comment above the centered 2-column grid container and add both h-32 panels.',
         targetCode: '<!-- Split grid -->\n<div class="max-w-4xl mx-auto grid grid-cols-2 gap-4 p-4">\n  <div class="w-full h-32 p-4 bg-sky-100 rounded-lg">Panel A</div>\n  <div class="w-full h-32 p-4 bg-indigo-100 rounded-lg">Panel B</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered max-w-4xl 2-column grid with two 8rem tall colored panels' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Panel A\nPanel B' }],
       },
       {
         id: 8,
@@ -573,7 +573,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Use the fractional width utility representing a half ratio.',
         templateCode: `<div class="max-w-md mx-auto flex gap-4 p-4 bg-white rounded-lg">\n  <div class="${b('w-1/2')} p-3 bg-slate-100 rounded-md">Left</div>\n  <div class="flex-1 p-3 bg-slate-100 rounded-md">Right</div>\n</div>`,
         targetCode: '<div class="max-w-md mx-auto flex gap-4 p-4 bg-white rounded-lg">\n  <div class="w-1/2 p-3 bg-slate-100 rounded-md">Left</div>\n  <div class="flex-1 p-3 bg-slate-100 rounded-md">Right</div>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered row with a half-width Left box and a Right box that fills the remaining space' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Left\nRight' }],
       },
       {
         id: 9,
@@ -586,7 +586,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Consider horizontal auto-centering, the width bound, and the backdrop\'s minimum height together.',
         templateCode: `<main class="${b('min-h-screen')} bg-slate-100 p-6">\n  <div class="${b('max-w-2xl')} ${b('mx-auto')} p-6 bg-white rounded-xl shadow-sm">\n    <h2 class="text-xl font-bold">Settings</h2>\n    <button class="w-full py-2 bg-slate-900 text-white rounded-lg">Save</button>\n  </div>\n</main>`,
         targetCode: '<main class="min-h-screen bg-slate-100 p-6">\n  <div class="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow-sm">\n    <h2 class="text-xl font-bold">Settings</h2>\n    <button class="w-full py-2 bg-slate-900 text-white rounded-lg">Save</button>\n  </div>\n</main>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered max-w-2xl settings card on a min-h-screen slate backdrop' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Settings\nSave' }],
       },
       {
         id: 10,
@@ -599,7 +599,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Apply auto margin on both horizontal sides rather than only the left side.',
         templateCode: '<div class="max-w-md ml-auto p-6 bg-white border rounded-xl">\n  <p>Centered Notice</p>\n</div>',
         targetCode: '<div class="max-w-md mx-auto p-6 bg-white border rounded-xl">\n  <p>Centered Notice</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Notice card centered with horizontal auto margins' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Centered Notice' }],
       },
       {
         id: 11,
@@ -612,7 +612,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Width is set twice, so the box has no fixed height.',
         templateCode: '<div class="max-w-sm mx-auto flex items-center gap-4 p-4 bg-white rounded-xl">\n  <div class="w-16 w-16 bg-indigo-500 text-white rounded-full">JD</div>\n  <p class="font-semibold">Jordan</p>\n</div>',
         targetCode: '<div class="max-w-sm mx-auto flex items-center gap-4 p-4 bg-white rounded-xl">\n  <div class="w-16 h-16 bg-indigo-500 text-white rounded-full">JD</div>\n  <p class="font-semibold">Jordan</p>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Square 4rem x 4rem circular badge next to Jordan' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'JD\nJordan' }],
       },
       {
         id: 12,
@@ -625,7 +625,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Pair bounded container centering with surface padding, background, rounding, and shadow on the opening div.',
         templateCode: `${b('<div class="max-w-md mx-auto p-6 bg-white rounded-xl shadow-md">')}\n  <h2>Login</h2>\n  <button class="w-full py-2 bg-sky-600 text-white rounded-lg">Sign In</button>\n</div>`,
         targetCode: '<div class="max-w-md mx-auto p-6 bg-white rounded-xl shadow-md">\n  <h2>Login</h2>\n  <button class="w-full py-2 bg-sky-600 text-white rounded-lg">Sign In</button>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Centered login card with full-width Sign In button' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Login\nSign In' }],
       },
       {
         id: 13,
@@ -638,7 +638,7 @@ export const WEB_TAILWIND_SECTION_2: PracticeRound[] = [
         hint_en: 'Combine full-width and height sizing utilities with button surface color, text contrast, and corner rounding.',
         templateCode: `<div class="w-64 p-4 bg-white border rounded-xl">\n  <p class="font-bold">Pro Plan</p>\n  ${b('<button class="w-full h-10 bg-blue-600 text-white rounded-lg">Upgrade</button>')}\n</div>`,
         targetCode: '<div class="w-64 p-4 bg-white border rounded-xl">\n  <p class="font-bold">Pro Plan</p>\n  <button class="w-full h-10 bg-blue-600 text-white rounded-lg">Upgrade</button>\n</div>',
-        testCases: [{ id: 1, input: '', expectedOutput: 'Fixed w-64 card containing full-width 2.5rem tall Upgrade button' }],
+        testCases: [{ id: 1, input: '', expectedOutput: 'Pro Plan\nUpgrade' }],
       },
       {
         id: 14,
