@@ -96,3 +96,30 @@ All 5 foundation tracks strictly follow `docs/CONTENT_AUTHORING.md` (15-Step Reg
 - [x] Claude Code + Pedagogy Audit -> `CODE_APPROVED`
 - [x] `npx tsc --noEmit`, `npm run build`, Playwright E2E (`web-css` 25 Lv, `web-tailwind` 15 Lv, `web-responsive` 15 Lv, `js-basic` Lv 21–25 = 100% pass, 0 console/page errors) & Browser visual QA at `1280x720`
 - [x] Final Release Gate -> `FINAL_APPROVED`
+
+---
+
+# TASK_PLAN: Tier 2-A VS Code Practice Studio Redesign (`VsCodePracticeStudio`) & 0ms Virtual Filesystem (`workspaceFiles`)
+
+## 1. Architecture & File Ownership
+- **Schema & Shared VFS Utils**:
+  - `src/lib/practiceTypes.ts`: Add `WorkspaceFile { path: string; content: string }` and optional `workspaceFiles` on `PracticeRound` and `PracticeQuestion`.
+  - `src/lib/workspaceFiles.ts` (NEW): Path normalization (`./data/x.csv` -> `data/x.csv`, reject absolute paths), kind detection (`stdin | csv | json | python | text`), round+question+`input.txt` resolution, shared RFC-lite CSV parser (`parseCsvRows`) reused by both `pd.read_csv` and UI preview.
+- **0ms Virtual Filesystem (VFS) & Data Sync**:
+  - `src/lib/pyDataModules.ts`: Add `EvalHelpers.readVfsFile` and `pd.read_csv(path)` creating typed `PdDataFrame` rows.
+  - `src/lib/blockEvaluator.ts`: Add `EvaluatorOptions.vfs`, `open()` (read-only modes, `PermissionError` on write, `FileNotFoundError` exact format), file handle methods (`.read`, `.readline`, `.readlines`, `.close`, iterable lines), `with ... as ...:` block support, and `import json` (`json.load`, `json.loads`, `json.dumps`).
+  - `src/lib/contentDb.ts`: Bump `STORAGE_ROUND_PREFIX` to `v26` and merge `workspaceFiles` cleanly with local course definitions.
+  - `src/app/practice/[language]/[level]/page.tsx`: Inject `vfs: buildQuestionVfs(...)` into local Python evaluations and auto-feed `testCases[0].input` in Tier 2-A runs.
+- **Redesigned VS Code Practice Studio (Option 1-B + Option 2-B + `IDE_STUDIO_PRESETS`)**:
+  - `src/components/practice/WorkspaceFilePeek.tsx` (NEW): Non-unmounting right-side read-only peek panel with CSV `Table | Raw` toggle (`<= 200` rows, 1x `useMemo` parse), syntax highlighting, `Esc` / back-to-code focus return.
+  - `src/components/practice/VsCodePracticeStudio.tsx`: Rebuilt 1280×720-first IDE (`IDE_STUDIO_PRESETS` multi-language config, 42px header with step-jump dropdown & no duplicate top Run, 44px Activity Bar + 215px Explorer showing real files + `input.txt`, pinned Mission Bar at top of editor column above tabs with concept chip & `description_ko` popover, non-unmounting `TypingStage`, terminal input redirection display & non-intrusive `PROBLEMS` badge).
+- **Pilot CSV Curricula & Docs**:
+  - `src/data/curriculum/py_bigdata/section3.ts`: Apply `workspaceFiles` (`data/scores.csv`, `data/staff.csv`) + `pd.read_csv(...)` to 3 representative questions (Lv.12 Q2, Lv.14 Q1, Lv.14 Q2) & sync to Supabase.
+  - `docs/SYSTEM_DESIGN.md`, `docs/CONTENT_AUTHORING.md`, `docs/PROJECT_CONTEXT.md`: Document redesigned `VsCodePracticeStudio`, `IDE_STUDIO_PRESETS`, and `workspaceFiles` authoring rules.
+
+## 2. Verification Gates
+- [x] VFS unit tests (`open`, `with`, `pd.read_csv`, `json.load`, `FileNotFoundError`, `PermissionError`, `./` normalization) + 350 `py-bigdata`/`py-ai` evaluator check (`100%` pass) + Supabase sync
+- [x] `npx tsc --noEmit` & Claude Code + Pedagogy Audit -> `CODE_APPROVED`
+- [x] Playwright E2E (`py-bigdata` 20 Lv + `py-ai` 15 Lv = 35 Lv / 350 Q + Studio interactive checks at `1280x720`, 0 console/page errors) & visual screenshot inspection
+- [x] `npm run build` -> clean `.next` reset + fresh `npm run dev` verification (`200 OK` on `/`, `/languages`, `/practice/py-bigdata/12`, `/_next/static/...`)
+- [x] Final Release Gate -> `FINAL_APPROVED` & clean local commit (no `git push`)

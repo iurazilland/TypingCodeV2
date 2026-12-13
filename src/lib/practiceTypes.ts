@@ -23,6 +23,11 @@ export interface BlockPiece {
 
 export type ChallengeKind = 'fill_blank' | 'fix_bug' | 'one_line' | 'predict_output' | 'standard';
 
+export interface WorkspaceFile {
+  path: string; // e.g. 'data/scores.csv', 'config.json', 'utils.py' (ASCII relative path)
+  content: string; // Read-only file content (ASCII)
+}
+
 export interface TestCase {
   id?: string | number;
   input?: string; // Standard input (stdin) for input() execution
@@ -51,6 +56,7 @@ export interface PracticeQuestion {
   starterCode?: string;
   initialBlocks?: Partial<CanvasBlock>[]; // Optional pre-placed canvas blocks for Block Mode
   availableBlocks?: BlockPiece[]; // Legacy block pieces
+  workspaceFiles?: WorkspaceFile[]; // Optional question-specific read-only workspace files
 }
 
 export interface PracticeRound {
@@ -65,6 +71,7 @@ export interface PracticeRound {
   description_en?: string;
   totalQuestions: number;
   unlockedBlocks?: string[]; // 블록 도구함(팔레트)에 노출할 블록 식별자 목록 (예: ['print', 'for_range'])
+  workspaceFiles?: WorkspaceFile[]; // Level-shared read-only workspace files
   questions: PracticeQuestion[];
 }
 

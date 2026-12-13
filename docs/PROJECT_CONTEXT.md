@@ -79,7 +79,7 @@ TypingCode_V2/
     │   ├── profile/page.tsx        # 내 정보·출석 스트릭·뱃지·아바타 관리
     │   └── api/                    # auth/login (ID 로그인 변환) 및 execute (코드 실행 프록시)
     ├── components/
-    │   ├── practice/               # CanvasBlockItem, BlockPuzzleShapes, TypingStage, VsCodePracticeStudio, SpotlightTour
+    │   ├── practice/               # CanvasBlockItem, BlockPuzzleShapes, TypingStage, VsCodePracticeStudio, WorkspaceFilePeek, WebPracticeStudio, HtmlReferencePanel, SpotlightTour
     │   ├── CodeEditorArea.tsx      # 줄번호·구문 하이라이트·탭 지원 코드 에디터
     │   ├── Navbar.tsx / Footer.tsx # 전역 상·하단 네비게이션 (연습실 풀스크린 시 자동 숨김)
     │   ├── SectionFeedbackModal.tsx# 섹션 완주 마이크로 설문 모달
@@ -96,7 +96,7 @@ TypingCode_V2/
         ├── cEvaluator.ts / cBlockCodec.ts
         ├── htmlEvaluator.ts / tailwindCompiler.ts / jsEvaluator.ts / webBlockCodec.ts
         ├── curriculum.ts / curriculumSections.ts / curriculumTranslations.ts
-        ├── practiceData.ts / practiceTypes.ts
+        ├── practiceData.ts / practiceTypes.ts / workspaceFiles.ts
         ├── badges.ts / avatarPresets.ts / avatarCompression.ts
         └── runner.ts / types.ts / supabase/*
 ```

@@ -4,6 +4,8 @@
  * Designed for deterministic grading & offline school PCs alongside blockEvaluator.ts.
  */
 
+import { parseCsvRows } from './workspaceFiles';
+
 export type NdDtype = 'int64' | 'float64' | 'bool';
 
 export interface PyTuple extends Array<any> {
@@ -71,6 +73,7 @@ export interface EvalHelpers {
   pyInt: (val: any, base?: number) => number;
   pyEquals: (a: any, b: any) => boolean;
   formatPythonValue: (val: any, rawExpr?: string) => string;
+  readVfsFile?: (rawPath: string) => string;
 }
 
 export function isPyDataObj(val: any): boolean {
@@ -1633,6 +1636,39 @@ export function getPandasModule(h: EvalHelpers): Record<string, any> {
     name: 'pandas',
     __callMember: (member: string, rawArgsStr: string) => {
       const { pos, kw } = parseCallArguments(rawArgsStr, h);
+
+      if (member === 'read_csv') {
+        const rawPath = pos[0] ?? kw.filepath_or_buffer;
+        if (typeof rawPath !== 'string' || !rawPath.trim()) {
+          throw new Error('ValueError: Invalid file path for pd.read_csv()');
+        }
+        if (!h.readVfsFile) {
+          throw new Error(`FileNotFoundError: [Errno 2] No such file or directory: '${rawPath}'`);
+        }
+        const csvText = h.readVfsFile(rawPath);
+        const { headers, rows } = parseCsvRows(csvText);
+        if (headers.length === 0) {
+          throw new Error('ValueError: No columns to parse from file');
+        }
+        const parseCell = (raw: string): any => {
+          const t = raw.trim();
+          if (t === '' || t === 'NaN' || t === 'nan' || t === 'null' || t === 'None') {
+            return Number.NaN;
+          }
+          if (t === 'True') return true;
+          if (t === 'False') return false;
+          if (/^-?\d+(?:\.\d+)?$/.test(t)) return Number(t);
+          return t;
+        };
+        const rowObjs = rows.map((cells) => {
+          const obj: Record<string, any> = {};
+          headers.forEach((col, cIdx) => {
+            obj[col] = parseCell(cells[cIdx] ?? '');
+          });
+          return obj;
+        });
+        return createDataFrame(headers, rowObjs);
+      }
 
       if (member === 'Series') {
         const raw = pos[0];

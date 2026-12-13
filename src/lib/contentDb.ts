@@ -11,7 +11,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v25_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v26_';
 
 async function loadLocalCourseRoundFallback(
   trackId: string,
@@ -132,13 +132,15 @@ export function clearContentDbCache(): void {
       }
       for (let lv = 1; lv <= 25; lv++) {
         localStorage.removeItem(`tc_curriculum_round_cache_v23_web-html:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-html:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-css:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-responsive:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-tailwind:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}js-basic:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}py-bigdata:${lv}`);
-        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}py-ai:${lv}`);
+        for (const pfx of ['tc_curriculum_round_cache_v24_', 'tc_curriculum_round_cache_v25_', STORAGE_ROUND_PREFIX]) {
+          localStorage.removeItem(`${pfx}web-html:${lv}`);
+          localStorage.removeItem(`${pfx}web-css:${lv}`);
+          localStorage.removeItem(`${pfx}web-responsive:${lv}`);
+          localStorage.removeItem(`${pfx}web-tailwind:${lv}`);
+          localStorage.removeItem(`${pfx}js-basic:${lv}`);
+          localStorage.removeItem(`${pfx}py-bigdata:${lv}`);
+          localStorage.removeItem(`${pfx}py-ai:${lv}`);
+        }
       }
     } catch {
       // Ignore storage errors
@@ -413,7 +415,7 @@ export async function fetchCurriculumRoundFromDb(
   const requestPromise = (async (): Promise<PracticeRound> => {
     try {
       const supabase = createClient();
-      const [roundRes, questionsRes] = await Promise.all([
+      const [roundRes, questionsRes, localFallbackRound] = await Promise.all([
         supabase
           .from('curriculum_rounds')
           .select('*')
@@ -426,6 +428,7 @@ export async function fetchCurriculumRoundFromDb(
           .eq('track_id', meta.trackId)
           .eq('round_number', levelNumber)
           .order('step', { ascending: true }),
+        loadLocalCourseRoundFallback(meta.trackId, levelNumber),
       ]);
 
       if (
@@ -437,32 +440,42 @@ export async function fetchCurriculumRoundFromDb(
       ) {
         return (
           getCachedCurriculumRoundSync(rawLang, levelNumber) ||
-          (await loadLocalCourseRoundFallback(meta.trackId, levelNumber)) ||
+          localFallbackRound ||
           localRound
         );
       }
 
-      const rRow = roundRes.data as CurriculumRoundRow;
-      const qRows = questionsRes.data as CurriculumQuestionRow[];
+      const rRow = roundRes.data as CurriculumRoundRow & { workspace_files?: any };
+      const qRows = questionsRes.data as Array<CurriculumQuestionRow & { workspace_files?: any }>;
+      const resolvedFallback = localFallbackRound || localRound;
+      const localQByStep = new Map(
+        (resolvedFallback?.questions || []).map((lq) => [lq.step, lq])
+      );
 
-      const questions: PracticeQuestion[] = qRows.map((qr) => ({
-        id: qr.question_id,
-        step: qr.step,
-        type: qr.type,
-        kind: qr.kind,
-        prompt_ko: qr.prompt_ko,
-        prompt_en: qr.prompt_en ?? undefined,
-        hint_ko: qr.hint_ko,
-        hint_en: qr.hint_en ?? undefined,
-        templateCode: qr.template_code ?? undefined,
-        targetCode: qr.target_code,
-        starterCode: qr.starter_code ?? undefined,
-        choices: Array.isArray(qr.choices) ? qr.choices : undefined,
-        correctChoiceIndex:
-          typeof qr.correct_choice_index === 'number' ? qr.correct_choice_index : undefined,
-        expectedOutput: qr.expected_output ?? undefined,
-        testCases: Array.isArray(qr.test_cases) ? qr.test_cases : [],
-      }));
+      const questions: PracticeQuestion[] = qRows.map((qr) => {
+        const localQ = localQByStep.get(qr.step);
+        return {
+          id: qr.question_id,
+          step: qr.step,
+          type: qr.type,
+          kind: qr.kind,
+          prompt_ko: qr.prompt_ko,
+          prompt_en: qr.prompt_en ?? undefined,
+          hint_ko: qr.hint_ko,
+          hint_en: qr.hint_en ?? undefined,
+          templateCode: qr.template_code ?? undefined,
+          targetCode: qr.target_code,
+          starterCode: qr.starter_code ?? undefined,
+          choices: Array.isArray(qr.choices) ? qr.choices : undefined,
+          correctChoiceIndex:
+            typeof qr.correct_choice_index === 'number' ? qr.correct_choice_index : undefined,
+          expectedOutput: qr.expected_output ?? undefined,
+          testCases: Array.isArray(qr.test_cases) ? qr.test_cases : [],
+          workspaceFiles: Array.isArray(qr.workspace_files)
+            ? qr.workspace_files
+            : localQ?.workspaceFiles,
+        };
+      });
 
       const mergedRound: PracticeRound = {
         id: rRow.id,
@@ -472,12 +485,15 @@ export async function fetchCurriculumRoundFromDb(
         roundNumber: rRow.round_number,
         title_ko: rRow.title_ko,
         title_en: rRow.title_en,
-        description_ko: rRow.description_ko ?? localRound.description_ko,
-        description_en: rRow.description_en ?? localRound.description_en,
+        description_ko: rRow.description_ko ?? resolvedFallback.description_ko,
+        description_en: rRow.description_en ?? resolvedFallback.description_en,
         totalQuestions: questions.length,
         unlockedBlocks: Array.isArray(rRow.unlocked_blocks)
           ? rRow.unlocked_blocks
-          : localRound.unlockedBlocks,
+          : resolvedFallback.unlockedBlocks,
+        workspaceFiles: Array.isArray(rRow.workspace_files)
+          ? rRow.workspace_files
+          : resolvedFallback.workspaceFiles,
         questions,
       };
 

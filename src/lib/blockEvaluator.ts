@@ -12,6 +12,7 @@ import {
   pyDataUnaryOp,
   type EvalHelpers,
 } from './pyDataModules';
+import { isUnsafeWorkspacePath, normalizeWorkspacePath } from './workspaceFiles';
 
 // ============================================================================
 // Safe 0ms Local AST Evaluator for Practice Blocks & Python
@@ -20,6 +21,7 @@ import {
 export interface EvaluatorOptions {
   pauseOnMissingInput?: boolean;
   providedLines?: string[];
+  vfs?: Record<string, string>;
 }
 
 export interface EvaluationResult {
@@ -483,6 +485,26 @@ export function evaluateBlocksWithTrace(
       for (let i = 2; i <= k; i++) res *= i;
       return res;
     };
+    const vfsMap = new Map<string, string>();
+    if (options?.vfs) {
+      for (const [rawKey, content] of Object.entries(options.vfs)) {
+        if (!isUnsafeWorkspacePath(rawKey)) {
+          const norm = normalizeWorkspacePath(rawKey);
+          if (norm) vfsMap.set(norm, String(content ?? ''));
+        }
+      }
+    }
+    const readVfsFile = (rawPath: string): string => {
+      if (typeof rawPath !== 'string' || isUnsafeWorkspacePath(rawPath)) {
+        throw new Error(`FileNotFoundError: [Errno 2] No such file or directory: '${rawPath}'`);
+      }
+      const norm = normalizeWorkspacePath(rawPath);
+      if (!norm || !vfsMap.has(norm)) {
+        throw new Error(`FileNotFoundError: [Errno 2] No such file or directory: '${rawPath}'`);
+      }
+      return vfsMap.get(norm)!;
+    };
+
     const MATH_MODULE: Record<string, any> = {
       __isModule: true,
       name: 'math',
@@ -504,6 +526,42 @@ export function evaluateBlocksWithTrace(
       sin: (x: any) => Math.sin(Number(x)),
       cos: (x: any) => Math.cos(Number(x)),
       tanh: (x: any) => Math.tanh(Number(x)),
+    };
+    const JSON_MODULE: Record<string, any> = {
+      __isModule: true,
+      name: 'json',
+      load: (f: any) => {
+        if (!f || typeof f !== 'object' || !f.__isFile) {
+          throw new Error("TypeError: the JSON object must be str, bytes or bytearray, not NoneType");
+        }
+        if (f.closed) {
+          throw new Error('ValueError: I/O operation on closed file');
+        }
+        const rest = String(f.content ?? '').slice(f.pos ?? 0);
+        f.pos = String(f.content ?? '').length;
+        try {
+          return JSON.parse(rest);
+        } catch (err: any) {
+          throw new Error(`json.JSONDecodeError: ${err?.message || 'Expecting value'}`);
+        }
+      },
+      loads: (s: any) => {
+        if (typeof s !== 'string') {
+          throw new Error('TypeError: the JSON object must be str, bytes or bytearray');
+        }
+        try {
+          return JSON.parse(s);
+        } catch (err: any) {
+          throw new Error(`json.JSONDecodeError: ${err?.message || 'Expecting value'}`);
+        }
+      },
+      dumps: (val: any) => {
+        try {
+          return JSON.stringify(val);
+        } catch (err: any) {
+          throw new Error(`TypeError: ${err?.message || 'Object is not JSON serializable'}`);
+        }
+      },
     };
     let activeCaughtException: Error | null = null;
     let currentActiveBlock: any = null;
@@ -534,6 +592,7 @@ export function evaluateBlocksWithTrace(
             val.__isLambda ||
             val.__isBuiltinType ||
             val.__isModule ||
+            val.__isFile ||
             isPyDataObj(val) ||
             typeof val === 'function')
       );
@@ -811,6 +870,19 @@ export function evaluateBlocksWithTrace(
       if (val && val.__pyType === 'Series') return [...val.data];
       if (val && val.__pyType === 'Index') return [...val.data];
       if (val && val.__pyType === 'DataFrame') return [...val.columns];
+      if (val && typeof val === 'object' && val.__isFile) {
+        if (val.closed) throw new Error('ValueError: I/O operation on closed file');
+        const full = String(val.content ?? '').replace(/\r\n/g, '\n');
+        const rest = full.slice(val.pos ?? 0);
+        val.pos = full.length;
+        if (rest.length === 0) return [];
+        const rawLines = rest.split('\n');
+        const endsWithNewline = rest.endsWith('\n');
+        if (endsWithNewline) rawLines.pop();
+        return rawLines.map((ln, idx) =>
+          idx < rawLines.length - 1 || endsWithNewline ? `${ln}\n` : ln
+        );
+      }
       if (val && typeof val === 'object' && !isSpecialPyObject(val)) return Object.keys(val);
       throw new Error(`TypeError: '${typeof val}' object is not iterable`);
     };
@@ -1037,6 +1109,7 @@ export function evaluateBlocksWithTrace(
       pyInt: (v: any, b?: number) => pyInt(v, b),
       pyEquals: (a: any, b: any) => pyEquals(a, b),
       formatPythonValue: (v: any, r?: string) => formatPythonValue(v, r),
+      readVfsFile,
     };
     const NUMPY_MODULE = getNumpyModule(pyDataHelpers);
     const PANDAS_MODULE = getPandasModule(pyDataHelpers);
@@ -1125,6 +1198,51 @@ export function evaluateBlocksWithTrace(
 
       if (isPyDataObj(targetVal)) {
         return pyDataMethodCall(targetVal, mName, rawArgsStr, pyDataHelpers);
+      }
+
+      if (targetVal && typeof targetVal === 'object' && targetVal.__isFile) {
+        const mArgs = rawArgs.map((a) => evalNonEmpty(a));
+        if (mName === 'close') {
+          targetVal.closed = true;
+          return null;
+        }
+        if (targetVal.closed) {
+          throw new Error('ValueError: I/O operation on closed file');
+        }
+        const full = String(targetVal.content ?? '').replace(/\r\n/g, '\n');
+        const curPos = Number(targetVal.pos ?? 0);
+        if (mName === 'read') {
+          const sizeArg = mArgs.length > 0 && mArgs[0] !== null && mArgs[0] !== undefined ? pyInt(mArgs[0]) : -1;
+          if (sizeArg < 0) {
+            targetVal.pos = full.length;
+            return full.slice(curPos);
+          }
+          const nextPos = Math.min(full.length, curPos + sizeArg);
+          targetVal.pos = nextPos;
+          return full.slice(curPos, nextPos);
+        }
+        if (mName === 'readline') {
+          if (curPos >= full.length) return '';
+          const nlIdx = full.indexOf('\n', curPos);
+          if (nlIdx === -1) {
+            targetVal.pos = full.length;
+            return full.slice(curPos);
+          }
+          targetVal.pos = nlIdx + 1;
+          return full.slice(curPos, nlIdx + 1);
+        }
+        if (mName === 'readlines') {
+          const rest = full.slice(curPos);
+          targetVal.pos = full.length;
+          if (rest.length === 0) return [];
+          const rawLines = rest.split('\n');
+          const endsWithNewline = rest.endsWith('\n');
+          if (endsWithNewline) rawLines.pop();
+          return rawLines.map((ln, idx) =>
+            idx < rawLines.length - 1 || endsWithNewline ? `${ln}\n` : ln
+          );
+        }
+        throw new Error(`AttributeError: '_io.TextIOWrapper' object has no attribute '${mName}'`);
       }
 
       if (isInstanceObj(targetVal)) {
@@ -2550,6 +2668,46 @@ export function evaluateBlocksWithTrace(
           return obj;
         }
 
+        if (fnName === 'open') {
+          let filePathArg: any = undefined;
+          let modeArg = 'r';
+          let posSeen = 0;
+          for (const rawA of rawArgs) {
+            const eqIdx = findStandaloneAssignIndex(rawA);
+            if (eqIdx > 0) {
+              const kwName = rawA.slice(0, eqIdx).trim();
+              const kwVal = evalNonEmpty(rawA.slice(eqIdx + 1));
+              if (kwName === 'file') filePathArg = kwVal;
+              else if (kwName === 'mode') modeArg = String(kwVal ?? 'r');
+              else if (kwName === 'encoding' || kwName === 'newline' || kwName === 'errors') {
+                // accepted metadata args
+              } else {
+                throw new Error(`TypeError: '${kwName}' is an invalid keyword argument for open()`);
+              }
+            } else {
+              const val = evalNonEmpty(rawA);
+              if (posSeen === 0) filePathArg = val;
+              else if (posSeen === 1) modeArg = String(val ?? 'r');
+              posSeen++;
+            }
+          }
+          if (typeof filePathArg !== 'string' || !filePathArg.trim()) {
+            throw new Error('TypeError: expected str path for open()');
+          }
+          if (/[wax+]/.test(modeArg)) {
+            throw new Error(`PermissionError: [Errno 13] Read-only workspace file: '${filePathArg}'`);
+          }
+          const fileContent = readVfsFile(filePathArg);
+          return {
+            __isFile: true,
+            path: normalizeWorkspacePath(filePathArg) || filePathArg,
+            mode: modeArg,
+            content: fileContent.replace(/\r\n/g, '\n'),
+            pos: 0,
+            closed: false,
+          };
+        }
+
         const fnArgs = rawArgs.map((a) => evalNonEmpty(a));
 
         if (fnName === 'isinstance') {
@@ -2759,6 +2917,12 @@ export function evaluateBlocksWithTrace(
         }
         if (isPyDataObj(targetVal)) {
           return pyDataAttrGet(targetVal, attr, pyDataHelpers);
+        }
+        if (targetVal && typeof targetVal === 'object' && targetVal.__isFile) {
+          if (attr === 'closed') return Boolean(targetVal.closed);
+          if (attr === 'name') return String(targetVal.path ?? '');
+          if (attr === 'mode') return String(targetVal.mode ?? 'r');
+          throw new Error(`AttributeError: '_io.TextIOWrapper' object has no attribute '${attr}'`);
         }
         throw new Error(`AttributeError: '${typeof targetVal}' object has no attribute '${attr}'`);
       }
@@ -3447,6 +3611,8 @@ export function evaluateBlocksWithTrace(
               ? NUMPY_MODULE
               : name === 'pandas'
               ? PANDAS_MODULE
+              : name === 'json'
+              ? JSON_MODULE
               : null;
 
           const impM = impStmt.match(/^import\s+([a-zA-Z_]\w*)(?:\s+as\s+([a-zA-Z_]\w*))?$/);
@@ -3873,6 +4039,7 @@ export function evaluateBlocksWithTrace(
                     tt === 'BaseException' ||
                     (tt === 'ArithmeticError' && thrownType === 'ZeroDivisionError') ||
                     (tt === 'LookupError' && (thrownType === 'IndexError' || thrownType === 'KeyError')) ||
+                    (tt === 'OSError' && (thrownType === 'FileNotFoundError' || thrownType === 'PermissionError')) ||
                     tt === thrownType
                   ) {
                     matches = true;
@@ -3932,6 +4099,26 @@ export function evaluateBlocksWithTrace(
 
           if (unhandledError) {
             throw unhandledError;
+          }
+          if (pendingSignal === 'break') return 'break';
+          if (pendingSignal === 'continue') return 'continue';
+          if (pendingSignal && typeof pendingSignal === 'object' && pendingSignal.__isReturn) return pendingSignal;
+        } else if (blk.type === 'with') {
+          const ctxVal = evalNonEmpty(blk.content || '');
+          const aliasName = (blk.varName ?? '').trim();
+          if (aliasName) {
+            currentScope[aliasName] = ctxVal;
+          }
+          let pendingSignal: any = undefined;
+          try {
+            recordStep(blk);
+            if (blk.innerBlocks && blk.innerBlocks.length > 0) {
+              pendingSignal = runBlockList(blk.innerBlocks);
+            }
+          } finally {
+            if (ctxVal && typeof ctxVal === 'object' && ctxVal.__isFile) {
+              ctxVal.closed = true;
+            }
           }
           if (pendingSignal === 'break') return 'break';
           if (pendingSignal === 'continue') return 'continue';
@@ -4102,7 +4289,7 @@ export function parsePythonCodeToBlocks(code: string): any[] {
       if (/^(?:elif|else|except|finally)\b/.test(trimmed)) {
         throw new Error('SyntaxError: invalid syntax');
       }
-      if (/^(?:if|for|while|def|class|try|except|finally)\b/.test(trimmed) && !trimmed.endsWith(':')) {
+      if (/^(?:if|for|while|def|class|try|with|except|finally)\b/.test(trimmed) && !trimmed.endsWith(':')) {
         throw new Error("SyntaxError: expected ':'");
       }
 
@@ -4128,8 +4315,8 @@ export function parsePythonCodeToBlocks(code: string): any[] {
         continue;
       }
       if (
-        /^import\s+(?:math|numpy|pandas)(?:\s+as\s+[a-zA-Z_]\w*)?$/.test(trimmed) ||
-        /^from\s+(?:math|numpy|pandas)\s+import\s+[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*$/.test(trimmed)
+        /^import\s+(?:math|numpy|pandas|json)(?:\s+as\s+[a-zA-Z_]\w*)?$/.test(trimmed) ||
+        /^from\s+(?:math|numpy|pandas|json)\s+import\s+[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*$/.test(trimmed)
       ) {
         list.push({
           id: `py-line-${lineIndex}`,
@@ -4303,6 +4490,24 @@ export function parsePythonCodeToBlocks(code: string): any[] {
           lineIndex,
           innerBlocks: tryInner,
           branches,
+        });
+        continue;
+      }
+
+      // 0c2. with <expr> [as <var>]: context manager block
+      const withMatch = trimmed.match(/^with\s+([\s\S]+?)(?:\s+as\s+([a-zA-Z_]\w*))?\s*:$/);
+      if (withMatch) {
+        const inner = parseBlock(indent + 1);
+        if (inner.length === 0) {
+          throw new Error('IndentationError: expected an indented block');
+        }
+        list.push({
+          id: `py-line-${lineIndex}`,
+          type: 'with',
+          content: withMatch[1].trim(),
+          varName: withMatch[2] ? withMatch[2].trim() : '',
+          lineIndex,
+          innerBlocks: inner,
         });
         continue;
       }

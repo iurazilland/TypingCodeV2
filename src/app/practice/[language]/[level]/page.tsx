@@ -45,6 +45,7 @@ import {
   prefetchCurriculumRound,
 } from '@/lib/contentDb';
 import { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
+import { buildQuestionVfs } from '@/lib/workspaceFiles';
 import { executeCode } from '@/lib/runner';
 import { BlockStack, CanvasBlockItem, getBranches, getMethodChain } from '@/components/practice/CanvasBlockItem';
 import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type BlockType, type CanvasBlock, type DictPair, type IfBranch, type SnapTarget } from '@/lib/blockGeometry';
@@ -3118,7 +3119,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     if (!isPy) {
       return rawExpected;
     }
-    const sim = evaluatePythonLocally(currentQuestion.targetCode, sampleIn);
+    const sim = evaluatePythonLocally(currentQuestion.targetCode, sampleIn, {
+      vfs: buildQuestionVfs(round as PracticeRound, currentQuestion, sampleIn),
+    });
     if (sim.success && sim.displayStdout) {
       return sim.displayStdout.replace(/^\r?\n+|\r?\n+$/g, '');
     }
@@ -3846,7 +3849,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         for (const tc of extraCases) {
           const res = !isTyping
             ? evaluateBlocksLocally(activeBlocks, tc.input)
-            : evaluatePythonLocally(userCodeStr, tc.input);
+            : evaluatePythonLocally(userCodeStr, tc.input, {
+                vfs: buildQuestionVfs(round as PracticeRound, question, tc.input),
+              });
           const out = (res.stdout || '').trim();
           const exp = tc.output.trim();
           if (!res.success || res.stderr || out !== exp) {
@@ -4353,7 +4358,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           markStepSolved(stepIdxAtRun);
         } else {
           const quizStdin = currentQuestion.testCases?.[0]?.input ?? '';
-          const localRes = evaluatePythonLocally(currentQuestion.targetCode, quizStdin);
+          const localRes = evaluatePythonLocally(currentQuestion.targetCode, quizStdin, {
+            vfs: buildQuestionVfs(round as PracticeRound, currentQuestion, quizStdin),
+          });
           if (localRes.scope) setRuntimeMemory(localRes.scope);
           const out = (localRes.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').replace(/^\r?\n+|\r?\n+$/g, '');
           setTerminalOutput(out);
@@ -4626,10 +4633,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             break;
           }
         } else if (langKey === 'python') {
+          const tier2Stdin = isTier2IdeTrack ? (currentQuestion.testCases?.[0]?.input ?? '') : '';
+          const activeVfs = buildQuestionVfs(
+            round as PracticeRound,
+            currentQuestion,
+            isTier2IdeTrack ? tier2Stdin : undefined
+          );
           while (!debugAbortRef.current) {
-            const localRes = evaluatePythonLocally(codeToRun, '', {
-              pauseOnMissingInput: true,
+            const localRes = evaluatePythonLocally(codeToRun, tier2Stdin, {
+              pauseOnMissingInput: !isTier2IdeTrack,
               providedLines,
+              vfs: activeVfs,
             });
             if (localRes.requiresRemote) {
               const res = await executeCode((langKey as any), codeToRun);
@@ -4869,10 +4883,12 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             break;
           }
         } else {
+          const activeVfs = buildQuestionVfs(round as PracticeRound, currentQuestion);
           while (!debugAbortRef.current) {
             const trace = evaluatePythonWithTrace(codeToRun, '', {
               pauseOnMissingInput: true,
               providedLines,
+              vfs: activeVfs,
             });
             finalDebugScope = trace.scope;
             const steps = trace.steps;
@@ -5151,7 +5167,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           const res =
             mode !== 'typing'
               ? evaluateBlocksLocally(activeBlocks, tc.input)
-              : evaluatePythonLocally(codeToRun, tc.input);
+              : evaluatePythonLocally(codeToRun, tc.input, {
+                  vfs: buildQuestionVfs(round as PracticeRound, currentQuestion, tc.input),
+                });
           if (idx === 0 && res.scope) {
             setRuntimeMemory(res.scope);
           }

@@ -110,6 +110,9 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
    - Step 14, Step 15(Tier 1/2 종합 레벨 Step 9, 10 및 Tier 2 정규 Step 10) `predict_output` 문항에서는 터미널 입력 예제를 따로 찾아봐야 하는 `input()` / `scanf()`(언어별 표준 입력 호출)를 절대 넣지 않고, 변수에 값을 직접 대입(`n = 15`, `s = "py"` 등)하여 코드창만 읽고 즉시 풀 수 있도록 작성합니다.
 5. **모든 코드 영문(ASCII) 전용 원칙 (`AGENTS.md` 규칙 10)**:
    - 모든 문항의 `targetCode`, `templateCode`, `starterCode`, 블록 내부 텍스트와 출력 예시의 코드/문자열 리터럴은 100% 영문(ASCII)으로만 작성하며 코드 내에 한글을 넣지 않습니다. (`prompt_ko`, `hint_ko`, 4지선다 보기 설명은 한국어 유지)
+6. **가상 워크스페이스 파일(`workspaceFiles`) 작성 원칙 (Tier 2-A IDE 전용)**:
+   - CSV/JSON/보조 모듈 등 `workspaceFiles`의 `path`와 `content`는 모두 **영문(ASCII) 전용**으로 작성하며, 타자 부담을 줄이기 위해 짧은 상대경로(`data/scores.csv`, `config.json`)를 사용합니다. (절대경로 및 `..` 상위 경로 금지)
+   - CSV 파일은 한눈에 파악·검산할 수 있도록 **데이터 8행 이하**로 소규모 유지하고, 셀 내부 따옴표 중첩이나 과도한 소수점 암산을 피합니다. (`input.txt`는 `testCases[0].input`에서 자동 생성되므로 중복 선언하지 않습니다.)
 
 ### 4.2 💡 힌트(`hint_ko` / `hint_en`) 작성 절대 원칙 — 1문장 간결성 & 유추 유도
 1. **1문장 간결성**: 모든 힌트는 군더더기 없이 **핵심 단서 1문장**으로 명확하게 작성합니다.

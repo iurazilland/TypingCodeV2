@@ -77,7 +77,8 @@ export type ChallengeKind =
   | 'predict_output'  // 실행 결과 예측 4지선다 퀴즈 (input() 미사용)
   | 'standard';       // 블록 조립 기본형
 ```
-- `PracticeRound`: `id`, `language`, `trackId`, `moduleId`, `roundNumber`, `title_ko/en`, `totalQuestions`(**일반 레벨 15문항 / 섹션 종합 복습 레벨 10문항**), `unlockedBlocks`, `questions: PracticeQuestion[]`.
+- `PracticeRound`: `id`, `language`, `trackId`, `moduleId`, `roundNumber`, `title_ko/en`, `totalQuestions`(**일반 레벨 15문항 / 섹션 종합 복습 레벨 10문항**), `unlockedBlocks`, `workspaceFiles?: WorkspaceFile[]`, `questions: PracticeQuestion[]`.
+- `PracticeQuestion.workspaceFiles?: WorkspaceFile[]`: 레벨/문항별 읽기 전용 가상 워크스페이스 파일(`data/*.csv`, `config.json`, `utils.py` 등) 정의. `testCases[0].input` 존재 시 `input.txt` 자동 생성.
 
 ### 2.4 캔버스 블록 기하학 및 고정 이름 블록 모델 ([`src/lib/blockGeometry.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockGeometry.ts) & [`CanvasBlockItem.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/CanvasBlockItem.tsx))
 - `BlockType`:
@@ -102,7 +103,7 @@ export type ChallengeKind =
 ## 4. 런타임 실행 및 채점 엔진
 
 1. **0ms 로컬 AST/샌드박스 실행기 ([`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts), [`pyDataModules.ts`](file:///d:/Projects/TypingCode_V2/src/lib/pyDataModules.ts), [`cEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cEvaluator.ts), [`jsEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/jsEvaluator.ts), [`htmlEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/htmlEvaluator.ts))**:
-   - **Python (`blockEvaluator.ts` + `pyDataModules.ts`)**: 외부 패키지/WASM 없이 TypeScript로 구현된 파이썬 인터프리터, 스텝 디버거 및 NumPy(`ndarray`, 2D/축 집계, `@` 행렬곱, 브로드캐스팅, `where`/`argmax`/`clip`) + Pandas(`Series`, `DataFrame`, `loc`/`iloc`, `isna`/`fillna`/`dropna`, `groupby`, `merge`/`concat`) 로컬 데이터 런타임. 실행 스텝별 변수 `scope` 스냅샷과 구조화된 DataFrame/Array 인스펙터를 구동합니다.
+   - **Python (`blockEvaluator.ts` + `pyDataModules.ts` + `workspaceFiles.ts`)**: 외부 패키지/WASM 없이 TypeScript로 구현된 파이썬 인터프리터, 스텝 디버거, NumPy(`ndarray`, 2D/축 집계, `@` 행렬곱, 브로드캐스팅, `where`/`argmax`/`clip`) + Pandas(`Series`, `DataFrame`, `read_csv`, `loc`/`iloc`, `isna`/`fillna`/`dropna`, `groupby`, `merge`/`concat`), 및 0ms 읽기 전용 가상 파일시스템(VFS: `open()`, `with ... as ...:`, `.read/.readline/.readlines/.close`, `json.load/loads/dumps`, `FileNotFoundError`/`PermissionError`). 실행 스텝별 변수 `scope` 스냅샷과 구조화된 DataFrame/Array 인스펙터를 구동합니다.
    - **C Language (`cEvaluator.ts`)**: 전처리기(`#include` 헤더 검증·`#define`), 재귀 하강 파서, 가상 스택/힙 메모리 주소 공간(`&`, `*`, `->`, 배열 산술, `malloc`/`free`), `printf`/`scanf` (`pauseOnMissingInput` 인라인 입력 대기 지원), `string.h`/`stdlib.h`를 0ms 브라우저 로컬로 실행·채점합니다.
    - **Web / JS (`htmlEvaluator.ts`, `tailwindCompiler.ts`, `jsEvaluator.ts`)**: HTML/CSS DOM·스타일 정규화 비교, 실시간 Tailwind 컴파일, 모의 DOM(`MockElement`)·루프 가드 기반 JS 로컬 채점을 제공합니다.
 2. **구조적 제출 판정기 (`checkSubmissionPass`)**:
@@ -124,9 +125,12 @@ export type ChallengeKind =
 1. **Tier 1 — 기초(베이직) 과정 (항상 블록 + 타이핑 교차 학습 `Dual Studio`)**:
    - **적용 대상**: `py-basic`, `web-html`, `js-basic`, `c-basic` 및 향후 신설되는 일반 프로그래밍/마크업 기초 과정. (`js-basic` Lv 21~25 DOM 조작 구간에는 작업 영역 상단에 `HtmlReferencePanel` `index.html 🔒 읽기 전용` 참조 패널이 함께 표시됩니다.)
    - **UI & 진행 규격**: 일반 레벨은 **15-Step(4:4 블록 조립 + 단일 빈칸 교차 8문항 + 후반부 누적 복습 7문항)**, 섹션 종합 레벨은 **10-Step(순수 타이핑·코드 독해)**으로 구성합니다.
-2. **Tier 2-A — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 통합 터미널)**:
-   - **적용 대상**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced`, `cpp-stl`, `go-backend`, `rust-advanced` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
-   - **UI & 진행 규격**: 블록 팔레트를 제거하고 VS Code Dark+ 화면(`Activity Bar` · 접이식 `탐색기/변수/API 참조` 사이드바 · 에디터 탭 · 드래그 리사이즈 가능한 하단 통합 패널 `TERMINAL / TEST RESULTS / DATA TABLE / PROBLEMS` · 상태 바)에서 10-Step 정규/종합 실전 코딩을 진행합니다.
+2. **Tier 2-A — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 읽기 전용 사이드 피크 + 통합 터미널)**:
+   - **적용 대상**: `py-bigdata`, `py-ai` 및 `IDE_STUDIO_PRESETS`로 확장 가능한 `py-advanced`, `py-algo`, `c-datastruct`, `js-async`, `ts`, `node` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
+   - **UI & 진행 규격**:
+     - **에디터 열 상단 고정 미션바(B안)**: 헤더(42px, 스텝 점프 드롭다운 · 중복 Run 제거) + 좌측 `Activity Bar`(44px) + 슬림 탐색기(215px)는 세로 전체를 쓰되, 에디터 열 최상단(탭 바 위)에 `[유형 배지 · 레벨 핵심 개념 칩(hover/클릭 시 description_ko) · 목표 1문장 · 힌트 팝오버]`를 항상 고정해 `Ctrl+B` 접기나 퀴즈 문항에서도 목표가 유지됩니다.
+     - **탐색기 실제 파일 & 우측 사이드 피크 ([`WorkspaceFilePeek.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WorkspaceFilePeek.tsx))**: 가짜 파일(`MISSION.md`/`expected.out`)을 제거하고 메인 편집 파일 + `input.txt`(stdin 자동 생성) + `workspaceFiles`(`data/*.csv`, `config.json`, `utils.py`)만 트리 표시합니다. 읽기 전용 파일 클릭 시 `TypingStage` 언마운트 없이 우측 사이드 피크(`Table | Raw` 전환, `Esc` 복귀, 피크 열린 상태 `Ctrl+Enter` 실행 유지)로 열어 대조 학습할 수 있습니다.
+     - **하단 통합 패널**: `TERMINAL`(기대·실제 출력 2열 비교 및 `< input.txt` 리다이렉션 표시), `TEST RESULTS`, `DATA / TABLE`(DataFrame/ndarray 표 일원화, 사이드바 `Variables`는 스칼라/리스트 전용), `PROBLEMS`(오류 시 강제 전환 없이 배지만 점등) 및 22px 상태 바로 구성합니다.
 3. **Tier 2-B — 웹 프론트엔드 중급·심화 과정 ([`WebPracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WebPracticeStudio.tsx), 좌 프리뷰 · 우 타이핑 스튜디오)**:
    - **적용 대상**: `web-css` (25Lv), `web-tailwind` (15Lv), `web-responsive` (15Lv) 및 향후 `web-interactive`(3파일 + 콘솔), `web-react` 등 웹 프론트엔드 중급·심화 트랙.
    - **UI & 진행 규격**: 블록 팔레트와 VS Code Explorer/ActivityBar를 배제하고 **상단 44px 헤더 + 고정 전폭 미션바(목표 한 문장 · 스텝 유형/권장 뷰포트 배지 · 힌트 팝오버) + 좌 52% 프리뷰 / 우 48% 코드 타이핑** 구성을 사용합니다.
