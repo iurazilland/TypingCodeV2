@@ -42,6 +42,14 @@ async function loadLocalCourseRoundFallback(
       const mod = await import('@/data/curriculum/c_basic');
       return mod.getCBasicRound(levelNumber);
     }
+    if (trackId === 'py-bigdata') {
+      const mod = await import('@/data/curriculum/py_bigdata');
+      return mod.getPyBigdataRound(levelNumber);
+    }
+    if (trackId === 'py-ai') {
+      const mod = await import('@/data/curriculum/py_ai');
+      return mod.getPyAiRound(levelNumber);
+    }
   } catch {
     return null;
   }
@@ -56,6 +64,12 @@ export interface CurriculumTrackMeta {
 
 export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | null {
   const clean = (rawLang || '').trim().toLowerCase();
+  if (clean === 'py-bigdata' || clean === 'py_bigdata' || clean === 'python-bigdata' || clean === 'python_bigdata') {
+    return { trackId: 'py-bigdata', language: 'python', maxLevel: 20 };
+  }
+  if (clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai') {
+    return { trackId: 'py-ai', language: 'python', maxLevel: 15 };
+  }
   if (clean.startsWith('python') || clean === 'py-basic' || clean === 'py_basic') {
     return { trackId: 'python-basic', language: 'python', maxLevel: 115 };
   }
@@ -123,6 +137,8 @@ export function clearContentDbCache(): void {
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-responsive:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}web-tailwind:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}js-basic:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}py-bigdata:${lv}`);
+        localStorage.removeItem(`${STORAGE_ROUND_PREFIX}py-ai:${lv}`);
       }
     } catch {
       // Ignore storage errors

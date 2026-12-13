@@ -50,6 +50,7 @@ import { BlockStack, CanvasBlockItem, getBranches, getMethodChain } from '@/comp
 import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type BlockType, type CanvasBlock, type DictPair, type IfBranch, type SnapTarget } from '@/lib/blockGeometry';
 import { evaluateBlocksLocally, evaluatePythonLocally, evaluateBlocksWithTrace, evaluatePythonWithTrace, getOrderedCanvasBlocks } from '@/lib/blockEvaluator';
 import TypingStage, { tokenizeCLines, tokenizeCssLines, tokenizeHtmlLines, tokenizeJsLines, tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
+import VsCodePracticeStudio from '@/components/practice/VsCodePracticeStudio';
 import { evaluateCssSubmission, evaluateHtmlSubmission } from '@/lib/htmlEvaluator';
 import { evaluateJsLocally, evaluateJsSubmission } from '@/lib/jsEvaluator';
 import { evaluateCLocally, evaluateCSubmission } from '@/lib/cEvaluator';
@@ -2435,6 +2436,19 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     (cleanRawLang === 'c' ||
       cleanRawLang === 'c-basic' ||
       cleanRawLang === 'c_basic');
+  const isPyBigdata =
+    !problemStudio &&
+    (cleanRawLang === 'py-bigdata' ||
+      cleanRawLang === 'py_bigdata' ||
+      cleanRawLang === 'python-bigdata' ||
+      cleanRawLang === 'python_bigdata');
+  const isPyAi =
+    !problemStudio &&
+    (cleanRawLang === 'py-ai' ||
+      cleanRawLang === 'py_ai' ||
+      cleanRawLang === 'python-ai' ||
+      cleanRawLang === 'python_ai');
+  const isTier2IdeTrack = isPyBigdata || isPyAi;
   const isHtmlMarkupTrack = isWebHtml || isWebTailwind;
   const isCssTrack = isWebCss || isWebResponsive;
   const isWebPreviewTrack = isHtmlMarkupTrack || isCssTrack;
@@ -2459,7 +2473,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             ? 'js-basic'
             : isCBasic
               ? 'c-basic'
-              : rawLang;
+              : isPyBigdata
+                ? 'py-bigdata'
+                : isPyAi
+                  ? 'py-ai'
+                  : rawLang;
   const langKey =
     cleanRawLang.startsWith('python') || cleanRawLang.startsWith('py-') || cleanRawLang.startsWith('py_')
       ? 'python'
@@ -2472,8 +2490,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [liveHtmlCode, setLiveHtmlCode] = useState<string>('');
 
   const activeConcept = useMemo(
-    () => (problemStudio ? null : getConceptForLevel(langKey, levelNum)),
-    [problemStudio, langKey, levelNum]
+    () => (problemStudio || isTier2IdeTrack ? null : getConceptForLevel(langKey, levelNum)),
+    [problemStudio, isTier2IdeTrack, langKey, levelNum]
   );
   const [isConceptOpen, setIsConceptOpen] = useState<boolean>(false);
   const conceptStorageKey = activeConcept
@@ -2603,7 +2621,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     if (onboardingCheckedKeyRef.current === runKey) return;
 
     const needConcept = Boolean(activeConcept);
-    const needTour = levelNum === 1 && langKey === 'python';
+    const needTour = !isTier2IdeTrack && levelNum === 1 && langKey === 'python';
 
     if (needConcept) {
       const timer = setTimeout(() => {
@@ -2626,7 +2644,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
 
     onboardingCheckedKeyRef.current = runKey;
-  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, langKey, levelNum]);
+  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, langKey, levelNum, isTier2IdeTrack]);
 
   const [hearts, setHearts] = useState<number>(5);
   const penalizedStepsRef = useRef<Set<number>>(new Set());
@@ -3081,7 +3099,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     const rawExpected = currentQuestion.testCases?.[0]?.expectedOutput ?? '';
     const sampleIn = currentQuestion.testCases?.[0]?.input ?? '';
     const isPy =
-      rawLang.toLowerCase().startsWith('python') || rawLang.toLowerCase() === 'py-basic';
+      rawLang.toLowerCase().startsWith('python') ||
+      rawLang.toLowerCase().startsWith('py-') ||
+      rawLang.toLowerCase().startsWith('py_');
     if (!sampleIn || !currentQuestion.targetCode) {
       return rawExpected;
     }
@@ -3157,8 +3177,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   // Record the user's current studying track and level when entering this level
   useEffect(() => {
     if (problemStudio) return;
-    void saveCurrentLearningPosition(langKey, levelNum);
-  }, [langKey, levelNum, problemStudio]);
+    void saveCurrentLearningPosition(courseSlug, levelNum);
+  }, [courseSlug, levelNum, problemStudio]);
 
   // Local dev mode only: pre-fill typing questions (fix_bug stays in buggy template state for direct inspection)
   const getDevTypingPrefill = useCallback(
@@ -4050,7 +4070,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       if (target.assignedVars.size > 0) {
         if (user.assignedVars.size === 0) return false;
         for (const v of Array.from(user.assignedVars)) {
-          if (v !== '_' && !user.readVars.has(v)) return false;
+          if (v !== '_' && !user.readVars.has(v) && !(target.assignedVars.has(v) && !target.readVars.has(v))) return false;
         }
         for (const v of Array.from(user.overwrittenUnread)) {
           if (!target.overwrittenUnread.has(v)) return false;
@@ -4084,12 +4104,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       if (target.tokens.has('lambda') && !user.tokens.has('lambda')) return false;
       const promptText = `${question.prompt_ko || ''} ${question.prompt_en || ''}`;
       const requiresFString =
-        levelNum === 54 ||
-        levelNum === 98 ||
+        (!isTier2IdeTrack && (levelNum === 54 || levelNum === 98)) ||
         /f-string|f"|포맷\s*문자열|서식\s*지정자/i.test(promptText);
       const requiresCompoundOp =
-        levelNum === 13 ||
-        levelNum === 14 ||
+        (!isTier2IdeTrack && (levelNum === 13 || levelNum === 14)) ||
         /복합\s*대입|\+=|-=|\*=|\/=|\/\/=|%=/i.test(promptText);
 
       if (requiresFString && target.hasFString && !user.hasFString) return false;
@@ -4556,7 +4574,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
 
     // 1. NORMAL EXECUTION MODE (with Interactive Terminal input())
-    if (execMode === 'normal') {
+    const effectiveExecMode = isTier2IdeTrack ? 'normal' : execMode;
+    if (effectiveExecMode === 'normal') {
       setIsExecuting(true);
       try {
         let actualOut = '';
@@ -5211,8 +5230,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
   };
 
-  // Keyboard shortcut: Ctrl + Enter to run code (disabled in Quiz mode where click-only is enforced)
+  // Keyboard shortcut: Ctrl + Enter to run code (disabled in Quiz mode & Tier 2 where VsCodePracticeStudio owns Ctrl+Enter)
   useEffect(() => {
+    if (isTier2IdeTrack) return;
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
@@ -5257,15 +5277,40 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
   };
 
-  // Enter key shortcut to advance to next step when Success Modal is open
+  const handleGoToStep = (targetIdx: number) => {
+    if (!isStepUnlocked(targetIdx)) return;
+    setIsSuccess(false);
+    setIsErrorShown(false);
+    setCurrentStepIndex(targetIdx);
+  };
+
+  const handleResetTier2Step = () => {
+    debugAbortRef.current = true;
+    cancelPendingTerminalInput();
+    setIsDebugging(false);
+    setIsExecuting(false);
+    setExecutingBlockId(null);
+    setExecutingLineIndex(null);
+    setHighlightedMemoryKeys(new Set());
+    lastExecutedCodeRef.current = '';
+    userCodeRef.current = getDevTypingPrefill(currentQuestion) ?? '';
+    setTerminalOutput('');
+    setTerminalErrorText('');
+    setRuntimeMemory({});
+    setWrongAnswerModal(null);
+    setIsSuccess(false);
+    setIsErrorShown(false);
+  };
+
+  // Enter key shortcut to advance to next step when Success Modal is open (never intercept Ctrl+Enter)
   useEffect(() => {
     if (!isSuccess) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        e.stopPropagation();
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
         if (currentStepIndex < totalQuestions - 1) {
+          e.preventDefault();
+          e.stopPropagation();
           handleNextStep();
         }
       }
@@ -6278,6 +6323,46 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
 
   return (
     <div>
+    {isTier2IdeTrack ? (
+      <VsCodePracticeStudio
+        courseSlug={courseSlug}
+        trackBadge={isPyAi ? (isEn ? 'PYTHON AI' : '파이썬 인공지능') : isEn ? 'PYTHON BIG DATA' : '파이썬 빅데이터'}
+        trackColor={isPyAi ? '#9333ea' : '#0284c7'}
+        levelNum={levelNum}
+        round={round as PracticeRound}
+        currentStepIndex={currentStepIndex}
+        totalQuestions={totalQuestions}
+        currentQuestion={currentQuestion}
+        initialCode={devTypingInitialCode ?? ''}
+        terminalOutput={terminalOutput}
+        terminalErrorText={terminalErrorText}
+        runtimeMemory={runtimeMemory}
+        isExecuting={isExecuting || isDebugging}
+        isSuccess={isSuccess}
+        isErrorShown={isErrorShown}
+        selectedChoiceIndex={selectedChoiceIndex}
+        onSelectChoice={(origIdx) => setSelectedChoiceIndex(origIdx)}
+        quizChoiceOrder={quizChoiceOrder}
+        hearts={hearts}
+        maxHearts={5}
+        isHeartShaking={isHeartShaking}
+        practiceSfxEnabled={practiceSfxEnabled}
+        onToggleSfx={handleTogglePracticeSfx}
+        onPrevStep={handlePrevStep}
+        onNextStep={handleNextStep}
+        onGoToStep={handleGoToStep}
+        sessionMaxStep={sessionMaxStep}
+        isLevelAlreadyCleared={isLevelAlreadyCleared}
+        isLocalServer={isLocalServer}
+        isGameOver={isGameOver}
+        onCodeChange={handleUserCodeChange}
+        onRun={handleExecuteManual}
+        onReset={handleResetTier2Step}
+        isEn={isEn}
+        language={language}
+        terminalGhostPreview={terminalGhostPreview}
+      />
+    ) : (
     <div
       onContextMenu={(e) => e.preventDefault()}
       style={{
@@ -9541,6 +9626,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
           </div>
         </section >
       </main >
+    </div >
+    )}
 
       {/* ====================================================================
           6. RIGHT-CLICK CONTEXT MENU (우클릭 컨텍스트 메뉴: 블록 및 캔버스)
@@ -11111,7 +11198,6 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         finishLabelKo={willChainTourAfterConcept ? '화면 가이드 보기' : '연습하기'}
         finishLabelEn={willChainTourAfterConcept ? 'Watch Screen Guide' : 'Start Practice'}
       />
-    </div >
     </div>
   );
 }

@@ -1,3 +1,18 @@
+import {
+  formatPyDataObject,
+  getNumpyModule,
+  getPandasModule,
+  isPyDataObj,
+  pyDataAttrGet,
+  pyDataBinaryOp,
+  pyDataCompareOp,
+  pyDataMethodCall,
+  pyDataSubscriptGet,
+  pyDataSubscriptSet,
+  pyDataUnaryOp,
+  type EvalHelpers,
+} from './pyDataModules';
+
 // ============================================================================
 // Safe 0ms Local AST Evaluator for Practice Blocks & Python
 // ============================================================================
@@ -473,6 +488,8 @@ export function evaluateBlocksWithTrace(
       name: 'math',
       pi: Math.PI,
       e: Math.E,
+      nan: Number.NaN,
+      inf: Infinity,
       sqrt: (x: any) => Math.sqrt(Number(x)),
       ceil: (x: any) => Math.ceil(Number(x)),
       floor: (x: any) => Math.floor(Number(x)),
@@ -481,6 +498,12 @@ export function evaluateBlocksWithTrace(
       fabs: (x: any) => Math.abs(Number(x)),
       pow: (a: any, b: any) => Math.pow(Number(a), Number(b)),
       trunc: (x: any) => Math.trunc(Number(x)),
+      exp: (x: any) => Math.exp(Number(x)),
+      log: (x: any) => Math.log(Number(x)),
+      log10: (x: any) => Math.log10(Number(x)),
+      sin: (x: any) => Math.sin(Number(x)),
+      cos: (x: any) => Math.cos(Number(x)),
+      tanh: (x: any) => Math.tanh(Number(x)),
     };
     let activeCaughtException: Error | null = null;
     let currentActiveBlock: any = null;
@@ -490,7 +513,7 @@ export function evaluateBlocksWithTrace(
       stdoutBuffer += txt;
       displayStdoutBuffer += txt;
     };
-    let maxSteps = 500;
+    let maxSteps = 2500;
     const steps: ExecutionStep[] = [];
     const stdinLines = options?.providedLines
       ? [...options.providedLines]
@@ -506,7 +529,13 @@ export function evaluateBlocksWithTrace(
       Boolean(
         val &&
           typeof val === 'object' &&
-          (val.__isInstance || val.__isClass || val.__isLambda || val.__isBuiltinType || val.__isModule || typeof val === 'function')
+          (val.__isInstance ||
+            val.__isClass ||
+            val.__isLambda ||
+            val.__isBuiltinType ||
+            val.__isModule ||
+            isPyDataObj(val) ||
+            typeof val === 'function')
       );
 
     const lookupClassMethodWithOwner = (
@@ -741,6 +770,18 @@ export function evaluateBlocksWithTrace(
       if (container instanceof Set) {
         return Array.from(container).some((el) => pyEquals(item, el));
       }
+      if (container && container.__pyType === 'ndarray') {
+        return container.data.some((el: any) => pyEquals(item, el));
+      }
+      if (container && container.__pyType === 'Series') {
+        return container.data.some((el: any) => pyEquals(item, el));
+      }
+      if (container && container.__pyType === 'Index') {
+        return container.data.some((el: any) => pyEquals(item, el));
+      }
+      if (container && container.__pyType === 'DataFrame') {
+        return container.columns.includes(String(item));
+      }
       if (container && typeof container === 'object' && !isSpecialPyObject(container)) {
         return Object.prototype.hasOwnProperty.call(container, String(item));
       }
@@ -751,6 +792,25 @@ export function evaluateBlocksWithTrace(
       if (Array.isArray(val)) return [...val];
       if (typeof val === 'string') return val.split('');
       if (val instanceof Set) return Array.from(val);
+      if (val && val.__pyType === 'ndarray') {
+        if (val.shape.length === 2) {
+          const [rows, cols] = val.shape;
+          const out: any[] = [];
+          for (let r = 0; r < rows; r++) {
+            out.push({
+              __pyType: 'ndarray',
+              shape: [cols],
+              dtype: val.dtype,
+              data: val.data.slice(r * cols, (r + 1) * cols),
+            });
+          }
+          return out;
+        }
+        return [...val.data];
+      }
+      if (val && val.__pyType === 'Series') return [...val.data];
+      if (val && val.__pyType === 'Index') return [...val.data];
+      if (val && val.__pyType === 'DataFrame') return [...val.columns];
       if (val && typeof val === 'object' && !isSpecialPyObject(val)) return Object.keys(val);
       throw new Error(`TypeError: '${typeof val}' object is not iterable`);
     };
@@ -765,7 +825,7 @@ export function evaluateBlocksWithTrace(
         if (['float', 'sqrt', 'fabs', 'pow'].includes(outer.fnName)) return true;
       }
       if (/^(?:math\.)?(?:ceil|floor|gcd|factorial|trunc)\s*\(/.test(stripped)) return false;
-      if (/\b(?:float|sqrt|fabs)\s*\(/.test(stripped)) return true;
+      if (/\b(?:float|sqrt|fabs|mean|std|var|exp|log|linspace)\s*\(/.test(stripped)) return true;
       if (/(?:^|[^\w.])\d+\.\d*(?:[^\w.]|$)/.test(stripped)) return true;
       if (/(^|[^/])\/([^/]|$)/.test(stripped)) return true;
       if (currentScope === scope) {
@@ -789,6 +849,7 @@ export function evaluateBlocksWithTrace(
       if (isTuple(val)) return "<class 'tuple'>";
       if (Array.isArray(val)) return "<class 'list'>";
       if (val instanceof Set) return "<class 'set'>";
+      if (isPyDataObj(val)) return `<class '${val.__pyType}'>`;
       if (isInstanceObj(val)) return `<class '__main__.${val.__className}'>`;
       if (val && typeof val === 'object' && (val.__isClass || val.__isBuiltinType)) return "<class 'type'>";
       if (val && typeof val === 'object' && val.__isLambda) return "<class 'function'>";
@@ -821,13 +882,15 @@ export function evaluateBlocksWithTrace(
       if (val && typeof val === 'object' && val.__isClass) return `<class '${val.name}'>`;
       if (val && typeof val === 'object' && val.__isBuiltinType) return `<class '${val.name}'>`;
       if (val && typeof val === 'object' && val.__isLambda) return '<function <lambda>>';
+      if (isPyDataObj(val)) return formatPyDataObject(val);
       if (isTuple(val)) {
         const items = val.map((v: any) => formatPythonRepr(v));
         if (items.length === 1) return `(${items[0]},)`;
         return `(${items.join(', ')})`;
       }
       if (Array.isArray(val)) {
-        return `[${val.map((v) => formatPythonRepr(v)).join(', ')}]`;
+        const isFloatList = Boolean((val as any).__isFloatList);
+        return `[${val.map((v) => (isFloatList && typeof v === 'number' && Number.isInteger(v) ? v.toFixed(1) : formatPythonRepr(v))).join(', ')}]`;
       }
       if (val instanceof Set) {
         if (val.size === 0) return 'set()';
@@ -964,7 +1027,24 @@ export function evaluateBlocksWithTrace(
       return arr;
     };
 
+    const pyDataHelpers: EvalHelpers = {
+      evalExpr: (sub: string) => evalNonEmpty(sub),
+      splitTopLevelArgs,
+      splitTopLevelColon,
+      findStandaloneAssignIndex,
+      makeTuple,
+      isTuple,
+      pyInt: (v: any, b?: number) => pyInt(v, b),
+      pyEquals: (a: any, b: any) => pyEquals(a, b),
+      formatPythonValue: (v: any, r?: string) => formatPythonValue(v, r),
+    };
+    const NUMPY_MODULE = getNumpyModule(pyDataHelpers);
+    const PANDAS_MODULE = getPandasModule(pyDataHelpers);
+
     const evalBracketOperation = (target: any, bracketContent: string): any => {
+      if (isPyDataObj(target)) {
+        return pyDataSubscriptGet(target, bracketContent, pyDataHelpers);
+      }
       const sliceParts = splitTopLevelColon(bracketContent);
       if (sliceParts) {
         if (sliceParts.length > 3) throw new Error('SyntaxError: invalid syntax');
@@ -1032,12 +1112,19 @@ export function evaluateBlocksWithTrace(
       const rawArgs = splitTopLevelArgs(rawArgsStr);
 
       if (targetVal && typeof targetVal === 'object' && targetVal.__isModule) {
+        if (typeof targetVal.__callMember === 'function') {
+          return targetVal.__callMember(mName, rawArgsStr);
+        }
         const mArgs = rawArgs.map((a) => evalNonEmpty(a));
         const member = targetVal[mName];
         if (typeof member === 'function') {
           return member(...mArgs);
         }
         throw new Error(`AttributeError: module '${targetVal.name}' has no attribute '${mName}'`);
+      }
+
+      if (isPyDataObj(targetVal)) {
+        return pyDataMethodCall(targetVal, mName, rawArgsStr, pyDataHelpers);
       }
 
       if (isInstanceObj(targetVal)) {
@@ -1550,9 +1637,9 @@ export function evaluateBlocksWithTrace(
       if (expr === 'False') return false;
       if (expr === 'None') return null;
 
-      // Pure positive numeric literals
+      // Pure positive numeric literals (including scientific notation like 1e-7)
       if (/^\d+$/.test(expr)) return parseInt(expr, 10);
-      if (/^(?:\d+\.\d*|\.\d+)$/.test(expr)) return parseFloat(expr);
+      if (/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(expr)) return parseFloat(expr);
 
       // Validate raw Python expression syntax (rejects &&, ||, ===, !==, standalone !, top-level =, unmatched quotes/brackets)
       validateRawPythonExprSyntax(expr);
@@ -1728,6 +1815,15 @@ export function evaluateBlocksWithTrace(
       });
       if (cmpTokens.length > 0) {
         let leftVal = evalNonEmpty(expr.slice(0, cmpTokens[0].start));
+        if (cmpTokens.length === 1) {
+          const rightVal = evalNonEmpty(expr.slice(cmpTokens[0].end));
+          if (isPyDataObj(leftVal) || isPyDataObj(rightVal)) {
+            const cmpOp = cmpTokens[0].op;
+            if (['==', '!=', '<', '<=', '>', '>='].includes(cmpOp)) {
+              return pyDataCompareOp(leftVal, rightVal, cmpOp);
+            }
+          }
+        }
         for (let cIdx = 0; cIdx < cmpTokens.length; cIdx++) {
           const nextEnd = cIdx + 1 < cmpTokens.length ? cmpTokens[cIdx + 1].start : expr.length;
           const rightVal = evalNonEmpty(expr.slice(cmpTokens[cIdx].end, nextEnd));
@@ -1762,6 +1858,8 @@ export function evaluateBlocksWithTrace(
               if (!Array.from(out).some((x) => pyEquals(x, item))) out.add(item);
             }
             acc = out;
+          } else if (isPyDataObj(acc) || isPyDataObj(rhs)) {
+            acc = pyDataBinaryOp(acc, rhs, '|');
           } else if (isNumOrBool(acc) && isNumOrBool(rhs)) {
             acc = Number(acc) | Number(rhs);
           } else {
@@ -1808,6 +1906,8 @@ export function evaluateBlocksWithTrace(
           if (acc instanceof Set && rhs instanceof Set) {
             const rhsArr = Array.from(rhs);
             acc = new Set(Array.from(acc).filter((x) => rhsArr.some((y) => pyEquals(x, y))));
+          } else if (isPyDataObj(acc) || isPyDataObj(rhs)) {
+            acc = pyDataBinaryOp(acc, rhs, '&');
           } else if (isNumOrBool(acc) && isNumOrBool(rhs)) {
             acc = Number(acc) & Number(rhs);
           } else {
@@ -1817,12 +1917,15 @@ export function evaluateBlocksWithTrace(
         return acc;
       }
 
-      // 8. Additive '+' and '-' (binary only)
+      // 8. Additive '+' and '-' (binary only; preserve scientific notation 1e-7)
       const addSplits: { idx: number; op: '+' | '-' }[] = [];
       scanTopLevel((ch, i) => {
         if (ch === '+' || ch === '-') {
+          if (i >= 2 && (expr[i - 1] === 'e' || expr[i - 1] === 'E') && /[\d.]/.test(expr[i - 2]) && /\d/.test(expr[i + 1] || '')) {
+            return;
+          }
           const prevNonSpace = expr.slice(0, i).trimEnd().slice(-1);
-          const isUnary = !prevNonSpace || /[+\-*/%(,[:]/.test(prevNonSpace);
+          const isUnary = !prevNonSpace || /[+\-*/%@&(,[{:]/.test(prevNonSpace);
           if (!isUnary) {
             addSplits.push({ idx: i, op: ch });
           }
@@ -1833,7 +1936,9 @@ export function evaluateBlocksWithTrace(
         for (let s = 0; s < addSplits.length; s++) {
           const nextEnd = s + 1 < addSplits.length ? addSplits[s + 1].idx : expr.length;
           const rhs = evalNonEmpty(expr.slice(addSplits[s].idx + 1, nextEnd));
-          if (addSplits[s].op === '+') {
+          if (isPyDataObj(acc) || isPyDataObj(rhs)) {
+            acc = pyDataBinaryOp(acc, rhs, addSplits[s].op);
+          } else if (addSplits[s].op === '+') {
             if (typeof acc === 'string' && typeof rhs === 'string') acc = acc + rhs;
             else if (isNumOrBool(acc) && isNumOrBool(rhs)) acc = Number(acc) + Number(rhs);
             else if (Array.isArray(acc) && Array.isArray(rhs) && isTuple(acc) === isTuple(rhs)) {
@@ -1856,8 +1961,8 @@ export function evaluateBlocksWithTrace(
         return acc;
       }
 
-      // 9. Multiplicative '*', '/', '//', '%'
-      const mulSplits: { start: number; end: number; op: '*' | '/' | '//' | '%' }[] = [];
+      // 9. Multiplicative '*', '/', '//', '%', '@'
+      const mulSplits: { start: number; end: number; op: '*' | '/' | '//' | '%' | '@' }[] = [];
       let mulSkip = -1;
       scanTopLevel((ch, i) => {
         if (i < mulSkip) return;
@@ -1870,6 +1975,8 @@ export function evaluateBlocksWithTrace(
           mulSplits.push({ start: i, end: i + 1, op: '/' });
         } else if (ch === '%') {
           mulSplits.push({ start: i, end: i + 1, op: '%' });
+        } else if (ch === '@') {
+          mulSplits.push({ start: i, end: i + 1, op: '@' });
         }
       });
       if (mulSplits.length > 0) {
@@ -1878,7 +1985,9 @@ export function evaluateBlocksWithTrace(
           const nextEnd = s + 1 < mulSplits.length ? mulSplits[s + 1].start : expr.length;
           const rhs = evalNonEmpty(expr.slice(mulSplits[s].end, nextEnd));
           const op = mulSplits[s].op;
-          if (op === '*') {
+          if (isPyDataObj(acc) || isPyDataObj(rhs)) {
+            acc = pyDataBinaryOp(acc, rhs, op);
+          } else if (op === '*') {
             if (isNumOrBool(acc) && isNumOrBool(rhs)) {
               acc = Number(acc) * Number(rhs);
             } else if (typeof acc === 'string' && isNumOrBool(rhs) && Number.isInteger(Number(rhs))) {
@@ -1911,14 +2020,24 @@ export function evaluateBlocksWithTrace(
             const nb = Number(rhs);
             if (nb === 0) throw new Error('ZeroDivisionError: integer division or modulo by zero');
             acc = ((Number(acc) % nb) + nb) % nb;
+          } else if (op === '@') {
+            throw new Error('TypeError: unsupported operand type(s) for @');
           }
         }
         return acc;
       }
 
-      // 10. Unary '+' / '-' (lower precedence than '**' so -2 ** 2 == -4)
-      if (expr[0] === '+' || expr[0] === '-') {
+      // 10. Unary '+' / '-' / '~' (lower precedence than '**' so -2 ** 2 == -4)
+      if (expr[0] === '+' || expr[0] === '-' || expr[0] === '~') {
         const innerVal = evalNonEmpty(expr.slice(1));
+        if (isPyDataObj(innerVal)) {
+          return pyDataUnaryOp(innerVal, expr[0]);
+        }
+        if (expr[0] === '~') {
+          if (typeof innerVal === 'boolean') return ~Number(innerVal);
+          if (isNumOrBool(innerVal)) return ~Math.trunc(Number(innerVal));
+          throw new Error('TypeError: bad operand type for unary ~');
+        }
         if (!isNumOrBool(innerVal)) {
           throw new Error(`TypeError: bad operand type for unary ${expr[0]}`);
         }
@@ -1936,6 +2055,9 @@ export function evaluateBlocksWithTrace(
       if (firstPowIdx !== -1) {
         const base = evalNonEmpty(expr.slice(0, firstPowIdx));
         const exp = evalNonEmpty(expr.slice(firstPowIdx + 2));
+        if (isPyDataObj(base) || isPyDataObj(exp)) {
+          return pyDataBinaryOp(base, exp, '**');
+        }
         if (!isNumOrBool(base) || !isNumOrBool(exp)) {
           throw new Error('TypeError: unsupported operand type(s) for **');
         }
@@ -2439,6 +2561,10 @@ export function evaluateBlocksWithTrace(
           const target = fnArgs[0];
           if (typeof target === 'string' || Array.isArray(target)) return target.length;
           if (target instanceof Set) return target.size;
+          if (target && target.__pyType === 'ndarray') return target.shape[0] ?? 0;
+          if (target && target.__pyType === 'Series') return target.data.length;
+          if (target && target.__pyType === 'DataFrame') return target.rows.length;
+          if (target && target.__pyType === 'Index') return target.data.length;
           if (target && typeof target === 'object' && !isSpecialPyObject(target)) return Object.keys(target).length;
           throw new Error(`TypeError: object of type '${typeof target}' has no len()`);
         }
@@ -2627,6 +2753,12 @@ export function evaluateBlocksWithTrace(
           const clsAttr = lookupClassAttr(targetVal.name, attr);
           if (clsAttr.found) return clsAttr.value;
           throw new Error(`AttributeError: type object '${targetVal.name}' has no attribute '${attr}'`);
+        }
+        if (targetVal && typeof targetVal === 'object' && targetVal.__isModule && Object.prototype.hasOwnProperty.call(targetVal, attr)) {
+          return targetVal[attr];
+        }
+        if (isPyDataObj(targetVal)) {
+          return pyDataAttrGet(targetVal, attr, pyDataHelpers);
         }
         throw new Error(`AttributeError: '${typeof targetVal}' object has no attribute '${attr}'`);
       }
@@ -2992,6 +3124,10 @@ export function evaluateBlocksWithTrace(
     };
 
     const applyCompoundValue = (lhsVal: any, op: string, rhsVal: any): any => {
+      if (isPyDataObj(lhsVal) || isPyDataObj(rhsVal)) {
+        const binOp = op.slice(0, -1);
+        return pyDataBinaryOp(lhsVal, rhsVal, binOp);
+      }
       if (op === '+=') {
         if (typeof lhsVal === 'string' && typeof rhsVal === 'string') return lhsVal + rhsVal;
         if (isNumOrBool(lhsVal) && isNumOrBool(rhsVal)) return Number(lhsVal) + Number(rhsVal);
@@ -3188,10 +3324,15 @@ export function evaluateBlocksWithTrace(
             }
           }
 
-          // Indexed / Keyed LHS assignment: nums[0] = 99, grid[0][1] = 5, d["a"] += 1
+          // Indexed / Keyed LHS assignment: nums[0] = 99, grid[0][1] = 5, d["a"] += 1, df['col'] = ...
           const lhsBracket = findBalancedPostfixBracket(rawVarName);
           if (lhsBracket) {
             const container = evalNonEmpty(lhsBracket.receiver);
+            if (isPyDataObj(container)) {
+              pyDataSubscriptSet(container, lhsBracket.bracketContent, rhsVal, op, pyDataHelpers);
+              recordStep(blk);
+              continue;
+            }
             if (isTuple(container) || typeof container === 'string') {
               throw new Error('TypeError: object does not support item assignment');
             }
@@ -3299,17 +3440,30 @@ export function evaluateBlocksWithTrace(
           recordStep(blk);
         } else if (blk.type === 'import') {
           const impStmt = (blk.content || '').trim();
-          if (impStmt === 'import math') {
-            scope['math'] = MATH_MODULE;
-          } else {
-            const fromM = impStmt.match(/^from\s+math\s+import\s+([\s\S]+)$/);
-            if (fromM) {
-              const items = fromM[1].split(',').map((s: string) => s.trim()).filter(Boolean);
-              for (const item of items) {
-                if (!(item in MATH_MODULE)) {
-                  throw new Error(`ImportError: cannot import name '${item}' from 'math'`);
-                }
-                scope[item] = MATH_MODULE[item];
+          const modLookup = (name: string) =>
+            name === 'math'
+              ? MATH_MODULE
+              : name === 'numpy'
+              ? NUMPY_MODULE
+              : name === 'pandas'
+              ? PANDAS_MODULE
+              : null;
+
+          const impM = impStmt.match(/^import\s+([a-zA-Z_]\w*)(?:\s+as\s+([a-zA-Z_]\w*))?$/);
+          const fromM = impStmt.match(/^from\s+([a-zA-Z_]\w*)\s+import\s+([\s\S]+)$/);
+          if (impM) {
+            const modObj = modLookup(impM[1]);
+            if (!modObj) throw new Error(`ModuleNotFoundError: No module named '${impM[1]}'`);
+            scope[impM[2] || impM[1]] = modObj;
+          } else if (fromM) {
+            const modObj = modLookup(fromM[1]);
+            if (!modObj) throw new Error(`ModuleNotFoundError: No module named '${fromM[1]}'`);
+            const items = fromM[2].split(',').map((s: string) => s.trim()).filter(Boolean);
+            for (const item of items) {
+              if (item in modObj) {
+                scope[item] = modObj[item];
+              } else {
+                throw new Error(`ImportError: cannot import name '${item}' from '${fromM[1]}'`);
               }
             }
           }
@@ -3911,6 +4065,40 @@ export function parsePythonCodeToBlocks(code: string): any[] {
         trimmed = codeOnly.trim();
       }
 
+      // Join balanced multi-line brackets (), [], {} into a single logical statement
+      const countOpenBrackets = (s: string) => {
+        let q: string | null = null;
+        let p = 0, b = 0, c = 0;
+        for (let k = 0; k < s.length; k++) {
+          const ch = s[k];
+          if (q) {
+            if (ch === '\\' && k + 1 < s.length) { k++; continue; }
+            if (ch === q) q = null;
+            continue;
+          }
+          if (ch === '"' || ch === "'") { q = ch; continue; }
+          if (ch === '(') p++;
+          else if (ch === ')') p = Math.max(0, p - 1);
+          else if (ch === '[') b++;
+          else if (ch === ']') b = Math.max(0, b - 1);
+          else if (ch === '{') c++;
+          else if (ch === '}') c = Math.max(0, c - 1);
+        }
+        return p + b + c;
+      };
+      if (!openQ3) {
+        let safety = 0;
+        while (countOpenBrackets(codeOnly) > 0 && i < rawLines.length && safety < 50) {
+          const nextClean = stripPythonComment(rawLines[i]).trim();
+          i++;
+          safety++;
+          if (nextClean) {
+            codeOnly += ' ' + nextClean;
+          }
+        }
+        trimmed = codeOnly.trim();
+      }
+
       if (/^(?:elif|else|except|finally)\b/.test(trimmed)) {
         throw new Error('SyntaxError: invalid syntax');
       }
@@ -3940,8 +4128,8 @@ export function parsePythonCodeToBlocks(code: string): any[] {
         continue;
       }
       if (
-        /^import\s+math$/.test(trimmed) ||
-        /^from\s+math\s+import\s+[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*$/.test(trimmed)
+        /^import\s+(?:math|numpy|pandas)(?:\s+as\s+[a-zA-Z_]\w*)?$/.test(trimmed) ||
+        /^from\s+(?:math|numpy|pandas)\s+import\s+[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*$/.test(trimmed)
       ) {
         list.push({
           id: `py-line-${lineIndex}`,

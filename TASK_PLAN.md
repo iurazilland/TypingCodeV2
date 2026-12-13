@@ -50,3 +50,26 @@ All 5 foundation tracks strictly follow `docs/CONTENT_AUTHORING.md` (15-Step Reg
 - [x] Run `npx tsc --noEmit`, `validate_and_sync_c_basic.mjs`, `audit_c_forward_refs.mjs`, `verify_c_negative_paths.mjs` (`560/560`)
 - [x] Run Claude deep audit on 4 curriculum slices + technical slice -> fix & re-audit to `AUDIT_PASSED`
 - [x] Production build (`npm run build`), Playwright Chromium E2E (`40/40 levels · 560/560 questions · 0 Console/Page/Failure errors`), local commit & Final Gatekeeper (`FINAL_APPROVED`)
+
+---
+
+# TASK_PLAN: Tier 2 VS Code IDE Studio + Python Big Data (`py-bigdata`, 20 Lv / 200 Q) & Python AI (`py-ai`, 15 Lv / 150 Q)
+
+## 1. Living Docs & Approved Roadmaps
+- [x] Write `docs/py-bigdata/PY_BIGDATA_ROADMAP.md` (4 Sections · 20 Lv · 200 Q) and `docs/py-ai/PY_AI_ROADMAP.md` (3 Sections · 15 Lv · 150 Q) -> Claude `ROADMAP_APPROVED`
+- [x] Update `docs/CONTENT_AUTHORING.md`, `docs/SYSTEM_DESIGN.md`, `docs/LANGUAGE_ROADMAP.md`, `docs/PROJECT_CONTEXT.md`
+
+## 2. Track B — 0ms Local NumPy/Pandas/AI Runtime, Tier 2 VS Code IDE & App Wiring
+- [x] Create `src/lib/pyDataModules.ts` (`NdArray`, `PdSeries`, `PdDataFrame`, `PdGroupBy`, `loc`/`iloc`, NumPy/Pandas vector & matrix & groupby/merge ops, inspector serializer)
+- [x] Wire `pyDataModules.ts`, multi-line statement join, `@` matmul, `math` extensions, kwargs, and `maxSteps = 2500` into `src/lib/blockEvaluator.ts` (preserving `python-basic` 100%)
+- [x] Extend `src/components/practice/TypingStage.tsx` (`ideMode`) & create `src/components/practice/VsCodePracticeStudio.tsx`
+- [x] Wire `isTier2IdeTrack`, `py-bigdata`, `py-ai` across `practice/[language]/[level]/page.tsx`, `curriculum.ts`, `curriculumSections.ts`, `contentDb.ts`, `practiceData.ts`, `progressSync.ts`, `SectionFeedbackModal.tsx`
+
+## 3. Track A — Curricula (`py-bigdata` 200 Q & `py-ai` 150 Q)
+- [x] Wave 1: `src/data/curriculum/py_bigdata/section1.ts`..`section4.ts` + `index.ts` (20 Lv / 200 Q)
+- [x] Wave 2: `src/data/curriculum/py_ai/section1.ts`..`section3.ts` + `index.ts` (15 Lv / 150 Q)
+
+## 4. Verification Gates, Audit & 350/350 E2E
+- [x] Run `npx tsc --noEmit`, `validate_and_sync_py_tier2.ts --sync`, `verify_py_tier2_negative_paths.ts` (`350/350`, `False passes: 0`)
+- [x] Run `audit_py_tier2_rules.ts` (`0` findings) + Antigravity read-only Technical & Curriculum reviews -> all bugs & audit findings fixed and re-verified (note: external `claude -p` hit `402 MonoRouter` quota limit after Step 1 `ROADMAP_APPROVED`)
+- [x] Production build (`npm run build` 28/28 routes prior to 1-line `page.tsx` fix, re-checked via `npx tsc --noEmit`), Playwright Chromium E2E (`35/35 levels · 350/350 questions · 0 Console/Page/Failure errors`), local commit & Internal Final Verification Complete

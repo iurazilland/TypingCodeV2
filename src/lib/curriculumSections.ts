@@ -1427,6 +1427,105 @@ const JS_BASIC_SECTIONS: LevelSection[] = [
   },
 ];
 
+// Python Big Data Sections & Levels (4 Sections, 20 Levels — matches docs/py-bigdata/PY_BIGDATA_ROADMAP.md)
+const PY_BIGDATA_SECTIONS: LevelSection[] = [
+  {
+    id: 'py-bigdata-sec-1',
+    sectionNumber: 1,
+    title_ko: 'NumPy 배열 기초와 벡터 연산',
+    title_en: 'NumPy Array Basics & Vectorized Math',
+    levels: [
+      { levelNumber: 1, title_ko: 'NumPy 시작하기와 1차원 배열', title_en: 'NumPy Intro & 1D Arrays', syntaxTags: ['np.array', '.shape, .dtype'] },
+      { levelNumber: 2, title_ko: '규칙 배열 생성 (zeros, ones, arange)', title_en: 'Array Creation (zeros, ones, arange)', syntaxTags: ['np.zeros, np.ones', 'arange, linspace'] },
+      { levelNumber: 3, title_ko: '1차원 배열 인덱싱·슬라이싱·마스킹', title_en: '1D Indexing, Slicing & Boolean Masks', syntaxTags: ['arr[a:b]', 'arr[arr >= k]'] },
+      { levelNumber: 4, title_ko: '벡터 사칙연산과 기본 통계 집계', title_en: 'Vector Arithmetic & Basic Stats', syntaxTags: ['arr * k', 'sum, mean, np.round'] },
+      { levelNumber: 5, title_ko: '섹션 1 종합 문제풀이', title_en: 'Section 1 Comprehensive Review', syntaxTags: ['NumPy 기초', '1D 파이프라인'] },
+    ],
+  },
+  {
+    id: 'py-bigdata-sec-2',
+    sectionNumber: 2,
+    title_ko: 'NumPy 2차원 행렬과 고급 수치 연산',
+    title_en: 'NumPy 2D Matrices & Numerical Pipelines',
+    levels: [
+      { levelNumber: 6, title_ko: '2차원 행렬 생성·reshape·전치(.T)', title_en: '2D Matrices, reshape & Transpose', syntaxTags: ['reshape, .T', 'mat[r, c]'] },
+      { levelNumber: 7, title_ko: '축(axis) 기반 집계와 분산·표준편차', title_en: 'Axis Aggregations, Variance & Std', syntaxTags: ['axis=0 / axis=1', 'std, var, keepdims'] },
+      { levelNumber: 8, title_ko: '행렬 곱셈(@, dot)과 조건 분기(where)', title_en: 'Matrix Multiply (@) & np.where', syntaxTags: ['A @ B, np.dot', 'np.where'] },
+      { levelNumber: 9, title_ko: '최댓값 위치·정렬·클리핑·배열 결합', title_en: 'argmax, argsort, clip & Stacking', syntaxTags: ['argmax, argsort', 'clip, vstack, hstack'] },
+      { levelNumber: 10, title_ko: '섹션 2 종합 문제풀이', title_en: 'Section 2 Comprehensive Review', syntaxTags: ['2D 행렬 종합', '수치 파이프라인'] },
+    ],
+  },
+  {
+    id: 'py-bigdata-sec-3',
+    sectionNumber: 3,
+    title_ko: 'Pandas Series와 DataFrame 탐색·필터링',
+    title_en: 'Pandas Series & DataFrame Exploration',
+    levels: [
+      { levelNumber: 11, title_ko: 'Pandas Series 시작하기', title_en: 'Getting Started with pd.Series', syntaxTags: ['pd.Series', '.index, .values'] },
+      { levelNumber: 12, title_ko: 'DataFrame 생성과 구조 파악', title_en: 'DataFrame Creation & Inspection', syntaxTags: ['pd.DataFrame', 'head, columns, shape'] },
+      { levelNumber: 13, title_ko: '라벨(loc)과 위치(iloc) 인덱싱', title_en: 'Label (.loc) & Position (.iloc) Indexing', syntaxTags: ['df.loc[r, c]', 'df.iloc[i, j]'] },
+      { levelNumber: 14, title_ko: '조건 필터링과 다중 조건 조합', title_en: 'Boolean Filtering (&, |, ~, isin)', syntaxTags: ['(cond1) & (cond2)', '.isin([...])'] },
+      { levelNumber: 15, title_ko: '섹션 3 종합 문제풀이', title_en: 'Section 3 Comprehensive Review', syntaxTags: ['Pandas 탐색', '조건 필터링'] },
+    ],
+  },
+  {
+    id: 'py-bigdata-sec-4',
+    sectionNumber: 4,
+    title_ko: 'Pandas 데이터 정제, 그룹 집계와 실전 결합',
+    title_en: 'Data Cleaning, GroupBy & Table Merging',
+    levels: [
+      { levelNumber: 16, title_ko: '파생 열 생성, 정렬, 열 삭제·이름 변경', title_en: 'Derived Columns, sort_values, drop & rename', syntaxTags: ["df['new'] =", 'sort_values, drop'] },
+      { levelNumber: 17, title_ko: '결측치 탐지와 정제 (isna, fillna, dropna)', title_en: 'Missing Data Cleaning (isna, fillna, dropna)', syntaxTags: ['np.nan, isna', 'fillna, dropna'] },
+      { levelNumber: 18, title_ko: '그룹별 집계와 빈도 분석 (groupby)', title_en: 'GroupBy Aggregations & value_counts', syntaxTags: ['.groupby()', '.agg, value_counts'] },
+      { levelNumber: 19, title_ko: '테이블 결합과 범주형 변환 (merge, concat)', title_en: 'merge, concat & get_dummies', syntaxTags: ['pd.merge, concat', 'get_dummies'] },
+      { levelNumber: 20, title_ko: '파이썬 빅데이터 파이널 마스터 종합', title_en: 'Python Big Data Final Master Review', syntaxTags: ['빅데이터 마스터', '정제·집계·병합'] },
+    ],
+  },
+];
+
+// Python AI Sections & Levels (3 Sections, 15 Levels — matches docs/py-ai/PY_AI_ROADMAP.md)
+const PY_AI_SECTIONS: LevelSection[] = [
+  {
+    id: 'py-ai-sec-1',
+    sectionNumber: 1,
+    title_ko: 'AI를 위한 특징 데이터와 텐서 전처리',
+    title_en: 'Feature Tensors & AI Data Preprocessing',
+    levels: [
+      { levelNumber: 1, title_ko: '특징 벡터와 내적 가중합 (np.dot)', title_en: 'Feature Vectors & Dot Product', syntaxTags: ['np.dot(x, w) + b', '가중합'] },
+      { levelNumber: 2, title_ko: '배치 데이터(2D)와 행렬 선형 결합', title_en: 'Batch Matrix Linear Layer (X @ W + b)', syntaxTags: ['X @ W + b', '배치 텐서'] },
+      { levelNumber: 3, title_ko: '특징 스케일링 (Min-Max · Z-Score)', title_en: 'Min-Max & Z-Score Feature Scaling', syntaxTags: ['Min-Max', 'Z-Score 표준화'] },
+      { levelNumber: 4, title_ko: 'Train/Test 분할과 원-핫 인코딩', title_en: 'Train/Test Split & One-Hot Encoding', syntaxTags: ['X[:split]', 'np.eye(k)[y]'] },
+      { levelNumber: 5, title_ko: '섹션 1 종합 문제풀이', title_en: 'Section 1 Comprehensive Review', syntaxTags: ['텐서 전처리', '배치 선형결합'] },
+    ],
+  },
+  {
+    id: 'py-ai-sec-2',
+    sectionNumber: 2,
+    title_ko: '선형 회귀, 손실 함수와 경사 하강법',
+    title_en: 'Linear Regression, Loss & Gradient Descent',
+    levels: [
+      { levelNumber: 6, title_ko: '선형 회귀 예측 함수(predict)와 잔차', title_en: 'Linear Hypothesis & Residual Error', syntaxTags: ['def predict', 'y_pred - y'] },
+      { levelNumber: 7, title_ko: '손실 함수 (MSE, MAE, RMSE)', title_en: 'Loss Functions (MSE, MAE, RMSE)', syntaxTags: ['MSE · MAE', 'np.sqrt(mse)'] },
+      { levelNumber: 8, title_ko: '미분 기울기(Gradient)와 1회 업데이트', title_en: 'Gradient Computation & Single Update', syntaxTags: ['dw, db', 'w - lr * dw'] },
+      { levelNumber: 9, title_ko: '에포크(Epoch) 경사 하강법 학습 루프', title_en: 'Epoch-Based Gradient Descent Loop', syntaxTags: ['for epoch in range', '손실 수렴'] },
+      { levelNumber: 10, title_ko: '섹션 2 종합 문제풀이', title_en: 'Section 2 Comprehensive Review', syntaxTags: ['선형 회귀 종합', '경사 하강법'] },
+    ],
+  },
+  {
+    id: 'py-ai-sec-3',
+    sectionNumber: 3,
+    title_ko: '분류 모델, 활성화 함수와 신경망 기초',
+    title_en: 'Classification, Activations & Neural Nets',
+    levels: [
+      { levelNumber: 11, title_ko: '시그모이드 함수와 로지스틱 이진 분류', title_en: 'Sigmoid & Binary Cross-Entropy', syntaxTags: ['1/(1+exp(-z))', 'BCE + np.clip'] },
+      { levelNumber: 12, title_ko: '분류 평가지표 (정확도·정밀도·재현율)', title_en: 'Accuracy, Precision & Recall Metrics', syntaxTags: ['tp, fp, tn, fn', 'Precision/Recall'] },
+      { levelNumber: 13, title_ko: '단층 퍼셉트론과 ReLU 활성화 함수', title_en: 'Step Perceptron & ReLU Activation', syntaxTags: ['np.where(z>=0)', 'np.maximum(0, z)'] },
+      { levelNumber: 14, title_ko: '2층 신경망(MLP) 순전파와 Softmax', title_en: '2-Layer MLP Forward & Softmax', syntaxTags: ['relu(X@W1+b1)', 'softmax, argmax'] },
+      { levelNumber: 15, title_ko: '파이썬 인공지능 파이널 마스터 종합', title_en: 'Python AI Final Master Review', syntaxTags: ['AI 마스터', '회귀·분류·신경망'] },
+    ],
+  },
+];
+
 // Generic Section Generator for Any Track
 export function getCourseSections(trackId: string, moduleId: string, totalLevels: number = 20, skills: string[] = []): LevelSection[] {
   const normTrack = trackId.toLowerCase();
@@ -1434,6 +1533,12 @@ export function getCourseSections(trackId: string, moduleId: string, totalLevels
 
   if (normTrack === 'python' && (normModule === 'py-basic' || normModule === 'py_basic' || normModule === 'python-basic' || normModule === 'python_basic')) {
     return PYTHON_BASIC_SECTIONS;
+  }
+  if (normModule === 'py-bigdata' || normModule === 'py_bigdata' || normModule === 'python-bigdata' || normModule === 'python_bigdata') {
+    return PY_BIGDATA_SECTIONS;
+  }
+  if (normModule === 'py-ai' || normModule === 'py_ai' || normModule === 'python-ai' || normModule === 'python_ai') {
+    return PY_AI_SECTIONS;
   }
   if (normModule === 'web-html' || normModule === 'web_html' || (normTrack === 'web' && normModule === 'html')) {
     return WEB_HTML_SECTIONS;

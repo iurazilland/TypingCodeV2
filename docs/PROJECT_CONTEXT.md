@@ -13,9 +13,9 @@
     - **Typing & Quiz Mode**: 정답 글자 수 + 1 여유 칸 `§` 빈칸 캡슐(`fill_blank`), 버그 수정(`fix_bug`), 한 줄 코드 추가(`one_line`), 실행 결과 예측 4지선다(`predict_output`), 붙여넣기·드래그앤드롭 차단 안내, 1레벨 첫 진입 전용 스포트라이트 투어(`SpotlightTour`).
   - **코스 난이도·도메인별 3대 실습 UI 원칙**:
     - **Tier 1 (베이직 과정)**: Python/HTML/CSS/Responsive/Tailwind/JS/**C** 등 모든 `*-basic` 입문 과정은 항상 **블록 모드 + 타이핑 모드 교차 학습(Dual Studio)**으로 진행합니다.
-    - **Tier 2 (중급·심화 일반 과정)**: `py-advanced`, `c-datastruct`, `js-advanced` 등 일반 언어의 중급·심화 과정은 **VS Code 스타일 IDE(파일 트리·탭·구문 강조 에디터) + 통합 실행 터미널** UI로 실제 코딩처럼 진행합니다.
+    - **Tier 2 (중급·심화 일반 과정)**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced` 등 일반 언어의 중급·심화 과정은 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx): 액티비티 바·탐색기/변수/API 사이드바·에디터 탭) + 통합 실행/데이터/문제 진단 패널** UI로 실제 코딩처럼 진행합니다.
     - **Tier 3 (특화 도메인 과정)**: 아두이노(`c-arduino`), 리눅스(`linux-*`) 등은 하드웨어 시뮬레이터·가상 쉘 등 전용 웹 디자인 UI로 별도 구현합니다.
-  - **2-Part 나선형 파이썬 베이직 (`py-basic`) & Web/JS/C 기초 과정 완주**: `py-basic` **115레벨**, `web-html` **20레벨**, `web-css` **25레벨**, `web-responsive` **15레벨**, `web-tailwind` **15레벨**, `js-basic` **25레벨**, `c-basic` **40레벨(560문항)** 구현 및 DB 연동 완료.
+  - **2-Part 나선형 파이썬 베이직 (`py-basic`) & Web/JS/C/데이터·AI 과정 완주**: `py-basic` **115레벨**, `web-html` **20레벨**, `web-css` **25레벨**, `web-responsive` **15레벨**, `web-tailwind` **15레벨**, `js-basic` **25레벨**, `c-basic` **40레벨(560문항)**, `py-bigdata` **20레벨(200문항)**, `py-ai` **15레벨(150문항)** 구현 및 DB 연동 완료.
   - **비누적(Non-Accumulating) DB · 정규화 콘텐츠 DB · B2C/B2B 결제·LMS 기반 (`supabase/migrations/`)**:
     - `20261118000000_typingcode_v2_unified_schema.sql`: 코어 5종(`profiles` 단일 Row JSONB/O(1) 출석) + B2B/B2G LMS 3종(`organizations`, `classrooms`, `classroom_members`) 및 `set_student_learning_level` RPC.
     - `20261201000000_curriculum_and_coding_problems.sql`: 정규화 콘텐츠 3종(`coding_problems` 212문항 · 5,033 TC, `curriculum_rounds`, `curriculum_questions`) DB 이관 및 `/admin` 웹 편집기 연동.
@@ -37,7 +37,7 @@
 
 ### 2.2 Execution Runtime (Hybrid Code Sandbox)
 - **0ms Local Python / C99 / JS / Web Evaluators**:
-  - [`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts): Python 인터프리터 & 스텝 디버거.
+  - [`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts) & [`pyDataModules.ts`](file:///d:/Projects/TypingCode_V2/src/lib/pyDataModules.ts): Python 인터프리터, 스텝 디버거 및 NumPy/Pandas/AI 0ms 로컬 데이터 런타임.
   - [`cEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cEvaluator.ts) & [`cBlockCodec.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cBlockCodec.ts): C99 전처리기·가상 메모리·포인터/구조체/동적할당 로컬 실행기 및 C 블록 양방향 코덱.
   - [`htmlEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/htmlEvaluator.ts) · [`tailwindCompiler.ts`](file:///d:/Projects/TypingCode_V2/src/lib/tailwindCompiler.ts) · [`jsEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/jsEvaluator.ts) · [`webBlockCodec.ts`](file:///d:/Projects/TypingCode_V2/src/lib/webBlockCodec.ts): Web/JS 로컬 채점·미리보기·블록 코덱.
 - **Multi-language Cloud Sandbox ([`runner.ts`](file:///d:/Projects/TypingCode_V2/src/lib/runner.ts) & [`api/execute/route.ts`](file:///d:/Projects/TypingCode_V2/src/app/api/execute/route.ts))**: Wandbox API 기반 다국어 컴파일·실행.
@@ -58,6 +58,8 @@ TypingCode_V2/
 │   ├── CONTENT_AUTHORING.md        # 2-Part · 15단계/10단계 커리큘럼 및 누적 복습 작성 표준
 │   ├── LANGUAGE_ROADMAP.md         # 13개 지원 언어 런타임 및 커리큘럼 현황 로드맵
 │   ├── CONCEPT_ANIMATION_GUIDE.md  # 문법 개념 키네틱 모션그래픽 제작 표준
+│   ├── py-bigdata/                 # Python Big Data 4섹션·20레벨 로드맵 (PY_BIGDATA_ROADMAP.md)
+│   ├── py-ai/                      # Python AI 3섹션·15레벨 로드맵 (PY_AI_ROADMAP.md)
 │   ├── python-basic/               # Python Basic 커리큘럼 명세 (PYTHON_BASIC_CURRICULUM, python_curriculum)
 │   ├── c-basic/                    # C Basic 8섹션·40레벨 로드맵 (C_BASIC_ROADMAP.md)
 │   ├── web/                        # Web (HTML/CSS/JS) 코스 설계 사양서
@@ -76,20 +78,20 @@ TypingCode_V2/
     │   ├── profile/page.tsx        # 내 정보·출석 스트릭·뱃지·아바타 관리
     │   └── api/                    # auth/login (ID 로그인 변환) 및 execute (코드 실행 프록시)
     ├── components/
-    │   ├── practice/               # CanvasBlockItem, BlockPuzzleShapes, TypingStage, SpotlightTour
+    │   ├── practice/               # CanvasBlockItem, BlockPuzzleShapes, TypingStage, VsCodePracticeStudio, SpotlightTour
     │   ├── CodeEditorArea.tsx      # 줄번호·구문 하이라이트·탭 지원 코드 에디터
     │   ├── Navbar.tsx / Footer.tsx # 전역 상·하단 네비게이션 (연습실 풀스크린 시 자동 숨김)
     │   ├── SectionFeedbackModal.tsx# 섹션 완주 마이크로 설문 모달
     │   ├── Terminal.tsx / WebPreview.tsx / VirtualKeyboard.tsx
     │   └── LanguageIcon.tsx / UserAvatar.tsx
     ├── data/
-    │   ├── curriculum/             # c_basic, js_basic, web_html, web_css, web_responsive, web_tailwind
+    │   ├── curriculum/             # c_basic, js_basic, py_ai, py_bigdata, web_html, web_css, web_responsive, web_tailwind
     │   ├── problemsBank.ts         # 실전 문제풀이 212문제 DB 온라인 저지 · 26문제 로컬 폴백
     │   └── speedCodingSnippets.ts  # 코드타자 언어별 실전 코드 예제 25종
     └── lib/
         ├── AuthContext.tsx / LanguageContext.tsx
         ├── progressSync.ts         # Supabase 비누적 profiles JSONB/RPC 및 localStorage 동기화
-        ├── blockEvaluator.ts / blockGeometry.ts
+        ├── blockEvaluator.ts / pyDataModules.ts / blockGeometry.ts
         ├── cEvaluator.ts / cBlockCodec.ts
         ├── htmlEvaluator.ts / tailwindCompiler.ts / jsEvaluator.ts / webBlockCodec.ts
         ├── curriculum.ts / curriculumSections.ts / curriculumTranslations.ts

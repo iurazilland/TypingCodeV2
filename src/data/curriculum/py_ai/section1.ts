@@ -1,0 +1,815 @@
+import { PracticeRound, PracticeQuestion } from '@/lib/practiceTypes';
+
+const b = (ans: string): string => '§'.repeat(ans.length + 1);
+
+interface PyAiRoundSpec {
+  roundNumber: number;
+  title_ko: string;
+  title_en: string;
+  description_ko: string;
+  description_en: string;
+  questions: PracticeQuestion[];
+}
+
+function mkRound(spec: PyAiRoundSpec): PracticeRound {
+  return {
+    id: `py-ai-r${spec.roundNumber}`,
+    language: 'python',
+    trackId: 'py-ai',
+    moduleId: 'py-ai',
+    roundNumber: spec.roundNumber,
+    title_ko: spec.title_ko,
+    title_en: spec.title_en,
+    description_ko: spec.description_ko,
+    description_en: spec.description_en,
+    totalQuestions: spec.questions.length,
+    unlockedBlocks: [],
+    questions: spec.questions,
+  };
+}
+
+export const PY_AI_SECTION_1: PracticeRound[] = [
+  // ==========================================================================
+  // Level 1 (10 Q): Feature Vectors & Dot Product (np.dot(x, w) + b)
+  // ==========================================================================
+  mkRound({
+    roundNumber: 1,
+    title_ko: '특징 벡터와 내적 가중합 (np.dot)',
+    title_en: 'Feature Vectors & Dot Product',
+    description_ko: '입력 샘플의 수치 특징을 1차원 벡터로 표현하고 가중치와 편향을 결합해 선형 점수를 계산합니다.',
+    description_en: 'Represent sample features as 1D vectors and compute linear scores with weights and bias.',
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '특징 벡터와 가중치 벡터의 내적에 편향을 더해 정수 형태의 선형 점수를 출력해보세요.',
+        prompt_en: 'Compute the linear score from feature and weight vectors with bias and print it as an integer.',
+        hint_ko: '두 1차원 배열의 내적을 구한 뒤 편향을 더하고 정수로 변환해 출력하세요.',
+        hint_en: 'Compute the dot product of the two 1D arrays, add the bias, and print as an int.',
+        targetCode:
+          'import numpy as np\nx = np.array([2, 3])\nw = np.array([4, 1])\nb = 1\nz = np.dot(x, w) + b\nprint(int(z))',
+        testCases: [{ id: 1, input: '', expectedOutput: '12' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '세 개의 실수 특징에 대한 가중합을 계산해 입력 벡터의 형태와 반올림된 점수를 출력해보세요.',
+        prompt_en: 'Compute the weighted score for three float features and print the input shape and rounded score.',
+        hint_ko: '벡터의 크기 정보와 소수 둘째 자리 반올림 함수를 함께 사용해 결과를 출력하세요.',
+        hint_en: 'Print the shape tuple alongside the score rounded to two decimal places.',
+        targetCode:
+          'import numpy as np\nx = np.array([1.0, 2.0, 3.0])\nw = np.array([0.5, 1.0, 0.5])\nb = 0.2\nz = np.dot(x, w) + b\nprint(x.shape, round(float(z), 2))',
+        testCases: [{ id: 1, input: '', expectedOutput: '(3,) 4.2' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 두 벡터의 내적에 편향을 더한 선형 점수를 계산하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to compute the linear weighted sum of two vectors plus bias.',
+        hint_ko: '두 1차원 벡터의 내적을 계산하는 넘파이 함수를 호출하세요.',
+        hint_en: 'Call the NumPy function that computes the dot product of two vectors.',
+        templateCode: `import numpy as np\nx = np.array([3, 1, 2])\nw = np.array([2, 5, 1])\nb = -1\nz = ${b('np.dot')}(x, w) + b\nprint(int(z))`,
+        targetCode:
+          'import numpy as np\nx = np.array([3, 1, 2])\nw = np.array([2, 5, 1])\nb = -1\nz = np.dot(x, w) + b\nprint(int(z))',
+        testCases: [{ id: 1, input: '', expectedOutput: '12' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 원소별 곱셈 결과를 모두 합산하고 편향을 더해 점수를 구하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to total the elementwise products and add the bias.',
+        hint_ko: '배열의 모든 원소를 하나로 더하는 배열 메서드를 사용하세요.',
+        hint_en: 'Use the array method that totals all elements.',
+        templateCode: `import numpy as np\nx = np.array([2, 4, 1])\nw = np.array([1, 2, 3])\nb = 2\nscore = (x * w).${b('sum')}() + b\nprint(int(score))`,
+        targetCode:
+          'import numpy as np\nx = np.array([2, 4, 1])\nw = np.array([1, 2, 3])\nb = 2\nscore = (x * w).sum() + b\nprint(int(score))',
+        testCases: [{ id: 1, input: '', expectedOutput: '15' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 실수 특징 벡터의 선형 점수를 계산해 전체 결과를 출력하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to evaluate a weighted linear score for the float feature vector.',
+        hint_ko: '배열 생성 함수, 벡터 내적 함수, 반올림 내장 함수가 문맥에 맞게 쓰여야 합니다.',
+        hint_en: 'Check array creation, vector dot product, and rounding in context.',
+        templateCode: `import numpy as np\nx = ${b('np.array')}([2.0, 4.0])\nw = np.array([0.5, 0.25])\nb = 1.0\nscore = ${b('np.dot')}(x, w) + b\nprint(x.shape, ${b('round')}(float(score), 2))`,
+        targetCode:
+          'import numpy as np\nx = np.array([2.0, 4.0])\nw = np.array([0.5, 0.25])\nb = 1.0\nscore = np.dot(x, w) + b\nprint(x.shape, round(float(score), 2))',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2,) 3' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 특징과 가중치를 원소별로 곱해 가중합을 구하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so features and weights are multiplied elementwise for the weighted sum.',
+        hint_ko: '내적을 원소별 합산으로 풀어 쓸 때는 두 벡터를 더하는 것이 아니라 곱해야 합니다.',
+        hint_en: 'A dot product sums elementwise products, not elementwise additions.',
+        templateCode:
+          'import numpy as np\nx = np.array([2, 3, 2])\nw = np.array([4, 2, 5])\nb = 1\nz = (x + w).sum() + b\nprint(int(z))',
+        targetCode:
+          'import numpy as np\nx = np.array([2, 3, 2])\nw = np.array([4, 2, 5])\nb = 1\nz = (x * w).sum() + b\nprint(int(z))',
+        testCases: [{ id: 1, input: '', expectedOutput: '25' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 특징 벡터와 가중치 벡터의 내적을 정상 계산하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the dot product of the two vectors runs properly.',
+        hint_ko: '두 배열을 인자로 받아 내적을 계산하는 넘파이 함수 이름을 확인하세요.',
+        hint_en: 'Check which NumPy function takes two arrays to compute a dot product.',
+        templateCode:
+          'import numpy as np\nx = np.array([1, 2, 3])\nw = np.array([2, 1, 2])\nb = 3\nz = np.sum(x, w) + b\nprint(int(z))',
+        targetCode:
+          'import numpy as np\nx = np.array([1, 2, 3])\nw = np.array([2, 1, 2])\nb = 3\nz = np.dot(x, w) + b\nprint(int(z))',
+        testCases: [{ id: 1, input: '', expectedOutput: '13' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 두 벡터의 내적과 편향을 결합해 변수에 저장하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to compute the dot product plus bias into z.',
+        hint_ko: '내적 함수 호출 결과에 편향 변수를 더하는 대입문을 작성하세요.',
+        hint_en: 'Assign the sum of the dot product and the bias variable to z.',
+        templateCode: `import numpy as np\nx = np.array([3, 2, 1])\nw = np.array([1, 2, 4])\nb = 2\n${b('z = np.dot(x, w) + b')}\nprint(int(z))`,
+        targetCode:
+          'import numpy as np\nx = np.array([3, 2, 1])\nw = np.array([1, 2, 4])\nb = 2\nz = np.dot(x, w) + b\nprint(int(z))',
+        testCases: [{ id: 1, input: '', expectedOutput: '13' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 입력 벡터의 형태와 소수 둘째 자리로 반올림한 선형 점수를 출력하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to print the input shape and the linear score rounded to two decimals.',
+        hint_ko: '배열의 크기 속성과 실수 변환 후 반올림한 값을 한 번에 출력하세요.',
+        hint_en: 'Print the shape attribute and the rounded float value together.',
+        templateCode: `import numpy as np\nx = np.array([2.0, 2.0, 1.0])\nw = np.array([0.5, 1.0, 0.5])\nb = 0.5\nz = np.dot(x, w) + b\n${b('print(x.shape, round(float(z), 2))')}`,
+        targetCode:
+          'import numpy as np\nx = np.array([2.0, 2.0, 1.0])\nw = np.array([0.5, 1.0, 0.5])\nb = 0.5\nz = np.dot(x, w) + b\nprint(x.shape, round(float(z), 2))',
+        testCases: [{ id: 1, input: '', expectedOutput: '(3,) 4' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: '벡터의 원소 수와 같은 자리끼리 곱해 모두 더한 뒤 편향을 합산해보세요.',
+        hint_en: 'Count the feature length and add the elementwise products plus bias.',
+        targetCode:
+          'import numpy as np\nx = np.array([1, 2, 3])\nw = np.array([2, 0, 1])\nb = 4\nz = np.dot(x, w) + b\nprint(x.shape[0], int(z))',
+        choices: ['3 9', '3 5', '2 9', '3 10'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '3 9' }],
+      },
+    ],
+  }),
+
+  // ==========================================================================
+  // Level 2 (10 Q): Batch Matrix Linear Layer (X @ W + b)
+  // ==========================================================================
+  mkRound({
+    roundNumber: 2,
+    title_ko: '배치 데이터(2D)와 행렬 선형 결합',
+    title_en: 'Batch Matrix Linear Layer (X @ W + b)',
+    description_ko: '여러 샘플을 묶은 2차원 배치 행렬과 가중치 행렬의 차원을 맞춰 일괄 선형 계산을 수행합니다.',
+    description_en: 'Align 2D batch matrices and weight matrices to compute linear outputs across samples.',
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '2차원 배치 입력과 가중치 행렬의 행렬 곱에 편향을 더해 결과 형태와 리스트를 출력해보세요.',
+        prompt_en: 'Multiply the 2D batch input by the weight matrix, add bias, and print the shape and list.',
+        hint_ko: '행렬 곱 기호로 입력과 가중치를 계산한 뒤 편향을 더하세요.',
+        hint_en: 'Use matrix multiplication between the input and weights, then add the bias.',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2], [3, 1]])\nW = np.array([[2, 0], [1, 3]])\nb = np.array([1, -1])\nZ = X @ W + b\nprint(Z.shape, Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[5, 5], [8, 2]]' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '가중치 행렬을 전치해 입력 행렬과 차원을 맞춘 뒤 배치 선형 계산 결과를 출력해보세요.',
+        prompt_en: 'Transpose the weight matrix to match dimensions and print the rounded batch linear output.',
+        hint_ko: '행렬의 행과 열을 바꾸는 전치 속성을 사용해 곱셈 차원을 정렬하세요.',
+        hint_en: 'Use the transpose attribute on the weight matrix so inner dimensions match.',
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 2.0, 0.0], [0.0, 1.0, 2.0]])\nW = np.array([[0.5, 1.0, 0.5], [1.0, 0.0, 0.5]])\nb = np.array([0.1, 0.2])\nZ = X @ W.T + b\nprint(Z.shape, np.round(Z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[2.6, 1.2], [2.1, 1.2]]' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 배치 입력과 가중치 행렬의 행렬 선형 결합이 수행되도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to perform matrix multiplication on the batch input and weights.',
+        hint_ko: '두 2차원 배열 사이의 행렬 곱을 나타내는 전용 기호를 입력하세요.',
+        hint_en: 'Enter the dedicated matrix multiplication operator.',
+        templateCode: `import numpy as np\nX = np.array([[2, 1], [0, 3]])\nW = np.array([[1, 2], [3, 1]])\nb = np.array([0, 1])\nZ = X ${b('@')} W + b\nprint(Z.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[2, 1], [0, 3]])\nW = np.array([[1, 2], [3, 1]])\nb = np.array([0, 1])\nZ = X @ W + b\nprint(Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[5, 6], [9, 4]]' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 가중치 행렬의 축을 뒤집어 입력 행렬과 곱셈 차원이 맞도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code so the weight matrix aligns with the input feature dimension.',
+        hint_ko: '행렬의 전치를 사용해 열 수와 행 수를 맞추세요.',
+        hint_en: 'Transpose the weight matrix so the inner feature dimensions match.',
+        templateCode: `import numpy as np\nX = np.array([[1, 2, 1], [2, 0, 1]])\nW = np.array([[1, 0, 2], [0, 3, 1]])\nb = np.array([1, 0])\nZ = X @ ${b('W.T')} + b\nprint(Z.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2, 1], [2, 0, 1]])\nW = np.array([[1, 0, 2], [0, 3, 1]])\nb = np.array([1, 0])\nZ = X @ W.T + b\nprint(Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[4, 7], [5, 1]]' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 배치 선형 결합 결과를 계산하고 크기와 반올림된 값을 출력하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to evaluate the batch linear layer and print its dimensions and values.',
+        hint_ko: '행렬 배열 생성, 행렬 곱 계산, 결과 크기 조회가 문맥에 맞게 들어가야 합니다.',
+        hint_en: 'Check array construction, matrix multiplication, and shape inspection in context.',
+        templateCode: `import numpy as np\nX = ${b('np.array')}([[1.0, 2.0], [2.0, 1.0]])\nW = np.array([[0.5, 1.0], [1.0, 0.5]])\nb = np.array([0.0, 1.0])\nZ = X ${b('@')} W + b\nprint(Z.${b('shape')}, np.round(Z, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 2.0], [2.0, 1.0]])\nW = np.array([[0.5, 1.0], [1.0, 0.5]])\nb = np.array([0.0, 1.0])\nZ = X @ W + b\nprint(Z.shape, np.round(Z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[2.5, 3.0], [2.0, 3.5]]' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 입력 행렬과 가중치 행렬의 차원이 맞도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the batch linear output dimensions align with the bias.',
+        hint_ko: '샘플 수에 맞는 행과 출력 차원에 맞는 열이 나오려면 피연산자 순서와 전치 대상을 바로잡아야 합니다.',
+        hint_en: 'Place the batch input first and transpose the weight matrix instead.',
+        templateCode:
+          'import numpy as np\nX = np.array([[1, 2, 0], [0, 1, 2], [2, 1, 1], [1, 0, 1]])\nW = np.array([[1, 0, 2], [0, 1, 1]])\nb = np.array([1, 0])\nZ = W @ X.T + b\nprint(Z.shape, Z.tolist())',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2, 0], [0, 1, 2], [2, 1, 1], [1, 0, 1]])\nW = np.array([[1, 0, 2], [0, 1, 1]])\nb = np.array([1, 0])\nZ = X @ W.T + b\nprint(Z.shape, Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(4, 2) [[2, 2], [5, 3], [5, 2], [4, 1]]' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 두 2차원 배열을 원소별이 아닌 행렬 곱으로 계산하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the two 2D arrays use matrix multiplication rather than elementwise multiplication.',
+        hint_ko: '동일 크기의 행렬이라도 선형 계층에서는 원소별 곱셈 대신 행렬 곱이 필요합니다.',
+        hint_en: 'Linear layers require matrix multiplication instead of elementwise multiplication.',
+        templateCode:
+          'import numpy as np\nX = np.array([[1, 2], [3, 1]])\nW = np.array([[2, 1], [0, 3]])\nb = np.array([1, 0])\nZ = X * W + b\nprint(Z.tolist())',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2], [3, 1]])\nW = np.array([[2, 1], [0, 3]])\nb = np.array([1, 0])\nZ = X @ W + b\nprint(Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[3, 7], [7, 6]]' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 배치 입력과 가중치 행렬의 선형 결합을 계산해 저장하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to compute the batch linear combination into Z.',
+        hint_ko: '입력 행렬과 가중치 행렬을 곱한 뒤 편향을 더하는 대입문을 작성하세요.',
+        hint_en: 'Multiply X and W with matrix multiplication and add b.',
+        templateCode: `import numpy as np\nX = np.array([[1, 0], [2, 1], [0, 2]])\nW = np.array([[2, 1], [1, 3]])\nb = np.array([1, 0])\n${b('Z = X @ W + b')}\nprint(Z.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 0], [2, 1], [0, 2]])\nW = np.array([[2, 1], [1, 3]])\nb = np.array([1, 0])\nZ = X @ W + b\nprint(Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[3, 1], [6, 5], [3, 6]]' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 가중치 행렬의 차원을 전치로 맞춘 뒤 배치 선형 결합을 계산하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to transpose the weight matrix and compute the batch linear layer.',
+        hint_ko: '입력 행렬의 열 수와 맞도록 가중치 행렬을 전치해 행렬 곱과 편향 합산을 수행하세요.',
+        hint_en: 'Transpose W when multiplying with X, then add b.',
+        templateCode: `import numpy as np\nX = np.array([[1.0, 2.0, 1.0], [0.0, 1.0, 2.0]])\nW = np.array([[1.0, 0.5, 1.0], [0.5, 1.0, 0.0]])\nb = np.array([0.5, 0.5])\n${b('Z = X @ W.T + b')}\nprint(Z.shape, np.round(Z, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 2.0, 1.0], [0.0, 1.0, 2.0]])\nW = np.array([[1.0, 0.5, 1.0], [0.5, 1.0, 0.0]])\nb = np.array([0.5, 0.5])\nZ = X @ W.T + b\nprint(Z.shape, np.round(Z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[3.5, 3.0], [3.0, 1.5]]' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: '행렬 곱의 결과 크기를 먼저 정하고 첫 번째 샘플 행과 각 열의 내적에 편향을 더해보세요.',
+        hint_en: 'Determine the output shape and compute the first row with bias added.',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2], [0, 1], [2, 0]])\nW = np.array([[1, 0], [2, 1]])\nb = np.array([1, 2])\nZ = X @ W + b\nprint(Z.shape, Z[0].tolist())',
+        choices: ['(3, 2) [6, 4]', '(2, 3) [6, 4]', '(3, 2) [5, 2]', '(2, 2) [6, 4]'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '(3, 2) [6, 4]' }],
+      },
+    ],
+  }),
+
+  // ==========================================================================
+  // Level 3 (10 Q): Min-Max & Z-Score Feature Scaling
+  // ==========================================================================
+  mkRound({
+    roundNumber: 3,
+    title_ko: '특징 스케일링 (Min-Max · Z-Score)',
+    title_en: 'Min-Max & Z-Score Feature Scaling',
+    description_ko: '특징 간 범위 차이를 줄이기 위해 열 단위로 Min-Max 정규화와 Z-Score 표준화를 구현합니다.',
+    description_en: 'Implement column-wise Min-Max normalization and Z-Score standardization to align feature scales.',
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '각 특징 열의 최솟값과 최댓값을 구해 정규화 결과를 반올림해 출력해보세요.',
+        prompt_en: 'Compute column-wise min and max values to normalize the features and print the rounded result.',
+        hint_ko: '행 방향을 따라 내려가며 각 열의 최솟값과 최댓값을 구한 뒤 범위를 나누세요.',
+        hint_en: 'Compute column-wise minimum and maximum values and scale each value by the range.',
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 30.0], [10.0, 20.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 1.0], [1.0, 0.5]]' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '각 특징 열의 평균과 표준편차를 구해 표준화한 뒤 결과 형태와 값을 출력해보세요.',
+        prompt_en: 'Standardize each feature column using mean and standard deviation and print its shape and values.',
+        hint_ko: '열별 평균을 뺀 뒤 열별 표준편차로 나누고 반올림해 출력하세요.',
+        hint_en: 'Subtract column-wise mean, divide by column-wise std, and print rounded values.',
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nmean = X.mean(axis=0)\nstd = X.std(axis=0)\nX_z = (X - mean) / std\nprint(X_z.shape, np.round(X_z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(4, 2) [[-1, -1], [1, -1], [-1, 1], [1, 1]]' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 특징 열별로 최솟값을 계산해 정규화가 올바르게 동작하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code so the minimum is computed per feature column.',
+        hint_ko: '세로 열 방향 집계를 지정하는 축 인자를 입력하세요.',
+        hint_en: 'Specify the axis argument that aggregates down each column.',
+        templateCode: `import numpy as np\nX = np.array([[10.0, 2.0], [20.0, 6.0], [30.0, 4.0]])\nX_min = X.min(${b('axis=0')})\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[10.0, 2.0], [20.0, 6.0], [30.0, 4.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 1.0], [1.0, 0.5]]' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 열별 표준편차를 계산해 표준화가 완료되도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to compute column-wise standard deviation for standardization.',
+        hint_ko: '열 단위로 표준편차를 구하는 배열 메서드를 작성하세요.',
+        hint_en: 'Call the standard deviation method along axis 0.',
+        templateCode: `import numpy as np\nX = np.array([[2.0, 10.0], [6.0, 10.0], [2.0, 20.0], [6.0, 20.0]])\nmean = X.mean(axis=0)\nstd = ${b('X.std(axis=0)')}\nX_z = (X - mean) / std\nprint(np.round(X_z, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[2.0, 10.0], [6.0, 10.0], [2.0, 20.0], [6.0, 20.0]])\nmean = X.mean(axis=0)\nstd = X.std(axis=0)\nX_z = (X - mean) / std\nprint(np.round(X_z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[-1, -1], [1, -1], [-1, 1], [1, 1]]' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 각 특징 열의 범위를 바탕으로 정규화한 뒤 형태와 반올림된 값을 출력하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to compute column bounds and print the rounded normalized matrix.',
+        hint_ko: '최소값 집계, 최대값 집계, 배열 반올림 호출이 문맥에 맞게 쓰여야 합니다.',
+        hint_en: 'Fill in the minimum, maximum, and array rounding calls.',
+        templateCode: `import numpy as np\nX = np.array([[0.0, 20.0], [4.0, 10.0], [8.0, 30.0]])\nX_min = X.${b('min')}(axis=0)\nX_max = X.${b('max')}(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(X_norm.shape, ${b('np.round')}(X_norm, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 20.0], [4.0, 10.0], [8.0, 30.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(X_norm.shape, np.round(X_norm, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(3, 2) [[0.0, 0.5], [0.5, 0.0], [1.0, 1.0]]' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 특징 열 단위로 평균을 계산해 표준화가 정상 실행되도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the mean is computed per feature column rather than per row.',
+        hint_ko: '특징별 스케일링에서는 샘플(행) 방향이 아니라 열 방향으로 통계를 구해야 차원이 맞습니다.',
+        hint_en: 'Column-wise scaling aggregates across rows (axis 0), not across columns.',
+        templateCode:
+          'import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nmean = X.mean(axis=1)\nstd = X.std(axis=0)\nX_z = (X - mean) / std\nprint(np.round(X_z, 2).tolist())',
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nmean = X.mean(axis=0)\nstd = X.std(axis=0)\nX_z = (X - mean) / std\nprint(np.round(X_z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[-1, -1], [1, -1], [-1, 1], [1, 1]]' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 각 특징 열의 최댓값과 최솟값 차이로 나누어 정규화하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so normalization divides by the range between maximum and minimum.',
+        hint_ko: '값의 범위를 구할 때는 최댓값과 최솟값을 더하는 것이 아니라 차이를 계산해야 합니다.',
+        hint_en: 'Feature range is the difference between max and min, not their sum.',
+        templateCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 30.0], [10.0, 20.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max + X_min)\nprint(np.round(X_norm, 2).tolist())',
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 30.0], [10.0, 20.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 1.0], [1.0, 0.5]]' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 구해둔 최솟값과 최댓값을 이용해 정규화 배열을 계산하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to compute the Min-Max normalized array from X_min and X_max.',
+        hint_ko: '입력에서 최솟값을 뺀 값을 범위 차이로 나누고 괄호로 우선순위를 묶으세요.',
+        hint_en: 'Wrap both subtraction terms in parentheses before dividing.',
+        templateCode: `import numpy as np\nX = np.array([[2.0, 0.0], [4.0, 5.0], [6.0, 10.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\n${b('X_norm = (X - X_min) / (X_max - X_min)')}\nprint(np.round(X_norm, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[2.0, 0.0], [4.0, 5.0], [6.0, 10.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]]' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 표준화된 특징 행렬에 가중치와 편향을 결합하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to combine the standardized feature matrix with weights and bias.',
+        hint_ko: '표준화 결과 행렬과 가중치 행렬을 곱하고 편향을 더하는 대입문을 작성하세요.',
+        hint_en: 'Apply matrix multiplication between X_z and W, then add b.',
+        templateCode: `import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nX_z = (X - X.mean(axis=0)) / X.std(axis=0)\nW = np.array([[1.0], [0.5]])\nb = 0.5\n${b('Z = X_z @ W + b')}\nprint(np.round(Z, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nX_z = (X - X.mean(axis=0)) / X.std(axis=0)\nW = np.array([[1.0], [0.5]])\nb = 0.5\nZ = X_z @ W + b\nprint(np.round(Z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[-1], [1], [0], [2]]' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: '첫 번째 열과 두 번째 열 각각의 최솟값과 최댓값을 기준으로 각 행의 상대 위치를 따져보세요.',
+        hint_en: 'Scale each column independently between its own minimum (0) and maximum (1).',
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 20.0]])\nX_norm = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))\nprint(np.round(X_norm, 2).tolist())',
+        choices: [
+          '[[0.0, 0.0], [0.5, 1.0], [1.0, 1.0]]',
+          '[[0.0, 0.5], [0.5, 1.0], [1.0, 1.0]]',
+          '[[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]]',
+          '[[0.0, 1.0], [0.5, 0.5], [1.0, 0.0]]',
+        ],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 1.0], [1.0, 1.0]]' }],
+      },
+    ],
+  }),
+
+  // ==========================================================================
+  // Level 4 (10 Q): Train/Test Split & One-Hot Encoding (np.eye)
+  // ==========================================================================
+  mkRound({
+    roundNumber: 4,
+    title_ko: 'Train/Test 분할과 원-핫 인코딩',
+    title_en: 'Train/Test Split & One-Hot Encoding',
+    description_ko: '데이터를 비율에 따라 학습용과 테스트용으로 나누고 정수 클래스 라벨을 원-핫 행렬로 변환합니다.',
+    description_en: 'Split datasets into train and test subsets by ratio and convert integer labels into one-hot matrices.',
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '비율을 곱한 정수로 기준 인덱스를 구해 입력과 라벨을 학습용·테스트용으로 분할해 출력해보세요.',
+        prompt_en: 'Compute the integer split index from a ratio and print the train and test shapes and labels.',
+        hint_ko: '전체 길이에 비율을 곱해 정수형 분할 위치를 정한 뒤 앞부분과 뒷부분을 슬라이싱하세요.',
+        hint_en: 'Convert len(X) * ratio to an integer and slice [:split] and [split:].',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]])\ny = np.array([0, 1, 0, 1, 0])\nsplit = int(len(X) * 0.6)\nX_train, X_test = X[:split], X[split:]\ny_train, y_test = y[:split], y[split:]\nprint(X_train.shape, X_test.shape, y_train.tolist(), y_test.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(3, 2) (2, 2) [0, 1, 0] [1, 0]' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '정수 클래스 라벨 배열을 정수형 원-핫 인코딩 행렬로 변환해 형태와 값을 출력해보세요.',
+        prompt_en: 'Convert the integer class labels into an integer one-hot matrix and print its shape and values.',
+        hint_ko: '단위 행렬을 생성해 라벨 배열로 행을 선택하고 정수 타입으로 변환하세요.',
+        hint_en: 'Index an identity matrix by the label array and cast to integer.',
+        targetCode:
+          'import numpy as np\nlabels = np.array([0, 2, 1, 0])\none_hot = np.eye(3)[labels].astype(int)\nprint(one_hot.shape, one_hot.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(4, 3) [[1, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]]' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 분할 기준 앞부분을 학습용 입력으로 가져오도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to slice the training portion up to the cutoff index.',
+        hint_ko: '배열 처음부터 기준 인덱스 직전까지 잘라내는 슬라이싱을 작성하세요.',
+        hint_en: 'Slice the array from the start up to the split index.',
+        templateCode: `import numpy as np\nX = np.array([[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]])\nsplit = int(len(X) * 0.8)\nX_train = ${b('X[:split]')}\nX_test = X[split:]\nprint(X_train.shape, X_test.shape)`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]])\nsplit = int(len(X) * 0.8)\nX_train = X[:split]\nX_test = X[split:]\nprint(X_train.shape, X_test.shape)',
+        testCases: [{ id: 1, input: '', expectedOutput: '(4, 2) (1, 2)' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 라벨을 정수 원-핫 행렬로 변환하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to convert class labels into a one-hot matrix.',
+        hint_ko: '정사각 단위 행렬을 만드는 넘파이 함수를 입력하세요.',
+        hint_en: 'Call the NumPy function that creates an identity matrix.',
+        templateCode: `import numpy as np\nlabels = np.array([1, 0, 2, 1])\none_hot = ${b('np.eye')}(3)[labels].astype(int)\nprint(one_hot.tolist())`,
+        targetCode:
+          'import numpy as np\nlabels = np.array([1, 0, 2, 1])\none_hot = np.eye(3)[labels].astype(int)\nprint(one_hot.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]]' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 데이터를 분할하고 테스트 라벨을 원-핫 행렬로 준비하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to divide the dataset into training/test parts and prepare one-hot encoded test labels.',
+        hint_ko: '정수형 분할 인덱스 계산, 테스트 라벨 슬라이싱, 자료형 변환 메서드가 문맥에 맞아야 합니다.',
+        hint_en: 'Check integer index conversion, test slicing, and dtype casting in context.',
+        templateCode: `import numpy as np\nX = np.array([[1, 2], [2, 3], [3, 4], [4, 5], [5, 6]])\ny = np.array([0, 1, 2, 1, 0])\nsplit = ${b('int')}(len(X) * 0.6)\nX_train, X_test = X[:split], X[split:]\ny_test_oh = np.eye(3)[${b('y[split:]')}].${b('astype')}(int)\nprint(X_train.shape, y_test_oh.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2], [2, 3], [3, 4], [4, 5], [5, 6]])\ny = np.array([0, 1, 2, 1, 0])\nsplit = int(len(X) * 0.6)\nX_train, X_test = X[:split], X[split:]\ny_test_oh = np.eye(3)[y[split:]].astype(int)\nprint(X_train.shape, y_test_oh.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(3, 2) [[0, 1, 0], [1, 0, 0]]' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 앞쪽 비율이 학습용, 뒤쪽 나머지가 테스트용으로 들어가도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the leading slice becomes the training set and the trailing slice becomes the test set.',
+        hint_ko: '학습 데이터와 테스트 데이터의 슬라이싱 범위가 서로 바뀌어 있습니다.',
+        hint_en: 'The slice ranges for train and test subsets are swapped.',
+        templateCode:
+          'import numpy as np\nX = np.array([[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]])\nsplit = int(len(X) * 0.8)\nX_train = X[split:]\nX_test = X[:split]\nprint(X_train.shape, X_test.shape)',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]])\nsplit = int(len(X) * 0.8)\nX_train = X[:split]\nX_test = X[split:]\nprint(X_train.shape, X_test.shape)',
+        testCases: [{ id: 1, input: '', expectedOutput: '(4, 2) (1, 2)' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 모든 라벨 번호를 수용할 수 있는 원-핫 행렬이 만들어지도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the one-hot matrix covers all class indices in the labels array.',
+        hint_ko: '라벨의 최대 클래스 번호를 포함하려면 단위 행렬의 크기가 클래스 개수와 같아야 합니다.',
+        hint_en: 'The identity matrix size must equal the total number of distinct classes.',
+        templateCode:
+          'import numpy as np\nlabels = np.array([0, 1, 2, 0])\none_hot = np.eye(2)[labels].astype(int)\nprint(one_hot.tolist())',
+        targetCode:
+          'import numpy as np\nlabels = np.array([0, 1, 2, 0])\none_hot = np.eye(3)[labels].astype(int)\nprint(one_hot.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]]' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 3개 클래스 라벨을 정수형 원-핫 행렬로 변환하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to one-hot encode the 3-class labels as an integer matrix.',
+        hint_ko: '크기가 3인 단위 행렬을 라벨로 인덱싱한 뒤 정수형으로 변환하세요.',
+        hint_en: 'Index a 3x3 identity matrix by y and cast the result to int.',
+        templateCode: `import numpy as np\ny = np.array([2, 0, 1])\n${b('y_oh = np.eye(3)[y].astype(int)')}\nprint(y_oh.tolist())`,
+        targetCode:
+          'import numpy as np\ny = np.array([2, 0, 1])\ny_oh = np.eye(3)[y].astype(int)\nprint(y_oh.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0, 0, 1], [1, 0, 0], [0, 1, 0]]' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 정규화 후 분할된 학습 라벨을 정수형 원-핫 행렬로 변환하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to one-hot encode the training labels after normalization and splitting.',
+        hint_ko: '분할 인덱스 앞부분의 라벨을 잘라 2개 클래스 단위 행렬로 매핑하세요.',
+        hint_en: 'Slice the training labels and one-hot encode them for 2 classes as integers.',
+        templateCode: `import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0], [10.0, 10.0]])\ny = np.array([0, 1, 1, 0])\nX_norm = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))\nsplit = int(len(X_norm) * 0.5)\nX_train = X_norm[:split]\n${b('y_train_oh = np.eye(2)[y[:split]].astype(int)')}\nprint(np.round(X_train, 2).tolist(), y_train_oh.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0], [10.0, 10.0]])\ny = np.array([0, 1, 1, 0])\nX_norm = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))\nsplit = int(len(X_norm) * 0.5)\nX_train = X_norm[:split]\ny_train_oh = np.eye(2)[y[:split]].astype(int)\nprint(np.round(X_train, 2).tolist(), y_train_oh.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 0.5]] [[1, 0], [0, 1]]' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: '분할 지점을 계산한 뒤 학습용 입력의 행 수와 테스트용 마지막 라벨의 원-핫 행을 확인하세요.',
+        hint_en: 'Find the split index, check the training matrix shape, and encode the remaining test label.',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2], [3, 4], [5, 6], [7, 8]])\ny = np.array([0, 1, 1, 0])\nsplit = int(len(X) * 0.75)\ny_test = y[split:]\noh = np.eye(2)[y_test].astype(int)\nprint(X[:split].shape, oh.tolist())',
+        choices: ['(3, 2) [[1, 0]]', '(1, 2) [[1, 0]]', '(3, 2) [[0, 1]]', '(3, 2) [1, 0]'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '(3, 2) [[1, 0]]' }],
+      },
+    ],
+  }),
+
+  // ==========================================================================
+  // Level 5 (10 Q): Section 1 Capstone — Preprocessing & Batch Inference Basics
+  // ==========================================================================
+  mkRound({
+    roundNumber: 5,
+    title_ko: '섹션 1 종합 문제풀이',
+    title_en: 'Section 1 Comprehensive Review',
+    description_ko: '특징 벡터 내적, 배치 선형 결합, 스케일링, 데이터 분할과 원-핫 인코딩을 종합적으로 완성합니다.',
+    description_en: 'Integrate dot products, batch linear layers, scaling, train/test splitting, and one-hot encoding.',
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 단일 샘플 점수와 배치 선형 출력을 함께 계산하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to compute both the 1D sample score and the 2D batch linear output.',
+        hint_ko: '1차원 벡터 내적, 행렬 곱 기호, 가중치 전치를 문맥에 맞게 배치하세요.',
+        hint_en: 'Check 1D dot product, matrix multiplication, and transposed weights.',
+        templateCode: `import numpy as np\nx = np.array([1, 2, 1])\nw = np.array([2, 1, 3])\ns1 = ${b('np.dot')}(x, w) + 1\nX = np.array([[1, 2, 1], [0, 1, 2]])\nW = np.array([[2, 1, 3], [1, 0, 1]])\nb = np.array([1, 2])\nZ = X ${b('@')} ${b('W.T')} + b\nprint(int(s1), Z.tolist())`,
+        targetCode:
+          'import numpy as np\nx = np.array([1, 2, 1])\nw = np.array([2, 1, 3])\ns1 = np.dot(x, w) + 1\nX = np.array([[1, 2, 1], [0, 1, 2]])\nW = np.array([[2, 1, 3], [1, 0, 1]])\nb = np.array([1, 2])\nZ = X @ W.T + b\nprint(int(s1), Z.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '8 [[8, 4], [8, 4]]' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 특징을 열 단위로 표준화한 뒤 배치 선형 계층을 통과시키도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to standardize features by column and apply the batch linear layer.',
+        hint_ko: '평균과 표준편차 집계 메서드, 그리고 행렬 곱 기호가 필요합니다.',
+        hint_en: 'Fill in the mean and std methods and the matrix multiplication operator.',
+        templateCode: `import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nX_z = (X - X.${b('mean')}(axis=0)) / X.${b('std')}(axis=0)\nW = np.array([[1.0, 0.0], [0.5, 1.0]])\nb = np.array([0.0, 1.0])\nZ = X_z ${b('@')} W + b\nprint(np.round(Z, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nX_z = (X - X.mean(axis=0)) / X.std(axis=0)\nW = np.array([[1.0, 0.0], [0.5, 1.0]])\nb = np.array([0.0, 1.0])\nZ = X_z @ W + b\nprint(np.round(Z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[-1.5, 0.0], [0.5, 0.0], [-0.5, 2.0], [1.5, 2.0]]' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 정규화된 데이터에서 학습 구간을 분할하고 라벨을 정수형 원-핫 행렬로 바꾸도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks to slice training features and one-hot encode training labels as integers.',
+        hint_ko: '학습용 슬라이싱, 단위 행렬 함수, 자료형 변환 메서드를 문맥에 맞게 입력하세요.',
+        hint_en: 'Check training slice indexing, identity matrix construction, and dtype casting.',
+        templateCode: `import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0], [10.0, 10.0]])\ny = np.array([0, 1, 2, 1])\nX_norm = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))\nsplit = int(len(X_norm) * 0.5)\nX_train = ${b('X_norm[:split]')}\ny_train_oh = ${b('np.eye')}(3)[y[:split]].${b('astype')}(int)\nprint(X_train.shape, y_train_oh.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0], [10.0, 10.0]])\ny = np.array([0, 1, 2, 1])\nX_norm = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))\nsplit = int(len(X_norm) * 0.5)\nX_train = X_norm[:split]\ny_train_oh = np.eye(3)[y[:split]].astype(int)\nprint(X_train.shape, y_train_oh.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[1, 0, 0], [0, 1, 0]]' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 특징 열 방향으로 최솟값을 계산해 정규화가 정상 동작하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the minimum value is aggregated along each feature column.',
+        hint_ko: '열별 최댓값과 같은 축 방향을 지정해야 뺄셈 차원이 일치합니다.',
+        hint_en: 'Both min and max must aggregate along the same column axis.',
+        templateCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0]])\nX_min = X.min(axis=1)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())',
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0]])\nX_min = X.min(axis=0)\nX_max = X.max(axis=0)\nX_norm = (X - X_min) / (X_max - X_min)\nprint(np.round(X_norm, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]]' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 분할된 학습 배치와 가중치의 행렬 곱 차원이 맞도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the training batch linear output aligns with the bias dimensions.',
+        hint_ko: '학습 배치 행렬을 앞에 두고 가중치 행렬을 전치해야 편향과 크기가 호환됩니다.',
+        hint_en: 'Put the training batch slice first and transpose the weight matrix instead.',
+        templateCode:
+          'import numpy as np\nX = np.array([[1, 2, 0], [0, 1, 2], [2, 1, 1], [1, 0, 1]])\nW = np.array([[1, 0, 2], [0, 1, 1]])\nb = np.array([1, 0])\nsplit = int(len(X) * 0.75)\nZ_train = W @ X[:split].T + b\nprint(Z_train.shape, Z_train.tolist())',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 2, 0], [0, 1, 2], [2, 1, 1], [1, 0, 1]])\nW = np.array([[1, 0, 2], [0, 1, 1]])\nb = np.array([1, 0])\nsplit = int(len(X) * 0.75)\nZ_train = X[:split] @ W.T + b\nprint(Z_train.shape, Z_train.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(3, 2) [[2, 2], [5, 3], [5, 2]]' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 테스트 라벨의 원-핫 행렬이 정수형 배열로 변환되도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the one-hot encoded test labels are cast to an integer array.',
+        hint_ko: '원-핫 인코딩 결과는 문자열이 아니라 수치 계산이 가능한 정수 자료형이어야 합니다.',
+        hint_en: 'Cast the one-hot matrix to an integer dtype rather than string.',
+        templateCode:
+          'import numpy as np\ny = np.array([0, 2, 1, 2])\nsplit = int(len(y) * 0.5)\ny_test_oh = np.eye(3)[y[split:]].astype(str)\nprint(y_test_oh.tolist())',
+        targetCode:
+          'import numpy as np\ny = np.array([0, 2, 1, 2])\nsplit = int(len(y) * 0.5)\ny_test_oh = np.eye(3)[y[split:]].astype(int)\nprint(y_test_oh.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0, 1, 0], [0, 0, 1]]' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 입력 행렬을 열 단위로 표준화하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to standardize the input matrix column-wise using Z-Score.',
+        hint_ko: '열별 평균을 뺀 결과를 열별 표준편차로 나누어 저장하세요.',
+        hint_en: 'Subtract column-wise mean from X and divide by column-wise std.',
+        templateCode: `import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nW = np.array([[1.0, 0.0], [0.0, 1.0]])\nb = np.array([1.0, 2.0])\n${b('X_z = (X - X.mean(axis=0)) / X.std(axis=0)')}\nZ = X_z @ W + b\nprint(np.round(Z, 2).tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[1.0, 10.0], [3.0, 10.0], [1.0, 30.0], [3.0, 30.0]])\nW = np.array([[1.0, 0.0], [0.0, 1.0]])\nb = np.array([1.0, 2.0])\nX_z = (X - X.mean(axis=0)) / X.std(axis=0)\nZ = X_z @ W + b\nprint(np.round(Z, 2).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0, 1], [2, 1], [0, 3], [2, 3]]' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 분할된 테스트 라벨을 3개 클래스의 정수형 원-핫 행렬로 바꾸는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to convert the sliced test labels into an integer 3-class one-hot matrix.',
+        hint_ko: '분할 지점 이후의 라벨을 잘라 크기가 3인 단위 행렬로 매핑한 뒤 정수로 변환하세요.',
+        hint_en: 'Index a 3x3 identity matrix with the test label slice and cast to integer type.',
+        templateCode: `import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0], [10.0, 20.0]])\ny = np.array([0, 1, 2, 0])\nsplit = int(len(X) * 0.5)\nX_test = (X[split:] - X[:split].min(axis=0)) / (X[:split].max(axis=0) - X[:split].min(axis=0))\n${b('y_test_oh = np.eye(3)[y[split:]].astype(int)')}\nprint(X_test.shape, y_test_oh.tolist())`,
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 10.0], [5.0, 20.0], [10.0, 30.0], [10.0, 20.0]])\ny = np.array([0, 1, 2, 0])\nsplit = int(len(X) * 0.5)\nX_test = (X[split:] - X[:split].min(axis=0)) / (X[:split].max(axis=0) - X[:split].min(axis=0))\ny_test_oh = np.eye(3)[y[split:]].astype(int)\nprint(X_test.shape, y_test_oh.tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[0, 0, 1], [1, 0, 0]]' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: '먼저 열별 정규화 값을 구한 뒤 가중치와 편향을 차례로 적용해보세요.',
+        hint_en: 'Normalize each column first, then multiply by W and add the bias.',
+        targetCode:
+          'import numpy as np\nX = np.array([[0.0, 0.0], [2.0, 1.0], [4.0, 2.0]])\nX_norm = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))\nW = np.array([[2.0], [2.0]])\nb = 1.0\nZ = X_norm @ W + b\nprint(np.round(Z, 2).tolist())',
+        choices: ['[[1], [3], [5]]', '[[0], [2], [4]]', '[[1], [2], [3]]', '[[2], [4], [6]]'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '[[1], [3], [5]]' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: '분할 인덱스 이후의 테스트 행 수와 라벨 값을 확인해 행렬 크기와 원-핫 행을 맞춰보세요.',
+        hint_en: 'Count the remaining test rows after the split and one-hot encode those two labels.',
+        targetCode:
+          'import numpy as np\nX = np.array([[1, 0], [0, 1], [1, 1], [2, 0], [0, 2]])\ny = np.array([0, 1, 2, 1, 0])\nsplit = int(len(X) * 0.6)\nW = np.array([[1, 2], [2, 1]])\nZ_test = X[split:] @ W\ny_test_oh = np.eye(3)[y[split:]].astype(int)\nprint(Z_test.shape, y_test_oh.tolist())',
+        choices: [
+          '(2, 2) [[0, 1, 0], [1, 0, 0]]',
+          '(3, 2) [[0, 1, 0], [1, 0, 0]]',
+          '(2, 2) [[1, 0, 0], [0, 1, 0]]',
+          '(2, 3) [[0, 1, 0], [1, 0, 0]]',
+        ],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[0, 1, 0], [1, 0, 0]]' }],
+      },
+    ],
+  }),
+];

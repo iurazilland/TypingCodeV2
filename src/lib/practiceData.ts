@@ -15,21 +15,30 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
   const isJs =
     clean === 'js' || clean === 'javascript' || clean === 'js-basic' || clean === 'js_basic';
 
+  const isPyBigdata =
+    clean === 'py-bigdata' || clean === 'py_bigdata' || clean === 'python-bigdata' || clean === 'python_bigdata';
+  const isPyAi =
+    clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai';
+
   const resolvedLang = isC ? 'c' : isWeb ? 'web' : isJs ? 'javascript' : 'python';
   const trackId =
     isC
       ? 'c-basic'
-      : clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
-        ? 'web-html'
-        : clean === 'web-css' || clean === 'web_css' || clean === 'css'
-          ? 'web-css'
-          : clean === 'web-responsive' || clean === 'web_responsive' || clean === 'responsive'
-            ? 'web-responsive'
-            : clean === 'web-tailwind' || clean === 'web_tailwind' || clean === 'tailwind'
-              ? 'web-tailwind'
-              : isJs
-                ? 'js-basic'
-                : 'python-basic';
+      : isPyBigdata
+        ? 'py-bigdata'
+        : isPyAi
+          ? 'py-ai'
+          : clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
+            ? 'web-html'
+            : clean === 'web-css' || clean === 'web_css' || clean === 'css'
+              ? 'web-css'
+              : clean === 'web-responsive' || clean === 'web_responsive' || clean === 'responsive'
+                ? 'web-responsive'
+                : clean === 'web-tailwind' || clean === 'web_tailwind' || clean === 'tailwind'
+                  ? 'web-tailwind'
+                  : isJs
+                    ? 'js-basic'
+                    : 'python-basic';
 
   return {
     id: `loading-placeholder-${trackId}-${roundNumber}`,
@@ -41,7 +50,14 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
     title_en: '',
     description_ko: '',
     description_en: '',
-    totalQuestions: trackId === 'python-basic' ? (PY_FINALES.has(roundNumber) ? 10 : 15) : roundNumber % 5 === 0 ? 10 : 15,
+    totalQuestions:
+      trackId === 'python-basic'
+        ? (PY_FINALES.has(roundNumber) ? 10 : 15)
+        : trackId === 'py-bigdata' || trackId === 'py-ai'
+          ? 10
+          : roundNumber % 5 === 0
+            ? 10
+            : 15,
     unlockedBlocks: trackId === 'python-basic' ? ['print'] : [],
     questions: [
       {

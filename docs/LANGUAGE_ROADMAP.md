@@ -38,8 +38,8 @@ TypingCode V2는 **자체 0ms 로컬 파이썬 AST 실행기**, **브라우저 �
      - **Part 1 핵심 개념 기초편 (`섹션 1~10`)**: 필수 최소 함수만으로 입출력·변수·조건·반복·리스트·문자열·튜플/`None`/딕셔너리/집합·`def`·`class`·`try-except` 기초 완주.
      - **Part 2 반복 심화 & 부가 함수·기능 확장편 (`섹션 11~14`)**: 2회독 나선형 누적 복습과 함께 부가 메서드, 2차원 리스트, 삼항식·리스트 컴프리헨션, 실용 내장 함수(`abs`, `round`, `map`, `enumerate`, `zip`, `reversed`, `all`, `any`, `sorted`, `isinstance`, `ord`, `chr`), `*args`·`lambda`, `try-except-else-finally`·`raise`, `__str__`·단일 상속·`super()` 마스터.
    - **파이썬 어드밴스 (`py-advanced`, 20 Lv — Tier 2 VS Code IDE 예정)**: 다중 상속·MRO·`@property`·심화 매직 메서드, `**kwargs`·데코레이터(`@`)·제너레이터(`yield`), `with` 컨텍스트 매니저, 딕셔너리/집합 컴프리헨션, 모듈·정규표현식.
-   - **파이썬 빅데이터 (`py-bigdata`, 20 Lv)**: NumPy 다차원 배열 및 Pandas DataFrame 정제·집계.
-   - **파이썬 인공지능 (`py-ai`, 15 Lv)**: 텐서 연산, 선형 회귀, 경사 하강법 및 신경망 기초.
+   - **파이썬 빅데이터 (`py-bigdata`, 4섹션 · 20 Lv · 200문항 — ✅ Tier 2 VS Code IDE & 0ms NumPy/Pandas 로컬 엔진 구축)**: NumPy 다차원 배열·벡터/행렬 연산, Pandas `Series`/`DataFrame` 인덱싱(`loc`/`iloc`), 다중 조건 필터링, 결측치 정제, `groupby` 집계, `merge`/`concat` 결합 (로드맵: [`docs/py-bigdata/PY_BIGDATA_ROADMAP.md`](file:///d:/Projects/TypingCode_V2/docs/py-bigdata/PY_BIGDATA_ROADMAP.md)).
+   - **파이썬 인공지능 (`py-ai`, 3섹션 · 15 Lv · 150문항 — ✅ Tier 2 VS Code IDE & 0ms Tensor/AI 로컬 엔진 구축)**: 특징 벡터·배치 선형결합, Min-Max/Z-Score 스케일링, 원-핫 인코딩, MSE/MAE 손실, 경사 하강법 에포크 학습 루프, 시그모이드·혼동행렬 지표, ReLU·2층 MLP 순전파·Softmax (로드맵: [`docs/py-ai/PY_AI_ROADMAP.md`](file:///d:/Projects/TypingCode_V2/docs/py-ai/PY_AI_ROADMAP.md)).
 2. **C Language 트랙 (`c`)**:
    - **C언어 베이직 (`c-basic`, 8섹션 · 40 Lv · 560문항 — ✅ Tier 1 블록+타이핑 교차 학습 & 0ms 로컬 C99 실행기 구축)**: `#include <stdio.h>`, `printf`/`scanf`, 자료형·연산자, 조건·반복문, 1차원 배열·문자열(`<string.h>`), 함수·변수 범위, 포인터·배열 산술, 구조체(`struct`/`typedef`)·동적 메모리(`malloc`/`free`)까지 완주 (로드맵: [`docs/c-basic/C_BASIC_ROADMAP.md`](file:///d:/Projects/TypingCode_V2/docs/c-basic/C_BASIC_ROADMAP.md)).
    - **아두이노 (`c-arduino`, 15 Lv — Tier 3 하드웨어 시뮬레이터 전용 UI 예정)** / **자료구조 (`c-datastruct`, 20 Lv — Tier 2 VS Code IDE 예정)**.
@@ -56,7 +56,7 @@ TypingCode V2는 **자체 0ms 로컬 파이썬 AST 실행기**, **브라우저 �
 | 티어 | 적용 대상 | 실습 화면 구성 방식 |
 | :---: | :--- | :--- |
 | **Tier 1 (베이직)** | 모든 언어의 `*-basic`, `web-*` 기초 과정 (`py-basic`, `web-html/css/responsive/tailwind`, `js-basic`, `c-basic` 등) | **블록 + 타이핑 교차 학습 (Dual Studio)**: 전반부 4:4 블록 조립·단일 빈칸 + 후반부 복합 빈칸·오류 수정·한 줄·코드 독해 |
-| **Tier 2 (중급·심화)** | 일반 언어 중급·심화 과정 (`py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced`, `cpp-stl` 등) | **VS Code 스타일 IDE + 통합 실행 터미널**: 파일 탐색기 · 에디터 탭 · 구문 강조 에디터 · 실행 터미널 & 테스트 패널 |
+| **Tier 2 (중급·심화)** | 일반 언어 중급·심화 과정 (`py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced` 등) | **VS Code 스타일 IDE + 통합 실행 터미널**: 액티비티 바 · 탐색기/변수/API 사이드바 · 에디터 탭 · `TERMINAL / TEST RESULTS / DATA TABLE / PROBLEMS` 통합 패널 |
 | **Tier 3 (도메인 특화)** | 하드웨어·시스템 특화 과정 (`c-arduino`, `linux-*`) | **전용 웹 시뮬레이터 UI**: 아두이노 핀/회로/시리얼 시뮬레이터, 리눅스 가상 쉘 터미널 등 맞춤형 웹 인터페이스 |
 
 ---
@@ -73,8 +73,7 @@ TypingCode V2는 **자체 0ms 로컬 파이썬 AST 실행기**, **브라우저 �
 ### 3.2 차기 확장 계획 (Upcoming)
 - [x] **Web 4과정 & JS Basic (100레벨 · 1,400문항) Tier 1 블록+타이핑 구축 및 전수 E2E 완료**.
 - [x] **C Language Basic (`c-basic`, 8섹션 · 40레벨 · 560문항) Tier 1 블록+타이핑 & 0ms 로컬 C99 실행기 구축**.
-- [ ] **Tier 2 VS Code IDE + 통합 실행 터미널 스튜디오**: 일반 언어 중급·심화 과정(`py-advanced`, `c-datastruct`, `js-advanced` 등)용 VS Code형 에디터·실행 터미널 UI 구축.
+- [x] **Tier 2 VS Code IDE + 통합 실행 터미널 스튜디오 & 0ms NumPy/Pandas 로컬 엔진 구축 (`VsCodePracticeStudio.tsx`, `pyDataModules.ts`)**: `py-bigdata`(20 Lv · 200문항) & `py-ai`(15 Lv · 150문항) 전면 구현.
 - [ ] **Tier 3 도메인 특화 전용 UI (`c-arduino`, `linux-*`)**: 아두이노 핀/시리얼 시뮬레이터 및 리눅스 가상 쉘 UI 구축.
 - [ ] **Python Advanced (`py-advanced`, 20 Lv) V2 커리큘럼 구현**: [`docs/python-basic/python_curriculum.md`](file:///d:/Projects/TypingCode_V2/docs/python-basic/python_curriculum.md) 하단 심화 경계 스펙에 맞춘 심화 OOP·데코레이터·제너레이터·모듈 레벨 구축.
-- [ ] **Pyodide 선택적 런타임 연동 (`py-bigdata` / `py-ai`)**: 브라우저 내 NumPy, Pandas 데이터 분석 트랙 로컬 실행 지원.
 - [ ] **피지컬 AI & 로보틱스 트랙 (`py-physical-ai`, 5섹션 · 25 Lv · 310문항) 구축**: 센서 필터링·PID 제어·기구학/`A*` 경로 계획·ROS 2 `Pub/Sub` 패턴·강화학습/VLA 루프 과정 및 `physical-ai` 학습 방향 추가 (상세 사양: [`docs/physical-ai/PHYSICAL_AI_COURSE_DESIGN.md`](file:///d:/Projects/TypingCode_V2/docs/physical-ai/PHYSICAL_AI_COURSE_DESIGN.md)).

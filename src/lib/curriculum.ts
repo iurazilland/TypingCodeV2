@@ -114,11 +114,12 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         difficulty: '중급',
         difficultyColor: '#60a5fa',
         totalLevels: 20,
-        description_ko: '데이터 사이언스의 필수 라이브러리인 NumPy 행렬 연산과 Pandas DataFrame 필터링, 결측치 정제, 통계 집계를 실전 데이터로 학습합니다.',
-        description_en: 'Learn NumPy matrix math, Pandas DataFrame filtering, data cleaning, and statistical summaries.',
-        skills: ['NumPy 다차원 배열 연산', 'Pandas DataFrame 조작', '데이터 결측치 정제', '그룹화 통계 집계'],
+        description_ko: 'VS Code IDE 환경에서 NumPy 다차원 배열·행렬 연산과 Pandas DataFrame 필터링, 결측치 정제, 그룹 집계, 테이블 병합을 실전 데이터로 학습합니다.',
+        description_en: 'Learn NumPy matrix math and Pandas DataFrame filtering, cleaning, grouping, and merging in a VS Code IDE.',
+        skills: ['NumPy 다차원 배열 · 행렬 연산', 'Pandas Series · DataFrame 탐색', '결측치 정제 · 조건 필터링', 'groupby 집계 & merge 병합'],
         practiceUrl: '/practice/py-bigdata',
-        isLocked: true,
+        isPopular: true,
+        isLocked: false,
       },
       {
         id: 'py-ai',
@@ -129,12 +130,12 @@ export const CURRICULUM_TRACKS: LanguageTrack[] = [
         difficulty: '심화',
         difficultyColor: '#a855f7',
         totalLevels: 15,
-        description_ko: '머신러닝과 딥러닝의 핵심! 텐서 연산, 선형 회귀, 경사 하강법 알고리즘, 신경망 기초 모델을 타이핑하며 수식과 코드를 직관적으로 이해합니다.',
-        description_en: 'Understand tensors, linear regression, gradient descent, and neural networks through code.',
-        skills: ['텐서(Tensor) 기본 연산', '선형 회귀 모델 구현', '손실 함수 & 경사하강법', '인공 신경망 Perceptron'],
+        description_ko: 'VS Code IDE 환경에서 텐서 전처리, 선형 회귀, 손실 함수, 경사 하강법 학습 루프, 분류 지표, ReLU 및 2층 신경망 순전파를 직접 구현합니다.',
+        description_en: 'Implement tensor preprocessing, linear regression, gradient descent loops, classification metrics, and 2-layer neural nets in a VS Code IDE.',
+        skills: ['특징 텐서 · 스케일링 · 원-핫', '선형 회귀 & MSE/MAE 손실', '경사 하강법 에포크 학습 루프', '시그모이드 · ReLU · 2층 MLP'],
         practiceUrl: '/practice/py-ai',
         isPopular: true,
-        isLocked: true,
+        isLocked: false,
       },
       {
         id: 'py-fastapi',
@@ -1223,6 +1224,8 @@ export function findCurriculumModuleBySlug(
         mod.practiceUrl.toLowerCase() === `/practice/${clean}` ||
         mod.id.toLowerCase() === clean ||
         ((clean === 'python_basic' || clean === 'python') && mod.id === 'py-basic') ||
+        ((clean === 'py-bigdata' || clean === 'py_bigdata' || clean === 'python-bigdata' || clean === 'python_bigdata') && mod.id === 'py-bigdata') ||
+        ((clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai') && mod.id === 'py-ai') ||
         ((clean === 'c' || clean === 'c-basic' || clean === 'c_basic') && mod.id === 'c-basic') ||
         ((clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') && mod.id === 'web-html') ||
         ((clean === 'css' || clean === 'web_css' || clean === 'web-css') && mod.id === 'web-css') ||

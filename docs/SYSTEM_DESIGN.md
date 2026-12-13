@@ -15,7 +15,7 @@ TypingCode V2는 브라우저 내장 실행 엔진과 Supabase 클라우드 동�
 |  ├─ / (메인 랜딩 페이지)                                                              |
 |  ├─ /languages (단일 통합 탐색: 1행 언어별 선택 + 2행 학습 방향별 추천 6종)           |
 |  ├─ /practice/[language] (14섹션 · 115레벨 등 챕터별 Syllabus 리스트 & 잠금 가드)     |
-|  ├─ /practice/[language]/[level] (Dual Studio: Visual Block & § Typing / Quiz)        |
+|  ├─ /practice/[language]/[level] (Tier 1 Dual Studio / Tier 2 VS Code IDE Studio)     |
 |  ├─ /code-typing (25종 예제 순수 타자 속도 CPM·정확도 측정 및 언어별 기록 저장)       |
 |  ├─ /problems (212문제 DB · 26문제 폴백 온라인 저지 & 자동 채점)                     |
 |  ├─ /compiler (13개 언어 멀티 샌드박스 IDE & 클라우드 스니펫 저장/불러오기)           |
@@ -59,7 +59,7 @@ export type SupportedLanguage =
 - **정규화 콘텐츠 3개 테이블 (`20261201000000_curriculum_and_coding_problems.sql`)**:
   6. `public.coding_problems`: MBPP + MBPP+ 기반 212문항(문항당 20~25개, 총 5,033 검증 테스트케이스), `is_free`(기본 `true`).
   7. `public.curriculum_rounds`: 파이썬 기초 115레벨 및 Web/JS/C 커리큘럼 라운드 메타데이터, `unlocked_blocks`, `is_free`.
-  8. `public.curriculum_questions`: 전 트랙 개별 문항 정규화 테이블 (Python 1,655 · Web/JS 1,400 · C 560문항, `/admin` 웹 편집기 연동).
+  8. `public.curriculum_questions`: 전 트랙 개별 문항 정규화 테이블 (Python Basic 1,655 · Web/JS 1,400 · C 560 · Python BigData 200 · Python AI 150문항, `/admin` 웹 편집기 연동).
 - **B2B · B2G 강사 LMS 대시보드 3개 테이블**:
   9. `public.organizations`: 학교·학원·기업·공공기관 정보, 대표 관리자(`owner_id`), 계약 좌석 수(`max_seats`, 기본 20), 기관별 동일 IP 차단(`block_same_ip`).
   10. `public.classrooms`: 담당 강사(`instructor_id`), 학급명, 초대 코드(`invite_code`), 지정 학습 트랙(`assigned_tracks`).
@@ -101,8 +101,8 @@ export type ChallengeKind =
 
 ## 4. 런타임 실행 및 채점 엔진
 
-1. **0ms 로컬 AST/샌드박스 실행기 ([`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts), [`cEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cEvaluator.ts), [`jsEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/jsEvaluator.ts), [`htmlEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/htmlEvaluator.ts))**:
-   - **Python (`blockEvaluator.ts`)**: 외부 패키지 없이 TypeScript로 구현된 파이썬 인터프리터 및 블록 트리 평가기. 실행 스텝별 변수 `scope` 스냅샷과 `stdout`을 생성하여 한 줄씩 디버깅 및 메모리 시각화를 즉시 구동합니다.
+1. **0ms 로컬 AST/샌드박스 실행기 ([`blockEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/blockEvaluator.ts), [`pyDataModules.ts`](file:///d:/Projects/TypingCode_V2/src/lib/pyDataModules.ts), [`cEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/cEvaluator.ts), [`jsEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/jsEvaluator.ts), [`htmlEvaluator.ts`](file:///d:/Projects/TypingCode_V2/src/lib/htmlEvaluator.ts))**:
+   - **Python (`blockEvaluator.ts` + `pyDataModules.ts`)**: 외부 패키지/WASM 없이 TypeScript로 구현된 파이썬 인터프리터, 스텝 디버거 및 NumPy(`ndarray`, 2D/축 집계, `@` 행렬곱, 브로드캐스팅, `where`/`argmax`/`clip`) + Pandas(`Series`, `DataFrame`, `loc`/`iloc`, `isna`/`fillna`/`dropna`, `groupby`, `merge`/`concat`) 로컬 데이터 런타임. 실행 스텝별 변수 `scope` 스냅샷과 구조화된 DataFrame/Array 인스펙터를 구동합니다.
    - **C Language (`cEvaluator.ts`)**: 전처리기(`#include` 헤더 검증·`#define`), 재귀 하강 파서, 가상 스택/힙 메모리 주소 공간(`&`, `*`, `->`, 배열 산술, `malloc`/`free`), `printf`/`scanf` (`pauseOnMissingInput` 인라인 입력 대기 지원), `string.h`/`stdlib.h`를 0ms 브라우저 로컬로 실행·채점합니다.
    - **Web / JS (`htmlEvaluator.ts`, `tailwindCompiler.ts`, `jsEvaluator.ts`)**: HTML/CSS DOM·스타일 정규화 비교, 실시간 Tailwind 컴파일, 모의 DOM(`MockElement`)·루프 가드 기반 JS 로컬 채점을 제공합니다.
 2. **구조적 제출 판정기 (`checkSubmissionPass`)**:
@@ -124,9 +124,9 @@ export type ChallengeKind =
 1. **Tier 1 — 기초(베이직) 과정 (항상 블록 + 타이핑 교차 학습 `Dual Studio`)**:
    - **적용 대상**: `py-basic`, `web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic`, `c-basic` 및 향후 신설되는 모든 언어의 `*-basic` 입문 과정.
    - **UI & 진행 규격**: 일반 레벨은 **15-Step(4:4 블록 조립 + 단일 빈칸 교차 8문항 + 후반부 누적 복습 7문항)**, 섹션 종합 레벨은 **10-Step(순수 타이핑·코드 독해)**으로 구성합니다.
-2. **Tier 2 — 일반 언어 중급·심화 과정 (VS Code 스타일 IDE + 통합 터미널)**:
-   - **적용 대상**: `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced`, `cpp-stl`, `go-backend`, `rust-advanced` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
-   - **UI & 진행 규격**: 블록 팔레트를 제거하고 **VS Code 화면과 유사한 IDE 레이아웃(좌측 파일 탐색기 · 에디터 탭 · 구문 강조 텍스트 에디터 · 우측/하단 통합 실행 터미널 & 테스트 결과 패널)**을 배치해 실제 개발 환경과 동일하게 코드를 작성·실행하며 학습합니다.
+2. **Tier 2 — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 통합 터미널)**:
+   - **적용 대상**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced`, `cpp-stl`, `go-backend`, `rust-advanced` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
+   - **UI & 진행 규격**: 블록 팔레트를 제거하고 VS Code Dark+ 화면(`Activity Bar` · 접이식 `탐색기/변수/API 참조` 사이드바 · 에디터 탭 · 드래그 리사이즈 가능한 하단 통합 패널 `TERMINAL / TEST RESULTS / DATA TABLE / PROBLEMS` · 상태 바)에서 10-Step 정규/종합 실전 코딩을 진행합니다.
 3. **Tier 3 — 도메인 특화 과정 (전용 웹 시뮬레이터 / 커스텀 UI)**:
    - **적용 대상**: `c-arduino`(아두이노·임베디드 하드웨어 제어), `linux-*`(리눅스 CLI 쉘) 등 특수 실행 맥락이 필요한 과정.
    - **UI & 진행 규격**: 하드웨어 핀/LED/센서·시리얼 모니터 시뮬레이터(Arduino) 또는 가상 쉘·파일시스템 인터랙티브 터미널(Linux) 등 과정 특성에 맞춘 **전용 웹 디자인 및 시뮬레이터 UI**를 별도 구축합니다.

@@ -19,6 +19,7 @@ interface TypingStageProps {
   hideVirtualKeyboard?: boolean;
   fileName?: string;
   syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript' | 'c';
+  ideMode?: boolean;
 }
 
 // ============================================================================
@@ -907,6 +908,7 @@ export default function TypingStage({
   hideVirtualKeyboard = false,
   fileName = 'main.py',
   syntaxLanguage = 'python',
+  ideMode = false,
 }: TypingStageProps) {
   const isEn = language === 'en';
   const targetCode = (question.targetCode || '').replace(/\r\n/g, '\n');
@@ -1837,10 +1839,12 @@ export default function TypingStage({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          background: '#1b263b',
+          background: ideMode ? '#1e1e1e' : '#1b263b',
+          position: 'relative',
         }}
       >
-        {/* Editor File Tab Header */}
+        {/* Editor File Tab Header (hidden when embedded inside Tier 2 VS Code IDE Studio) */}
+        {!ideMode && (
         <div
           style={{
             height: '38px',
@@ -1944,6 +1948,28 @@ export default function TypingStage({
             )}
           </div>
         </div>
+        )}
+
+        {ideMode && showPasteNotice && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '10px',
+              right: '16px',
+              zIndex: 30,
+              padding: '4px 12px',
+              borderRadius: '999px',
+              background: 'rgba(245, 158, 11, 0.18)',
+              border: '1px solid rgba(245, 158, 11, 0.5)',
+              color: '#fbbf24',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              pointerEvents: 'none',
+            }}
+          >
+            {isEn ? 'Please type the code directly' : '직접 타이핑해서 입력해 주세요'}
+          </div>
+        )}
 
         {/* IDE Code Area */}
         <div
@@ -2249,7 +2275,9 @@ export default function TypingStage({
                                             ? 'rgba(56, 189, 248, 0.36)'
                                             : isBlankSeg || isAnyLineExecuting
                                               ? 'transparent'
-                                              : '#1b263b',
+                                              : ideMode
+                                                ? '#1e1e1e'
+                                                : '#1b263b',
                                           filter: isThisLineExecuting
                                             ? 'brightness(1.35) saturate(1.25)'
                                             : 'none',
@@ -2368,7 +2396,9 @@ export default function TypingStage({
                                     ? 'rgba(56, 189, 248, 0.36)'
                                     : isAnyLineExecuting || hideOpaqueBgForSpace
                                       ? 'transparent'
-                                      : '#1b263b',
+                                      : ideMode
+                                        ? '#1e1e1e'
+                                        : '#1b263b',
                                   filter: isThisLineExecuting ? 'brightness(1.35) saturate(1.25)' : 'none',
                                   textShadow: isThisLineExecuting
                                     ? '0 0 10px rgba(56, 189, 248, 0.7), 0 0 2px rgba(255, 255, 255, 0.4)'
