@@ -5,9 +5,7 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   BookOpen,
-  Braces,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -260,7 +258,7 @@ export interface VsCodePracticeStudioProps {
   terminalGhostPreview: string;
 }
 
-type SidebarView = 'explorer' | 'variables' | 'reference';
+type SidebarView = 'explorer' | 'reference';
 type BottomTab = 'terminal' | 'data';
 
 function getKindMeta(kind: PracticeQuestion['kind'], isQuiz: boolean, isEn: boolean) {
@@ -302,25 +300,6 @@ function getKindMeta(kind: PracticeQuestion['kind'], isQuiz: boolean, isEn: bool
     border: 'rgba(16, 185, 129, 0.45)',
     color: '#34d399',
   };
-}
-
-function formatSimpleVar(v: any): string {
-  if (v === null) return 'None';
-  if (v === undefined) return 'undefined';
-  if (typeof v === 'boolean') return v ? 'True' : 'False';
-  if (typeof v === 'string') return `'${v}'`;
-  if (typeof v === 'number') return String(v);
-  if (Array.isArray(v)) {
-    const inner = v.slice(0, 6).map(formatSimpleVar).join(', ');
-    return v.length > 6 ? `[${inner}, ...]` : `[${inner}]`;
-  }
-  if (v && typeof v === 'object') {
-    if (v.__isFile) return `<File '${v.path}'>`;
-    if (v.__pyType) return `${v.__pyType}`;
-    const keys = Object.keys(v).slice(0, 4);
-    return `{${keys.map((k) => `${k}: ${formatSimpleVar(v[k])}`).join(', ')}}`;
-  }
-  return String(v);
 }
 
 function NumericSparkline({ numbers, accent }: { numbers: number[]; accent: string }) {
@@ -451,7 +430,6 @@ export default function VsCodePracticeStudio({
   const [leftPaneRatio, setLeftPaneRatio] = useState(50);
   const [filePeekRatio, setFilePeekRatio] = useState(45);
   const [showHint, setShowHint] = useState(false);
-  const [showStepMenu, setShowStepMenu] = useState(false);
   const [peekFilePath, setPeekFilePath] = useState<string | null>(null);
   const [terminalCleared, setTerminalCleared] = useState(false);
   const [editorResetNonce, setEditorResetNonce] = useState(0);
@@ -461,7 +439,6 @@ export default function VsCodePracticeStudio({
   const leftPaneRef = useRef<HTMLDivElement | null>(null);
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const hintContainerRef = useRef<HTMLDivElement | null>(null);
-  const stepMenuContainerRef = useRef<HTMLDivElement | null>(null);
 
   const onRunRef = useRef(onRun);
   useEffect(() => {
@@ -490,13 +467,6 @@ export default function VsCodePracticeStudio({
     [runtimeMemory]
   );
 
-  const simpleVars = useMemo(() => {
-    if (!runtimeMemory) return [];
-    return Object.entries(runtimeMemory).filter(([, v]) =>
-      v && typeof v === 'object' ? !v.__isModule && !v.__pyType && !v.__isFile : true
-    );
-  }, [runtimeMemory]);
-
   const focusEditorInput = useCallback(() => {
     const host = editorHostRef.current;
     if (!host) return;
@@ -509,7 +479,6 @@ export default function VsCodePracticeStudio({
   // Reset transient overlays cleanly when switching step or level (keep peek open if same file still exists!)
   useEffect(() => {
     setShowHint(false);
-    setShowStepMenu(false);
     setTerminalCleared(false);
   }, [currentStepIndex, levelNum]);
 
@@ -527,7 +496,7 @@ export default function VsCodePracticeStudio({
     }
   }, [terminalErrorText, terminalOutput]);
 
-  // Close popovers on outside click
+  // Close collapsed hint popover on outside click
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node | null;
@@ -535,13 +504,10 @@ export default function VsCodePracticeStudio({
       if (!sidebarOpen && showHint && hintContainerRef.current && !hintContainerRef.current.contains(target)) {
         setShowHint(false);
       }
-      if (showStepMenu && stepMenuContainerRef.current && !stepMenuContainerRef.current.contains(target)) {
-        setShowStepMenu(false);
-      }
     };
     window.addEventListener('mousedown', onPointerDown);
     return () => window.removeEventListener('mousedown', onPointerDown);
-  }, [sidebarOpen, showHint, showStepMenu]);
+  }, [sidebarOpen, showHint]);
 
   // Global IDE keyboard shortcuts: Ctrl+B (Sidebar), Ctrl+Enter (Always run main file), Esc (Close overlays/peek & focus editor)
   useEffect(() => {
@@ -556,10 +522,9 @@ export default function VsCodePracticeStudio({
           onRunRef.current();
         }
       } else if (e.key === 'Escape') {
-        if (showHint || showStepMenu || peekFilePath) {
+        if (showHint || peekFilePath) {
           e.preventDefault();
           setShowHint(false);
-          setShowStepMenu(false);
           setPeekFilePath(null);
           requestAnimationFrame(() => focusEditorInput());
         }
@@ -567,7 +532,7 @@ export default function VsCodePracticeStudio({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isQuiz, isExecuting, showHint, showStepMenu, peekFilePath, focusEditorInput]);
+  }, [isQuiz, isExecuting, showHint, peekFilePath, focusEditorInput]);
 
   // Draggable column splitter (file/terminal <-> editor) and row splitter (file peek <-> terminal)
   useEffect(() => {
@@ -779,160 +744,8 @@ export default function VsCodePracticeStudio({
           </span>
         </div>
 
-        {/* Right Controls: Step Navigator + Dropdown, Hearts, SFX */}
+        {/* Right Controls: Hearts, SFX, Step Navigator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          <div ref={stepMenuContainerRef} style={{ position: 'relative' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '2px',
-                padding: '2px 5px',
-                borderRadius: '5px',
-                background: '#252526',
-                border: '1px solid #3c3c3c',
-              }}
-            >
-              <button
-                type="button"
-                onClick={onPrevStep}
-                disabled={currentStepIndex <= 0 || (!isLocalServer && (hearts <= 0 || isGameOver))}
-                aria-label="Previous step"
-                style={{
-                  width: '22px',
-                  height: '24px',
-                  border: 'none',
-                  borderRadius: '4px',
-                  background: 'transparent',
-                  color: currentStepIndex > 0 ? '#d4d4d4' : '#555555',
-                  cursor: currentStepIndex > 0 ? 'pointer' : 'not-allowed',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ChevronLeft size={14} />
-              </button>
-              <button
-                type="button"
-                data-testid="vscode-step-jump-btn"
-                onClick={() => setShowStepMenu((p) => !p)}
-                title={isEn ? 'Jump to step' : '단계 빠른 이동'}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '3px',
-                  height: '24px',
-                  padding: '0 6px',
-                  border: 'none',
-                  borderRadius: '4px',
-                  background: showStepMenu ? '#33363b' : 'transparent',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.76rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                }}
-              >
-                <span style={{ color: '#38bdf8' }}>{String(currentStepIndex + 1).padStart(2, '0')}</span>
-                <span style={{ color: '#6e7681' }}>/{String(totalQuestions).padStart(2, '0')}</span>
-                <ChevronDown size={12} color="#94a3b8" />
-              </button>
-              <button
-                type="button"
-                onClick={onNextStep}
-                disabled={
-                  currentStepIndex >= totalQuestions - 1 ||
-                  (!isLocalServer && !isLevelAlreadyCleared && currentStepIndex >= sessionMaxStep)
-                }
-                aria-label="Next step"
-                style={{
-                  width: '22px',
-                  height: '24px',
-                  border: 'none',
-                  borderRadius: '4px',
-                  background: 'transparent',
-                  color:
-                    currentStepIndex < totalQuestions - 1 &&
-                    (isLocalServer || isLevelAlreadyCleared || currentStepIndex < sessionMaxStep)
-                      ? '#d4d4d4'
-                      : '#555555',
-                  cursor:
-                    currentStepIndex < totalQuestions - 1 &&
-                    (isLocalServer || isLevelAlreadyCleared || currentStepIndex < sessionMaxStep)
-                      ? 'pointer'
-                      : 'not-allowed',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ChevronRight size={14} />
-              </button>
-            </div>
-
-            {showStepMenu && (
-              <div
-                data-testid="vscode-step-jump-menu"
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 6px)',
-                  right: 0,
-                  width: '220px',
-                  padding: '8px',
-                  borderRadius: '8px',
-                  background: '#202022',
-                  border: '1px solid #3c3c3c',
-                  boxShadow: '0 10px 28px rgba(0, 0, 0, 0.55)',
-                  zIndex: 60,
-                }}
-              >
-                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#858585', marginBottom: '6px' }}>
-                  {isEn ? 'SELECT STEP' : '단계 선택'} ({currentStepIndex + 1}/{totalQuestions})
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '5px' }}>
-                  {Array.from({ length: totalQuestions }, (_, idx) => {
-                    const canJump = isLocalServer || isLevelAlreadyCleared || idx <= sessionMaxStep;
-                    const isDone = idx < currentStepIndex || (idx === currentStepIndex && isSuccess) || idx < sessionMaxStep;
-                    const isCur = idx === currentStepIndex;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={!canJump}
-                        onClick={() => {
-                          if (!canJump) return;
-                          setShowStepMenu(false);
-                          onGoToStep(idx);
-                        }}
-                        style={{
-                          height: '28px',
-                          borderRadius: '5px',
-                          border: isCur
-                            ? '1.5px solid #38bdf8'
-                            : isDone
-                              ? '1px solid rgba(16, 185, 129, 0.45)'
-                              : '1px solid #2b2b2b',
-                          background: isCur
-                            ? 'rgba(56, 189, 248, 0.16)'
-                            : isDone
-                              ? 'rgba(16, 185, 129, 0.14)'
-                              : '#181818',
-                          color: isCur ? '#38bdf8' : isDone ? '#34d399' : canJump ? '#cccccc' : '#555555',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '0.74rem',
-                          fontWeight: 800,
-                          cursor: canJump ? 'pointer' : 'not-allowed',
-                        }}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
           {!isLocalServer && (
             <div
               style={{
@@ -975,6 +788,85 @@ export default function VsCodePracticeStudio({
           >
             {practiceSfxEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
           </button>
+
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '2px',
+              padding: '2px 5px',
+              borderRadius: '5px',
+              background: '#252526',
+              border: '1px solid #3c3c3c',
+            }}
+          >
+            <button
+              type="button"
+              onClick={onPrevStep}
+              disabled={currentStepIndex <= 0 || (!isLocalServer && (hearts <= 0 || isGameOver))}
+              aria-label="Previous step"
+              style={{
+                width: '22px',
+                height: '24px',
+                border: 'none',
+                borderRadius: '4px',
+                background: 'transparent',
+                color: currentStepIndex > 0 ? '#d4d4d4' : '#555555',
+                cursor: currentStepIndex > 0 ? 'pointer' : 'not-allowed',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span
+              data-testid="vscode-step-counter"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                height: '24px',
+                padding: '0 6px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.76rem',
+                fontWeight: 800,
+              }}
+            >
+              <span style={{ color: '#38bdf8' }}>{String(currentStepIndex + 1).padStart(2, '0')}</span>
+              <span style={{ color: '#6e7681' }}>/{String(totalQuestions).padStart(2, '0')}</span>
+            </span>
+            <button
+              type="button"
+              onClick={onNextStep}
+              disabled={
+                currentStepIndex >= totalQuestions - 1 ||
+                (!isLocalServer && !isLevelAlreadyCleared && currentStepIndex >= sessionMaxStep)
+              }
+              aria-label="Next step"
+              style={{
+                width: '22px',
+                height: '24px',
+                border: 'none',
+                borderRadius: '4px',
+                background: 'transparent',
+                color:
+                  currentStepIndex < totalQuestions - 1 &&
+                  (isLocalServer || isLevelAlreadyCleared || currentStepIndex < sessionMaxStep)
+                    ? '#d4d4d4'
+                    : '#555555',
+                cursor:
+                  currentStepIndex < totalQuestions - 1 &&
+                  (isLocalServer || isLevelAlreadyCleared || currentStepIndex < sessionMaxStep)
+                    ? 'pointer'
+                    : 'not-allowed',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -998,15 +890,9 @@ export default function VsCodePracticeStudio({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
             {(
               [
-                { id: 'explorer' as const, icon: Files, title: isEn ? 'Explorer' : '탐색기', badge: undefined },
-                {
-                  id: 'variables' as const,
-                  icon: Braces,
-                  title: isEn ? 'Variables' : '변수 상태',
-                  badge: simpleVars.length || undefined,
-                },
-                { id: 'reference' as const, icon: BookOpen, title: isEn ? 'API Cheat Sheet' : '핵심 문법 요약', badge: undefined },
-              ] as Array<{ id: SidebarView; icon: typeof Files; title: string; badge?: number }>
+                { id: 'explorer' as const, icon: Files, title: isEn ? 'Explorer & Guide' : '탐색기 및 학습 설명' },
+                { id: 'reference' as const, icon: BookOpen, title: isEn ? 'API Cheat Sheet' : '핵심 문법 요약' },
+              ] as Array<{ id: SidebarView; icon: typeof Files; title: string }>
             ).map((btn) => {
               const Icon = btn.icon;
               const active = sidebarOpen && activeSidebar === btn.id;
@@ -1039,28 +925,6 @@ export default function VsCodePracticeStudio({
                   }}
                 >
                   <Icon size={19} />
-                  {btn.badge !== undefined && btn.badge > 0 && (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        bottom: '5px',
-                        right: '5px',
-                        minWidth: '14px',
-                        height: '14px',
-                        padding: '0 3px',
-                        borderRadius: '999px',
-                        background: '#007acc',
-                        color: '#ffffff',
-                        fontSize: '0.6rem',
-                        fontWeight: 800,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      {btn.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -1089,23 +953,35 @@ export default function VsCodePracticeStudio({
           </button>
         </aside>
 
-        {/* Collapsible Slim Left Sidebar (200px) — Real Files Only! */}
+        {/* Collapsible Left Sidebar (256px) */}
         {sidebarOpen && (
           <aside
             data-testid="vscode-sidebar"
             style={{
-              width: '200px',
+              width: '256px',
               background: '#181818',
               borderRight: '1px solid #2b2b2b',
               display: 'flex',
               flexDirection: 'column',
-              overflowY: 'auto',
+              minHeight: 0,
+              overflow: 'hidden',
               flexShrink: 0,
             }}
           >
             {activeSidebar === 'explorer' && (
-              <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 8px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                {/* Upper 50%: Explorer File Tree */}
+                <div
+                  style={{
+                    flex: '1 1 50%',
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    padding: '10px 10px 8px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                  }}
+                >
                   <div
                     style={{
                       fontSize: '0.66rem',
@@ -1124,7 +1000,7 @@ export default function VsCodePracticeStudio({
                       alignItems: 'center',
                       gap: '5px',
                       padding: '3px 4px',
-                      fontSize: '0.75rem',
+                      fontSize: '0.76rem',
                       fontWeight: 700,
                       color: '#e2e8f0',
                     }}
@@ -1156,7 +1032,7 @@ export default function VsCodePracticeStudio({
                         border: 'none',
                         background: peekFilePath === null ? '#2a2d2e' : 'transparent',
                         color: peekFilePath === null ? '#ffffff' : '#cccccc',
-                        fontSize: '0.75rem',
+                        fontSize: '0.76rem',
                         fontFamily: 'var(--font-mono)',
                         cursor: 'pointer',
                         textAlign: 'left',
@@ -1197,21 +1073,23 @@ export default function VsCodePracticeStudio({
                   </div>
                 </div>
 
-                {/* Bottom Guide Area in Explorer: Level Concept Explanation & Hint */}
+                {/* Lower 50%: Level Concept Explanation & Hint */}
                 <div
                   data-testid="vscode-explorer-guide"
                   style={{
-                    marginTop: 'auto',
-                    paddingTop: '10px',
+                    flex: '1 1 50%',
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    padding: '12px 10px 10px',
                     borderTop: '1px solid #2b2b2b',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '8px',
+                    gap: '10px',
                   }}
                 >
                   <div
                     style={{
-                      padding: '8px 9px',
+                      padding: '10px',
                       borderRadius: '6px',
                       background: '#1e1e1e',
                       border: '1px solid #2b2b2b',
@@ -1219,11 +1097,11 @@ export default function VsCodePracticeStudio({
                   >
                     <div
                       style={{
-                        fontSize: '0.66rem',
+                        fontSize: '0.7rem',
                         fontWeight: 800,
                         color: '#38bdf8',
                         letterSpacing: '0.04em',
-                        marginBottom: '4px',
+                        marginBottom: '5px',
                       }}
                     >
                       {isEn ? `LV.${levelNum} GUIDE` : `Lv.${levelNum} 학습 설명`}
@@ -1231,8 +1109,8 @@ export default function VsCodePracticeStudio({
                     <p
                       style={{
                         margin: 0,
-                        fontSize: '0.73rem',
-                        lineHeight: 1.5,
+                        fontSize: '0.76rem',
+                        lineHeight: 1.55,
                         color: '#cbd5e1',
                         wordBreak: 'keep-all',
                       }}
@@ -1245,7 +1123,7 @@ export default function VsCodePracticeStudio({
                     <div
                       data-testid="vscode-sidebar-hint"
                       style={{
-                        padding: '8px 9px',
+                        padding: '9px 10px',
                         borderRadius: '6px',
                         background: 'rgba(251, 191, 36, 0.06)',
                         border: '1px solid rgba(251, 191, 36, 0.28)',
@@ -1268,7 +1146,7 @@ export default function VsCodePracticeStudio({
                           border: 'none',
                           background: 'transparent',
                           color: '#fcd34d',
-                          fontSize: '0.73rem',
+                          fontSize: '0.75rem',
                           fontWeight: 800,
                           cursor: 'pointer',
                         }}
@@ -1277,7 +1155,7 @@ export default function VsCodePracticeStudio({
                           <Lightbulb size={13} />
                           <span>{isEn ? 'Hint' : '힌트'}</span>
                         </span>
-                        <span style={{ fontSize: '0.66rem', color: '#fbbf24' }}>
+                        <span style={{ fontSize: '0.68rem', color: '#fbbf24' }}>
                           {showHint ? (isEn ? 'Hide' : '접기') : isEn ? 'Show' : '보기'}
                         </span>
                       </button>
@@ -1286,8 +1164,8 @@ export default function VsCodePracticeStudio({
                         <p
                           style={{
                             margin: 0,
-                            fontSize: '0.74rem',
-                            lineHeight: 1.5,
+                            fontSize: '0.75rem',
+                            lineHeight: 1.55,
                             color: '#fde68a',
                             wordBreak: 'keep-all',
                           }}
@@ -1301,54 +1179,9 @@ export default function VsCodePracticeStudio({
               </div>
             )}
 
-            {activeSidebar === 'variables' && (
-              <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.08em', color: '#858585' }}>
-                  VARIABLES (SCALAR / LIST)
-                </div>
-                {simpleVars.length === 0 ? (
-                  <div style={{ fontSize: '0.74rem', color: '#858585', lineHeight: 1.5 }}>
-                    {isEn
-                      ? 'Run code to inspect local variables. Tables & arrays appear in DATA / TABLE.'
-                      : '실행 시 스칼라·리스트 변수를 확인합니다. 표·배열은 하단 DATA 탭에서 보세요.'}
-                  </div>
-                ) : (
-                  <div
-                    style={{
-                      padding: '8px',
-                      borderRadius: '6px',
-                      background: '#1e1e1e',
-                      border: '1px solid #2b2b2b',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '5px',
-                    }}
-                  >
-                    {simpleVars.map(([k, v]) => (
-                      <div
-                        key={k}
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          gap: '8px',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '0.72rem',
-                        }}
-                      >
-                        <span style={{ color: '#9cdcfe' }}>{k}</span>
-                        <span style={{ color: '#ce9178', wordBreak: 'break-all', textAlign: 'right' }}>
-                          {formatSimpleVar(v)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
             {activeSidebar === 'reference' && (
-              <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.08em', color: '#858585' }}>
+              <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', color: '#858585' }}>
                   {preset.cheatSheetTitle}
                 </div>
                 {preset.cheatSheet.map((grp) => (
@@ -1359,9 +1192,10 @@ export default function VsCodePracticeStudio({
                       borderRadius: '6px',
                       background: '#1e1e1e',
                       border: '1px solid #2b2b2b',
+                      minWidth: 0,
                     }}
                   >
-                    <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', marginBottom: '5px' }}>
+                    <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#38bdf8', marginBottom: '5px' }}>
                       {grp.title}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -1369,12 +1203,17 @@ export default function VsCodePracticeStudio({
                         <code
                           key={sig}
                           style={{
+                            display: 'block',
                             fontFamily: 'var(--font-mono)',
-                            fontSize: '0.69rem',
+                            fontSize: '0.7rem',
+                            lineHeight: 1.45,
                             color: '#d4d4d4',
                             background: '#141414',
-                            padding: '3px 5px',
+                            padding: '4px 6px',
                             borderRadius: '4px',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                            overflowWrap: 'anywhere',
                           }}
                         >
                           {sig}
@@ -1508,7 +1347,7 @@ export default function VsCodePracticeStudio({
             <div
               ref={leftPaneRef}
               style={{
-                width: `${leftPaneRatio}%`,
+                width: `calc(${leftPaneRatio}% - 2.5px)`,
                 minWidth: '280px',
                 display: 'flex',
                 flexDirection: 'column',
