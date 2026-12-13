@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { LevelItem, LevelSection } from '@/lib/curriculumSections';
 import { prefetchCurriculumRound } from '@/lib/contentDb';
-import { getConceptForLevel } from '@/components/practice/concepts/registry';
+import { getConceptForLevel, hasPlannedConceptForLevel } from '@/components/practice/concepts/registry';
 
 export interface QuestStagePathProps {
   rawLang: string;
@@ -91,6 +91,7 @@ export default function QuestStagePath({
     isCurrent: boolean;
     isLocked: boolean;
     hasConcept: boolean;
+    isConceptPlanned: boolean;
   } | null>(null);
   const [hoverAnchor, setHoverAnchor] = useState<{ cx: number; top: number; bottom: number } | null>(null);
   const [lockedToast, setLockedToast] = useState<string | null>(null);
@@ -544,9 +545,10 @@ export default function QuestStagePath({
                   const isCurrent = !isCleared && level.levelNumber === currentActiveLevel;
                   const isLocked = !isLocalServer && !isCleared && !isCurrent;
                   const isHov = hoveredLevel?.level.levelNumber === level.levelNumber;
-                  const hasConcept =
-                    moduleId === 'py-basic' &&
-                    Boolean(getConceptForLevel('python', level.levelNumber));
+                  const conceptLookupKey = moduleId === 'py-basic' ? 'python' : moduleId;
+                  const hasLiveConcept = Boolean(getConceptForLevel(conceptLookupKey, level.levelNumber));
+                  const isConceptPlanned = !hasLiveConcept && hasPlannedConceptForLevel(moduleId, level.levelNumber);
+                  const hasConcept = hasLiveConcept || isConceptPlanned;
 
                   const r = isBoss ? 35 : isCurrent ? 34 : 29;
                   const diameter = r * 2;
@@ -698,6 +700,7 @@ export default function QuestStagePath({
                             isCurrent,
                             isLocked,
                             hasConcept,
+                            isConceptPlanned,
                           });
                           setHoverAnchor({
                             cx: rect.left + rect.width / 2,
@@ -805,7 +808,15 @@ export default function QuestStagePath({
                         {/* Bottom-Left Concept Animation Indicator */}
                         {hasConcept && (
                           <span
-                            title={isEn ? 'Concept animation included' : '개념 애니메이션 포함'}
+                            title={
+                              isConceptPlanned
+                                ? isEn
+                                  ? 'Concept animation planned'
+                                  : '개념 애니메이션 예정'
+                                : isEn
+                                  ? 'Concept animation included'
+                                  : '개념 애니메이션 포함'
+                            }
                             style={{
                               position: 'absolute',
                               left: '-9px',
@@ -813,14 +824,20 @@ export default function QuestStagePath({
                               width: '28px',
                               height: '28px',
                               borderRadius: '999px',
-                              background: isLocked
-                                ? 'linear-gradient(135deg, #334155, #1e293b)'
-                                : 'linear-gradient(135deg, #14b8a6, #0f766e)',
-                              border: '2px solid #0f172a',
-                              color: isLocked ? '#cbd5e1' : '#ffffff',
-                              boxShadow: isLocked
-                                ? '0 3px 8px rgba(0, 0, 0, 0.45)'
-                                : '0 4px 12px rgba(20, 184, 166, 0.55)',
+                              background: isConceptPlanned
+                                ? 'rgba(139, 92, 246, 0.22)'
+                                : isLocked
+                                  ? 'linear-gradient(135deg, #334155, #1e293b)'
+                                  : 'linear-gradient(135deg, #14b8a6, #0f766e)',
+                              border: isConceptPlanned
+                                ? '1.5px solid rgba(196, 181, 253, 0.7)'
+                                : '2px solid #0f172a',
+                              color: isConceptPlanned ? '#ddd6fe' : isLocked ? '#cbd5e1' : '#ffffff',
+                              boxShadow: isConceptPlanned
+                                ? '0 3px 10px rgba(139, 92, 246, 0.35)'
+                                : isLocked
+                                  ? '0 3px 8px rgba(0, 0, 0, 0.45)'
+                                  : '0 4px 12px rgba(20, 184, 166, 0.55)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -995,15 +1012,25 @@ export default function QuestStagePath({
                     gap: '3px',
                     padding: '2px 7px',
                     borderRadius: '6px',
-                    background: 'rgba(20, 184, 166, 0.2)',
-                    border: '1px solid rgba(45, 212, 191, 0.4)',
-                    color: '#99f6e4',
+                    background: hoveredLevel.isConceptPlanned
+                      ? 'rgba(139, 92, 246, 0.22)'
+                      : 'rgba(20, 184, 166, 0.2)',
+                    border: hoveredLevel.isConceptPlanned
+                      ? '1px solid rgba(196, 181, 253, 0.55)'
+                      : '1px solid rgba(45, 212, 191, 0.4)',
+                    color: hoveredLevel.isConceptPlanned ? '#ddd6fe' : '#99f6e4',
                     fontSize: '0.7rem',
                     fontWeight: 800,
                   }}
                 >
                   <Clapperboard size={11} />
-                  {isEn ? 'Concept' : '개념'}
+                  {hoveredLevel.isConceptPlanned
+                    ? isEn
+                      ? 'Concept Soon'
+                      : '개념 예정'
+                    : isEn
+                      ? 'Concept'
+                      : '개념'}
                 </span>
               )}
             </div>

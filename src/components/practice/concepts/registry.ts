@@ -113,6 +113,17 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
   },
 };
 
+export const PLANNED_CONCEPT_LEVELS: Record<string, number[]> = {
+  'py-bigdata': [1, 6, 7, 12, 18],
+  'py-ai': [1, 2, 8, 11, 14],
+  'py-deeplearning': [1, 7, 11, 13],
+};
+
+export function hasPlannedConceptForLevel(moduleId: string, levelNum: number): boolean {
+  const key = (moduleId || '').trim().toLowerCase();
+  return Boolean(PLANNED_CONCEPT_LEVELS[key]?.includes(levelNum));
+}
+
 /**
  * Returns the ConceptConfig attached to a given course language & level, if any.
  * Easily extended as more grammar concept animations are authored.
