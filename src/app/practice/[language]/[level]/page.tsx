@@ -2451,7 +2451,14 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       cleanRawLang === 'py_ai' ||
       cleanRawLang === 'python-ai' ||
       cleanRawLang === 'python_ai');
-  const isTier2IdeTrack = isPyBigdata || isPyAi;
+  const isPyDeeplearning =
+    !problemStudio &&
+    (cleanRawLang === 'py-deeplearning' ||
+      cleanRawLang === 'py_deeplearning' ||
+      cleanRawLang === 'python-deeplearning' ||
+      cleanRawLang === 'python_deeplearning' ||
+      cleanRawLang === 'deeplearning');
+  const isTier2IdeTrack = isPyBigdata || isPyAi || isPyDeeplearning;
   const isWebStudioTrack = isWebCss || isWebTailwind || isWebResponsive;
   const isHtmlMarkupTrack = isWebHtml || isWebTailwind;
   const isCssTrack = isWebCss || isWebResponsive;
@@ -2481,7 +2488,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 ? 'py-bigdata'
                 : isPyAi
                   ? 'py-ai'
-                  : rawLang;
+                  : isPyDeeplearning
+                    ? 'py-deeplearning'
+                    : rawLang;
   const langKey =
     cleanRawLang.startsWith('python') || cleanRawLang.startsWith('py-') || cleanRawLang.startsWith('py_')
       ? 'python'
@@ -6352,8 +6361,20 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     {isTier2IdeTrack ? (
       <VsCodePracticeStudio
         courseSlug={courseSlug}
-        trackBadge={isPyAi ? (isEn ? 'PYTHON AI' : '파이썬 인공지능') : isEn ? 'PYTHON BIG DATA' : '파이썬 빅데이터'}
-        trackColor={isPyAi ? '#9333ea' : '#0284c7'}
+        trackBadge={
+          isPyDeeplearning
+            ? isEn
+              ? 'PYTHON DEEP LEARNING'
+              : '파이썬 딥러닝'
+            : isPyAi
+              ? isEn
+                ? 'PYTHON AI'
+                : '파이썬 인공지능'
+              : isEn
+                ? 'PYTHON BIG DATA'
+                : '파이썬 빅데이터'
+        }
+        trackColor={isPyDeeplearning ? '#ec4899' : isPyAi ? '#9333ea' : '#0284c7'}
         levelNum={levelNum}
         round={round as PracticeRound}
         currentStepIndex={currentStepIndex}

@@ -117,6 +117,36 @@ const PY_AI_CHEAT: Array<{ title: string; items: CheatSheetItem[] }> = [
   },
 ];
 
+const PY_DEEPLEARNING_CHEAT: Array<{ title: string; items: CheatSheetItem[] }> = [
+  {
+    title: 'Backpropagation',
+    items: [
+      { code: 'dx = dout * y / dy = dout * x', minLevel: 1 },
+      { code: 'dW = X.T @ dZ / db = np.sum(dZ, axis=0) / dX = dZ @ W.T', minLevel: 2 },
+      { code: 'dout * (z > 0) / dout * s * (1 - s)', minLevel: 3 },
+      { code: 'dZ2 = (probs - y_oh) / n / dH = dZ2 @ W2.T', minLevel: 4 },
+    ],
+  },
+  {
+    title: 'Regularization & Optimizers',
+    items: [
+      { code: '0.5 * lam * np.sum(W ** 2) / dW + lam * W', minLevel: 6 },
+      { code: 'out = h * mask / keep_prob', minLevel: 7 },
+      { code: 'v = beta * v + dw / w = w - lr * v', minLevel: 8 },
+      { code: 'm = b1 * m + (1 - b1) * dw / v = b2 * v + (1 - b2) * (dw ** 2)', minLevel: 9 },
+    ],
+  },
+  {
+    title: 'CNN & Attention',
+    items: [
+      { code: 'np.pad(img, 1) / np.sum(patch * kernel) + bias', minLevel: 11 },
+      { code: 'np.max(patch) / feat.flatten() / feat.reshape(1, -1)', minLevel: 12 },
+      { code: 'scores = (Q @ K.T) / np.sqrt(d_k) / attn @ V', minLevel: 13 },
+      { code: 'out = x + fx / (x - mean) / np.sqrt(var + eps)', minLevel: 14 },
+    ],
+  },
+];
+
 export const IDE_STUDIO_PRESETS: Record<string, IdeStudioConfig> = {
   'py-bigdata': {
     mainFile: 'main.py',
@@ -141,6 +171,18 @@ export const IDE_STUDIO_PRESETS: Record<string, IdeStudioConfig> = {
     showDataTab: true,
     cheatSheetTitle: 'PY-AI API CHEAT SHEET',
     cheatSheet: PY_AI_CHEAT,
+  },
+  'py-deeplearning': {
+    mainFile: 'main.py',
+    syntaxLanguage: 'python',
+    runCommand: 'python main.py',
+    runtimeLabel: 'Python 3.12 (Deep Learning)',
+    trackBadgeKo: '파이썬 딥러닝',
+    trackBadgeEn: 'PYTHON DEEP LEARNING',
+    trackColor: '#ec4899',
+    showDataTab: true,
+    cheatSheetTitle: 'DEEP LEARNING CHEAT SHEET',
+    cheatSheet: PY_DEEPLEARNING_CHEAT,
   },
   'py-advanced': {
     mainFile: 'main.py',
@@ -406,6 +448,70 @@ function NumericSparkline({ numbers, accent }: { numbers: number[]; accent: stri
           return <circle key={i} cx={x} cy={y} r="2.4" fill={accent} />;
         })}
       </svg>
+    </div>
+  );
+}
+
+function MatrixHeatmap({
+  matrix,
+  accent,
+  truncated = false,
+}: {
+  matrix: number[][];
+  accent: string;
+  truncated?: boolean;
+}) {
+  const flat = matrix.flat();
+  if (flat.length === 0) return null;
+  const min = Math.min(...flat);
+  const max = Math.max(...flat);
+  const rawSpan = max - min;
+  const isPink = accent.toLowerCase() === '#ec4899';
+
+  return (
+    <div data-testid="vscode-matrix-heatmap" style={{ marginTop: '4px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: '#858585', marginBottom: '4px' }}>
+        <span>{truncated ? '2D Heatmap (8×8 preview)' : '2D Heatmap'}</span>
+        <span>
+          min {Number(min.toFixed(2))} · max {Number(max.toFixed(2))}
+        </span>
+      </div>
+      <div style={{ display: 'inline-flex', flexDirection: 'column', gap: '3px', background: '#141414', padding: '6px', borderRadius: '5px', border: '1px solid #2b2b2b', maxWidth: '100%', overflowX: 'auto' }}>
+        {matrix.map((row, rIdx) => (
+          <div key={rIdx} style={{ display: 'flex', gap: '3px' }}>
+            {row.map((val, cIdx) => {
+              const t = rawSpan === 0 ? 0.5 : (val - min) / rawSpan;
+              const alpha = 0.14 + t * 0.72;
+              const bg = isPink
+                ? `rgba(236, 72, 153, ${alpha.toFixed(2)})`
+                : `rgba(14, 165, 233, ${alpha.toFixed(2)})`;
+              const displayVal = Number.isInteger(val) ? String(val) : Number(val.toFixed(2)).toString();
+              return (
+                <div
+                  key={cIdx}
+                  title={`[${rIdx}, ${cIdx}] = ${val}`}
+                  style={{
+                    minWidth: '34px',
+                    height: '24px',
+                    padding: '0 4px',
+                    borderRadius: '3px',
+                    background: bg,
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    color: t > 0.45 ? '#ffffff' : '#cbd5e1',
+                  }}
+                >
+                  {displayVal}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1608,44 +1714,54 @@ export default function VsCodePracticeStudio({
                                       {item.kind} {item.shapeLabel}
                                     </span>
                                   </div>
-                                  {item.rows && item.rows.length > 0 && (
-                                    <div style={{ overflowX: 'auto' }}>
-                                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.71rem' }}>
-                                        {item.columns && (
-                                          <thead>
-                                            <tr>
-                                              {item.index && <th style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#858585' }} />}
-                                              {item.columns.map((c) => (
-                                                <th
-                                                  key={c}
-                                                  style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#dcdcaa' }}
-                                                >
-                                                  {c}
-                                                </th>
+                                  {courseSlug === 'py-deeplearning' && item.kind === 'ndarray' && item.matrix2d && item.matrix2d.length > 0 ? (
+                                    <MatrixHeatmap
+                                      matrix={item.matrix2d}
+                                      accent={resolvedColor}
+                                      truncated={item.matrix2dTruncated}
+                                    />
+                                  ) : (
+                                    <>
+                                      {item.rows && item.rows.length > 0 && (
+                                        <div style={{ overflowX: 'auto' }}>
+                                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.71rem' }}>
+                                            {item.columns && (
+                                              <thead>
+                                                <tr>
+                                                  {item.index && <th style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#858585' }} />}
+                                                  {item.columns.map((c, colIdx) => (
+                                                    <th
+                                                      key={`${c}-${colIdx}`}
+                                                      style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#dcdcaa' }}
+                                                    >
+                                                      {c}
+                                                    </th>
+                                                  ))}
+                                                </tr>
+                                              </thead>
+                                            )}
+                                            <tbody>
+                                              {item.rows.map((r, rIdx) => (
+                                                <tr key={rIdx}>
+                                                  {item.index && (
+                                                    <td style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#858585' }}>
+                                                      {item.index[rIdx]}
+                                                    </td>
+                                                  )}
+                                                  {r.map((cell, cIdx) => (
+                                                    <td key={cIdx} style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#e2e8f0' }}>
+                                                      {cell}
+                                                    </td>
+                                                  ))}
+                                                </tr>
                                               ))}
-                                            </tr>
-                                          </thead>
-                                        )}
-                                        <tbody>
-                                          {item.rows.map((r, rIdx) => (
-                                            <tr key={rIdx}>
-                                              {item.index && (
-                                                <td style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#858585' }}>
-                                                  {item.index[rIdx]}
-                                                </td>
-                                              )}
-                                              {r.map((cell, cIdx) => (
-                                                <td key={cIdx} style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#e2e8f0' }}>
-                                                  {cell}
-                                                </td>
-                                              ))}
-                                            </tr>
-                                          ))}
-                                        </tbody>
-                                      </table>
-                                    </div>
+                                            </tbody>
+                                          </table>
+                                        </div>
+                                      )}
+                                      {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
+                                    </>
                                   )}
-                                  {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
                                 </div>
                               ))}
                             </div>

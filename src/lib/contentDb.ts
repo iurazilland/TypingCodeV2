@@ -11,7 +11,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v26_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v27_';
 
 async function loadLocalCourseRoundFallback(
   trackId: string,
@@ -50,6 +50,10 @@ async function loadLocalCourseRoundFallback(
       const mod = await import('@/data/curriculum/py_ai');
       return mod.getPyAiRound(levelNumber);
     }
+    if (trackId === 'py-deeplearning') {
+      const mod = await import('@/data/curriculum/py_deeplearning');
+      return mod.getPyDeeplearningRound(levelNumber);
+    }
   } catch {
     return null;
   }
@@ -69,6 +73,15 @@ export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | n
   }
   if (clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai') {
     return { trackId: 'py-ai', language: 'python', maxLevel: 15 };
+  }
+  if (
+    clean === 'py-deeplearning' ||
+    clean === 'py_deeplearning' ||
+    clean === 'python-deeplearning' ||
+    clean === 'python_deeplearning' ||
+    clean === 'deeplearning'
+  ) {
+    return { trackId: 'py-deeplearning', language: 'python', maxLevel: 15 };
   }
   if (clean.startsWith('python') || clean === 'py-basic' || clean === 'py_basic') {
     return { trackId: 'python-basic', language: 'python', maxLevel: 115 };
@@ -132,7 +145,7 @@ export function clearContentDbCache(): void {
       }
       for (let lv = 1; lv <= 25; lv++) {
         localStorage.removeItem(`tc_curriculum_round_cache_v23_web-html:${lv}`);
-        for (const pfx of ['tc_curriculum_round_cache_v24_', 'tc_curriculum_round_cache_v25_', STORAGE_ROUND_PREFIX]) {
+        for (const pfx of ['tc_curriculum_round_cache_v24_', 'tc_curriculum_round_cache_v25_', 'tc_curriculum_round_cache_v26_', STORAGE_ROUND_PREFIX]) {
           localStorage.removeItem(`${pfx}web-html:${lv}`);
           localStorage.removeItem(`${pfx}web-css:${lv}`);
           localStorage.removeItem(`${pfx}web-responsive:${lv}`);
@@ -140,6 +153,7 @@ export function clearContentDbCache(): void {
           localStorage.removeItem(`${pfx}js-basic:${lv}`);
           localStorage.removeItem(`${pfx}py-bigdata:${lv}`);
           localStorage.removeItem(`${pfx}py-ai:${lv}`);
+          localStorage.removeItem(`${pfx}py-deeplearning:${lv}`);
         }
       }
     } catch {

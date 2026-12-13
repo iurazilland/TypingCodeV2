@@ -19,6 +19,12 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
     clean === 'py-bigdata' || clean === 'py_bigdata' || clean === 'python-bigdata' || clean === 'python_bigdata';
   const isPyAi =
     clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai';
+  const isPyDeeplearning =
+    clean === 'py-deeplearning' ||
+    clean === 'py_deeplearning' ||
+    clean === 'python-deeplearning' ||
+    clean === 'python_deeplearning' ||
+    clean === 'deeplearning';
 
   const resolvedLang = isC ? 'c' : isWeb ? 'web' : isJs ? 'javascript' : 'python';
   const trackId =
@@ -28,6 +34,8 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
         ? 'py-bigdata'
         : isPyAi
           ? 'py-ai'
+          : isPyDeeplearning
+            ? 'py-deeplearning'
           : clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
             ? 'web-html'
             : clean === 'web-css' || clean === 'web_css' || clean === 'css'
@@ -53,11 +61,9 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
     totalQuestions:
       trackId === 'python-basic'
         ? (PY_FINALES.has(roundNumber) ? 10 : 15)
-        : trackId === 'py-bigdata' || trackId === 'py-ai'
+        : roundNumber % 5 === 0
           ? 10
-          : roundNumber % 5 === 0
-            ? 10
-            : 15,
+          : 15,
     unlockedBlocks: trackId === 'python-basic' ? ['print'] : [],
     questions: [
       {

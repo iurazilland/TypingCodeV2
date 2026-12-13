@@ -1526,6 +1526,49 @@ const PY_AI_SECTIONS: LevelSection[] = [
   },
 ];
 
+// Python Deep Learning Sections & Levels (3 Sections, 15 Levels — matches docs/py-deeplearning/PY_DEEPLEARNING_ROADMAP.md)
+const PY_DEEPLEARNING_SECTIONS: LevelSection[] = [
+  {
+    id: 'py-dl-sec-1',
+    sectionNumber: 1,
+    title_ko: '계산 그래프와 역전파 (Backpropagation)',
+    title_en: 'Computational Graphs & Backpropagation',
+    levels: [
+      { levelNumber: 1, title_ko: '계산 그래프와 국소 기울기', title_en: 'Computational Graph & Local Gradients', syntaxTags: ['dx = dout * y', 'add / mul grad'] },
+      { levelNumber: 2, title_ko: '선형 계층 역전파 (dW, db, dX)', title_en: 'Linear Layer Backprop (dW, db, dX)', syntaxTags: ['X.T @ dZ', 'dZ @ W.T'] },
+      { levelNumber: 3, title_ko: '활성화 함수 역전파 (ReLU · Sigmoid)', title_en: 'Activation Backprop (ReLU & Sigmoid)', syntaxTags: ['dout * (z > 0)', 's * (1 - s)'] },
+      { levelNumber: 4, title_ko: 'Softmax-CE 기울기와 2층 MLP 역전파', title_en: 'Softmax-CE Gradient & 2-Layer MLP Loop', syntaxTags: ['(probs - y) / n', 'MLP backprop'] },
+      { levelNumber: 5, title_ko: '섹션 1 종합 문제풀이', title_en: 'Section 1 Comprehensive Review', syntaxTags: ['Sec 1 Review', 'backpropagation'] },
+    ],
+  },
+  {
+    id: 'py-dl-sec-2',
+    sectionNumber: 2,
+    title_ko: '정규화와 옵티마이저 (Regularization & Optimizers)',
+    title_en: 'Regularization & Optimizers',
+    levels: [
+      { levelNumber: 6, title_ko: 'L2 정규화와 가중치 감쇠', title_en: 'L2 Regularization & Weight Decay', syntaxTags: ['lam * W', '0.5 * lam * sum'] },
+      { levelNumber: 7, title_ko: 'Inverted Dropout 마스킹', title_en: 'Inverted Dropout Masking & Eval Mode', syntaxTags: ['h * mask / p', 'is_train'] },
+      { levelNumber: 8, title_ko: '모멘텀(Momentum) 옵티마이저', title_en: 'SGD with Momentum Optimizer', syntaxTags: ['v = beta * v + dw', 'w - lr * v'] },
+      { levelNumber: 9, title_ko: 'RMSProp과 Adam 옵티마이저', title_en: 'RMSProp & Adam (m, v, Bias Correction)', syntaxTags: ['m_hat / sqrt(v_hat)', 'Adam step'] },
+      { levelNumber: 10, title_ko: '섹션 2 종합 문제풀이', title_en: 'Section 2 Comprehensive Review', syntaxTags: ['Sec 2 Review', 'L2 / Dropout / Adam'] },
+    ],
+  },
+  {
+    id: 'py-dl-sec-3',
+    sectionNumber: 3,
+    title_ko: '합성곱 신경망(CNN)과 어텐션 기초',
+    title_en: 'CNN Convolutions & Self-Attention',
+    levels: [
+      { levelNumber: 11, title_ko: '2D 합성곱과 제로 패딩 (np.pad)', title_en: '2D Convolution & Zero-Padding (np.pad)', syntaxTags: ['np.pad(img, 1)', 'patch * kernel'] },
+      { levelNumber: 12, title_ko: '2D Max Pooling과 Flatten → Linear', title_en: '2D Max Pooling & Flatten Bridge', syntaxTags: ['np.max(patch)', '.flatten() @ W'] },
+      { levelNumber: 13, title_ko: 'Scaled Dot-Product Self-Attention', title_en: 'Scaled Dot-Product Self-Attention (QKV)', syntaxTags: ['Q @ K.T / sqrt', 'attn @ V'] },
+      { levelNumber: 14, title_ko: 'Residual Connection과 LayerNorm', title_en: 'Residual Connection & Layer Normalization', syntaxTags: ['x + fx', 'LayerNorm'] },
+      { levelNumber: 15, title_ko: '딥러닝 심화 파이널 마스터 종합', title_en: 'Deep Learning Final Master Review', syntaxTags: ['DL Final Master', 'CNN & Attention'] },
+    ],
+  },
+];
+
 // Generic Section Generator for Any Track
 export function getCourseSections(trackId: string, moduleId: string, totalLevels: number = 20, skills: string[] = []): LevelSection[] {
   const normTrack = trackId.toLowerCase();
@@ -1539,6 +1582,15 @@ export function getCourseSections(trackId: string, moduleId: string, totalLevels
   }
   if (normModule === 'py-ai' || normModule === 'py_ai' || normModule === 'python-ai' || normModule === 'python_ai') {
     return PY_AI_SECTIONS;
+  }
+  if (
+    normModule === 'py-deeplearning' ||
+    normModule === 'py_deeplearning' ||
+    normModule === 'python-deeplearning' ||
+    normModule === 'python_deeplearning' ||
+    normModule === 'deeplearning'
+  ) {
+    return PY_DEEPLEARNING_SECTIONS;
   }
   if (normModule === 'web-html' || normModule === 'web_html' || (normTrack === 'web' && normModule === 'html')) {
     return WEB_HTML_SECTIONS;

@@ -59,6 +59,8 @@ export interface PyDataInspectorItem {
   columns?: string[];
   index?: string[];
   rows?: string[][];
+  matrix2d?: number[][];
+  matrix2dTruncated?: boolean;
   flatNumbers?: number[];
   previewText: string;
 }
@@ -596,8 +598,12 @@ function reduceNumbers(arr: number[], op: string): number {
   throw new Error(`AttributeError: unknown reduction '${op}'`);
 }
 
-function reduceNdArray(nd: NdArray, op: string, axis?: number | null, keepdims = false): any {
+function reduceNdArray(nd: NdArray, op: string, rawAxis?: number | null, keepdims = false): any {
   const isFloatOp = op === 'mean' || op === 'std' || op === 'var';
+  let axis = rawAxis;
+  if (axis !== undefined && axis !== null && axis < 0) {
+    axis = nd.shape.length + axis;
+  }
   if (axis === undefined || axis === null) {
     const val = reduceNumbers(nd.data.map(numVal), op);
     if (keepdims) {
@@ -635,9 +641,10 @@ function reduceNdArray(nd: NdArray, op: string, axis?: number | null, keepdims =
   throw new Error(`AxisError: axis ${axis} is out of bounds for array of dimension 2`);
 }
 
-function parseCallArguments(rawArgsStr: string, h: EvalHelpers): { pos: any[]; kw: Record<string, any> } {
+function parseCallArguments(rawArgsStr: string, h: EvalHelpers): { pos: any[]; posRaw: string[]; kw: Record<string, any> } {
   const rawArgs = h.splitTopLevelArgs(rawArgsStr);
   const pos: any[] = [];
+  const posRaw: string[] = [];
   const kw: Record<string, any> = {};
   for (const ra of rawArgs) {
     const eqIdx = h.findStandaloneAssignIndex(ra);
@@ -647,9 +654,28 @@ function parseCallArguments(rawArgsStr: string, h: EvalHelpers): { pos: any[]; k
       kw[k] = v;
     } else {
       pos.push(h.evalExpr(ra));
+      posRaw.push(ra.trim());
     }
   }
-  return { pos, kw };
+  return { pos, posRaw, kw };
+}
+
+function hasFloatLiteralInExpr(expr: string): boolean {
+  if (!expr) return false;
+  const stripped = expr.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, '');
+  return /(?<![A-Za-z0-9_])(?:\d+\.\d*|\.\d+|\d+[eE][+-]?\d+)(?![A-Za-z0-9_])/.test(stripped);
+}
+
+function unwrapConstantScalar(val: any): number {
+  if (Array.isArray(val)) {
+    if (val.length === 0) throw new Error('ValueError: Invalid constant_values for np.pad');
+    return unwrapConstantScalar(val[0]);
+  }
+  const n = Number(val);
+  if (Number.isNaN(n)) {
+    throw new Error('ValueError: Invalid constant_values for np.pad');
+  }
+  return n;
 }
 
 function sliceIndices(len: number, sliceParts: string[], h: EvalHelpers, inclusiveStop = false): number[] {
@@ -1472,12 +1498,14 @@ export function getNumpyModule(h: EvalHelpers): Record<string, any> {
       throw new Error('Use callNumpyMember for kwargs support');
     },
     __callMember: (member: string, rawArgsStr: string) => {
-      const { pos, kw } = parseCallArguments(rawArgsStr, h);
+      const { pos, posRaw, kw } = parseCallArguments(rawArgsStr, h);
       const forcedDtype = parseRequestedDtype(kw.dtype);
 
       if (member === 'array') {
         const flat = flattenNested(pos[0]);
-        return createNdArray(flat.shape, flat.data, forcedDtype || parseRequestedDtype(pos[1]));
+        const explicitDtype = forcedDtype || parseRequestedDtype(pos[1]);
+        const inferredFromRaw = !explicitDtype && hasFloatLiteralInExpr(posRaw[0] || '') ? 'float64' : undefined;
+        return createNdArray(flat.shape, flat.data, explicitDtype || inferredFromRaw);
       }
       if (member === 'zeros' || member === 'ones' || member === 'full') {
         const shape = parseShapeArg(pos[0] ?? kw.shape);
@@ -1546,7 +1574,16 @@ export function getNumpyModule(h: EvalHelpers): Record<string, any> {
         const xArr = pos[1]?.__pyType === 'ndarray' ? pos[1] : null;
         const yArr = pos[2]?.__pyType === 'ndarray' ? pos[2] : null;
         const out = cond.data.map((c: any, i: number) => (c ? (xArr ? xArr.data[i] : pos[1]) : yArr ? yArr.data[i] : pos[2]));
-        return createNdArray(cond.shape, out);
+        const outDtype: NdDtype | undefined =
+          xArr?.dtype === 'float64' ||
+          yArr?.dtype === 'float64' ||
+          (typeof pos[1] === 'number' && !Number.isInteger(pos[1])) ||
+          (typeof pos[2] === 'number' && !Number.isInteger(pos[2])) ||
+          hasFloatLiteralInExpr(posRaw[1] || '') ||
+          hasFloatLiteralInExpr(posRaw[2] || '')
+            ? 'float64'
+            : undefined;
+        return createNdArray(cond.shape, out, outDtype);
       }
       if (['sum', 'mean', 'min', 'max', 'std', 'var', 'argmax', 'argmin'].includes(member)) {
         const arr = pos[0]?.__pyType === 'ndarray' ? pos[0] : createNdArray(flattenNested(pos[0]).shape, flattenNested(pos[0]).data);
@@ -1554,7 +1591,60 @@ export function getNumpyModule(h: EvalHelpers): Record<string, any> {
         const keepdims = Boolean(kw.keepdims);
         return reduceNdArray(arr, member, axis === undefined || axis === null ? null : h.pyInt(axis), keepdims);
       }
-      if (member === 'sqrt' || member === 'exp' || member === 'log' || member === 'abs' || member === 'isnan') {
+      if (member === 'zeros_like' || member === 'ones_like') {
+        const ref = pos[0]?.__pyType === 'ndarray' ? pos[0] : createNdArray(flattenNested(pos[0]).shape, flattenNested(pos[0]).data);
+        const fill = member === 'zeros_like' ? 0 : 1;
+        return createNdArray([...ref.shape], Array(ref.data.length).fill(fill), forcedDtype || ref.dtype);
+      }
+      if (member === 'pad') {
+        const arr = pos[0]?.__pyType === 'ndarray' ? pos[0] : createNdArray(flattenNested(pos[0]).shape, flattenNested(pos[0]).data);
+        const mode = kw.mode !== undefined ? String(kw.mode) : 'constant';
+        if (mode !== 'constant') {
+          throw new Error(`ValueError: Unsupported pad mode '${mode}'`);
+        }
+        const cVal = kw.constant_values !== undefined ? unwrapConstantScalar(kw.constant_values) : 0;
+        const outDtype: NdDtype = !Number.isInteger(cVal) ? 'float64' : arr.dtype;
+        const rawPad = pos[1];
+        const parsePair = (p: any): [number, number] => {
+          if (Array.isArray(p)) {
+            const a = Math.max(0, h.pyInt(p[0]));
+            const b = p.length > 1 ? Math.max(0, h.pyInt(p[1])) : a;
+            return [a, b];
+          }
+          const v = Math.max(0, h.pyInt(p));
+          return [v, v];
+        };
+        if (arr.shape.length === 1) {
+          const [pl, pr] = parsePair(rawPad);
+          const out = [...Array(pl).fill(cVal), ...arr.data, ...Array(pr).fill(cVal)];
+          return createNdArray([out.length], out, outDtype);
+        }
+        if (arr.shape.length === 2) {
+          let top = 0, bot = 0, left = 0, right = 0;
+          if (Array.isArray(rawPad) && Array.isArray(rawPad[0])) {
+            [top, bot] = parsePair(rawPad[0]);
+            [left, right] = parsePair(rawPad[1] ?? rawPad[0]);
+          } else if (Array.isArray(rawPad)) {
+            [top, bot] = parsePair(rawPad);
+            [left, right] = [top, bot];
+          } else {
+            const v = Math.max(0, h.pyInt(rawPad));
+            top = bot = left = right = v;
+          }
+          const [rows, cols] = arr.shape;
+          const newR = rows + top + bot;
+          const newC = cols + left + right;
+          const out = Array(newR * newC).fill(cVal);
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              out[(r + top) * newC + (c + left)] = arr.data[r * cols + c];
+            }
+          }
+          return createNdArray([newR, newC], out, outDtype);
+        }
+        throw new Error('ValueError: np.pad supports 1D or 2D arrays');
+      }
+      if (member === 'sqrt' || member === 'exp' || member === 'log' || member === 'abs' || member === 'tanh' || member === 'sign' || member === 'isnan') {
         const fn = (x: number) =>
           member === 'sqrt'
             ? Math.sqrt(x)
@@ -1564,19 +1654,36 @@ export function getNumpyModule(h: EvalHelpers): Record<string, any> {
             ? Math.log(x)
             : member === 'abs'
             ? Math.abs(x)
+            : member === 'tanh'
+            ? Math.tanh(x)
+            : member === 'sign'
+            ? Math.sign(x)
             : Number.isNaN(x);
         const v = pos[0];
         if (v && v.__pyType === 'ndarray') {
-          return createNdArray(v.shape, v.data.map((el: any) => fn(numVal(el))), member === 'isnan' ? 'bool' : member === 'abs' ? v.dtype : 'float64');
+          return createNdArray(v.shape, v.data.map((el: any) => fn(numVal(el))), member === 'isnan' ? 'bool' : member === 'abs' || member === 'sign' ? v.dtype : 'float64');
         }
         return fn(numVal(v));
+      }
+      if (member === 'power') {
+        const a = pos[0];
+        const b = pos[1];
+        if (a && a.__pyType === 'ndarray') {
+          const expArr = b?.__pyType === 'ndarray' ? b : null;
+          return createNdArray(
+            a.shape,
+            a.data.map((el: any, idx: number) => Math.pow(numVal(el), numVal(expArr ? expArr.data[idx] : b))),
+            a.dtype === 'float64' || (expArr && expArr.dtype === 'float64') ? 'float64' : a.dtype
+          );
+        }
+        return Math.pow(numVal(a), numVal(b));
       }
       if (member === 'round') {
         const v = pos[0];
         const dec = pos[1] !== undefined ? h.pyInt(pos[1]) : h.pyInt(kw.decimals ?? 0);
         const factor = Math.pow(10, dec);
         if (v && v.__pyType === 'ndarray') {
-          return createNdArray(v.shape, v.data.map((el: any) => Math.round(numVal(el) * factor) / factor));
+          return createNdArray(v.shape, v.data.map((el: any) => Math.round(numVal(el) * factor) / factor), v.dtype);
         }
         return Math.round(numVal(v) * factor) / factor;
       }
@@ -1584,7 +1691,13 @@ export function getNumpyModule(h: EvalHelpers): Record<string, any> {
         const v = pos[0]?.__pyType === 'ndarray' ? pos[0] : createNdArray(flattenNested(pos[0]).shape, flattenNested(pos[0]).data);
         const lo = Number(pos[1] ?? kw.a_min ?? -Infinity);
         const hi = Number(pos[2] ?? kw.a_max ?? Infinity);
-        return createNdArray(v.shape, v.data.map((el: any) => Math.min(hi, Math.max(lo, numVal(el)))));
+        const outDtype: NdDtype =
+          v.dtype === 'float64' ||
+          (Number.isFinite(lo) && !Number.isInteger(lo)) ||
+          (Number.isFinite(hi) && !Number.isInteger(hi))
+            ? 'float64'
+            : v.dtype;
+        return createNdArray(v.shape, v.data.map((el: any) => Math.min(hi, Math.max(lo, numVal(el)))), outDtype);
       }
       if (member === 'maximum' || member === 'minimum') {
         const op = member === 'maximum' ? Math.max : Math.min;
@@ -1593,13 +1706,14 @@ export function getNumpyModule(h: EvalHelpers): Record<string, any> {
         if ((a && a.__pyType === 'ndarray') || (b && b.__pyType === 'ndarray')) {
           const ndA = a?.__pyType === 'ndarray' ? a : createNdArray([1], [a]);
           const ndB = b?.__pyType === 'ndarray' ? b : createNdArray([1], [b]);
+          const outDtype: NdDtype | undefined = ndA.dtype === 'float64' || ndB.dtype === 'float64' ? 'float64' : undefined;
           if (ndA.shape.length === 1 && ndA.data.length === 1) {
-            return createNdArray(ndB.shape, ndB.data.map((x: any) => op(numVal(ndA.data[0]), numVal(x))));
+            return createNdArray(ndB.shape, ndB.data.map((x: any) => op(numVal(ndA.data[0]), numVal(x))), outDtype);
           }
           if (ndB.shape.length === 1 && ndB.data.length === 1) {
-            return createNdArray(ndA.shape, ndA.data.map((x: any) => op(numVal(x), numVal(ndB.data[0]))));
+            return createNdArray(ndA.shape, ndA.data.map((x: any) => op(numVal(x), numVal(ndB.data[0]))), outDtype);
           }
-          return createNdArray(ndA.shape, ndA.data.map((x: any, i: number) => op(numVal(x), numVal(ndB.data[i]))));
+          return createNdArray(ndA.shape, ndA.data.map((x: any, i: number) => op(numVal(x), numVal(ndB.data[i]))), outDtype);
         }
         return op(numVal(a), numVal(b));
       }
@@ -1848,11 +1962,20 @@ export function extractInspectorItems(scope: Record<string, any> | undefined): P
       const nd = val as NdArray;
       const numOnly = nd.data.length > 0 && nd.data.length <= 40 && nd.data.every((v) => typeof v === 'number' && !Number.isNaN(v));
       let rows: string[][] | undefined;
+      let matrix2d: number[][] | undefined;
+      let matrix2dTruncated = false;
       if (nd.shape.length === 2) {
         const [rCount, cCount] = nd.shape;
         rows = [];
+        const allFinite2d = nd.data.length > 0 && nd.data.every((v) => typeof v === 'number' && Number.isFinite(v));
+        if (allFinite2d) {
+          matrix2d = [];
+          matrix2dTruncated = rCount > 8 || cCount > 8;
+        }
         for (let r = 0; r < Math.min(8, rCount); r++) {
-          rows.push(nd.data.slice(r * cCount, Math.min(cCount, 8) + r * cCount).map((x) => formatScalarNum(x, nd.dtype)));
+          const slice = nd.data.slice(r * cCount, Math.min(cCount, 8) + r * cCount);
+          rows.push(slice.map((x) => formatScalarNum(x, nd.dtype)));
+          if (matrix2d) matrix2d.push(slice.map(Number));
         }
       } else if (nd.shape.length === 1) {
         rows = [nd.data.slice(0, 12).map((x) => formatScalarNum(x, nd.dtype))];
@@ -1863,6 +1986,8 @@ export function extractInspectorItems(scope: Record<string, any> | undefined): P
         shapeLabel: `(${nd.shape.join(', ')})`,
         dtypeLabel: nd.dtype,
         rows,
+        matrix2d,
+        matrix2dTruncated: matrix2dTruncated || undefined,
         flatNumbers: numOnly ? nd.data.map(Number) : undefined,
         previewText: formatPyDataObject(nd),
       });

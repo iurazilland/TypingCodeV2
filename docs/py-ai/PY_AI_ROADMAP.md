@@ -1,21 +1,21 @@
 # 🧠 파이썬 인공지능 (`py-ai`) 마스터 커리큘럼 로드맵
 
 - **트랙 ID**: `py-ai` (`python` 언어 트랙)
-- **실습 UI 티어**: **Tier 2 — VS Code 스타일 IDE + 통합 실행 터미널** ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx))
-- **총 규모**: **3개 섹션 · 15레벨 · 150문항** (일반 10-Step / 섹션 종합 10-Step, `unlockedBlocks: []`)
+- **실습 UI 티어**: **Tier 2-A — VS Code 스타일 IDE + 상시 DATA·TERMINAL** ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx))
+- **총 규모**: **3개 섹션 · 15레벨 · 210문항** (일반 15-Step / 섹션 종합 10-Step, `unlockedBlocks: []`)
 - **선행 가정 지식**: Python 기초(`def`, `for`, `list`, `round`, `int`, `float`) + `py-bigdata` NumPy 기초(`np.array`, `@`, `.T`, `.mean`, `.sum`, `.min`, `.max`, `np.max`, `.std`, `np.abs`, `np.sqrt`, `np.where`, `np.argmax`, `np.clip`, `np.eye`, `np.round`, `axis`, `keepdims`) + `100% 영문(ASCII) 코드`
 
 ---
 
-## 레벨별 문항 구성 규격 (Tier 2 — 10-Step)
+## 레벨별 문항 구성 규격 (Tier 2-A — 15-Step 정규 / 10-Step 종합)
 
-- **일반 레벨 (`Lv 1~4, 6~9, 11~14`) — 10문항**:
-  - `Steps 1~2`: `typing` (`standard`) — 핵심 수식·알고리즘 패턴 가이드 타이핑
-  - `Steps 3~4`: `typing` (`fill_blank`, 단일 빈칸 1곳, `+1` 여유 칸)
-  - `Step 5`: `typing` (`fill_blank`, 복합 빈칸 2~3곳, 누적+현재 결합)
-  - `Steps 6~7`: `typing` (`fix_bug`, 서로 다른 실존 버그 2문항, 줄별 1:1 동일 길이)
-  - `Steps 8~9`: `typing` (`one_line`, 한 줄 완성, `+1` 여유 칸, Step 9는 누적 결합)
-  - `Step 10`: `quiz` (`predict_output`, 4지선다, `input()` 없음, 암산 배제)
+- **일반 레벨 (`Lv 1~4, 6~9, 11~14`) — 15문항**:
+  - `Steps 1, 3, 5, 7`: `typing` (`standard`) — 핵심 수식·알고리즘 패턴 가이드 타이핑 (4쌍 교차)
+  - `Steps 2, 4, 6, 8`: `typing` (`fill_blank`, 단일 빈칸 1곳, `+1` 여유 칸)
+  - `Step 9`: `typing` (`fill_blank`, 복합 빈칸 2~3곳, 누적+현재 결합)
+  - `Steps 10~11`: `typing` (`fix_bug`, 서로 다른 실존 버그 2문항, 줄별 1:1 동일 길이)
+  - `Steps 12~13`: `typing` (`one_line`, 한 줄 완성, `+1` 여유 칸, 누적 결합)
+  - `Steps 14~15`: `quiz` (`predict_output`, 4지선다, `input()` 없음, 암산 배제)
 - **섹션 종합 레벨 (`Lv 5, 10, 15`) — 10문항**:
   - `Steps 1~3`: `typing` (`fill_blank`, 복합 빈칸 2~3곳)
   - `Steps 4~6`: `typing` (`fix_bug`, 3가지 서로 다른 실존 버그)

@@ -14,7 +14,7 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
 
 | 대상 | 파일 경로 | 설명 |
 | :--- | :--- | :--- |
-| **코스별 섹션·레벨 파일** | `src/data/curriculum/[course]/section[N].ts` | 각 레벨 문항(Tier 1 일반 **15문항** · 종합 **10문항** / Tier 2 **10문항**), `unlockedBlocks`, 테스트 케이스 정의 |
+| **코스별 섹션·레벨 파일** | `src/data/curriculum/[course]/section[N].ts` | 각 레벨 문항(Tier 1/2 일반 **15문항** · 종합 **10문항**), `unlockedBlocks`, 테스트 케이스 정의 |
 | **언어 트랙 & 모듈** | [`src/lib/curriculum.ts`](file:///d:/Projects/TypingCode_V2/src/lib/curriculum.ts) | 13개 지원 언어의 트랙 정보, `totalLevels`, 스킬셋 메타데이터 |
 | **챕터(섹션) & 태그** | [`src/lib/curriculumSections.ts`](file:///d:/Projects/TypingCode_V2/src/lib/curriculumSections.ts) | 섹션 그룹화(`LevelSection`) 및 레벨 카드 문법 태그(`syntaxTags`) 정의 |
 | **연습 라운드 등록소** | [`src/lib/practiceData.ts`](file:///d:/Projects/TypingCode_V2/src/lib/practiceData.ts) | 레벨별 라운드 매핑(`PRACTICE_ROUNDS`) 및 `getPracticeRound` 제공 |
@@ -40,11 +40,11 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
 
 > **📌 기초 전 과정 공통 적용 원칙 (실습 UI 티어 표준 준수)**:
 > - **Tier 1 — 기초(베이직) 과정**: `py-basic`, `web-html`, `js-basic`(+ Lv 21~25 DOM `HtmlReferencePanel`), **`c-basic` 및 향후 일반 언어의 `*-basic` 입문 과정**은 **15-Step(일반 레벨, 4:4 블록+빈칸 교차 학습) / 10-Step(섹션 종합 레벨)** 표준 규격을 적용합니다.
-> - **Tier 2-A — 일반 언어 중급·심화 과정**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced` 등 일반 프로그래밍 중급·심화 과정은 블록 모드 없이 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx): 액티비티 바 · 탐색기/변수/API 참조 사이드바 · 에디터 탭 · 통합 터미널/테스트/데이터 테이블/문제 진단 패널)** 화면에서 **10-Step 순수 타이핑 규격**으로 진행합니다.
+> - **Tier 2-A — 일반 언어 중급·심화 과정**: `py-bigdata`, `py-ai`, `py-deeplearning` 및 향후 `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced` 등 일반 프로그래밍 중급·심화 과정은 블록 모드 없이 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx): 액티비티 바 · 탐색기/누적 문법 요약 사이드바 · 상시 `DATA`(표·스파크라인·2D 행렬 히트맵)+`TERMINAL` 고스트 미리보기 · 코드 에디터)** 화면에서 **15-Step 정규 / 10-Step 종합 순수 타이핑 규격**으로 진행합니다.
 > - **Tier 2-B — 웹 프론트엔드 중급·심화 과정**: `web-css`(25Lv), `web-tailwind`(15Lv), `web-responsive`(15Lv) (및 향후 `web-interactive`, `web-react`)는 블록 모드를 제거(`unlockedBlocks: []`)하고 **전용 웹 스튜디오([`WebPracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WebPracticeStudio.tsx): 상단 고정 미션바 · 좌 프리뷰(가상 뷰포트 스케일) · 우 HTML 참조+에디터)** 에서 진행합니다. 기존 15-Step(일반)/10-Step(종합) 문항 구조와 순서는 유지하되 `S1, S3, S5, S7`을 `type: 'typing'` (`kind: 'standard'`) 순수 코드 작성 문항으로 운영하며 프롬프트·힌트 내 블록 조립 용어를 배제합니다.
->   - **Tier 2-A 일반/종합 10-Step 규격 (`totalQuestions: 10`, `unlockedBlocks: []`)**:
->     - **일반 레벨 (`10문항`)**: `Steps 1~2` `typing/standard` (핵심 API 가이드 타이핑) + `Steps 3~4` `typing/fill_blank` (단일 빈칸 1곳) + `Step 5` `typing/fill_blank` (복합 빈칸 2~3곳) + `Steps 6~7` `typing/fix_bug` (서로 다른 버그 2문항) + `Steps 8~9` `typing/one_line` (한 줄 완성 2문항) + `Step 10` `quiz/predict_output`.
->     - **섹션 종합 레벨 (`10문항` — `py-bigdata` `Lv 5, 10, 15, 20` / `py-ai` `Lv 5, 10, 15`)**: `Steps 1~3` 복합 `fill_blank` + `Steps 4~6` `fix_bug` + `Steps 7~8` `one_line` + `Steps 9~10` `quiz/predict_output`.
+>   - **Tier 2-A 일반 15-Step / 종합 10-Step 규격 (`unlockedBlocks: []`)**:
+>     - **일반 레벨 (`15문항`)**: `S1·S3·S5·S7` `typing/standard` (핵심 개념 타이핑, 3~6줄 압축) ↔ `S2·S4·S6·S8` `typing/fill_blank` (단일 빈칸 1곳) 4쌍 교차 학습 + `S9` `typing/fill_blank` (복합 빈칸 2~3곳, 누적+현재) + `S10~S11` `typing/fix_bug` (서로 다른 실존 버그 2문항, 1:1 길이) + `S12~S13` `typing/one_line` (한 줄 완성 2문항) + `S14~S15` `quiz/predict_output` (`input()` 없는 코드 독해 2문항).
+>     - **섹션 종합 레벨 (`10문항` — `py-bigdata` `Lv 5, 10, 15, 20` / `py-ai` `Lv 5, 10, 15` / `py-deeplearning` `Lv 5, 10, 15`)**: `Steps 1~3` 복합 `fill_blank` + `Steps 4~6` `fix_bug` + `Steps 7~8` `one_line` + `Steps 9~10` `quiz/predict_output`.
 > - **Tier 3 — 도메인 특화 과정**: `c-arduino`(아두이노), `linux-*`(리눅스 CLI) 등은 핀/회로 시뮬레이터 또는 가상 쉘 터미널 등 **도메인 전용 웹 디자인 UI**로 별도 구성합니다.
 
 ### 3.1 일반 학습 레벨 (`totalQuestions: 15`)
@@ -60,7 +60,7 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
 | | **Step 14 ~ 15** | `'quiz'` | `'predict_output'` | **🚫 `input()` 사용 절대 금지** | **순수 코드 독해 4지선다 (2문항)**:<br>• 외부 입력(`input()`) 없이 **변수 리터럴 대입만으로 100% 자급자족**되는 코드로 구성<br>• `Step 14`: 현재 섹션 누적 개념 + 현재 레벨 개념 결합 코드 독해<br>• `Step 15`: **초반~직전 섹션의 주요 누적 개념 + 현재 레벨 개념**을 총동원한 종합 코드 독해 |
 
 #### 🔄 다중 계층 누적 복습 법칙 (Multi-Layered Cumulative Review Rule)
-내부 문제를 구성할 때 **단순히 직전 레벨(`Lv.N-1`)의 개념만 넣는 것을 금지**합니다. 뒤에 가서 개념이 복잡해지더라도 앞에서 배운 기초가 몸에 배어 자연스럽게 읽히도록 다음 **3계층 복습 원리**를 모든 레벨의 Tier 1 `Pair 3~4 (Steps 5~8)`·`Steps 9~15` 및 Tier 2 `Step 5`·`Steps 6~10`에 적용합니다:
+내부 문제를 구성할 때 **단순히 직전 레벨(`Lv.N-1`)의 개념만 넣는 것을 금지**합니다. 뒤에 가서 개념이 복잡해지더라도 앞에서 배운 기초가 몸에 배어 자연스럽게 읽히도록 다음 **3계층 복습 원리**를 모든 레벨의 `Pair 3~4 (Steps 5~8)`·`Steps 9~15`에 적용합니다:
 1. **근거리 복습 (Near Review)**: 같은 섹션 내 앞선 레벨들의 개념 (예: `+=` 배울 때 변수 재할당·주석 결합)
 2. **중거리 복습 (Mid Review)**: 직전 1~2개 섹션의 핵심 문법 (예: 조건문 배울 때 `input("문구")`, `int()`, `+=`, `//, %` 결합)
 3. **원거리 상시 복습 (Anchor Review)**: 섹션 1~2에서 배운 기본기(`//, %, **`, 괄호 우선순위, 문자열 `+`/`*`, `\n`/`\t`, `sep`/`end`, 복합 대입 `+=`, 다중 할당 `a, b = b, a`)를 후반부(리스트, 문자열, 딕셔너리, 함수, 클래스, 예외 처리) 문제의 출력 서식과 연산 로직에 끊임없이 재등장시킵니다.
@@ -68,7 +68,7 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
 ---
 
 ### 3.2 섹션 종합 문제풀이 레벨 (`totalQuestions: 10`)
-각 섹션의 마지막 레벨(Python Basic `Lv 10, 20, 30, 40, 49, 57, 65, 72, 78, 83, 94, 101, 109, 115`, Python Big Data `Lv 5, 10, 15, 20`, Python AI `Lv 5, 10, 15`, C `c-basic`: `Lv 5, 10, 15, 20, 25, 30, 35, 40`)은 블록 없이 순수 타이핑·코드 독해로 해당 섹션 전체와 이전 모든 섹션의 누적 개념을 검증합니다 (`unlockedBlocks: []`).
+각 섹션의 마지막 레벨(Python Basic `Lv 10, 20, 30, 40, 49, 57, 65, 72, 78, 83, 94, 101, 109, 115`, Python Big Data `Lv 5, 10, 15, 20`, Python AI `Lv 5, 10, 15`, Python Deep Learning `Lv 5, 10, 15`, C `c-basic`: `Lv 5, 10, 15, 20, 25, 30, 35, 40`)은 블록 없이 순수 타이핑·코드 독해로 해당 섹션 전체와 이전 모든 섹션의 누적 개념을 검증합니다 (`unlockedBlocks: []`).
 - **Steps 1 ~ 3 (3문항)**: `type: 'typing'`, `kind: 'fill_blank'` (**빈칸 2~3곳 복합 빈칸**)
 - **Steps 4 ~ 6 (3문항)**: `type: 'typing'`, `kind: 'fix_bug'` (오류 수정)
 - **Steps 7 ~ 8 (2문항)**: `type: 'typing'`, `kind: 'one_line'` (한 줄 코드 완성)
@@ -117,8 +117,8 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
 ### 4.2 💡 힌트(`hint_ko` / `hint_en`) 작성 절대 원칙 — 1문장 간결성 & 유추 유도
 1. **1문장 간결성**: 모든 힌트는 군더더기 없이 **핵심 단서 1문장**으로 명확하게 작성합니다.
 2. **초반/일반 레벨 vs 종합 레벨 차별화**:
-   - Tier 1 일반 레벨 초반부(1~8번) 및 Tier 2 일반 레벨 초반부(1~5번)에서는 초보자가 막히지 않도록 직관적인 원리와 작성 단서를 친절히 안내합니다.
-   - Tier 1 후반부(9~15번), Tier 2 후반부(6~10번) 및 섹션 종합 레벨에서는 정답 코드를 직접 불러주지 않고 개념 원리·우선순위·자료형 특성으로 스스로 추론하도록 유도합니다.
+   - 일반 레벨 초반부(1~8번)에서는 초보자가 막히지 않도록 직관적인 원리와 작성 단서를 친절히 안내합니다.
+   - 후반부(9~15번) 및 섹션 종합 레벨에서는 정답 코드를 직접 불러주지 않고 개념 원리·우선순위·자료형 특성으로 스스로 추론하도록 유도합니다.
 
 ---
 
@@ -131,8 +131,8 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
    npx tsc --noEmit
    ```
 2. **필수 자동 점검 체크리스트**:
-   - [ ] Tier 1 일반 레벨은 **15문항**(`block/fill_blank` 4쌍 8문항 + 복합 `fill_blank` 1문항 + `fix_bug` 2문항 + `one_line` 2문항 + `predict_output` 2문항), Tier 2(`py-bigdata`, `py-ai` 등) 일반/종합 및 Tier 1 종합 레벨은 **10문항** 규격을 준수하는가?
-   - [ ] Tier 1은 Step 2, 4, 6, 8 단일 빈칸 + Step 9 복합 빈칸(2~3곳), Tier 2(`py-bigdata`, `py-ai` 등)는 Step 3, 4 단일 빈칸 + Step 5 복합 빈칸(2~3곳) 규격을 준수하는가?
-   - [ ] Step 14, 15(Tier 1/2 종합 레벨 Step 9, 10 및 Tier 2 정규 Step 10) `predict_output`의 `targetCode`에 `input(` / `scanf(`가 **0건**인가?
-   - [ ] 직전 레벨 개념만 편중되지 않고 이전 섹션·레벨들의 누적 개념이 후반부(Tier 1 Steps 9~15 · Tier 2 Steps 5~10)에 고르게 결합되어 있는가?
+   - [ ] Tier 1·Tier 2 일반 레벨은 **15문항**(전반부 4쌍 교차 8문항 + 복합 `fill_blank` 1문항 + `fix_bug` 2문항 + `one_line` 2문항 + `predict_output` 2문항), 섹션 종합 레벨은 **10문항** 규격을 준수하는가?
+   - [ ] 일반 레벨은 Step 2, 4, 6, 8 단일 빈칸 + Step 9 복합 빈칸(2~3곳) 규격을 준수하는가?
+   - [ ] Step 14, 15(종합 레벨 Step 9, 10) `predict_output`의 `targetCode`에 `input(` / `scanf(`가 **0건**인가?
+   - [ ] 직전 레벨 개념만 편중되지 않고 이전 섹션·레벨들의 누적 개념이 후반부(`Steps 9~15`)에 고르게 결합되어 있는가?
    - [ ] 모든 문항의 `targetCode` 실행 결과가 `testCases`의 `expectedOutput`과 100% 일치하며, `fill_blank`·`one_line`은 각 빈칸 **`+1` 여유 칸**, `fix_bug`는 **`templateCode.length === targetCode.length` (줄별 1:1)**을 만족하는가?

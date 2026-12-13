@@ -59,7 +59,7 @@ export type SupportedLanguage =
 - **정규화 콘텐츠 3개 테이블 (`20261201000000_curriculum_and_coding_problems.sql`)**:
   6. `public.coding_problems`: MBPP + MBPP+ 기반 212문항(문항당 20~25개, 총 5,033 검증 테스트케이스), `is_free`(기본 `true`).
   7. `public.curriculum_rounds`: 파이썬 기초 115레벨 및 Web/JS/C 커리큘럼 라운드 메타데이터, `unlocked_blocks`, `is_free`.
-  8. `public.curriculum_questions`: 전 트랙 개별 문항 정규화 테이블 (Python Basic 1,655 · Web/JS 1,400 · C 560 · Python BigData 200 · Python AI 150문항, `/admin` 웹 편집기 연동).
+  8. `public.curriculum_questions`: 전 트랙 개별 문항 정규화 테이블 (Python Basic 1,655 · Web/JS 1,400 · C 560 · Python BigData 280 · Python AI 210 · Python Deep Learning 210문항, `/admin` 웹 편집기 연동).
 - **B2B · B2G 강사 LMS 대시보드 3개 테이블**:
   9. `public.organizations`: 학교·학원·기업·공공기관 정보, 대표 관리자(`owner_id`), 계약 좌석 수(`max_seats`, 기본 20), 기관별 동일 IP 차단(`block_same_ip`).
   10. `public.classrooms`: 담당 강사(`instructor_id`), 학급명, 초대 코드(`invite_code`), 지정 학습 트랙(`assigned_tracks`).
@@ -125,12 +125,12 @@ export type ChallengeKind =
 1. **Tier 1 — 기초(베이직) 과정 (항상 블록 + 타이핑 교차 학습 `Dual Studio`)**:
    - **적용 대상**: `py-basic`, `web-html`, `js-basic`, `c-basic` 및 향후 신설되는 일반 프로그래밍/마크업 기초 과정. (`js-basic` Lv 21~25 DOM 조작 구간에는 작업 영역 상단에 `HtmlReferencePanel` `index.html 🔒 읽기 전용` 참조 패널이 함께 표시됩니다.)
    - **UI & 진행 규격**: 일반 레벨은 **15-Step(4:4 블록 조립 + 단일 빈칸 교차 8문항 + 후반부 누적 복습 7문항)**, 섹션 종합 레벨은 **10-Step(순수 타이핑·코드 독해)**으로 구성합니다.
-2. **Tier 2-A — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 읽기 전용 사이드 피크 + 통합 터미널)**:
-   - **적용 대상**: `py-bigdata`, `py-ai` 및 `IDE_STUDIO_PRESETS`로 확장 가능한 `py-advanced`, `py-algo`, `c-datastruct`, `js-async`, `ts`, `node` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
-   - **UI & 진행 규격**:
-     - **에디터 열 상단 고정 미션바 & 정확한 50:50 좌우 분할**: 헤더(42px, 하트 · 사운드 → `< 01/10 >` 단계 이동 · 중복 Run 제거) + 좌측 `Activity Bar`(44px, `탐색기` · `핵심 문법 요약` 2탭) + 사이드바(256px, 탐색기 상단 50% 파일 트리 / 하단 50% 레벨 학습 설명·접이식 힌트)는 세로 전체를 쓰며, 우측 작업 열 상단에는 `[유형 배지 · 목표 1문장]`만 깔끔히 고정하고 그 아래를 **좌(파일 뷰어 상/터미널 하) · 우(코드 타이핑) 정확히 50:50** (`calc(50% - 2.5px)`) 2열(좌우·상하 드래그 스플리터 지원)로 분할합니다.
-     - **탐색기 실제 파일 & 닫기 가능한 파일 뷰어 ([`WorkspaceFilePeek.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WorkspaceFilePeek.tsx))**: 가짜 파일(`MISSION.md`/`expected.out`)을 제거하고 메인 편집 파일 + `input.txt`(stdin 자동 생성) + `workspaceFiles`(`data/*.csv`, `config.json`, `utils.py`)만 트리 표시합니다. 읽기 전용 파일 클릭 시 좌측 패널 상단에 `WorkspaceFilePeek`(`Table | Raw` 전환, `×`/`Esc` 닫기)이 열려 해당 열만 상하 분할하고, 닫으면 터미널이 좌측 패널 100% 높이를 사용합니다(`TypingStage` 언마운트 없음 · `Ctrl+Enter` 실행 유지).
-     - **통합 패널 (`TERMINAL / DATA`)**: `TERMINAL`에 실행 명령(`< input.txt` 리다이렉션 표시), 실행·목표 출력 상하 비교 및 에러 출력을 통합하고, 데이터 과학 과정(`py-bigdata`, `py-ai`)만 `DATA` 탭(DataFrame/배열 표·스파크라인)을 추가 제공해 중복 탭(`TESTS`/`PROBLEMS`) 없이 단순화했습니다.
+2. **Tier 2-A — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 상시 DATA/TERMINAL + 누적 치트시트)**:
+   - **적용 대상**: `py-bigdata`(20Lv · 280Q), `py-ai`(15Lv · 210Q), `py-deeplearning`(15Lv · 210Q) 및 `IDE_STUDIO_PRESETS`로 확장 가능한 `py-advanced`, `py-algo`, `c-datastruct`, `js-async`, `ts`, `node` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
+   - **UI & 진행 규격 (15-Step 정규 / 10-Step 종합)**:
+     - **전 과정 15-Step 통일 리듬**: 정규 레벨은 `S1·S3·S5·S7` 개념 타이핑(`standard`) ↔ `S2·S4·S6·S8` 단일 빈칸(`fill_blank`) 4쌍 교차 학습 + `S9` 복합 빈칸 + `S10~S11` `fix_bug` + `S12~S13` `one_line` + `S14~S15` `predict_output` 총 15문항으로 구성하며, 섹션 종합 레벨은 10문항(`3/3/2/2`)으로 구성합니다.
+     - **에디터 열 상단 고정 미션바 & 50:50 좌우 분할**: 헤더(42px, 개념 보기 슬롯 · 하트 · 사운드 → `< 01/15 >` 단계 이동 · 중복 Run 제거) + 좌측 `Activity Bar`(44px, `탐색기` · `핵심 문법 요약` 2탭) + 사이드바(256px, 탐색기 상단 50% 파일 트리 / 하단 50% 2~3문장 레벨 학습 설명·접이식 힌트, `핵심 문법 요약`은 현재 레벨까지 배운 문법만 누적 해금되며 신규 항목에 `NEW` 배지 표시) + 우측 작업 열(`유형 배지 · 목표 1문장` 아래 좌 50% / 우 50% 분할).
+     - **상시 `DATA` (상단) + `TERMINAL` 고스트 미리보기 (하단)**: 데이터 과학/AI/딥러닝(`showDataTab: true`) 과정은 좌측 패널 상단에 `DATA`(DataFrame 표, 1D 스파크라인, 2D 행렬 컬러 히트맵 `MatrixHeatmap`), 하단에 `TERMINAL`(실행 전 기대 출력 희미한 고스트 미리보기)을 상시 표시합니다. 탐색기에서 읽기 전용 파일(`data/*.csv`, `input.txt` 등) 클릭 시 상단 영역만 `WorkspaceFilePeek`(`Table | Raw`, `×`/`Esc` 닫기)으로 전환되며 닫으면 즉시 `DATA`로 복귀합니다.
 3. **Tier 2-B — 웹 프론트엔드 중급·심화 과정 ([`WebPracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WebPracticeStudio.tsx), 좌 프리뷰 · 우 타이핑 스튜디오)**:
    - **적용 대상**: `web-css` (25Lv), `web-tailwind` (15Lv), `web-responsive` (15Lv) 및 향후 `web-interactive`(3파일 + 콘솔), `web-react` 등 웹 프론트엔드 중급·심화 트랙.
    - **UI & 진행 규격**: 블록 팔레트와 VS Code Explorer/ActivityBar를 배제하고 **상단 44px 헤더 + 고정 전폭 미션바(목표 한 문장 · 스텝 유형/권장 뷰포트 배지 · 힌트 팝오버) + 좌 52% 프리뷰 / 우 48% 코드 타이핑** 구성을 사용합니다.

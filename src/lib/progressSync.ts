@@ -59,6 +59,15 @@ export function normalizeTrackKey(rawLang: string): string {
   if (clean === 'python' || clean === 'python_basic') return 'py-basic';
   if (clean === 'py-bigdata' || clean === 'py_bigdata' || clean === 'python-bigdata' || clean === 'python_bigdata') return 'py-bigdata';
   if (clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai') return 'py-ai';
+  if (
+    clean === 'py-deeplearning' ||
+    clean === 'py_deeplearning' ||
+    clean === 'python-deeplearning' ||
+    clean === 'python_deeplearning' ||
+    clean === 'deeplearning'
+  ) {
+    return 'py-deeplearning';
+  }
   if (clean === 'c' || clean === 'c-basic' || clean === 'c_basic') return 'c-basic';
   if (clean === 'web' || clean === 'html' || clean === 'web_html' || clean === 'web-html') return 'web-html';
   if (clean === 'css' || clean === 'web_css' || clean === 'web-css') return 'web-css';
