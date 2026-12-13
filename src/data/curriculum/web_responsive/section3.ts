@@ -41,21 +41,21 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       '마우스 호버나 포커스 시 색상과 투명도가 급격히 변하지 않고 지정한 시간과 가속 곡선으로 부드럽게 이어지도록 전환 효과를 익힙니다.',
     description_en:
       'Learn CSS transition properties, durations, timing functions, and delays for smooth interactive state changes.',
-    unlockedBlocks: ['css_comment', 'css_rule', 'css_decl'],
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.btn 요소가 기본 배경색(#2563eb)과 글자색(#ffffff)에서 0.3초 동안 ease 곡선으로 배경색을 부드럽게 전환하고, .btn:hover에서 #1d4ed8로 바뀌도록 블록을 조립해보세요.',
+          '.btn에 배경색 #2563eb와 글자색 #ffffff를 지정하고, 마우스를 올리면 배경색이 0.3초 동안 ease로 #1d4ed8까지 바뀌도록 작성해보세요.',
         prompt_en:
-          'Assemble CSS blocks so .btn transitions background-color over 0.3s ease from #2563eb (text #ffffff) to #1d4ed8 on .btn:hover.',
+          'Give .btn a #2563eb background and #ffffff text, then transition its background to #1d4ed8 over 0.3s with ease on hover.',
         hint_ko:
-          '먼저 .btn 규칙 블록 안에 색상과 transition 선언을 넣고, 아래에 .btn:hover 규칙 블록을 배치하세요.',
+          '전환 설정은 기본 선택자에 적어야 마우스를 떼었을 때도 부드럽게 돌아옵니다.',
         hint_en:
-          'Put colors and the transition shorthand inside .btn, then add a .btn:hover rule block below.',
+          'Put the transition in the base rule so the color also changes smoothly when the pointer leaves.',
         starterCode: '<button class="btn">Save</button>',
         targetCode:
           '.btn {\n  background-color: #2563eb;\n  color: #ffffff;\n  transition: background-color 0.3s ease;\n}\n.btn:hover {\n  background-color: #1d4ed8;\n}',
@@ -95,16 +95,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.badge의 투명도(0.8)가 .badge:hover에서 1이 되도록 transition-property(opacity), transition-duration(0.4s), transition-timing-function(ease-in-out)을 개별 블록으로 조립해보세요.',
+          '.badge의 불투명도가 마우스를 올리면 0.8에서 1로 0.4초 동안 ease-in-out으로 바뀌도록 전환 속성을 각각 작성해보세요.',
         prompt_en:
-          'Assemble .badge with opacity 0.8 and individual transition-property (opacity), transition-duration (0.4s), and transition-timing-function (ease-in-out), plus .badge:hover opacity 1.',
+          'Use individual transition properties to move .badge from opacity 0.8 to 1 on hover over 0.4s with ease-in-out.',
         hint_ko:
-          '축약형 대신 대상 속성, 재생 시간, 속도 곡선을 각각 선언 블록으로 나누어 작성하세요.',
+          '전환할 속성, 걸리는 시간, 속도 곡선을 각각 한 줄에 선언하세요.',
         hint_en:
-          'Use separate declaration blocks for property, duration, and timing function inside .badge.',
+          'Declare the transition property, duration, and timing function on separate lines.',
         starterCode: '<span class="badge">New</span>',
         targetCode:
           '.badge {\n  opacity: 0.8;\n  transition-property: opacity;\n  transition-duration: 0.4s;\n  transition-timing-function: ease-in-out;\n}\n.badge:hover {\n  opacity: 1;\n}',
@@ -144,16 +144,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          ':root에 --chip-bg(#e2e8f0)와 --chip-hover(#cbd5e1)를 선언하고, .chip이 배경색을 0.2s linear로 전환해 .chip:hover에서 --chip-hover를 적용하도록 블록을 조립해보세요.',
+          '.chip의 배경이 --chip-bg의 #e2e8f0에서 마우스를 올렸을 때 --chip-hover의 #cbd5e1로 0.2초 동안 일정하게 바뀌도록 작성해보세요.',
         prompt_en:
-          'Assemble :root with --chip-bg (#e2e8f0) and --chip-hover (#cbd5e1), then style .chip to transition background-color over 0.2s linear to var(--chip-hover) on :hover.',
+          'Use --chip-bg (#e2e8f0) and --chip-hover (#cbd5e1) for a linear 0.2s background transition on .chip when hovered.',
         hint_ko:
-          ':root 규칙으로 색상 변수를 먼저 정의한 뒤 .chip과 .chip:hover에서 var()로 참조하세요. linear는 처음부터 끝까지 일정한 속도로 전환합니다.',
+          '기본 상태와 호버 상태에서 각각의 색상 변수를 var()로 불러오세요.',
         hint_en:
-          'Define both custom properties inside :root, then reference them with var() in .chip and .chip:hover. linear keeps a constant speed from start to finish.',
+          'Read each color with var() in its corresponding state.',
         starterCode: '<button class="chip">Design</button>',
         targetCode:
           ':root {\n  --chip-bg: #e2e8f0;\n  --chip-hover: #cbd5e1;\n}\n.chip {\n  background-color: var(--chip-bg);\n  transition: background-color 0.2s linear;\n}\n.chip:hover {\n  background-color: var(--chip-hover);\n}',
@@ -193,16 +193,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.cta-btn에 유동 여백 padding: clamp(0.6rem, 2vw, 1rem)와 지연 시간이 포함된 transition: opacity 0.3s ease-out 0.1s를 지정하고, .cta-btn:hover에서 opacity: 0.85가 되도록 블록을 조립해보세요.',
+          '.cta-btn에 clamp(0.6rem, 2vw, 1rem) 여백을 주고 마우스를 올리면 0.1초 뒤부터 0.3초 동안 ease-out으로 불투명도가 0.85가 되도록 작성해보세요.',
         prompt_en:
-          'Assemble .cta-btn with padding: clamp(0.6rem, 2vw, 1rem) and transition: opacity 0.3s ease-out 0.1s, then set opacity: 0.85 on .cta-btn:hover.',
+          'Give .cta-btn clamp(0.6rem, 2vw, 1rem) padding and transition its opacity to 0.85 on hover over 0.3s with ease-out after a 0.1s delay.',
         hint_ko:
-          'transition 축약형에서 네 번째 값은 전환이 시작되기 전 대기하는 지연 시간이며, ease-out은 처음엔 빠르게 시작해 끝으로 갈수록 느려지는 속도 곡선입니다.',
+          '전환을 한 줄로 작성할 때 두 시간 값 중 뒤쪽 값이 대기 시간입니다.',
         hint_en:
-          'The fourth value in the transition shorthand sets the delay before the transition starts, and ease-out starts fast and decelerates toward the end.',
+          'The second time value in the transition shorthand is the delay.',
         starterCode: '<button class="cta-btn">Get Started</button>',
         targetCode:
           '.cta-btn {\n  padding: clamp(0.6rem, 2vw, 1rem);\n  transition: opacity 0.3s ease-out 0.1s;\n}\n.cta-btn:hover {\n  opacity: 0.85;\n}',
@@ -353,7 +353,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '전환 시간 자리에 고정 숫자 대신 사용자 정의 변수를 호출해 결합해보세요.',
         hint_en:
-          'Pass the custom property token into the duration slot of the transition shorthand.',
+          'Use the custom property to determine how long the background change takes.',
         starterCode: '<button class="theme-btn">Apply</button>',
         templateCode: `:root {\n  --brand: #6366f1;\n  --speed: 0.3s;\n}\n.theme-btn {\n  background-color: var(--brand);\n  ${b('transition: background-color var(--speed) ease;')}\n}\n.theme-btn:hover {\n  background-color: #4f46e5;\n}`,
         targetCode:
@@ -442,21 +442,21 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       '주변 레이아웃을 밀어내지 않고 요소를 이동(translate), 확대·축소(scale), 회전(rotate)하며 기준점(transform-origin)을 제어하는 방법을 익힙니다.',
     description_en:
       'Master 2D CSS transforms including translate, scale, rotate, transform-origin, and pairing transforms with transitions.',
-    unlockedBlocks: ['css_comment', 'css_rule', 'css_decl'],
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.float-card에 transition: transform 0.3s ease를 지정하고, .float-card:hover에서 transform: translateY(-6px)로 위로 뜨게 블록을 조립해보세요.',
+          '.float-card에 마우스를 올리면 0.3초 동안 ease로 6px 위로 이동하도록 CSS를 작성해보세요.',
         prompt_en:
-          'Assemble .float-card with transition: transform 0.3s ease and .float-card:hover with transform: translateY(-6px).',
+          'Make .float-card move up 6px on hover with a 0.3s ease transition.',
         hint_ko:
-          '기본 상태에는 transform 전환 규칙을, 호버 상태에는 Y축 음수 이동 변형을 배치하세요.',
+          '위쪽 이동은 세로축에 음수 값을 지정하고 전환은 기본 상태에서 설정하세요.',
         hint_en:
-          'Place the transform transition in .float-card and the negative Y translation in .float-card:hover.',
+          'Use a negative vertical translation in the hover rule and set the transform transition in the base rule.',
         starterCode: '<article class="float-card"><h3>Update</h3></article>',
         targetCode:
           '.float-card {\n  transition: transform 0.3s ease;\n}\n.float-card:hover {\n  transform: translateY(-6px);\n}',
@@ -496,16 +496,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.zoom-img:hover는 transform: scale(1.05)로 확대하고, .badge-tag는 transform: rotate(-3deg)로 살짝 기울어지도록 블록을 조립해보세요.',
+          '.zoom-img에 마우스를 올리면 1.05배로 확대하고 .badge-tag는 항상 -3도 기울어지도록 작성해보세요.',
         prompt_en:
-          'Assemble .zoom-img:hover with transform: scale(1.05) and .badge-tag with transform: rotate(-3deg).',
+          'Scale .zoom-img to 1.05 on hover and rotate .badge-tag by -3 degrees in its base state.',
         hint_ko:
-          '확대 배율과 각도(deg) 변형을 각각의 선택자 규칙 블록 안에 선언하세요.',
+          '이미지의 호버 선택자와 태그의 기본 선택자에 각각 변형을 선언하세요.',
         hint_en:
-          'Place the scale and rotate transform declarations inside their respective rule blocks.',
+          'Use the hover selector for the image transform and the base selector for the tag transform.',
         starterCode: '<div class="gallery"><img class="zoom-img" src="photo.jpg" alt="Preview"><div class="badge-tag">Hot</div></div>',
         targetCode:
           '.zoom-img:hover {\n  transform: scale(1.05);\n}\n.badge-tag {\n  transform: rotate(-3deg);\n}',
@@ -545,16 +545,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.dial에 transform-origin: center와 transition: transform 0.3s ease-out을 설정하고, .dial:hover에서 transform: rotate(45deg)로 회전하도록 블록을 조립해보세요.',
+          '.dial에 마우스를 올리면 중심을 기준으로 45도 회전하고 전환이 0.3초 동안 ease-out으로 진행되도록 작성해보세요.',
         prompt_en:
-          'Assemble .dial with transform-origin: center and transition: transform 0.3s ease-out, rotating 45deg on .dial:hover.',
+          'Rotate .dial 45 degrees around its center on hover with a 0.3s ease-out transition.',
         hint_ko:
-          '회전 중심축과 전환 설정을 .dial에 넣고, 실제 45도 회전은 :hover 규칙에 넣으세요.',
+          '변형의 기준점과 전환은 기본 규칙에 정하고 회전은 호버 규칙에 지정하세요.',
         hint_en:
-          'Put transform-origin and transition in .dial, and rotate(45deg) in .dial:hover.',
+          'Set the transform origin and transition in the base rule and the angle in the hover rule.',
         starterCode: '<button class="dial">Gear</button>',
         targetCode:
           '.dial {\n  transform-origin: center;\n  transition: transform 0.3s ease-out;\n}\n.dial:hover {\n  transform: rotate(45deg);\n}',
@@ -594,16 +594,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.media-box에 aspect-ratio: 16 / 9, border-radius: var(--radius, 1rem), transition: transform 0.3s ease를 설정하고, .media-box:hover에서 transform: translateY(-4px) scale(1.02)를 적용하도록 블록을 조립해보세요.',
+          '.media-box의 비율을 16대 9, 모서리 반경을 var(--radius, 1rem)으로 정하고 마우스를 올리면 0.3초 동안 ease로 4px 위로 이동하며 1.02배 커지도록 작성해보세요.',
         prompt_en:
-          'Assemble .media-box with aspect-ratio: 16 / 9, border-radius: var(--radius, 1rem), and transition: transform 0.3s ease, then apply translateY(-4px) scale(1.02) on .media-box:hover.',
+          'Give .media-box a 16:9 ratio and var(--radius, 1rem) rounding, then move it up 4px and scale it to 1.02 on hover with a 0.3s ease transition.',
         hint_ko:
-          '비율·모서리·전환 속성을 기본 규칙에 담고, 호버 규칙에는 두 변형 함수를 공백으로 이어 적으세요.',
+          '이동 함수와 확대 함수를 공백으로 이어 하나의 변형 값으로 적으세요.',
         hint_en:
-          'Keep aspect-ratio, border-radius, and transition in .media-box; combine both transform functions separated by a space in :hover.',
+          'Separate the translation and scaling functions with a space in one transform declaration.',
         starterCode: '<div class="media-box"><img src="cover.jpg" alt="Cover"></div>',
         targetCode:
           '.media-box {\n  aspect-ratio: 16 / 9;\n  border-radius: var(--radius, 1rem);\n  transition: transform 0.3s ease;\n}\n.media-box:hover {\n  transform: translateY(-4px) scale(1.02);\n}',
@@ -729,7 +729,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           'Y축 음수 방향 이동을 적용하는 변형 선언을 한 줄로 작성하세요.',
         hint_en:
-          'Write the single transform declaration that shifts along the negative Y axis by 8px.',
+          'In CSS, a negative displacement along the vertical axis moves the element up.',
         starterCode: '<div class="tile">Dashboard</div>',
         templateCode: `.tile {\n  transition: transform 0.25s ease;\n}\n.tile:hover {\n  ${b('transform: translateY(-8px);')}\n}`,
         targetCode:
@@ -754,7 +754,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '하나의 변형 속성 값 안에 세로 이동 함수와 배율 확대 함수를 공백으로 구분해 함께 적으세요.',
         hint_en:
-          'Chain both the vertical translation and scale functions inside one transform declaration.',
+          'Combine the vertical movement and resizing as functions in the same declaration.',
         starterCode: '<article class="preview-card">Preview</article>',
         templateCode: `.preview-card {\n  aspect-ratio: 4 / 3;\n  transition: transform 0.3s ease;\n}\n.preview-card:hover {\n  ${b('transform: translateY(-4px) scale(1.03);')}\n}`,
         targetCode:
@@ -845,21 +845,21 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       '@keyframes로 애니메이션의 시작·중간·끝 장면을 정의하고 animation 속성으로 반복 횟수, 진행 방향, 종료 후 상태 유지까지 제어합니다.',
     description_en:
       'Define multi-step CSS animations using @keyframes and control duration, iteration count, fill mode, and direction.',
-    unlockedBlocks: ['css_comment', 'css_rule', 'css_decl'],
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '@keyframes fadeIn 규칙 안에 from(opacity: 0)과 to(opacity: 1)를 넣고, .banner에 animation: fadeIn 0.5s ease forwards를 적용하도록 블록을 조립해보세요.',
+          '.banner에 불투명도 0에서 1까지 0.5초 동안 ease로 변한 뒤 최종 상태를 유지하는 fadeIn 애니메이션을 작성해보세요.',
         prompt_en:
-          'Assemble @keyframes fadeIn with from (opacity: 0) and to (opacity: 1), then apply animation: fadeIn 0.5s ease forwards to .banner.',
+          'Animate .banner with fadeIn from opacity 0 to 1 over 0.5s using ease and retain the final state.',
         hint_ko:
-          '@keyframes fadeIn 규칙 블록 안에 from, to 규칙 블록을 중첩해 배치하고 그 아래에 .banner 규칙을 두세요.',
+          '키프레임 중괄호 안에서 시작과 끝의 불투명도를 각각 선언하세요.',
         hint_en:
-          'Nest from and to rule blocks inside the @keyframes fadeIn rule block, then add .banner below.',
+          'Declare the starting and ending opacity inside the keyframes rule.',
         starterCode: '<div class="banner">Welcome Back</div>',
         targetCode:
           '@keyframes fadeIn {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}\n.banner {\n  animation: fadeIn 0.5s ease forwards;\n}',
@@ -899,16 +899,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '@keyframes pulseBox에 0%(transform: scale(1)), 50%(transform: scale(1.06)), 100%(transform: scale(1))를 정의하고 .status-dot에 animation: pulseBox 1.5s ease-in-out infinite를 적용하도록 블록을 조립해보세요.',
+          '.status-dot이 처음과 끝에는 원래 크기, 중간에는 1.06배가 되는 pulseBox 애니메이션을 1.5초 동안 ease-in-out으로 계속 반복하도록 작성해보세요.',
         prompt_en:
-          'Assemble @keyframes pulseBox with 0% (scale(1)), 50% (scale(1.06)), and 100% (scale(1)), then apply animation: pulseBox 1.5s ease-in-out infinite to .status-dot.',
+          'Make .status-dot repeat pulseBox with 1.5s ease-in-out cycles at normal scale at both ends and 1.06 scale halfway through.',
         hint_ko:
-          '백분율(0%, 50%, 100%) 선택자를 규칙 블록으로 중첩해 중간 지점에 확대 장면을 넣으세요.',
+          '키프레임에 시작, 중간, 끝을 백분율로 표시하면 각 시점의 크기를 지정할 수 있습니다.',
         hint_en:
-          'Nest 0%, 50%, and 100% rule blocks inside @keyframes pulseBox to create a continuous pulse.',
+          'Use percentage keyframes to set the scale at the start, midpoint, and end.',
         starterCode: '<div class="status-dot">Live</div>',
         targetCode:
           '@keyframes pulseBox {\n  0% {\n    transform: scale(1);\n  }\n  50% {\n    transform: scale(1.06);\n  }\n  100% {\n    transform: scale(1);\n  }\n}\n.status-dot {\n  animation: pulseBox 1.5s ease-in-out infinite;\n}',
@@ -948,16 +948,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '@keyframes slideIn(from opacity: 0와 transform: translateY(12px), to opacity: 1와 transform: translateY(0))을 만들고, .toast에 animation-name: slideIn, animation-duration: 0.4s, animation-fill-mode: forwards를 조립해보세요.',
+          '.toast가 아래 12px 위치에서 투명하게 시작해 0.4초 동안 제자리로 올라오며 나타난 뒤 최종 상태를 유지하도록 slideIn을 작성하고 개별 애니메이션 속성으로 적용해보세요.',
         prompt_en:
-          'Assemble @keyframes slideIn (from opacity 0, translateY(12px) to opacity 1, translateY(0)) and apply animation-name: slideIn, animation-duration: 0.4s, animation-fill-mode: forwards to .toast.',
+          'Define slideIn so .toast starts transparent and 12px below its usual position, then use individual animation properties to reach and retain the visible final state after 0.4s.',
         hint_ko:
-          '장면 정의 안에서 투명도와 Y축 이동을 함께 선언하고, .toast에는 개별 애니메이션 속성을 나누어 넣으세요.',
+          '시작과 끝의 키프레임마다 세로 위치와 불투명도를 함께 지정하세요.',
         hint_en:
-          'Combine opacity and translateY in @keyframes slideIn, then set individual animation properties on .toast.',
+          'Declare both vertical translation and opacity at each endpoint.',
         starterCode: '<div class="toast">Message sent</div>',
         targetCode:
           '@keyframes slideIn {\n  from {\n    opacity: 0;\n    transform: translateY(12px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n.toast {\n  animation-name: slideIn;\n  animation-duration: 0.4s;\n  animation-fill-mode: forwards;\n}',
@@ -997,16 +997,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '@keyframes glowRing(0% opacity: 0.5, 100% opacity: 1)을 만들고, .cta-badge에 background-color: var(--accent, #3b82f6), padding: clamp(0.4rem, 1.5vw, 0.8rem), animation: glowRing 1.2s ease infinite alternate를 적용하도록 블록을 조립해보세요.',
+          '.cta-badge에 배경색 var(--accent, #3b82f6)과 여백 clamp(0.4rem, 1.5vw, 0.8rem)을 주고, 불투명도 0.5와 1 사이를 1.2초 동안 ease로 왕복하는 glowRing을 반복해보세요.',
         prompt_en:
-          'Assemble @keyframes glowRing (0% opacity 0.5, 100% opacity 1) and style .cta-badge with var(--accent, #3b82f6), clamp padding, and animation: glowRing 1.2s ease infinite alternate.',
+          'Style .cta-badge with var(--accent, #3b82f6) and clamp(0.4rem, 1.5vw, 0.8rem) padding, then repeat glowRing between opacity 0.5 and 1 in alternating 1.2s ease cycles.',
         hint_ko:
-          '방향을 번갈아 왕복시키려면 infinite 뒤에 alternate 방향 키워드를 추가합니다.',
+          '애니메이션 방향을 번갈아 바꾸면 끝에서 시작으로 갑자기 되돌아가지 않습니다.',
         hint_en:
-          'Add alternate after infinite so the opacity animates smoothly back and forth.',
+          'An alternating animation direction lets each iteration pick up where the previous one ended.',
         starterCode: '<span class="cta-badge">Pro</span>',
         targetCode:
           '@keyframes glowRing {\n  0% {\n    opacity: 0.5;\n  }\n  100% {\n    opacity: 1;\n  }\n}\n.cta-badge {\n  background-color: var(--accent, #3b82f6);\n  padding: clamp(0.4rem, 1.5vw, 0.8rem);\n  animation: glowRing 1.2s ease infinite alternate;\n}',
@@ -1128,7 +1128,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_ko:
           '[한 줄 완성] 공지 영역에 등장 애니메이션이 0.4초 동안 기본 가속 곡선으로 한 번 재생된 뒤 끝 상태를 유지하도록 한 줄을 완성해보세요.',
         prompt_en:
-          '[One Line] Complete the line so .notice plays its entrance animation once over 0.4s with standard easing and retains its end state.',
+          '[One Line] Complete the line so .notice fades into view over 0.4s with standard easing and retains its final appearance.',
         hint_ko:
           '애니메이션 이름, 재생 시간, 가속 곡선, 종료 후 상태 유지 옵션을 한 줄의 단축 속성에 담아보세요.',
         hint_en:
@@ -1247,21 +1247,21 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       '입체감 있는 호버 카드 모션을 구현하고, 전정기관 민감 사용자나 모션 축소 설정을 켠 사용자를 위해 prefers-reduced-motion 미디어 쿼리로 움직임을 배려합니다.',
     description_en:
       'Build tactile hover card motion and honor user accessibility settings with prefers-reduced-motion media queries.',
-    unlockedBlocks: ['css_comment', 'css_rule', 'css_decl'],
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.feature-card에 transition: transform 0.25s ease, box-shadow 0.25s ease를 지정하고, .feature-card:hover에서 transform: translateY(-6px)와 box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12)가 적용되도록 블록을 조립해보세요.',
+          '.feature-card에 마우스를 올리면 6px 위로 이동하며 그림자가 0 12px 24px rgba(0, 0, 0, 0.12)로 바뀌고, 두 전환이 각각 0.25초 동안 ease로 진행되도록 작성해보세요.',
         prompt_en:
-          'Assemble .feature-card with transition for transform and box-shadow (0.25s ease), and .feature-card:hover with translateY(-6px) and elevated box-shadow.',
+          'On hover, move .feature-card up 6px and set its shadow to 0 12px 24px rgba(0, 0, 0, 0.12), transitioning both over 0.25s with ease.',
         hint_ko:
-          '호버 시 위치 이동과 그림자 깊이가 함께 변하도록 두 속성을 쉼표로 연결해 transition에 넣으세요.',
+          '두 속성의 전환 설정은 한 선언에서 쉼표로 구분하세요.',
         hint_en:
-          'Separate transform and box-shadow transitions with a comma in .feature-card, then set both values in :hover.',
+          'List the two transitions in one declaration separated by a comma.',
         starterCode: '<article class="feature-card"><h3>Speed</h3></article>',
         targetCode:
           '.feature-card {\n  transition: transform 0.25s ease, box-shadow 0.25s ease;\n}\n.feature-card:hover {\n  transform: translateY(-6px);\n  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);\n}',
@@ -1301,16 +1301,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '@media (prefers-reduced-motion: reduce) 규칙 안에 .card(transition: none)와 .badge(animation: none)를 중첩해 모션을 끄도록 블록을 조립해보세요.',
+          '시스템에서 동작 줄이기를 선택하면 .card의 전환과 .badge의 애니메이션을 끄도록 CSS를 작성해보세요.',
         prompt_en:
-          'Assemble @media (prefers-reduced-motion: reduce) containing .card { transition: none; } and .badge { animation: none; }.',
+          'Write CSS that disables the .card transition and the .badge animation when the user prefers reduced motion.',
         hint_ko:
-          '@media 규칙 블록 내부에 .card 규칙 블록과 .badge 규칙 블록을 각각 중첩하세요.',
+          '같은 미디어 쿼리 중괄호 안에 카드와 배지의 선택자를 각각 작성하세요.',
         hint_en:
-          'Nest both .card and .badge rule blocks inside the @media (prefers-reduced-motion: reduce) block.',
+          'Write separate rules for the card and badge inside the same media query.',
         starterCode: '<div class="card"><span class="badge">Live</span></div>',
         targetCode:
           '@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n  }\n  .badge {\n    animation: none;\n  }\n}',
@@ -1350,16 +1350,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '@keyframes floatCard(0% translateY(0), 50% translateY(-6px), 100% translateY(0))와 .hero-card(animation: floatCard 3s ease-in-out infinite)를 정의하고, @media (prefers-reduced-motion: reduce) 안에서 .hero-card의 animation: none을 지정하도록 블록을 조립해보세요.',
+          '.hero-card가 3초 동안 ease-in-out으로 제자리에서 6px 위로 올라갔다 돌아오는 floatCard를 반복하고 동작 줄이기를 선택하면 멈추도록 작성해보세요.',
         prompt_en:
-          'Assemble @keyframes floatCard, apply animation: floatCard 3s ease-in-out infinite to .hero-card, and turn it off with animation: none inside @media (prefers-reduced-motion: reduce).',
+          'Make .hero-card repeat floatCard, moving up 6px and back over 3s with ease-in-out, and stop the animation when the user prefers reduced motion.',
         hint_ko:
-          '기본 애니메이션을 먼저 정의한 뒤 맨 아래 접근성 미디어 쿼리에서 움직임을 해제하세요.',
+          '정상 재생을 지정한 기본 규칙 아래에 동작 줄이기 미디어 쿼리를 작성하세요.',
         hint_en:
-          'Define the keyframe animation first, then override animation: none inside the reduced-motion media query.',
+          'Put the reduced-motion media query after the base rule that starts the animation.',
         starterCode: '<div class="hero-card">Interactive Preview</div>',
         targetCode:
           '@keyframes floatCard {\n  0% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-6px);\n  }\n  100% {\n    transform: translateY(0);\n  }\n}\n.hero-card {\n  animation: floatCard 3s ease-in-out infinite;\n}\n@media (prefers-reduced-motion: reduce) {\n  .hero-card {\n    animation: none;\n  }\n}',
@@ -1399,16 +1399,16 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          ':root 카드 배경 변수와 다크 모드 재정의, 호버 시 4px 떠오르는 .info-card, 동작 줄이기 시 전환을 끄는 규칙을 조립해보세요.',
+          '.info-card의 배경을 --card-bg로 지정해 기본 #ffffff에서 다크 모드 #1e293b로 바꾸고, 호버하면 0.25초 동안 ease로 4px 위로 이동하되 동작 줄이기에서는 전환을 끄도록 작성해보세요.',
         prompt_en:
-          'Assemble the :root card background variable and its dark-mode override, the .info-card that rises 4px on hover, and the rule that disables its transition for reduced motion.',
+          'Use --card-bg to switch the .info-card background from #ffffff to #1e293b in dark mode and move the card up 4px on hover with a 0.25s ease transition that is disabled for reduced motion.',
         hint_ko:
-          '테마 색상 변수, 카드 호버 모션, 접근성 미디어 쿼리 규칙을 차례대로 조립하세요.',
+          '색상과 전환은 서로 다른 사용자 환경 설정을 확인하는 미디어 쿼리에서 변경하세요.',
         hint_en:
-          'Combine the color-scheme tokens, hover motion rules, and reduced-motion override in sequence.',
+          'Use separate media queries for the color preference and the motion preference.',
         starterCode: '<article class="info-card">Guide</article>',
         targetCode:
           ':root {\n  --card-bg: #ffffff;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --card-bg: #1e293b;\n  }\n}\n.info-card {\n  background-color: var(--card-bg);\n  transition: transform 0.25s ease;\n}\n.info-card:hover {\n  transform: translateY(-4px);\n}\n@media (prefers-reduced-motion: reduce) {\n  .info-card {\n    transition: none;\n  }\n}',
@@ -1457,7 +1457,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '어두운 테마에서도 잘 보이는 카드가 마우스를 올리면 떠오르고, 움직임을 줄이길 원하는 사용자에게는 조용히 멈춰 있는 모습을 떠올려보세요.',
         hint_en:
-          'Picture a card that stays readable in dark themes, lifts on hover, and stays still for users who prefer less motion.',
+          'Consider how the card should respond to the system’s appearance and motion settings.',
         starterCode: '<article class="motion-card">Accessibility</article>',
         templateCode: `:root {\n  --card-bg: #f8fafc;\n}\n@media (prefers-color-scheme: ${b('dark')}) {\n  :root {\n    --card-bg: #0f172a;\n  }\n}\n.motion-card {\n  background-color: var(--card-bg);\n  transition: transform 0.25s ease;\n}\n.motion-card:hover {\n  transform: ${b('translateY(-6px)')};\n}\n@media (${b('prefers-reduced-motion')}: reduce) {\n  .motion-card {\n    transition: none;\n  }\n}`,
         targetCode:
@@ -1508,7 +1508,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '접근성 조건 내부에서도 배율이 1보다 크면 여전히 확대 움직임이 발생합니다.',
         hint_en:
-          'A scale greater than 1 inside the reduced-motion block still causes visible zooming.',
+          'Any scale above the original size still makes the card grow when the motion preference applies.',
         starterCode: '<div class="media-card">Album</div>',
         templateCode:
           ':root {\n  --surface: #ffffff;\n}\n.media-card {\n  aspect-ratio: 16 / 9;\n  background-color: var(--surface);\n  transition: transform 0.3s ease;\n}\n.media-card:hover {\n  transform: scale(1.05);\n}\n@media (prefers-reduced-motion: reduce) {\n  .media-card:hover {\n    transform: scale(1.2);\n  }\n}',
@@ -1534,7 +1534,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '모션 축소 조건 안에서 전환 효과가 꺼지도록 선언 한 줄을 작성하세요.',
         hint_en:
-          'Write the declaration that disables the transition effect.',
+          'Override the base declaration inside the media query so opacity changes immediately.',
         starterCode: '<div class="tile">Summary Tile</div>',
         templateCode: `.tile {\n  opacity: 1;\n  transition: opacity 0.3s ease;\n}\n.tile:hover {\n  opacity: 0.8;\n}\n@media (prefers-reduced-motion: reduce) {\n  .tile {\n    ${b('transition: none;')}\n  }\n}`,
         targetCode:
@@ -1555,7 +1555,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         prompt_ko:
           '[한 줄 완성] 모션 최소화 설정이 켜진 경우를 감지해 내부 규칙을 여는 미디어 쿼리 한 줄을 완성해보세요.',
         prompt_en:
-          '[One Line] Complete the opening line of the rule block for users who ask the OS to minimize animation.',
+          '[One Line] Complete the opening line of the media query for users who ask the system to minimize motion.',
         hint_ko:
           '움직임 선호 조건을 확인하는 미디어 규칙 머리와 여는 중괄호까지 한 줄로 작성하세요.',
         hint_en:
@@ -1790,7 +1790,7 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         hint_ko:
           '접근성 조건 안의 선택자 앞 기호가 HTML의 class 속성과 맞는지 확인하세요.',
         hint_en:
-          'Check whether the selector prefix inside the reduced-motion block matches the HTML class attribute.',
+          'Check whether the selector prefix in the motion preference query matches the HTML class attribute.',
         starterCode: '<div class="feature">Highlight</div>',
         templateCode:
           '@keyframes pulseCard {\n  0% {\n    transform: scale(1);\n  }\n  100% {\n    transform: scale(1.04);\n  }\n}\n.feature {\n  animation: pulseCard 2s ease infinite;\n}\n@media (prefers-reduced-motion: reduce) {\n  #feature {\n    animation: none;\n  }\n}',
