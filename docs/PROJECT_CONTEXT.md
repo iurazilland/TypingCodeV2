@@ -11,9 +11,10 @@
   - **Dual Practice Studio (`/practice/[language]/[level]`)**:
     - **Visual Block Mode**: Scratch/MakeCode 스타일 블록 조립형 코딩 (`Statement`, `C-shape` [`for`, `while`, `def`, `class`], `E-shape` [`if-elif-else`, `try-except-else-finally`], `raise`, `Method` 가로 체이닝, 자석 스냅, 고정 이름 선언+참조/호출 블록 동시 생성 및 예제 블록 도구함 자동 사전 배치).
     - **Typing & Quiz Mode**: 정답 글자 수 + 1 여유 칸 `§` 빈칸 캡슐(`fill_blank`), 버그 수정(`fix_bug`), 한 줄 코드 추가(`one_line`), 실행 결과 예측 4지선다(`predict_output`), 붙여넣기·드래그앤드롭 차단 안내, 1레벨 첫 진입 전용 스포트라이트 투어(`SpotlightTour`).
-  - **코스 난이도·도메인별 3대 실습 UI 원칙**:
-    - **Tier 1 (베이직 과정)**: Python/HTML/CSS/Responsive/Tailwind/JS/**C** 등 모든 `*-basic` 입문 과정은 항상 **블록 모드 + 타이핑 모드 교차 학습(Dual Studio)**으로 진행합니다.
-    - **Tier 2 (중급·심화 일반 과정)**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced` 등 일반 언어의 중급·심화 과정은 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx): 액티비티 바·탐색기/변수/API 사이드바·에디터 탭) + 통합 실행/데이터/문제 진단 패널** UI로 실제 코딩처럼 진행합니다.
+  - **코스 난이도·도메인별 실습 UI 원칙**:
+    - **Tier 1 (베이직 과정)**: `py-basic`, `web-html`, `js-basic`(+ Lv 21~25 DOM `HtmlReferencePanel`), `c-basic` 등 기초 입문 과정은 **블록 모드 + 타이핑 모드 교차 학습(Dual Studio)**으로 진행합니다.
+    - **Tier 2-A (일반 언어 중급·심화 과정)**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced` 등 일반 언어의 중급·심화 과정은 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx))** UI로 진행합니다.
+    - **Tier 2-B (웹 프론트엔드 전용 스튜디오)**: `web-css`, `web-tailwind`, `web-responsive` (및 향후 `web-interactive`, `web-react`)는 블록 모드 없이 **고정 미션바 + 좌 프리뷰(가상 뷰포트 스케일) + 우 타이핑([`WebPracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WebPracticeStudio.tsx))** 전용 화면으로 진행합니다.
     - **Tier 3 (특화 도메인 과정)**: 아두이노(`c-arduino`), 리눅스(`linux-*`) 등은 하드웨어 시뮬레이터·가상 쉘 등 전용 웹 디자인 UI로 별도 구현합니다.
   - **2-Part 나선형 파이썬 베이직 (`py-basic`) & Web/JS/C/데이터·AI 과정 완주**: `py-basic` **115레벨**, `web-html` **20레벨**, `web-css` **25레벨**, `web-responsive` **15레벨**, `web-tailwind` **15레벨**, `js-basic` **25레벨**, `c-basic` **40레벨(560문항)**, `py-bigdata` **20레벨(200문항)**, `py-ai` **15레벨(150문항)** 구현 및 DB 연동 완료.
   - **비누적(Non-Accumulating) DB · 정규화 콘텐츠 DB · B2C/B2B 결제·LMS 기반 (`supabase/migrations/`)**:

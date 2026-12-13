@@ -11,7 +11,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v24_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v25_';
 
 async function loadLocalCourseRoundFallback(
   trackId: string,

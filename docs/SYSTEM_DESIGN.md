@@ -118,15 +118,20 @@ export type ChallengeKind =
 1. **상위 탐색·기능 페이지 (`/`, `/languages`, `/practice/[language]`, `/code-typing`, `/problems`, `/compiler`, `/ranking`, `/profile`, `/login`)**: 눈의 피로를 줄이는 라이트 에디토리얼 테마 (`#e2eff6` 배경 + 화이트 카드).
 2. **풀스크린 연습 스튜디오 (`/practice/[language]/[level]`)**: 몰입형 다크 스튜디오 테마 (`#0b1329`, `#0f172a`) + 의미론적 블록 컬러 팔레트 (`BLOCK_THEMES`) + VS Code Dark+ 구문 색상(`TypingStage`).
 
-### 5.2 코스 난이도·도메인별 실습 화면 3대 표준 아키텍처 (3-Tier Practice UI Standard)
-모든 학습 트랙은 학습자의 숙련도와 도메인 특성에 따라 아래 3가지 표준 실습 UI 티어 중 하나를 따릅니다.
+### 5.2 코스 난이도·도메인별 실습 화면 표준 아키텍처 (Practice UI Architecture)
+모든 학습 트랙은 학습자의 숙련도와 도메인 특성에 따라 아래 표준 실습 UI 티어 중 하나를 따릅니다.
 
 1. **Tier 1 — 기초(베이직) 과정 (항상 블록 + 타이핑 교차 학습 `Dual Studio`)**:
-   - **적용 대상**: `py-basic`, `web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic`, `c-basic` 및 향후 신설되는 모든 언어의 `*-basic` 입문 과정.
+   - **적용 대상**: `py-basic`, `web-html`, `js-basic`, `c-basic` 및 향후 신설되는 일반 프로그래밍/마크업 기초 과정. (`js-basic` Lv 21~25 DOM 조작 구간에는 작업 영역 상단에 `HtmlReferencePanel` `index.html 🔒 읽기 전용` 참조 패널이 함께 표시됩니다.)
    - **UI & 진행 규격**: 일반 레벨은 **15-Step(4:4 블록 조립 + 단일 빈칸 교차 8문항 + 후반부 누적 복습 7문항)**, 섹션 종합 레벨은 **10-Step(순수 타이핑·코드 독해)**으로 구성합니다.
-2. **Tier 2 — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 통합 터미널)**:
+2. **Tier 2-A — 일반 언어 중급·심화 과정 ([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx), VS Code 스타일 IDE + 통합 터미널)**:
    - **적용 대상**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced`, `cpp-stl`, `go-backend`, `rust-advanced` 등 블록 코딩을 졸업한 일반 프로그래밍 언어의 중급·심화 트랙.
    - **UI & 진행 규격**: 블록 팔레트를 제거하고 VS Code Dark+ 화면(`Activity Bar` · 접이식 `탐색기/변수/API 참조` 사이드바 · 에디터 탭 · 드래그 리사이즈 가능한 하단 통합 패널 `TERMINAL / TEST RESULTS / DATA TABLE / PROBLEMS` · 상태 바)에서 10-Step 정규/종합 실전 코딩을 진행합니다.
-3. **Tier 3 — 도메인 특화 과정 (전용 웹 시뮬레이터 / 커스텀 UI)**:
+3. **Tier 2-B — 웹 프론트엔드 중급·심화 과정 ([`WebPracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WebPracticeStudio.tsx), 좌 프리뷰 · 우 타이핑 스튜디오)**:
+   - **적용 대상**: `web-css` (25Lv), `web-tailwind` (15Lv), `web-responsive` (15Lv) 및 향후 `web-interactive`(3파일 + 콘솔), `web-react` 등 웹 프론트엔드 중급·심화 트랙.
+   - **UI & 진행 규격**: 블록 팔레트와 VS Code Explorer/ActivityBar를 배제하고 **상단 44px 헤더 + 고정 전폭 미션바(목표 한 문장 · 스텝 유형/권장 뷰포트 배지 · 힌트 팝오버) + 좌 52% 프리뷰 / 우 48% 코드 타이핑** 구성을 사용합니다.
+     - **좌측 프리뷰 ([`WebPreview.tsx`](file:///d:/Projects/TypingCode_V2/src/components/WebPreview.tsx))**: 기본 `[내 화면 | 목표 화면]` 단일 프레임 전환 + `[위/아래 함께 보기]` 토글을 제공하며, 동기화된 `[375px | 768px | 1024px+]` 가상 뷰포트는 좁은 패널에서도 실제 너비로 렌더링 후 `transform: scale` 축소하여 `@media`와 Tailwind 브레이크포인트를 정확히 재현합니다. (`150ms` 디바운스 자동 갱신)
+     - **우측 타이핑 영역**: `web-css`·`web-responsive`는 상단 [`HtmlReferencePanel.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/HtmlReferencePanel.tsx)(`index.html 🔒 읽기 전용` + 현재 선택자 대상 줄 하이라이트) + 하단 `style.css ✏️` 에디터, `web-tailwind`는 전체 높이 `index.html ✏️` 에디터로 구성하며 `StudioConfig` 프리셋(`WEB_STUDIO_PRESETS`)으로 코스별 확장합니다.
+4. **Tier 3 — 도메인 특화 과정 (전용 웹 시뮬레이터 / 커스텀 UI)**:
    - **적용 대상**: `c-arduino`(아두이노·임베디드 하드웨어 제어), `linux-*`(리눅스 CLI 쉘) 등 특수 실행 맥락이 필요한 과정.
    - **UI & 진행 규격**: 하드웨어 핀/LED/센서·시리얼 모니터 시뮬레이터(Arduino) 또는 가상 쉘·파일시스템 인터랙티브 터미널(Linux) 등 과정 특성에 맞춘 **전용 웹 디자인 및 시뮬레이터 UI**를 별도 구축합니다.

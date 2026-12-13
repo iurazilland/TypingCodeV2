@@ -1,44 +1,130 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Globe, Monitor, RefreshCw, Smartphone, Tablet } from 'lucide-react';
 import { buildCssPreviewSrcDoc, buildHtmlPreviewSrcDoc } from '@/lib/htmlEvaluator';
+
+export type ViewportSize = 'mobile' | 'tablet' | 'desktop';
+
+export const VIEWPORT_PRESETS: Record<ViewportSize, { width: number; label: string }> = {
+  mobile: { width: 375, label: '375px' },
+  tablet: { width: 768, label: '768px' },
+  desktop: { width: 1024, label: '1024px+' },
+};
 
 interface WebPreviewProps {
   htmlCode: string;
   cssCode?: string;
+  jsCode?: string;
   enableTailwind?: boolean;
+  allowScripts?: boolean;
   showViewportToggle?: boolean;
+  viewport?: ViewportSize;
+  onViewportChange?: (vp: ViewportSize) => void;
+  virtualScale?: boolean;
+  onScaleChange?: (info: { virtualWidth: number; scale: number }) => void;
   theme?: 'light' | 'dark';
   title?: string;
   compact?: boolean;
   hideHeader?: boolean;
 }
 
-type ViewportSize = 'mobile' | 'tablet' | 'desktop';
-
 export default function WebPreview({
   htmlCode,
   cssCode,
+  jsCode,
   enableTailwind = false,
+  allowScripts = false,
   showViewportToggle = false,
+  viewport: controlledViewport,
+  onViewportChange,
+  virtualScale = false,
+  onScaleChange,
   theme = 'light',
   title = 'Web Sandbox Live View',
   compact = false,
   hideHeader = false,
 }: WebPreviewProps) {
   const [reloadKey, setReloadKey] = useState(0);
-  const [viewport, setViewport] = useState<ViewportSize>('desktop');
+  const [internalViewport, setInternalViewport] = useState<ViewportSize>('desktop');
+  const viewport = controlledViewport ?? internalViewport;
+
+  const setViewport = (next: ViewportSize) => {
+    if (controlledViewport === undefined) {
+      setInternalViewport(next);
+    }
+    onViewportChange?.(next);
+  };
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
+
+  useEffect(() => {
+    if (!virtualScale) return;
+    const el = stageRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      setStageSize((prev) => {
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        if (prev.width === w && prev.height === h) return prev;
+        return { width: w, height: h };
+      });
+    };
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [virtualScale]);
 
   const srcDoc = useMemo(() => {
-    if (cssCode !== undefined) {
-      return buildCssPreviewSrcDoc(htmlCode, cssCode, theme);
+    let baseDoc =
+      cssCode !== undefined
+        ? buildCssPreviewSrcDoc(htmlCode, cssCode, theme)
+        : buildHtmlPreviewSrcDoc(htmlCode, theme, enableTailwind);
+
+    // Forward-compatible hook for future JS-enabled tracks (e.g. web-interactive)
+    if (allowScripts && jsCode) {
+      const safeJs = jsCode.replace(/<\/script/gi, '<\\/script');
+      baseDoc = baseDoc
+        .replace(/default-src\s+'none'\s*;/i, "default-src 'none'; script-src 'unsafe-inline';")
+        .replace('</body>', `<script>${safeJs}</script></body>`);
     }
-    return buildHtmlPreviewSrcDoc(htmlCode, theme, enableTailwind);
-  }, [htmlCode, cssCode, enableTailwind, theme]);
+    return baseDoc;
+  }, [htmlCode, cssCode, jsCode, allowScripts, enableTailwind, theme]);
 
   const frameBg = theme === 'dark' ? '#0f172a' : '#ffffff';
-  const frameWidth = viewport === 'mobile' ? '375px' : viewport === 'tablet' ? '768px' : '100%';
+
+  const { virtualWidth, scale } = useMemo(() => {
+    if (!virtualScale) {
+      return { virtualWidth: 0, scale: 1 };
+    }
+    const cw = stageSize.width;
+    const vw =
+      viewport === 'mobile'
+        ? 375
+        : viewport === 'tablet'
+          ? 768
+          : Math.max(1024, cw || 1024);
+    const sc = cw > 0 && vw > cw ? cw / vw : 1;
+    return { virtualWidth: vw, scale: sc };
+  }, [virtualScale, viewport, stageSize.width]);
+
+  useEffect(() => {
+    if (virtualScale && onScaleChange && virtualWidth > 0) {
+      onScaleChange({ virtualWidth, scale });
+    }
+  }, [virtualScale, virtualWidth, scale, onScaleChange]);
+
+  const legacyFrameWidth = viewport === 'mobile' ? '375px' : viewport === 'tablet' ? '768px' : '100%';
+  const minStageH = compact ? 140 : 180;
+  const stageH = Math.max(stageSize.height || minStageH, minStageH);
+  const scaledOuterWidth = virtualScale && virtualWidth > 0 ? Math.floor(virtualWidth * scale) : undefined;
+  const innerIframeHeight = virtualScale && scale < 1 ? Math.ceil(stageH / scale) : stageH;
 
   return (
     <div
@@ -46,7 +132,7 @@ export default function WebPreview({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        minHeight: compact ? '140px' : '220px',
+        minHeight: compact ? '140px' : '200px',
         background: hideHeader ? frameBg : 'rgba(15, 23, 42, 0.9)',
         border: hideHeader ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: hideHeader ? '0' : '16px',
@@ -153,32 +239,72 @@ export default function WebPreview({
 
       {/* Live Iframe Sandbox */}
       <div
+        ref={stageRef}
+        data-viewport={viewport}
+        data-virtual-width={virtualScale ? String(virtualWidth) : undefined}
+        data-scale={virtualScale ? scale.toFixed(3) : undefined}
         style={{
           flex: 1,
-          background: showViewportToggle && viewport !== 'desktop' ? '#0f172a' : frameBg,
+          background:
+            (virtualScale && viewport !== 'desktop') || (showViewportToggle && viewport !== 'desktop')
+              ? '#0b1220'
+              : frameBg,
           position: 'relative',
           minHeight: 0,
           display: 'flex',
           justifyContent: 'center',
-          overflow: 'auto',
+          alignItems: 'flex-start',
+          overflow: virtualScale ? 'hidden' : 'auto',
         }}
       >
-        <iframe
-          key={reloadKey}
-          title={title}
-          srcDoc={srcDoc}
-          sandbox=""
-          style={{
-            width: frameWidth,
-            maxWidth: '100%',
-            height: '100%',
-            minHeight: compact ? '140px' : '180px',
-            border: showViewportToggle && viewport !== 'desktop' ? '1px solid rgba(56, 189, 248, 0.35)' : 'none',
-            background: frameBg,
-            display: 'block',
-            transition: 'width 0.18s ease',
-          }}
-        />
+        {virtualScale ? (
+          <div
+            data-testid="web-preview-scale-box"
+            style={{
+              width: scaledOuterWidth ? `${scaledOuterWidth}px` : '100%',
+              height: '100%',
+              minHeight: `${minStageH}px`,
+              overflow: 'hidden',
+              position: 'relative',
+              background: frameBg,
+              boxShadow: viewport !== 'desktop' ? '0 0 0 1px rgba(56, 189, 248, 0.35)' : undefined,
+              flexShrink: 0,
+            }}
+          >
+            <iframe
+              key={reloadKey}
+              title={title}
+              srcDoc={srcDoc}
+              sandbox={allowScripts ? 'allow-scripts' : ''}
+              style={{
+                width: `${virtualWidth || 1024}px`,
+                height: `${innerIframeHeight}px`,
+                transform: scale < 1 ? `scale(${scale})` : undefined,
+                transformOrigin: 'top left',
+                border: 'none',
+                background: frameBg,
+                display: 'block',
+              }}
+            />
+          </div>
+        ) : (
+          <iframe
+            key={reloadKey}
+            title={title}
+            srcDoc={srcDoc}
+            sandbox={allowScripts ? 'allow-scripts' : ''}
+            style={{
+              width: legacyFrameWidth,
+              maxWidth: '100%',
+              height: '100%',
+              minHeight: compact ? '140px' : '180px',
+              border: showViewportToggle && viewport !== 'desktop' ? '1px solid rgba(56, 189, 248, 0.35)' : 'none',
+              background: frameBg,
+              display: 'block',
+              transition: 'width 0.18s ease',
+            }}
+          />
+        )}
       </div>
     </div>
   );

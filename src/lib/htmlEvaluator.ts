@@ -1282,7 +1282,7 @@ export function evaluateCssSubmission(
       errorTitle: isEn ? 'Styles Do Not Match Target' : '목표 화면과 스타일이 다릅니다',
       errorMessage: isEn
         ? 'Compare Live Preview with Expected Preview and check selectors, properties, and values.'
-        : '왼쪽 상단 [실시간 미리보기]와 하단 [목표 화면]을 비교해 선택자·속성·값을 확인해보세요.',
+        : '왼쪽 [내 화면]과 [목표 화면]을 비교해 선택자·속성·값을 확인해보세요.',
     };
   }
 

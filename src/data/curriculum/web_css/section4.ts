@@ -2,8 +2,6 @@ import { PracticeRound, PracticeQuestion } from '@/lib/practiceTypes';
 
 const b = (ans: string): string => '§'.repeat(ans.length + 1);
 
-const CSS_UNLOCKED_BLOCKS = ['css_comment', 'css_rule', 'css_decl'];
-
 interface CssRoundSpec {
   roundNumber: number;
   title_ko: string;
@@ -43,21 +41,21 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       '요소를 유연한 배치 상자로 전환하고 가로·세로 및 역순 주축 방향을 설정하는 기본 원리를 익힙니다.',
     description_en:
       'Turn an element into a flex container and control horizontal, vertical, and reversed main-axis directions.',
-    unlockedBlocks: CSS_UNLOCKED_BLOCKS,
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.row 요소가 플렉스 컨테이너가 되어 자식 항목이 가로로 나란히 놓이도록 CSS 블록을 조립해보세요.',
+          '.row의 자식 요소를 가로 한 줄로 배치하는 CSS를 작성해보세요.',
         prompt_en:
-          'Assemble CSS blocks to turn .row into a one-dimensional flex layout container.',
+          'Write CSS that lays out the children of .row in a single horizontal line.',
         hint_ko:
-          '.row 선택자 규칙 블록 안에 화면 표시 방식 선언을 넣어 유연한 배치를 활성화하세요.',
+          '플렉스 배치는 기본적으로 자식 요소를 가로로 나란히 놓습니다.',
         hint_en:
-          'Place a display declaration inside the .row rule block to activate one-dimensional layout.',
+          'Flex layout places children side by side by default.',
         starterCode:
           '<div class="row">\n  <div class="box">One</div>\n  <div class="box">Two</div>\n  <div class="box">Three</div>\n</div>',
         targetCode: '.row {\n  display: flex;\n}',
@@ -85,16 +83,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.stack 요소가 플렉스 컨테이너로 동작하며 항목이 위에서 아래 세로 방향으로 쌓이도록 블록을 조립해보세요.',
+          '.stack의 항목을 위에서 아래로 쌓는 플렉스 레이아웃을 작성해보세요.',
         prompt_en:
-          'Assemble CSS blocks on .stack as a flex container whose items stack vertically from top to bottom.',
+          'Write a flex layout that stacks the items in .stack from top to bottom.',
         hint_ko:
-          '.stack 규칙 안에 표시 방식 선언과 주축 방향을 세로로 잡는 선언을 차례로 배치하세요.',
+          '플렉스 컨테이너의 주축을 세로로 바꾸면 항목이 위에서 아래로 쌓입니다.',
         hint_en:
-          'Inside .stack, place the container display declaration followed by the vertical axis direction declaration.',
+          'Switch the flex container’s main axis to run vertically.',
         starterCode:
           '<div class="stack">\n  <div class="item">Top</div>\n  <div class="item">Middle</div>\n  <div class="item">Bottom</div>\n</div>',
         targetCode: '.stack {\n  display: flex;\n  flex-direction: column;\n}',
@@ -122,16 +120,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.panel을 플렉스 컨테이너로 만들고 아래에서 위로 세로 역순 배치한 뒤 안쪽 여백 12px과 배경색 #f1f5f9를 지정해보세요.',
+          '.panel의 항목을 아래에서 위로 쌓고 안쪽 여백 12px과 배경색 #f1f5f9를 적용하는 플렉스 규칙을 작성해보세요.',
         prompt_en:
-          'Style .panel as a reversed vertical flex container with 12px inner spacing and #f1f5f9 background.',
+          'Write a flex rule for .panel that stacks items from bottom to top and gives the panel 12px of padding and a #f1f5f9 background.',
         hint_ko:
-          '.panel 규칙 안에 표시 방식, 세로 역순 방향, 안쪽 여백, 배경색 선언을 넣으세요.',
+          '세로 주축의 방향을 뒤집으면 첫 항목이 아래쪽에 놓입니다.',
         hint_en:
-          'Add display, reversed vertical direction, inner padding, and background color inside .panel.',
+          'Reversing the vertical main axis places the first item at the bottom.',
         starterCode:
           '<section class="panel">\n  <div class="card">First</div>\n  <div class="card">Second</div>\n</section>',
         targetCode:
@@ -161,16 +159,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.toolbar를 가로 정방향 플렉스와 상대 위치 방식, 안쪽 여백 10px로 설정하고 .btn:hover는 배경색 #1d4ed8과 글자색 #ffffff로 조립해보세요.',
+          '.toolbar를 상대 위치의 가로 플렉스 컨테이너로 설정해 안쪽 여백을 10px로 두고, 버튼에 마우스를 올리면 배경을 #1d4ed8, 글자를 #ffffff로 바꾸는 CSS를 작성해보세요.',
         prompt_en:
-          'Build .toolbar as a horizontal forward flex container positioned relative to its normal flow with 10px inner spacing, and set .btn:hover background to #1d4ed8 and text to #ffffff.',
+          'Write CSS for a relatively positioned .toolbar with forward horizontal flex flow and 10px of padding, giving .btn a #1d4ed8 background and #ffffff text on hover.',
         hint_ko:
-          '.toolbar 규칙과 .btn:hover 규칙 블록 두 개를 만들고 각 선언을 알맞게 배치하세요.',
+          '도구 모음의 배치와 버튼에 마우스를 올렸을 때의 스타일은 별도 규칙에 작성하세요.',
         hint_en:
-          'Create separate .toolbar and .btn:hover rule blocks with their declarations.',
+          'Use separate rules for the toolbar layout and the button’s hover styles.',
         starterCode:
           '<div class="toolbar">\n  <button class="btn">Save</button>\n  <button class="btn">Share</button>\n</div>',
         targetCode:
@@ -377,21 +375,21 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       '주축(justify-content)과 교차축(align-items) 정렬 옵션으로 요소를 가운데 배치하거나 간격을 분배하는 방법을 익힙니다.',
     description_en:
       'Align and distribute flex items across the main axis with justify-content and cross axis with align-items.',
-    unlockedBlocks: CSS_UNLOCKED_BLOCKS,
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '높이 120px인 .center-box를 플렉스 컨테이너로 만들고 주축과 교차축 모두 정가운데에 맞추도록 블록을 조립해보세요.',
+          '높이 120px인 .center-box에서 항목을 가로와 세로 모두 가운데에 놓는 플렉스 규칙을 작성해보세요.',
         prompt_en:
-          'Assemble CSS blocks on .center-box (120px tall) as a flex container aligned in the middle along both main and cross axes.',
+          'Write a flex rule that centers the item horizontally and vertically inside the 120px-tall .center-box.',
         hint_ko:
-          '.center-box 규칙 안에 표시 방식, 주축 정렬, 교차축 정렬, 높이 선언 블록을 배치하세요.',
+          '한 축의 정렬을 바꿔도 다른 축의 정렬은 그대로이므로 두 축을 따로 설정하세요.',
         hint_en:
-          'Place display, main-axis alignment, cross-axis alignment, and height declarations inside .center-box.',
+          'Set main-axis and cross-axis alignment independently.',
         starterCode:
           '<div class="center-box">\n  <span class="dot">Center</span>\n</div>',
         targetCode:
@@ -421,16 +419,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '높이 100px인 .header를 플렉스 컨테이너로 만들고 각 항목 양옆 여백이 같게 주축을 배분하며 교차축 아래쪽 끝에 맞추도록 조립해보세요.',
+          '높이 100px인 .header에서 각 항목의 양옆에 같은 공간을 배분하고 항목을 아래쪽에 맞추는 플렉스 규칙을 작성해보세요.',
         prompt_en:
-          'Assemble .header (100px tall) as a flex container with equal space around each item on the main axis and items aligned to the bottom edge.',
+          'Write a flex rule for the 100px-tall .header that gives each item equal space on either side and aligns items along the bottom.',
         hint_ko:
-          '.header 규칙 안에 표시 방식, 각 항목 양옆 균등 분배, 교차축 끝 맞춤, 높이 선언을 넣으세요.',
+          '가로 여유 공간의 배분과 세로 위치의 정렬은 서로 다른 설정입니다.',
         hint_en:
-          'Add display, around-item main-axis spacing, end cross-axis alignment, and height inside .header.',
+          'Distribute horizontal space independently of the items’ vertical alignment.',
         starterCode:
           '<header class="header">\n  <span>Home</span>\n  <span>Blog</span>\n  <span>Contact</span>\n</header>',
         targetCode:
@@ -460,16 +458,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.hero를 세로 방향 플렉스 컨테이너로 만들고 주축과 교차축을 모두 한가운데에 맞추며 안쪽 여백 20px과 모서리 둥글기 12px을 조립해보세요.',
+          '.hero를 두 축에서 가운데 정렬된 세로 플렉스 컨테이너로 만들고, 20px 안쪽 여백과 12px 둥근 모서리를 적용해보세요.',
         prompt_en:
-          'Assemble .hero as a vertical flex container aligned in the middle on both axes, with 20px inner spacing and 12px rounded corners.',
+          'Style .hero as a vertical flex container centered on both axes, with 20px of padding and 12px rounded corners.',
         hint_ko:
-          '.hero 규칙 안에 세로 플렉스 설정, 두 축 중앙 정렬, 여백, 둥근 모서리 블록을 넣으세요.',
+          '항목을 세로로 쌓으면 주축은 세로, 교차축은 가로가 됩니다.',
         hint_en:
-          'Place vertical flex setup, both middle alignments, inner spacing, and corner rounding inside .hero.',
+          'In a vertical flex layout, the main axis runs vertically and the cross axis runs horizontally.',
         starterCode:
           '<section class="hero">\n  <h2>Welcome</h2>\n  <p>Build layouts easily.</p>\n</section>',
         targetCode:
@@ -499,16 +497,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.nav를 첫·끝 요소를 양 끝에 붙이고 세로 가운데에 맞춘 스크롤 상단 고정 바(위쪽 간격 0, 안쪽 여백 12px)로 만들고 .nav a:hover 글자색을 #2563eb으로 조립해보세요.',
+          '.nav를 위쪽 간격 0과 안쪽 여백 12px인 스크롤 상단 고정 플렉스 바로 만들고, 항목은 양 끝과 세로 가운데에 맞추며 마우스를 올린 링크의 글자색은 #2563eb로 지정해보세요.',
         prompt_en:
-          'Build .nav as a scroll-pinned top bar (0 from the top edge, 12px inner spacing) pushing outer items to the edges and aligning items in the middle vertically, with .nav a:hover text color #2563eb.',
+          'Style .nav as a flex bar that sticks flush to the top on scroll, with 12px of padding, items at opposite ends and vertically centered, and #2563eb text on hovered links.',
         hint_ko:
-          '.nav 규칙에 양 끝 분배·교차축 중앙 정렬과 스크롤 고정 위치 속성을 넣고, 별도 .nav a:hover 규칙으로 글자색을 지정하세요.',
+          '스크롤 중의 위치는 .nav에, 마우스를 올린 링크의 색은 별도의 링크 규칙에 지정하세요.',
         hint_en:
-          'Configure edge-to-edge distribution, middle cross-axis alignment, and scroll-pinned positioning on .nav, then add a .nav a:hover color rule.',
+          'Set sticky positioning on .nav and the hover color in a separate link rule.',
         starterCode:
           '<nav class="nav">\n  <a href="#home">Home</a>\n  <a href="#login">Login</a>\n</nav>',
         targetCode:
@@ -527,7 +525,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         hint_ko:
           '텍스트의 기준선(밑선)을 맞춰 세로 위치를 정렬하는 값을 입력하세요.',
         hint_en:
-          'Enter the align-items value that lines up text baselines.',
+          'Align the text using the line the letters rest on.',
         starterCode:
           '<div class="row">\n  <span class="big">Title</span>\n  <span class="small">Subtitle</span>\n</div>',
         templateCode: `.row {\n  display: flex;\n  justify-content: center;\n  align-items: ${b('baseline')};\n  border: 1px solid #e2e8f0;\n  padding: 10px;\n}`,
@@ -716,21 +714,21 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       '공간이 부족할 때 다음 줄로 넘기는 flex-wrap과 요소 사이의 일정한 간격을 주는 gap·row-gap·column-gap을 익힙니다.',
     description_en:
       'Wrap overflowing flex items onto new lines with flex-wrap and space items cleanly with gap properties.',
-    unlockedBlocks: CSS_UNLOCKED_BLOCKS,
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.gallery를 플렉스 컨테이너로 만들고 공간이 부족하면 다음 줄로 넘어가며 항목 사이 간격이 12px이 되도록 조립해보세요.',
+          '.gallery를 공간이 부족하면 다음 줄로 넘어가고 항목 사이가 12px씩 떨어지는 플렉스 레이아웃으로 만들어보세요.',
         prompt_en:
-          'Assemble CSS blocks on .gallery as a flex container that breaks overflowing items onto new rows with 12px spacing between items.',
+          'Style .gallery as a flex layout that starts a new row when items run out of room and keeps 12px between them.',
         hint_ko:
-          '.gallery 규칙 안에 표시 방식, 줄바꿈 허용, 항목 간격 선언 블록을 순서대로 넣으세요.',
+          '플렉스에서 줄바꿈 허용과 항목 사이 간격은 따로 설정할 수 있습니다.',
         hint_en:
-          'Place display, line-breaking, and item-spacing declarations inside the .gallery rule.',
+          'Flex wrapping and the space between items are controlled separately.',
         starterCode:
           '<div class="gallery">\n  <div class="tile">1</div>\n  <div class="tile">2</div>\n  <div class="tile">3</div>\n</div>',
         targetCode:
@@ -759,16 +757,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.tag-list를 플렉스 컨테이너로 만들고 역순 줄바꿈을 적용하며 행 사이 간격 16px, 열 사이 간격 8px로 조립해보세요.',
+          '.tag-list에 새 줄이 반대 방향으로 쌓이는 플렉스 배치를 적용하고 행 간격은 16px, 열 간격은 8px로 지정해보세요.',
         prompt_en:
-          'Assemble .tag-list as a flex container with reversed line breaking, 16px vertical spacing between rows, and 8px horizontal spacing between columns.',
+          'Style .tag-list as a flex container whose new rows stack in reverse, with 16px between rows and 8px between columns.',
         hint_ko:
-          '.tag-list 규칙 안에 표시 방식, 역순 줄바꿈, 행 간격, 열 간격 선언을 배치하세요.',
+          '줄이 쌓이는 방향과 한 줄 안에서 항목이 나열되는 방향을 구분하세요.',
         hint_en:
-          'Place display, reversed line-breaking, row spacing, and column spacing declarations inside .tag-list.',
+          'Reversing how the rows stack preserves the order of items within each row.',
         starterCode:
           '<div class="tag-list">\n  <span>Alpha</span>\n  <span>Beta</span>\n  <span>Gamma</span>\n</div>',
         targetCode:
@@ -797,16 +795,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.cards를 줄바꿈과 주축 가운데 정렬, 항목 간격 16px, 안쪽 여백 16px의 플렉스 컨테이너로 만들고 .card는 너비 120px, 안쪽 여백 12px, 모서리 둥글기 8px로 조립해보세요.',
+          '.cards의 항목이 줄바꿈되면서 가로 가운데에 오도록 간격과 안쪽 여백을 각각 16px로 지정하고, 각 .card에 너비 120px, 안쪽 여백 12px, 둥근 모서리 8px을 적용해보세요.',
         prompt_en:
-          'Build .cards as a line-breaking flex container aligned in the middle on the main axis with 16px item spacing and 16px inner spacing, and .card with 120px width, 12px inner spacing, and 8px rounded corners.',
+          'Create a centered, wrapping flex layout for .cards with 16px gaps and padding, giving each .card a width of 120px, 12px of padding, and 8px rounded corners.',
         hint_ko:
-          '.cards 규칙과 .card 규칙 두 개를 만들고 각각의 크기·간격·여백·모서리 선언을 채우세요.',
+          '항목의 줄바꿈과 정렬은 부모에, 카드 자체의 너비와 모서리는 자식에 지정하세요.',
         hint_en:
-          'Create separate .cards and .card rules with their layout, spacing, and sizing declarations.',
+          'Set wrapping and alignment on the parent and size and round each card in its own rule.',
         starterCode:
           '<div class="cards">\n  <div class="card">One</div>\n  <div class="card">Two</div>\n  <div class="card">Three</div>\n</div>',
         targetCode:
@@ -836,16 +834,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.menu를 줄바꿈이 되고 항목 간격 12px, 안쪽 여백 12px, 배경색 #f8fafc인 플렉스 컨테이너로 만들고 .menu a:hover는 글자색 #2563eb이 되도록 조립해보세요.',
+          '.menu를 줄바꿈이 가능한 플렉스 메뉴로 만들고 간격과 안쪽 여백을 각각 12px, 배경색을 #f8fafc로 지정하며, 마우스를 올린 링크의 글자색을 #2563eb로 바꿔보세요.',
         prompt_en:
-          'Build .menu as a line-breaking flex container with 12px item spacing, 12px inner spacing, and #f8fafc background, and set .menu a:hover text color to #2563eb.',
+          'Create a wrapping flex menu with 12px gaps and padding, a #f8fafc background, and #2563eb text on hovered links.',
         hint_ko:
-          '.menu 규칙에 줄바꿈·간격·배경 속성을 넣고 .menu a:hover 규칙에 글자색을 지정하세요.',
+          '링크가 다음 줄로 넘어가는 동작은 메뉴에, 마우스를 올렸을 때의 색 변화는 링크에 지정하세요.',
         hint_en:
-          'Configure line breaking, spacing, and background on .menu, and add a .menu a:hover rule for text color.',
+          'Set wrapping on the menu and the pointer-dependent color on its links.',
         starterCode:
           '<nav class="menu">\n  <a href="#a">Intro</a>\n  <a href="#b">Guide</a>\n  <a href="#c">API</a>\n</nav>',
         targetCode:
@@ -1051,21 +1049,21 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       '남은 여백을 아이템별로 나누어 늘리는 flex-grow와 특정 아이템 하나만 교차축 정렬을 덮어쓰는 align-self를 익힙니다.',
     description_en:
       'Distribute remaining space proportionally with flex-grow and override cross-axis alignment per item with align-self.',
-    unlockedBlocks: CSS_UNLOCKED_BLOCKS,
+    unlockedBlocks: [],
     questions: [
       {
         id: 1,
         step: 1,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.row를 항목 간격 8px인 플렉스 컨테이너로 만들고 .grow 항목이 남은 가로 공간을 비율 1로 채우도록 조립해보세요.',
+          '.row를 간격 8px인 플렉스 컨테이너로 만들어 .grow가 확장 비율 1로 남은 가로 공간을 채우게 해보세요.',
         prompt_en:
-          'Assemble .row as a flex container with 8px spacing between items, and make .grow expand with a ratio of 1 to fill remaining space.',
+          'Style .row as a flex container with 8px gaps and let .grow fill the remaining width with a growth factor of 1.',
         hint_ko:
-          '.row 규칙에 플렉스·간격 블록을 넣고, .grow 규칙에 여유 공간 확장 비율 선언을 넣으세요.',
+          '남는 너비를 나눠 갖는 비율은 컨테이너 대신 늘어날 항목에 지정합니다.',
         hint_en:
-          'Put display and item spacing in .row, and the growth-ratio declaration in .grow.',
+          'Set the growth factor on the item that should expand.',
         starterCode:
           '<div class="row">\n  <div class="fixed">Menu</div>\n  <div class="grow">Content</div>\n</div>',
         targetCode: '.row {\n  display: flex;\n  gap: 8px;\n}\n.grow {\n  flex-grow: 1;\n}',
@@ -1094,16 +1092,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 3,
         step: 3,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '높이 120px인 .bar를 플렉스 컨테이너로 두고 기본 교차축 정렬은 위쪽 끝으로 설정하며 .pin 항목만 교차축 아래쪽 끝으로 개별 정렬하도록 조립해보세요.',
+          '높이 120px인 플렉스 컨테이너 .bar에서 .pin만 아래쪽에 붙고 나머지 항목은 위쪽에 붙도록 CSS를 작성해보세요.',
         prompt_en:
-          'Build .bar (120px tall) as a flex container aligning items to the start edge by default, and override .pin to align to the end edge individually.',
+          'Write CSS for a 120px-tall flex container .bar that aligns items to the top and places only .pin at the bottom.',
         hint_ko:
-          '.bar에는 컨테이너 전체 교차축 정렬을, .pin에는 단일 요소 개별 정렬 블록을 넣으세요.',
+          '컨테이너의 기본 정렬은 원하는 항목에서만 따로 바꿀 수 있습니다.',
         hint_en:
-          'Set container cross-axis alignment on .bar and per-item alignment on .pin.',
+          'A single item can override the container’s default cross-axis alignment.',
         starterCode:
           '<div class="bar">\n  <span>Note</span>\n  <span class="pin">Pinned</span>\n</div>',
         targetCode:
@@ -1133,16 +1131,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 5,
         step: 5,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.split(플렉스, 양끝 균등 분배, 간격 12px, 안쪽 여백 12px) 안의 .content가 확장 비율 1, 안쪽 여백 12px, 배경색 #f1f5f9, 모서리 둥글기 8px를 갖도록 조립해보세요.',
+          '.split을 항목이 양 끝에 놓이는 플렉스 컨테이너로 만들고 간격과 안쪽 여백을 각각 12px로 두며, .content에 확장 비율 1과 안쪽 여백 12px, 배경색 #f1f5f9, 둥근 모서리 8px을 적용해보세요.',
         prompt_en:
-          'Build .split (flex, edge-to-edge distribution, 12px item spacing, 12px inner spacing) and .content (growth ratio 1, 12px inner spacing, #f1f5f9 background, 8px rounded corners).',
+          'Style .split as a flex container with items distributed to the edges and 12px gaps and padding, and give .content a growth factor of 1, 12px of padding, a #f1f5f9 background, and 8px rounded corners.',
         hint_ko:
-          '.split 규칙과 .content 규칙을 각각 만들고 여백·배경·확장 비율을 배치하세요.',
+          '.split은 항목 사이 공간을 정하고 .content는 남은 공간에서 얼마나 늘어날지 정합니다.',
         hint_en:
-          'Configure .split container rules and .content item growth and box styles.',
+          'Let .split control spacing and .content control how much of the remaining width it takes.',
         starterCode:
           '<div class="split">\n  <aside>Menu</aside>\n  <div class="content">Article</div>\n</div>',
         targetCode:
@@ -1172,16 +1170,16 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
       {
         id: 7,
         step: 7,
-        type: 'block',
+        type: 'typing',
         kind: 'standard',
         prompt_ko:
-          '.cards를 줄바꿈과 항목 간격 12px인 플렉스 컨테이너로, .card는 확장 비율 1, 안쪽 여백 14px, 1px 실선 테두리(#cbd5e1)로 설정하며 .card:hover 테두리 색을 #2563eb으로 조립해보세요.',
+          '.cards를 간격 12px인 줄바꿈 플렉스 컨테이너로 만들고, .card에 확장 비율 1, 안쪽 여백 14px, #cbd5e1 색상의 1px 실선 테두리를 적용해 마우스를 올리면 테두리가 #2563eb로 바뀌게 해보세요.',
         prompt_en:
-          'Build .cards (flex, line breaking, 12px item spacing), .card (growth ratio 1, 14px inner spacing, 1px solid-line #cbd5e1 border), and .card:hover border color #2563eb.',
+          'Create a wrapping .cards flex layout with 12px gaps and give each .card a growth factor of 1, 14px of padding, and a 1px solid #cbd5e1 border that turns #2563eb on hover.',
         hint_ko:
-          '컨테이너(.cards), 카드(.card), 상태(.card:hover) 세 개의 규칙 블록을 차례로 조립하세요.',
+          '카드의 기본 테두리와 마우스를 올렸을 때 달라지는 테두리 색은 각각의 규칙에 지정하세요.',
         hint_en:
-          'Assemble three rule blocks: .cards, .card, and .card:hover.',
+          'Use the base card rule for the border and the hover rule for its color change.',
         starterCode:
           '<div class="cards">\n  <div class="card">Plan A</div>\n  <div class="card">Plan B</div>\n</div>',
         targetCode:
@@ -1276,13 +1274,13 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         type: 'typing',
         kind: 'one_line',
         prompt_ko:
-          '[한 줄 완성] .wide 요소가 남은 공간을 2의 비율로 나누어 갖도록 한 줄을 완성해보세요.',
+          '[한 줄 완성] .wide 요소가 남은 공간에서 두 몫을 차지하도록 한 줄을 완성해보세요.',
         prompt_en:
-          '[One Line] Complete the line that gives .wide a growth ratio of 2.',
+          '[One Line] Complete the line so .wide claims two shares of the remaining space.',
         hint_ko:
-          '비율 확장 속성에 값 2를 지정한 한 줄을 작성하세요.',
+          '남은 공간을 나눠 갖는 기준은 항목마다 정할 수 있습니다.',
         hint_en:
-          'Write the flex-item growth declaration with a value of 2.',
+          'Each item can claim its own share of the remaining space.',
         starterCode:
           '<div class="row">\n  <div class="wide">Primary</div>\n  <div>Side</div>\n</div>',
         templateCode: `.row {\n  display: flex;\n  gap: 12px;\n}\n.wide {\n  ${b('flex-grow: 2;')}\n  padding: 10px;\n}`,
@@ -1483,7 +1481,7 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         hint_ko:
           '줄바꿈 여부에 허용되지 않는 값이 적혀 있지 않은지 살펴보세요.',
         hint_en:
-          'Check the wrap setting for an invalid CSS keyword.',
+          'Check whether the container accepts the value used to control what happens when a row fills up.',
         starterCode:
           '<div class="chips">\n  <span class="chip">HTML</span>\n  <span class="chip">CSS</span>\n  <span class="chip">Flex</span>\n</div>',
         templateCode:

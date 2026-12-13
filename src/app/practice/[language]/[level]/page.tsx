@@ -51,6 +51,8 @@ import { AssignOperator, BLOCK_GEOMETRY, BLOCK_THEMES, type BlockType, type Canv
 import { evaluateBlocksLocally, evaluatePythonLocally, evaluateBlocksWithTrace, evaluatePythonWithTrace, getOrderedCanvasBlocks } from '@/lib/blockEvaluator';
 import TypingStage, { tokenizeCLines, tokenizeCssLines, tokenizeHtmlLines, tokenizeJsLines, tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
 import VsCodePracticeStudio from '@/components/practice/VsCodePracticeStudio';
+import WebPracticeStudio from '@/components/practice/WebPracticeStudio';
+import HtmlReferencePanel from '@/components/practice/HtmlReferencePanel';
 import { evaluateCssSubmission, evaluateHtmlSubmission } from '@/lib/htmlEvaluator';
 import { evaluateJsLocally, evaluateJsSubmission } from '@/lib/jsEvaluator';
 import { evaluateCLocally, evaluateCSubmission } from '@/lib/cEvaluator';
@@ -2449,6 +2451,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       cleanRawLang === 'python-ai' ||
       cleanRawLang === 'python_ai');
   const isTier2IdeTrack = isPyBigdata || isPyAi;
+  const isWebStudioTrack = isWebCss || isWebTailwind || isWebResponsive;
   const isHtmlMarkupTrack = isWebHtml || isWebTailwind;
   const isCssTrack = isWebCss || isWebResponsive;
   const isWebPreviewTrack = isHtmlMarkupTrack || isCssTrack;
@@ -2490,8 +2493,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   const [liveHtmlCode, setLiveHtmlCode] = useState<string>('');
 
   const activeConcept = useMemo(
-    () => (problemStudio || isTier2IdeTrack ? null : getConceptForLevel(langKey, levelNum)),
-    [problemStudio, isTier2IdeTrack, langKey, levelNum]
+    () => (problemStudio || isTier2IdeTrack || isWebStudioTrack ? null : getConceptForLevel(langKey, levelNum)),
+    [problemStudio, isTier2IdeTrack, isWebStudioTrack, langKey, levelNum]
   );
   const [isConceptOpen, setIsConceptOpen] = useState<boolean>(false);
   const conceptStorageKey = activeConcept
@@ -2621,7 +2624,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     if (onboardingCheckedKeyRef.current === runKey) return;
 
     const needConcept = Boolean(activeConcept);
-    const needTour = !isTier2IdeTrack && levelNum === 1 && langKey === 'python';
+    const needTour = !isTier2IdeTrack && !isWebStudioTrack && levelNum === 1 && langKey === 'python';
 
     if (needConcept) {
       const timer = setTimeout(() => {
@@ -2644,7 +2647,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
 
     onboardingCheckedKeyRef.current = runKey;
-  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, langKey, levelNum, isTier2IdeTrack]);
+  }, [problemStudio, isAuthLoading, currentStepIndex, activeConcept, langKey, levelNum, isTier2IdeTrack, isWebStudioTrack]);
 
   const [hearts, setHearts] = useState<number>(5);
   const penalizedStepsRef = useRef<Set<number>>(new Set());
@@ -2939,7 +2942,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     if (problemStudio?.onDraftChange) {
       problemStudio.onDraftChange(problemStudio.problem.id, c, problemStudio.selectedLanguage);
     }
-  }, [problemStudio, isWebHtml]);
+  }, [problemStudio, isWebPreviewTrack]);
 
   // Execution Mode & Step Debugging States
   const [execMode, setExecMode] = useState<'normal' | 'debug'>('debug');
@@ -3144,9 +3147,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         ? !isBlockModeAvailable
           ? 'typing'
           : problemSolveMode
-        : currentQuestion.type === 'typing' || isQuiz
+        : isTier2IdeTrack || isWebStudioTrack
           ? 'typing'
-          : 'block';
+          : currentQuestion.type === 'typing' || isQuiz
+            ? 'typing'
+            : 'block';
   const progressPercent = Math.round(((currentStepIndex + 1) / totalQuestions) * 100);
 
   // Free-standing stacks on the canvas (each renders as one positioned column)
@@ -5230,9 +5235,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     }
   };
 
-  // Keyboard shortcut: Ctrl + Enter to run code (disabled in Quiz mode & Tier 2 where VsCodePracticeStudio owns Ctrl+Enter)
+  // Keyboard shortcut: Ctrl + Enter to run code (disabled in Quiz mode & Tier 2/Web Studio where studio components own Ctrl+Enter)
   useEffect(() => {
-    if (isTier2IdeTrack) return;
+    if (isTier2IdeTrack || isWebStudioTrack) return;
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
@@ -5293,7 +5298,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     setExecutingLineIndex(null);
     setHighlightedMemoryKeys(new Set());
     lastExecutedCodeRef.current = '';
-    userCodeRef.current = getDevTypingPrefill(currentQuestion) ?? '';
+    const resetText = getDevTypingPrefill(currentQuestion) ?? '';
+    userCodeRef.current = resetText;
+    setLiveHtmlCode(resetText);
     setTerminalOutput('');
     setTerminalErrorText('');
     setRuntimeMemory({});
@@ -6361,6 +6368,41 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         isEn={isEn}
         language={language}
         terminalGhostPreview={terminalGhostPreview}
+      />
+    ) : isWebStudioTrack ? (
+      <WebPracticeStudio
+        courseSlug={courseSlug}
+        levelNum={levelNum}
+        round={round as PracticeRound}
+        currentStepIndex={currentStepIndex}
+        totalQuestions={totalQuestions}
+        currentQuestion={currentQuestion}
+        initialCode={devTypingInitialCode ?? ''}
+        terminalErrorText={terminalErrorText}
+        isExecuting={isExecuting || isDebugging}
+        isSuccess={isSuccess}
+        isErrorShown={isErrorShown}
+        selectedChoiceIndex={selectedChoiceIndex}
+        onSelectChoice={(origIdx) => setSelectedChoiceIndex(origIdx)}
+        quizChoiceOrder={quizChoiceOrder}
+        hearts={hearts}
+        maxHearts={5}
+        isHeartShaking={isHeartShaking}
+        practiceSfxEnabled={practiceSfxEnabled}
+        onToggleSfx={handleTogglePracticeSfx}
+        onPrevStep={handlePrevStep}
+        onNextStep={handleNextStep}
+        onGoToStep={handleGoToStep}
+        isStepUnlocked={isStepUnlocked}
+        sessionMaxStep={sessionMaxStep}
+        isLevelAlreadyCleared={isLevelAlreadyCleared}
+        isLocalServer={isLocalServer}
+        isGameOver={isGameOver}
+        onCodeChange={handleUserCodeChange}
+        onRun={handleExecuteManual}
+        onReset={handleResetTier2Step}
+        isEn={isEn}
+        language={language}
       />
     ) : (
     <div
@@ -9122,26 +9164,16 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             </div>
           </div>
 
-          {/* Floating Toast Notification */}
-          {toastMessage && (
-            <div style={{
-              position: 'absolute',
-              top: '64px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 90,
-              padding: '8px 18px',
-              borderRadius: '12px',
-              background: 'rgba(15, 23, 42, 0.96)',
-              border: '1px solid rgba(56, 189, 248, 0.4)',
-              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6)',
-              color: '#f8fafc',
-              fontSize: '0.84rem',
-              fontWeight: 800,
-              pointerEvents: 'none',
-            }}>
-              <span>{toastMessage}</span>
-            </div>
+          {/* DOM Target HTML Reference Panel (js-basic Lv 21-25) */}
+          {isJsBasic && Boolean(currentQuestion.starterCode?.trim()) && (
+            <HtmlReferencePanel
+              htmlCode={currentQuestion.starterCode!}
+              targetCode={currentQuestion.targetCode}
+              mode="dom"
+              defaultExpanded
+              maxHeight="150px"
+              isEn={isEn}
+            />
           )}
 
           {/* Main Canvas Workspace Area */}
@@ -9155,10 +9187,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
               e.stopPropagation();
             }}
             style={{
-              flex: '1 1 auto',
+              flex: '1 1 0',
+              minHeight: 0,
               position: 'relative',
               width: '100%',
-              height: '100%',
               overflow: isDraggingBlock ? 'visible' : 'hidden',
             }}
           >
@@ -10057,6 +10089,31 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         )
       }
 
+      {/* Floating Toast Notification (shared across all studio tiers) */}
+      {toastMessage && (
+        <div
+          data-testid="practice-toast"
+          style={{
+            position: 'fixed',
+            top: '56px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 9600,
+            padding: '8px 18px',
+            borderRadius: '12px',
+            background: 'rgba(15, 23, 42, 0.96)',
+            border: '1px solid rgba(56, 189, 248, 0.45)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.65)',
+            color: '#f8fafc',
+            fontSize: '0.84rem',
+            fontWeight: 800,
+            pointerEvents: 'none',
+          }}
+        >
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* ====================================================================
           1. SUCCESS BOTTOM DOCK (진행 중 단계 또는 문제풀이 통과 시 하단 슬림 바)
           ==================================================================== */}
@@ -10120,9 +10177,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       <>총 <strong style={{ color: '#e2e8f0' }}>{problemStudio.problem.testCases.length}개</strong>의 채점 케이스를 모두 통과했습니다. 다음 문제에 도전해보세요!</>
                     )
                   ) : isEn ? (
-                    <>Passed <strong style={{ color: '#e2e8f0' }}>Step {currentStepIndex + 1}</strong>. Check terminal output and proceed to the next step.</>
+                    <>Passed <strong style={{ color: '#e2e8f0' }}>Step {currentStepIndex + 1}</strong>. Check the {isWebPreviewTrack ? 'preview' : 'terminal output'} and proceed to the next step.</>
                   ) : (
-                    <><strong style={{ color: '#e2e8f0' }}>{currentStepIndex + 1}단계</strong> 미션을 통과했습니다. 터미널 출력을 확인하고 다음 단계로 진행하세요.</>
+                    <><strong style={{ color: '#e2e8f0' }}>{currentStepIndex + 1}단계</strong> 미션을 통과했습니다. {isWebPreviewTrack ? '결과 화면을 확인하고' : '터미널 출력을 확인하고'} 다음 단계로 진행하세요.</>
                   )}
                 </div>
               </div>

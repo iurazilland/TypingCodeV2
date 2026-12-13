@@ -38,10 +38,11 @@ TypingCode V2의 모든 과정은 DB(`public.curriculum_rounds` / `public.curric
 
 ## 3. V2 레벨 및 문항 구성 규격 (15-Step Regular / 10-Step Finale)
 
-> **📌 기초 전 과정 공통 적용 원칙 (3-Tier 실습 UI 표준 준수)**:
-> - **Tier 1 — 기초(베이직) 과정**: `py-basic`, `web-html`, `web-css`, `web-responsive`, `web-tailwind`, `js-basic`, **`c-basic` 및 향후 모든 언어의 `*-basic` 입문 과정**은 예외 없이 아래 **15-Step(일반 레벨, 4:4 블록+빈칸 교차 학습) / 10-Step(섹션 종합 레벨)** 표준 규격을 동일하게 적용합니다.
-> - **Tier 2 — 일반 언어 중급·심화 과정**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced` 등 일반 프로그래밍 중급·심화 과정은 블록 모드 없이 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx): 액티비티 바 · 탐색기/변수/API 참조 사이드바 · 에디터 탭 · 통합 터미널/테스트/데이터 테이블/문제 진단 패널)** 화면으로 실전 코딩 중심으로 구성합니다.
->   - **Tier 2 일반/종합 10-Step 규격 (`totalQuestions: 10`, `unlockedBlocks: []`)**:
+> **📌 기초 전 과정 공통 적용 원칙 (실습 UI 티어 표준 준수)**:
+> - **Tier 1 — 기초(베이직) 과정**: `py-basic`, `web-html`, `js-basic`(+ Lv 21~25 DOM `HtmlReferencePanel`), **`c-basic` 및 향후 일반 언어의 `*-basic` 입문 과정**은 **15-Step(일반 레벨, 4:4 블록+빈칸 교차 학습) / 10-Step(섹션 종합 레벨)** 표준 규격을 적용합니다.
+> - **Tier 2-A — 일반 언어 중급·심화 과정**: `py-bigdata`, `py-ai`, `py-advanced`, `c-datastruct`, `js-advanced`, `java-advanced` 등 일반 프로그래밍 중급·심화 과정은 블록 모드 없이 **VS Code 스타일 IDE([`VsCodePracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/VsCodePracticeStudio.tsx): 액티비티 바 · 탐색기/변수/API 참조 사이드바 · 에디터 탭 · 통합 터미널/테스트/데이터 테이블/문제 진단 패널)** 화면에서 **10-Step 순수 타이핑 규격**으로 진행합니다.
+> - **Tier 2-B — 웹 프론트엔드 중급·심화 과정**: `web-css`(25Lv), `web-tailwind`(15Lv), `web-responsive`(15Lv) (및 향후 `web-interactive`, `web-react`)는 블록 모드를 제거(`unlockedBlocks: []`)하고 **전용 웹 스튜디오([`WebPracticeStudio.tsx`](file:///d:/Projects/TypingCode_V2/src/components/practice/WebPracticeStudio.tsx): 상단 고정 미션바 · 좌 프리뷰(가상 뷰포트 스케일) · 우 HTML 참조+에디터)** 에서 진행합니다. 기존 15-Step(일반)/10-Step(종합) 문항 구조와 순서는 유지하되 `S1, S3, S5, S7`을 `type: 'typing'` (`kind: 'standard'`) 순수 코드 작성 문항으로 운영하며 프롬프트·힌트 내 블록 조립 용어를 배제합니다.
+>   - **Tier 2-A 일반/종합 10-Step 규격 (`totalQuestions: 10`, `unlockedBlocks: []`)**:
 >     - **일반 레벨 (`10문항`)**: `Steps 1~2` `typing/standard` (핵심 API 가이드 타이핑) + `Steps 3~4` `typing/fill_blank` (단일 빈칸 1곳) + `Step 5` `typing/fill_blank` (복합 빈칸 2~3곳) + `Steps 6~7` `typing/fix_bug` (서로 다른 버그 2문항) + `Steps 8~9` `typing/one_line` (한 줄 완성 2문항) + `Step 10` `quiz/predict_output`.
 >     - **섹션 종합 레벨 (`10문항` — `py-bigdata` `Lv 5, 10, 15, 20` / `py-ai` `Lv 5, 10, 15`)**: `Steps 1~3` 복합 `fill_blank` + `Steps 4~6` `fix_bug` + `Steps 7~8` `one_line` + `Steps 9~10` `quiz/predict_output`.
 > - **Tier 3 — 도메인 특화 과정**: `c-arduino`(아두이노), `linux-*`(리눅스 CLI) 등은 핀/회로 시뮬레이터 또는 가상 쉘 터미널 등 **도메인 전용 웹 디자인 UI**로 별도 구성합니다.

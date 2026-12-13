@@ -73,3 +73,26 @@ All 5 foundation tracks strictly follow `docs/CONTENT_AUTHORING.md` (15-Step Reg
 - [x] Run `npx tsc --noEmit`, `validate_and_sync_py_tier2.ts --sync`, `verify_py_tier2_negative_paths.ts` (`350/350`, `False passes: 0`)
 - [x] Run `audit_py_tier2_rules.ts` (`0` findings) + Antigravity read-only Technical & Curriculum reviews -> all bugs & audit findings fixed and re-verified (note: external `claude -p` hit `402 MonoRouter` quota limit after Step 1 `ROADMAP_APPROVED`)
 - [x] Production build (`npm run build` 28/28 routes prior to 1-line `page.tsx` fix, re-checked via `npx tsc --noEmit`), Playwright Chromium E2E (`35/35 levels · 350/350 questions · 0 Console/Page/Failure errors`), local commit & Internal Final Verification Complete
+
+---
+
+# TASK_PLAN: Dedicated Web Frontend Studio (`WebPracticeStudio`) & Course Modernization
+
+## 1. Architecture & File Ownership
+- **Track A (GPT `codex exec`) — Curriculum Block-to-Typing Conversion (Owned ONLY)**:
+  - `src/data/curriculum/web_css/section1.ts` .. `section5.ts` (25 Lv, 80 `block` Q -> `typing/standard`, `unlockedBlocks: []`)
+  - `src/data/curriculum/web_tailwind/section1.ts` .. `section3.ts` (15 Lv, 48 `block` Q -> `typing/standard`, `unlockedBlocks: []`)
+  - `src/data/curriculum/web_responsive/section1.ts` .. `section3.ts` (15 Lv, 48 `block` Q -> `typing/standard`, `unlockedBlocks: []`)
+- **Track B (Claude + Gemini) — Dedicated Web Studio, Virtual-Scaled Preview & Docs (Owned ONLY)**:
+  - `src/components/WebPreview.tsx`: Add controlled `viewport`, `onViewportChange`, `virtualScale` (`ResizeObserver` + `transform: scale(...)` at 375/768/1024+px), forward-compatible `jsCode` / `allowScripts`.
+  - `src/components/practice/HtmlReferencePanel.tsx` (NEW): Shared collapsible `index.html 🔒 읽기 전용` syntax-highlighted panel with target element line highlight (`css` & `dom` modes).
+  - `src/components/practice/WebPracticeStudio.tsx` (NEW): `StudioConfig`-driven Web Studio (44px Header + Fixed 72px Full-Width Mission Bar + 52% Left Preview / 48% Right Typing, `[내 화면 | 목표 화면]` + `[위/아래 함께 보기]` toggle + synced `375|768|1024+`, 150ms debounced preview, Quiz panel).
+  - `src/app/practice/[language]/[level]/page.tsx`: Route `isWebStudioTrack` (`web-css`, `web-tailwind`, `web-responsive`) to `WebPracticeStudio`; add `HtmlReferencePanel` (`mode="dom"`) for `js-basic` Lv 21–25; fix `handleUserCodeChange` & `handleResetTier2Step`.
+  - `src/lib/contentDb.ts`: Bump `STORAGE_ROUND_PREFIX` to `'tc_curriculum_round_cache_v25_'`.
+  - `docs/SYSTEM_DESIGN.md`, `docs/CONTENT_AUTHORING.md`, `docs/PROJECT_CONTEXT.md`: Document Tier 2-A (VS Code IDE) & Tier 2-B (`WebPracticeStudio`).
+
+## 2. Verification Gates
+- [x] Programmatic validation + `--sync` to Supabase (`0` block questions, `0` block wording leftovers, `0` ASCII violations, `100%` evaluator pass & negative-path rejection)
+- [x] Claude Code + Pedagogy Audit -> `CODE_APPROVED`
+- [x] `npx tsc --noEmit`, `npm run build`, Playwright E2E (`web-css` 25 Lv, `web-tailwind` 15 Lv, `web-responsive` 15 Lv, `js-basic` Lv 21–25 = 100% pass, 0 console/page errors) & Browser visual QA at `1280x720`
+- [x] Final Release Gate -> `FINAL_APPROVED`
