@@ -1760,63 +1760,73 @@ export default function VsCodePracticeStudio({
                       )}
                     </div>
 
-                    {!isQuiz && (expectedOut || terminalGhostPreview) ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '8px 10px' }}>
-                          <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#38bdf8', marginBottom: '4px' }}>
-                            {isEn ? 'ACTUAL OUTPUT' : '실행 출력'}
+                    {(() => {
+                      const ghostPreview = !isQuiz ? terminalGhostPreview || expectedOut : '';
+                      const hasLiveOutput = !terminalCleared && Boolean(terminalOutput || terminalErrorText);
+                      if (hasLiveOutput) {
+                        return (
+                          <div>
+                            {terminalOutput && (
+                              <pre
+                                style={{
+                                  margin: 0,
+                                  color: '#f8fafc',
+                                  fontSize: '0.84rem',
+                                  lineHeight: 1.6,
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                }}
+                              >
+                                {terminalOutput}
+                              </pre>
+                            )}
+                            {terminalErrorText && (
+                              <pre
+                                style={{
+                                  margin: terminalOutput ? '6px 0 0' : 0,
+                                  color: '#f87171',
+                                  fontSize: '0.84rem',
+                                  lineHeight: 1.6,
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                }}
+                              >
+                                {terminalErrorText}
+                              </pre>
+                            )}
                           </div>
-                          {!terminalCleared && terminalOutput && (
-                            <pre style={{ margin: 0, color: '#e2e8f0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                              {terminalOutput}
-                            </pre>
-                          )}
-                          {!terminalCleared && terminalErrorText && (
-                            <pre style={{ margin: terminalOutput ? '4px 0 0' : 0, color: '#f87171', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                              {terminalErrorText}
-                            </pre>
-                          )}
-                          {(terminalCleared || (!terminalOutput && !terminalErrorText)) && (
-                            <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
-                              {isEn ? 'Press Ctrl+Enter to run.' : 'Ctrl+Enter로 실행해 결과를 확인하세요.'}
-                            </div>
-                          )}
+                        );
+                      }
+                      if (ghostPreview) {
+                        return (
+                          <pre
+                            data-testid="vscode-terminal-ghost"
+                            style={{
+                              margin: 0,
+                              color: 'rgba(226, 232, 240, 0.34)',
+                              fontSize: '0.84rem',
+                              lineHeight: 1.6,
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              userSelect: 'none',
+                            }}
+                          >
+                            {ghostPreview}
+                          </pre>
+                        );
+                      }
+                      return (
+                        <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
+                          {isQuiz
+                            ? isEn
+                              ? 'Select the predicted output on the right and click Check Answer.'
+                              : '오른쪽 보기에서 예상 출력 결과를 고른 뒤 정답 확인을 누르세요.'
+                            : isEn
+                              ? 'Ready. Press Run (Ctrl+Enter) to execute locally in 0ms.'
+                              : '준비 완료. 실행(Ctrl+Enter)을 눌러 0ms 로컬로 실행하세요.'}
                         </div>
-
-                        <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '8px 10px' }}>
-                          <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#34d399', marginBottom: '4px' }}>
-                            {isEn ? 'EXPECTED OUTPUT' : '목표 출력 예시'}
-                          </div>
-                          <pre style={{ margin: 0, color: '#a7f3d0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                            {terminalGhostPreview || expectedOut}
-                          </pre>
-                        </div>
-                      </div>
-                    ) : (
-                      <div>
-                        {!terminalCleared && terminalOutput && (
-                          <pre style={{ margin: 0, color: '#e2e8f0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                            {terminalOutput}
-                          </pre>
-                        )}
-                        {!terminalCleared && terminalErrorText && (
-                          <pre style={{ margin: '6px 0 0', color: '#f87171', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                            {terminalErrorText}
-                          </pre>
-                        )}
-                        {(terminalCleared || (!terminalOutput && !terminalErrorText)) && (
-                          <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
-                            {isQuiz
-                              ? isEn
-                                ? 'Select the predicted output on the right and click Check Answer.'
-                                : '오른쪽 보기에서 예상 출력 결과를 고른 뒤 정답 확인을 누르세요.'
-                              : isEn
-                                ? 'Ready. Press Run (Ctrl+Enter) to execute locally in 0ms.'
-                                : '준비 완료. 실행(Ctrl+Enter)을 눌러 0ms 로컬로 실행하세요.'}
-                          </div>
-                        )}
-                      </div>
-                    )}
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
