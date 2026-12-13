@@ -497,7 +497,7 @@ export function parseCToBlocks(code: string, prefillForDev = false): CanvasBlock
 
       // Variable / deref / element / struct member assignment: lhs (=|+=|-=|*=|/=|%=) rhs;
       const assignMatch = trimmed.match(
-        /^(\*?[A-Za-z_][A-Za-z0-9_]*(?:\s*(?:\[[^\]]+\]|->\s*[A-Za-z_][A-Za-z0-9_]*|\.\s*[A-Za-z_][A-Za-z0-9_]*))?)\s*(\+=|-=|\*=|\/=|%=|=)\s*([\s\S]+);$/
+        /^(\*?[A-Za-z_][A-Za-z0-9_]*(?:\s*(?:\[[^\]]+\]|->\s*[A-Za-z_][A-Za-z0-9_]*|\.\s*[A-Za-z_][A-Za-z0-9_]*))*)\s*(\+=|-=|\*=|\/=|%=|=)\s*([\s\S]+);$/
       );
       if (assignMatch && !assignMatch[3].trimStart().startsWith('=') && !assignMatch[3].includes('==')) {
         const lhs = assignMatch[1].trim();

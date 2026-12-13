@@ -11,7 +11,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v27_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v28_';
 
 async function loadLocalCourseRoundFallback(
   trackId: string,
@@ -69,10 +69,10 @@ export interface CurriculumTrackMeta {
 export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | null {
   const clean = (rawLang || '').trim().toLowerCase();
   if (clean === 'py-bigdata' || clean === 'py_bigdata' || clean === 'python-bigdata' || clean === 'python_bigdata') {
-    return { trackId: 'py-bigdata', language: 'python', maxLevel: 20 };
+    return { trackId: 'py-bigdata', language: 'python', maxLevel: 23 };
   }
   if (clean === 'py-ai' || clean === 'py_ai' || clean === 'python-ai' || clean === 'python_ai') {
-    return { trackId: 'py-ai', language: 'python', maxLevel: 15 };
+    return { trackId: 'py-ai', language: 'python', maxLevel: 17 };
   }
   if (
     clean === 'py-deeplearning' ||
@@ -81,7 +81,7 @@ export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | n
     clean === 'python_deeplearning' ||
     clean === 'deeplearning'
   ) {
-    return { trackId: 'py-deeplearning', language: 'python', maxLevel: 15 };
+    return { trackId: 'py-deeplearning', language: 'python', maxLevel: 18 };
   }
   if (clean.startsWith('python') || clean === 'py-basic' || clean === 'py_basic') {
     return { trackId: 'python-basic', language: 'python', maxLevel: 115 };
@@ -99,10 +99,10 @@ export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | n
     return { trackId: 'web-tailwind', language: 'web', maxLevel: 15 };
   }
   if (clean === 'js-basic' || clean === 'js_basic' || clean === 'js' || clean === 'javascript') {
-    return { trackId: 'js-basic', language: 'javascript', maxLevel: 25 };
+    return { trackId: 'js-basic', language: 'javascript', maxLevel: 41 };
   }
   if (clean === 'c' || clean === 'c-basic' || clean === 'c_basic') {
-    return { trackId: 'c-basic', language: 'c', maxLevel: 40 };
+    return { trackId: 'c-basic', language: 'c', maxLevel: 47 };
   }
   return null;
 }
@@ -140,12 +140,19 @@ export function clearContentDbCache(): void {
         localStorage.removeItem(`tc_curriculum_round_cache_v22_python-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}python-basic:${lv}`);
       }
-      for (let lv = 1; lv <= 40; lv++) {
+      for (let lv = 1; lv <= 47; lv++) {
+        localStorage.removeItem(`tc_curriculum_round_cache_v27_c-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}c-basic:${lv}`);
       }
-      for (let lv = 1; lv <= 25; lv++) {
+      for (let lv = 1; lv <= 41; lv++) {
         localStorage.removeItem(`tc_curriculum_round_cache_v23_web-html:${lv}`);
-        for (const pfx of ['tc_curriculum_round_cache_v24_', 'tc_curriculum_round_cache_v25_', 'tc_curriculum_round_cache_v26_', STORAGE_ROUND_PREFIX]) {
+        for (const pfx of [
+          'tc_curriculum_round_cache_v24_',
+          'tc_curriculum_round_cache_v25_',
+          'tc_curriculum_round_cache_v26_',
+          'tc_curriculum_round_cache_v27_',
+          STORAGE_ROUND_PREFIX,
+        ]) {
           localStorage.removeItem(`${pfx}web-html:${lv}`);
           localStorage.removeItem(`${pfx}web-css:${lv}`);
           localStorage.removeItem(`${pfx}web-responsive:${lv}`);

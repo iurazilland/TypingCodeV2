@@ -51,6 +51,7 @@ export interface CType {
   pointeeConst?: boolean;
   ptrDepth: number;
   arraySize?: number; // fixed array slots when declared as T a[N]
+  arrayCols?: number; // second dimension columns when declared as T a[R][C]
   structDef?: CStructDef;
 }
 
@@ -462,6 +463,7 @@ function typesEqual(a: CType, b: CType): boolean {
   const effPtrA = a.ptrDepth + (a.arraySize !== undefined ? 1 : 0);
   const effPtrB = b.ptrDepth + (b.arraySize !== undefined ? 1 : 0);
   if (effPtrA !== effPtrB) return false;
+  if ((a.arrayCols ?? 0) !== (b.arrayCols ?? 0)) return false;
   if (normBase(a) !== normBase(b)) return false;
   if (a.base === 'struct' && b.base === 'struct') {
     return a.structDef === b.structDef || a.structDef?.tag === b.structDef?.tag;
@@ -479,10 +481,16 @@ function getBaseSize(type: CType): number {
   return 4;
 }
 
+function popOuterArrayDim(type: CType): CType {
+  if (type.arrayCols !== undefined) {
+    return { ...type, arraySize: type.arrayCols, arrayCols: undefined };
+  }
+  return { ...type, arraySize: undefined, arrayCols: undefined };
+}
+
 function getSlotCount(type: CType): number {
   if (type.arraySize !== undefined) {
-    const elemType: CType = { ...type, arraySize: undefined };
-    return type.arraySize * getSlotCount(elemType);
+    return type.arraySize * getSlotCount(popOuterArrayDim(type));
   }
   if (type.ptrDepth === 0 && type.base === 'struct' && type.structDef) {
     return type.structDef.slotCount;
@@ -492,7 +500,7 @@ function getSlotCount(type: CType): number {
 
 function getByteSize(type: CType): number {
   if (type.arraySize !== undefined) {
-    return type.arraySize * getBaseSize({ ...type, arraySize: undefined });
+    return type.arraySize * getByteSize(popOuterArrayDim(type));
   }
   return getBaseSize(type);
 }
@@ -1095,6 +1103,7 @@ class CParser {
       let varType = this.applyTypeQualifiers(baseSpec, hadConst, ptrDepth);
       let isBracketArray = false;
       let arrayLen: number | undefined;
+      let arrayCols: number | undefined;
       let sizeExprNode: CExpr | undefined;
       if (this.match('[')) {
         isBracketArray = true;
@@ -1111,6 +1120,17 @@ class CParser {
           }
         }
         this.consume(']');
+        if (this.match('[')) {
+          const colsLine = this.peek()?.line ?? nameTok.line;
+          if (this.peekIs(']')) {
+            throw new CCompileError(`${colsLine}번 줄: 2차원 배열의 열 크기는 생략할 수 없습니다.`);
+          }
+          arrayCols = this.evalConstInt(this.parseExpr(), colsLine);
+          if (arrayCols <= 0) {
+            throw new CCompileError(`${colsLine}번 줄: 배열 열 크기는 1 이상이어야 합니다.`);
+          }
+          this.consume(']');
+        }
       }
       let init: CExpr | undefined;
       if (this.match('=')) {
@@ -1123,7 +1143,7 @@ class CParser {
           const exprLine = this.peek()?.line ?? nameTok.line;
           init = this.parseExpr();
           if (isBracketArray) {
-            if (varType.base === 'char' && varType.ptrDepth === 0) {
+            if (varType.base === 'char' && varType.ptrDepth === 0 && arrayCols === undefined) {
               if (init.kind !== 'str') {
                 throw new CCompileError(`${exprLine}번 줄: char 배열은 문자열 리터럴("...")로 초기화해야 합니다.`);
               }
@@ -1139,7 +1159,7 @@ class CParser {
         throw new CCompileError(`${nameTok.line}번 줄: 배열의 크기가 지정되지 않았습니다.`);
       }
       if (isBracketArray && arrayLen !== undefined) {
-        varType = { ...varType, arraySize: arrayLen };
+        varType = { ...varType, arraySize: arrayLen, ...(arrayCols !== undefined ? { arrayCols } : {}) };
       }
       outList.push({ name: nameTok.val, type: varType, ...(sizeExprNode ? { sizeExpr: sizeExprNode } : {}), init });
     };
@@ -1697,12 +1717,12 @@ class CEvalVM {
     this.nextStackAddr = mark;
   }
 
-  private allocHeap(byteSize: number, zeroInit: boolean): number {
+  private allocHeap(byteSize: number, zeroInit: boolean, exactSlots?: number): number {
     if (byteSize <= 0) return 0;
     const base = this.nextHeapAddr;
     // Allocate flexible slots (>= byteSize slots so byte, int, double, or struct accesses work cleanly)
-    const slots = Math.max(byteSize, 16);
-    this.nextHeapAddr += slots + 16;
+    const slots = exactSlots ?? Math.max(byteSize, 16);
+    this.nextHeapAddr += Math.max(slots, 16) + 16;
     if (zeroInit) {
       for (let i = 0; i < slots; i++) this.mem.set(base + i, 0);
     }
@@ -1769,8 +1789,10 @@ class CEvalVM {
   }
 
   private getPointeeStride(ptrType: CType): number {
-    const pointee: CType = { ...ptrType, ptrDepth: ptrType.ptrDepth - 1, arraySize: undefined };
-    return pointee.ptrDepth === 0 && pointee.base === 'void' ? 1 : getSlotCount(pointee);
+    const pointee: CType = { ...ptrType, ptrDepth: ptrType.ptrDepth - 1 };
+    return pointee.ptrDepth === 0 && pointee.base === 'void' && pointee.arraySize === undefined
+      ? 1
+      : getSlotCount(pointee);
   }
 
   private copyStruct(dst: number, src: number, slotCount: number): void {
@@ -1817,7 +1839,17 @@ class CEvalVM {
               snap[name] = slot.type.base === 'char' ? `"${this.readCString(ptr)}"` : `*->${this.mem.get(ptr) ?? 0}`;
             }
           } else if (slot.type.arraySize !== undefined) {
-            if (slot.type.base === 'char') {
+            if (slot.type.arrayCols !== undefined) {
+              const rows: string[] = [];
+              for (let r = 0; r < Math.min(slot.type.arraySize, 4); r++) {
+                const rowItems: number[] = [];
+                for (let c = 0; c < Math.min(slot.type.arrayCols, 4); c++) {
+                  rowItems.push(this.mem.get(slot.addr + r * slot.type.arrayCols + c) ?? 0);
+                }
+                rows.push(`[${rowItems.join(', ')}]`);
+              }
+              snap[name] = `[${rows.join(', ')}]`;
+            } else if (slot.type.base === 'char') {
               snap[name] = `"${this.readCString(slot.addr)}"`;
             } else {
               const items: number[] = [];
@@ -1885,7 +1917,7 @@ class CEvalVM {
 
   private initAggregate(addr: number, type: CType, expr: CExpr, label: string): void {
     if (type.arraySize !== undefined) {
-      if (type.base === 'char' && type.ptrDepth === 0 && expr.kind === 'str') {
+      if (type.base === 'char' && type.ptrDepth === 0 && type.arrayCols === undefined && expr.kind === 'str') {
         const s = expr.text;
         if (s.length > type.arraySize) {
           throw new CCompileError(`문자 배열 크기가 문자열 "${s}"를 담기에 부족합니다.`);
@@ -1900,7 +1932,7 @@ class CEvalVM {
         throw new CCompileError(`변수 '${label}'의 초기값 형식이 올바르지 않습니다.`);
       }
       const count = type.arraySize;
-      const elemType: CType = { ...type, arraySize: undefined };
+      const elemType = popOuterArrayDim(type);
       const elemSlots = getSlotCount(elemType);
       if (expr.items.length > count) {
         throw new CCompileError('초기화 목록의 요소 개수가 배열 크기를 초과했습니다.');
@@ -2168,7 +2200,8 @@ class CEvalVM {
             type: {
               ...slot.type,
               ptrDepth: slot.type.ptrDepth + 1,
-              arraySize: undefined,
+              arraySize: slot.type.arrayCols,
+              arrayCols: undefined,
               isConst: false,
               pointeeConst: Boolean(slot.type.isConst || slot.type.pointeeConst),
             },
@@ -2260,6 +2293,21 @@ class CEvalVM {
           ptrDepth: arr.type.ptrDepth - 1,
           isConst: arr.type.ptrDepth === 1 ? Boolean(arr.type.pointeeConst) : false,
         };
+        if (derefType.arraySize !== undefined) {
+          return {
+            type: {
+              ...derefType,
+              ptrDepth: derefType.ptrDepth + 1,
+              arraySize: undefined,
+              arrayCols: undefined,
+              isConst: false,
+              pointeeConst: Boolean(derefType.isConst || derefType.pointeeConst),
+            },
+            num: elemAddr,
+            lvalueAddr: elemAddr,
+            isArrayDecay: true,
+          };
+        }
         return { type: derefType, num: this.readAddr(elemAddr), lvalueAddr: elemAddr };
       }
       case 'member': {
@@ -2488,7 +2536,7 @@ class CEvalVM {
       }
       case 'index': {
         const inner = this.inferExprType(e.target);
-        if (inner.arraySize !== undefined) return { ...inner, arraySize: undefined };
+        if (inner.arraySize !== undefined) return popOuterArrayDim(inner);
         if (inner.ptrDepth > 0) return { ...inner, ptrDepth: inner.ptrDepth - 1 };
         return inner;
       }
@@ -2699,8 +2747,13 @@ class CEvalVM {
     if (name === 'malloc' || name === 'calloc') {
       if (!this.headers.has('stdlib.h')) throw new CCompileError(`${name}()을 쓰려면 #include <stdlib.h>가 필요합니다.`);
       const args = argExprs.map((a) => this.evalExpr(a));
-      const bytes = name === 'calloc' ? Math.trunc(args[0].num) * Math.trunc(args[1]?.num ?? 1) : Math.trunc(args[0].num);
-      const ptr = this.allocHeap(bytes, name === 'calloc');
+      const count = Math.trunc(args[0].num);
+      const elemBytes = Math.trunc(args[1]?.num ?? 1);
+      const bytes = name === 'calloc' ? count * elemBytes : count;
+      const exactSlots = name === 'calloc' && count >= 2 && (elemBytes === 1 || elemBytes === 4)
+        ? count
+        : undefined;
+      const ptr = this.allocHeap(bytes, name === 'calloc', exactSlots);
       return { type: { base: 'void', ptrDepth: 1 }, num: ptr };
     }
     if (name === 'free') {

@@ -30,10 +30,10 @@ function mkRound(spec: PyBigdataRoundSpec): PracticeRound {
 
 export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
   // ==========================================================================
-  // Level 11 (15 Q): Pandas Series Basics
+  // Level 12 (15 Q): Pandas Series Basics
   // ==========================================================================
   mkRound({
-    roundNumber: 11,
+    roundNumber: 12,
     title_ko: 'Pandas Series 시작하기',
     title_en: 'Getting Started with pd.Series',
     description_ko:
@@ -238,10 +238,10 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 12 (15 Q): DataFrame Creation & Inspection
+  // Level 13 (15 Q): DataFrame Creation & Inspection
   // ==========================================================================
   mkRound({
-    roundNumber: 12,
+    roundNumber: 13,
     title_ko: 'DataFrame 생성과 구조 파악',
     title_en: 'DataFrame Creation & Inspection',
     description_ko:
@@ -452,10 +452,10 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 13 (15 Q): Label (.loc) & Position (.iloc) Indexing
+  // Level 14 (15 Q): Label (.loc) & Position (.iloc) Indexing
   // ==========================================================================
   mkRound({
-    roundNumber: 13,
+    roundNumber: 14,
     title_ko: '라벨(loc)과 위치(iloc) 인덱싱',
     title_en: 'Label (.loc) & Position (.iloc) Indexing',
     description_ko:
@@ -660,10 +660,10 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 14 (15 Q): Boolean Filtering (&, |, ~, .isin)
+  // Level 15 (15 Q): Boolean Filtering (&, |, ~, .isin)
   // ==========================================================================
   mkRound({
-    roundNumber: 14,
+    roundNumber: 15,
     title_ko: '조건 필터링과 다중 조건 조합',
     title_en: 'Boolean Filtering (&, |, ~, isin)',
     description_ko:
@@ -880,10 +880,10 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 15 (10 Q): Section 3 Comprehensive Review (Capstone)
+  // Level 16 (10 Q): Section 3 Comprehensive Review (Capstone)
   // ==========================================================================
   mkRound({
-    roundNumber: 15,
+    roundNumber: 16,
     title_ko: '섹션 3 종합 문제풀이',
     title_en: 'Section 3 Comprehensive Review',
     description_ko:

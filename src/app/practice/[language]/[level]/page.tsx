@@ -9206,7 +9206,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             </div>
           </div>
 
-          {/* DOM Target HTML Reference Panel (js-basic Lv 21-25) */}
+          {/* DOM Target HTML Reference Panel (js-basic Lv 37-41) */}
           {isJsBasic && Boolean(currentQuestion.starterCode?.trim()) && (
             <HtmlReferencePanel
               htmlCode={currentQuestion.starterCode!}

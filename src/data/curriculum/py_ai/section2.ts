@@ -37,7 +37,7 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '선형 회귀 예측 함수(predict)와 잔차',
     title_en: 'Linear Hypothesis & Residual Error',
     description_ko:
-      '선형 회귀는 입력 특징에 가중치를 곱하고 편향을 더하는 예측 함수(predict)로 연속적인 수치를 추정하며, 예측값에서 실제 정답을 뺀 값을 잔차(err = y_pred - y)라고 부릅니다. 단일 특징 배열은 x * w + b로, 여러 특징이 모인 2차원 배치 행렬은 X @ w + b로 return하도록 정의하면 입력 형태에 맞춰 일괄 예측을 수행할 수 있습니다. 이때 2차원 입력에 @ 대신 *을 쓰거나 가중치와 편향의 위치를 뒤바꾸면 차원 오류나 잘못된 예측값이 나오므로 연산자와 매개변수 역할을 정확히 구분해야 합니다.',
+      '선형 회귀는 입력 특징에 가중치를 곱하고 편향을 더하는 예측 함수(predict)로 연속 수치를 추정하며, 예측값과 정답의 차이를 잔차로 나타냅니다. 단일 특징과 2차원 배치 행렬 형태에 맞춰 일괄 예측을 수행하는 함수를 구현합니다.',
     description_en: 'Implement linear predict functions for single and batch inputs and compute prediction residuals.',
     questions: [
       {
@@ -464,7 +464,7 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '손실 함수 (MSE, MAE, RMSE)',
     title_en: 'Loss Functions (MSE, MAE, RMSE)',
     description_ko:
-      '여러 샘플의 예측 오차를 하나의 숫자로 요약해 모델 성능을 측정하려면 오차를 제곱해 평균 내는 평균 제곱 오차(MSE), 절댓값을 평균 내는 평균 절대 오차(MAE), 그리고 MSE에 제곱근을 씌워 원래 단위로 복원한 RMSE를 사용합니다. NumPy에서는 np.mean((y_pred - y) ** 2), np.mean(np.abs(y_pred - y)), np.sqrt(mse)로 각 손실 값을 간결하게 구할 수 있습니다. 이때 MAE에서 np.abs()를 빠뜨리면 양수·음수 오차가 상쇄되어 0이 될 수 있고, RMSE를 구할 때 MAE가 아닌 MSE에 제곱근을 취해야 한다는 점에 주의해야 합니다.',
+      '여러 샘플의 예측 오차를 하나의 지표로 요약하기 위해 평균 제곱 오차(MSE), 평균 절대 오차(MAE), 그리고 원래 단위로 복원한 RMSE를 구현합니다. 각 손실 함수의 계산 구조와 오차 크기에 따른 민감도를 비교해 봅니다.',
     description_en: 'Implement MSE, MAE, and RMSE loss functions to measure regression prediction error.',
     questions: [
       {
@@ -877,7 +877,7 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '미분 기울기(Gradient)와 1회 업데이트',
     title_en: 'Gradient Computation & Single Update',
     description_ko:
-      '손실을 줄이려면 가중치와 편향이 변할 때 오차가 증가하는 방향을 나타내는 미분 기울기(dw, db)를 구한 뒤, 학습률(lr)을 곱해 기울기의 반대 방향(-)으로 파라미터를 1회 이동시켜야 합니다. 1차원에서는 dw = 2 * np.mean(err * x)와 db = 2 * np.mean(err)를 쓰고, 2차원 배치 행렬에서는 전치 행렬을 곱하는 (2 / n) * (X.T @ err) 공식으로 모든 특징 기울기를 한꺼번에 계산합니다. 이때 갱신 식에서 - 대신 +를 쓰면 손실이 줄지 않고 커지며, 행렬 기울기에서 X.T와 err 사이에 *이 아닌 @을 써야 차원이 일치합니다.',
+      '예측 오차를 줄이기 위해 손실이 감소하는 방향으로 파라미터를 1회 조정하는 경사 하강법의 핵심 원리를 익힙니다. 단일 특징과 다변량 배치 행렬 각각에서 가중치·편향 기울기를 구해 학습률만큼 업데이트합니다.',
     description_en: 'Compute MSE gradients dw and db and perform one gradient descent parameter update step.',
     questions: [
       {
@@ -1343,7 +1343,7 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '에포크(Epoch) 경사 하강법 학습 루프',
     title_en: 'Epoch-Based Gradient Descent Loop',
     description_ko:
-      '한 번의 갱신만으로는 최적 파라미터에 도달하기 어려우므로 전체 데이터를 여러 번 반복(for epoch in range(epochs):)하며 매번 오차와 기울기를 새로 구해 가중치와 편향을 점진적으로 수렴시킵니다. 학습 전과 학습 후의 MSE 손실을 비교해 손실이 감소했는지 확인하고, 학습 데이터(X_train)로만 학습한 뒤 떼어둔 테스트 데이터(X_test)로 일반화 오차를 평가합니다. 이때 반복문 안에서 기울기 갱신 방향을 +로 잘못 적거나 테스트 정답 슬라이스를 학습용으로 잘못 지정하면 학습이 발산하거나 검증 결과가 왜곡되므로 주의해야 합니다.',
+      '한 번의 갱신만으로는 최적값에 도달하기 어려우므로 여러 에포크에 걸쳐 오차와 기울기를 반복 계산하며 파라미터를 수렴시킵니다. 학습 전후 손실 변화를 확인하고 학습 데이터와 테스트 데이터의 일반화 오차를 비교합니다.',
     description_en: 'Train linear regression weights over multiple epochs and track loss reduction.',
     questions: [
       {
@@ -1873,7 +1873,7 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '섹션 2 종합 문제풀이',
     title_en: 'Section 2 Comprehensive Review',
     description_ko:
-      '섹션 2에서 익힌 예측 함수(predict), 회귀 손실(MSE·MAE·RMSE), 미분 기울기(dw·db), 에포크 학습 루프를 앞선 섹션의 스케일링·데이터 분할과 결합해 완전한 회귀 파이프라인을 완성합니다. 학습 데이터(X_train)로만 기울기를 계산해 파라미터를 갱신한 뒤 테스트 데이터(X_test)의 오차를 검증함으로써 모델의 일반화 성능을 확인합니다. 정규화 범위 계산, 전치 행렬 곱(@), 제곱근 손실의 입력 대상 등 파이프라인 곳곳의 실수를 점검하며 선형 회귀 학습을 마스터합니다.',
+      '예측 함수, 회귀 손실 지표, 기울기 계산과 에포크 학습 루프를 앞선 전처리·데이터 분할과 결합해 완전한 회귀 파이프라인을 완성합니다. 학습 데이터 기반 수렴부터 테스트 데이터 일반화 검증까지 전 과정을 종합 점검합니다.',
     description_en: 'Synthesize feature scaling, train/test splitting, gradient descent, and regression loss evaluation.',
     questions: [
       {

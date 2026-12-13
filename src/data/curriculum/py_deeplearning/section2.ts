@@ -30,14 +30,14 @@ function mkRound(spec: PyDlRoundSpec): PracticeRound {
 
 export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
   // ==========================================================================
-  // Level 6 (15 Q): L2 Regularization & Weight Decay
+  // Level 7 (15 Q): L2 Regularization & Weight Decay
   // ==========================================================================
   mkRound({
-    roundNumber: 6,
+    roundNumber: 7,
     title_ko: 'L2 정규화와 가중치 감쇠',
     title_en: 'L2 Regularization & Weight Decay',
     description_ko:
-      '가중치 크기가 지나치게 커져 훈련 데이터에 과적합되는 현상을 막기 위해 손실 함수에 가중치 제곱합 페널티(0.5 * lam * np.sum(W ** 2))를 더합니다. 역전파 기울기에는 감쇠 항(dW + lam * W)이 추가되어 매 업데이트마다 큰 가중치를 0 방향으로 자연스럽게 줄여 줍니다. 페널티 항의 계수 0.5를 빠뜨리거나 감쇠 방향의 부호를 반대로 적으면 기울기 크기가 어긋나거나 가중치가 오히려 발산하므로 주의해야 합니다.',
+      '과적합을 완화하기 위해 손실 함수에 가중치 제곱합 페널티를 더하는 L2 정규화 원리를 익힙니다. 역전파 기울기에 감쇠 항을 반영해 매 업데이트마다 큰 가중치를 완만하게 줄여 줍니다.',
     description_en:
       'Prevent overfitting by adding a squared-weight penalty (0.5 * lam * np.sum(W ** 2)) to the loss function. Adding the decay term (dW + lam * W) to the gradient naturally shrinks large weights toward zero at each step. Omitting the 0.5 factor or flipping the decay sign distorts gradient magnitudes or causes weights to diverge.',
     questions: [
@@ -255,14 +255,14 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 7 (15 Q): Inverted Dropout Masking & Eval Mode
+  // Level 8 (15 Q): Inverted Dropout Masking & Eval Mode
   // ==========================================================================
   mkRound({
-    roundNumber: 7,
+    roundNumber: 8,
     title_ko: 'Inverted Dropout 마스킹',
     title_en: 'Inverted Dropout Masking & Eval Mode',
     description_ko:
-      '학습 중 일부 은닉 뉴런을 마스크(mask)로 비활성화하고 살아남은 활성값을 보존 확률(keep_prob)로 나누어(h * mask / keep_prob) 기대값 스케일을 학습 단계에서 미리 맞춥니다. 역전파 때는 순전파와 동일한 마스크를 기울기에 적용해(dout * mask / keep_prob) 꺼진 뉴런으로 오차가 흐르지 않도록 차단하며, 추론 모드(is_train=False)에서는 마스크 없이 입력을 그대로 통과시킵니다. 보존 확률로 나누지 않고 곱하거나 추론 모드에서도 드롭아웃을 적용하면 출력 크기와 예측이 왜곡되므로 주의해야 합니다.',
+      '학습 시 일부 뉴런 출력을 마스크로 비활성화하고 보존 확률로 스케일을 보정하는 Inverted Dropout을 구현합니다. 역전파 시 같은 마스크를 적용하고 추론 모드에서는 마스크 없이 통과시키는 분기 구조를 익힙니다.',
     description_en:
       'Zero out selected hidden units with a binary mask during training and divide surviving activations by keep_prob (h * mask / keep_prob) to preserve expected scale. Apply the same scaled mask in backprop (dout * mask / keep_prob), and pass activations unchanged when is_train is False. Multiplying by keep_prob or leaving dropout active at evaluation time distorts output magnitudes.',
     questions: [
@@ -480,14 +480,14 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 8 (15 Q): SGD with Momentum Optimizer
+  // Level 9 (15 Q): SGD with Momentum Optimizer
   // ==========================================================================
   mkRound({
-    roundNumber: 8,
+    roundNumber: 9,
     title_ko: '모멘텀(Momentum) 옵티마이저',
     title_en: 'SGD with Momentum Optimizer',
     description_ko:
-      '이전 스텝의 이동 속도(v)에 관성 계수(beta)를 곱해 현재 기울기와 합산(v = beta * v + dw)함으로써 지그재그 진동을 줄이고 일관된 방향으로 빠르게 수렴시킵니다. 가중치는 누적된 속도를 이용해 w = w - lr * v로 갱신하며, 첫 스텝 전에는 np.zeros_like(w)로 가중치와 같은 모양의 0 속도 버퍼를 초기화합니다. 속도 누적 부호나 가중치 갱신 부호를 반대로 쓰거나 매 스텝마다 속도를 0으로 초기화하면 관성 효과가 사라지거나 손실이 발산하므로 주의해야 합니다.',
+      '이전 스텝의 이동 속도에 관성 계수를 곱해 현재 기울기와 누적하는 Momentum 옵티마이저를 구현합니다. 0으로 초기화된 속도 버퍼를 활용해 진동을 줄이고 안정적으로 수렴하는 업데이트 흐름을 익힙니다.',
     description_en:
       'Accumulate velocity by blending previous velocity with the current gradient (v = beta * v + dw) to dampen oscillations and accelerate along consistent directions. Update weights with w = w - lr * v after initializing the velocity buffer via np.zeros_like(w). Flipping the velocity or update sign, or resetting velocity each step, breaks momentum or causes divergence.',
     questions: [
@@ -705,16 +705,16 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 9 (15 Q): RMSProp & Adam Optimizer
+  // Level 10 (15 Q): RMSProp & Adaptive Learning Rate
   // ==========================================================================
   mkRound({
-    roundNumber: 9,
-    title_ko: 'RMSProp과 Adam 옵티마이저',
-    title_en: 'RMSProp & Adam Optimizer',
+    roundNumber: 10,
+    title_ko: 'RMSProp과 적응형 학습률 (Adaptive Learning Rate)',
+    title_en: 'RMSProp & Adaptive Learning Rate',
     description_ko:
-      'RMSProp은 기울기 제곱의 이동 평균(v)을 추적해 보폭을 기울기 크기의 제곱근으로 나누어 파라미터마다 학습률을 자동 조절합니다. Adam은 여기에 1차 모멘트(m)와 학습 초기 편향 보정(m_hat, v_hat)을 결합해 빠르고 안정적으로 수렴합니다. 편향 보정 시 분모의 1 - beta ** t를 빼먹거나 나누기 대신 곱하기를 적용하면 초기 스텝 크기가 크게 왜곡되므로 주의해야 합니다.',
+      'RMSProp은 기울기 제곱의 지수 이동 평균을 추적해 파라미터별 학습 보폭을 기울기 크기의 제곱근에 반비례하도록 자동 조절합니다. 분모의 작은 안전 상수로 0 나눗셈을 막고 앞선 속도 버퍼 초기화 및 정규화 기울기 결합을 통해 적응형 최적화 원리를 익힙니다.',
     description_en:
-      'RMSProp tracks a moving average of squared gradients (v) to scale step sizes inversely by root-mean-square magnitude. Adam combines first moments (m), second moments (v), and step bias correction (m_hat, v_hat) for stable convergence. Omitting 1 - beta ** t or multiplying by it instead of dividing skews early optimization steps.',
+      'Track an exponential moving average of squared gradients and scale weight updates inversely by the root of accumulated squared gradients in RMSProp.',
     questions: [
       {
         id: 1,
@@ -748,95 +748,95 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
         step: 3,
         type: 'typing',
         kind: 'standard',
-        prompt_ko: 'Adam의 1차 모멘트와 2차 모멘트를 각각 지수 이동 평균으로 갱신해 출력해보세요.',
-        prompt_en: 'Compute the first and second moment estimates for Adam and print both.',
-        hint_ko: '1차 모멘트 m에는 기울기를, 2차 모멘트 v에는 기울기 제곱을 비율에 맞춰 누적하세요.',
-        hint_en: 'Blend m with dw using beta1 and blend v with dw ** 2 using beta2.',
+        prompt_ko: '기울기 제곱 이동 평균 버퍼를 초기화하고 두 스텝 동안 RMSProp 가중치 갱신을 반복해보세요.',
+        prompt_en: 'Initialize the RMSProp squared-gradient buffer and run two parameter update steps.',
+        hint_ko: '가중치와 같은 모양의 0 버퍼를 먼저 만들고 매 반복마다 v와 w를 순서대로 갱신하세요.',
+        hint_en: 'Initialize v with np.zeros_like(w), then update v and w inside a 2-step loop.',
         targetCode:
-          'import numpy as np\ndw = np.array([1.0, -2.0])\nm = np.zeros_like(dw)\nv = np.zeros_like(dw)\nbeta1 = 0.9\nbeta2 = 0.99\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nprint(np.round(m, 3).tolist(), np.round(v, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[0.1, -0.2] [0.01, 0.04]' }],
+          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([1.0, -2.0])\nv = np.zeros_like(w)\nbeta2 = 0.8\nlr = 0.2\neps = 1e-8\nfor _ in range(2):\n    v = beta2 * v + (1 - beta2) * (dw ** 2)\n    w = w - lr * dw / (np.sqrt(v) + eps)\nprint(np.round(v, 3).tolist(), np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[0.36, 1.44] [1.219, -1.219]' }],
       },
       {
         id: 4,
         step: 4,
         type: 'typing',
         kind: 'fill_blank',
-        prompt_ko: '[빈칸 채우기] Adam의 1차 모멘트 이동 평균을 갱신하도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the code to update Adam first moment m.',
-        hint_ko: '이전 모멘트와 현재 기울기를 가중 비율로 결합하는 식을 작성하세요.',
-        hint_en: 'Blend previous m and current dw with beta1.',
-        templateCode: `import numpy as np\ndw = np.array([2.0, 4.0])\nm = np.zeros_like(dw)\nbeta1 = 0.9\nm = ${b('beta1 * m + (1 - beta1) * dw')}\nprint(np.round(m, 3).tolist())`,
+        prompt_ko: '[빈칸 채우기] 기울기 크기에 따라 학습 보폭을 적응적으로 나누어 가중치를 갱신하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the adaptive denominator in the RMSProp weight update.',
+        hint_ko: '누적된 2차 평균 버퍼에 제곱근을 취하고 안정화 상수를 더한 분모를 작성하세요.',
+        hint_en: 'Write the square root of v plus eps.',
+        templateCode: `import numpy as np\nw = np.array([3.0, 1.0])\ndw = np.array([2.0, 1.0])\nv = np.zeros_like(w)\nbeta2 = 0.9\nlr = 0.1\neps = 1e-8\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nw = w - lr * dw / ${b('(np.sqrt(v) + eps)')}\nprint(np.round(w, 3).tolist())`,
         targetCode:
-          'import numpy as np\ndw = np.array([2.0, 4.0])\nm = np.zeros_like(dw)\nbeta1 = 0.9\nm = beta1 * m + (1 - beta1) * dw\nprint(np.round(m, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[0.2, 0.4]' }],
+          'import numpy as np\nw = np.array([3.0, 1.0])\ndw = np.array([2.0, 1.0])\nv = np.zeros_like(w)\nbeta2 = 0.9\nlr = 0.1\neps = 1e-8\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nw = w - lr * dw / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[2.684, 0.684]' }],
       },
       {
         id: 5,
         step: 5,
         type: 'typing',
         kind: 'standard',
-        prompt_ko: 'Adam의 편향 보정 모멘트를 계산해 가중치를 한 번 갱신한 결과를 출력해보세요.',
-        prompt_en: 'Apply Adam bias correction to m and v and update the weights.',
-        hint_ko: '각 모멘트를 1에서 감쇠 계수의 스텝 거듭제곱을 뺀 값으로 나눈 뒤 가중치를 갱신하세요.',
-        hint_en: 'Divide m by (1 - beta1 ** t) and v by (1 - beta2 ** t), then update w.',
+        prompt_ko: 'L2 가중치 감쇠가 반영된 기울기를 이용해 RMSProp 방식으로 가중치를 한 번 갱신해보세요.',
+        prompt_en: 'Combine L2 weight decay with an RMSProp parameter update step and print the updated weights.',
+        hint_ko: '원래 기울기에 감쇠 항(lam * w)을 더해 dw_reg를 만든 뒤 RMSProp 식에 대입하세요.',
+        hint_en: 'Compute dw_reg = dw + lam * w, update v with dw_reg ** 2, and update w.',
         targetCode:
-          'import numpy as np\nw = np.array([1.0, 1.0])\ndw = np.array([1.0, -1.0])\nm = np.zeros_like(w)\nv = np.zeros_like(w)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nlr = 0.1\neps = 1e-8\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nm_hat = m / (1 - beta1 ** t)\nv_hat = v / (1 - beta2 ** t)\nw = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(np.round(m_hat, 3).tolist(), np.round(w, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[1.0, -1.0] [0.9, 1.1]' }],
+          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([0.0, 0.0])\nv = np.zeros_like(w)\nlam = 0.5\nbeta2 = 0.9\nlr = 0.1\neps = 1e-8\ndw_reg = dw + lam * w\nv = beta2 * v + (1 - beta2) * (dw_reg ** 2)\nw = w - lr * dw_reg / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.684, -1.684]' }],
       },
       {
         id: 6,
         step: 6,
         type: 'typing',
         kind: 'fill_blank',
-        prompt_ko: '[빈칸 채우기] 첫 스텝의 1차 모멘트 편향을 보정하도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the code to compute the bias correction factor for m.',
-        hint_ko: '1에서 감쇠 계수의 스텝 횟수 거듭제곱을 뺀 분모식을 작성하세요.',
-        hint_en: 'Write 1 minus beta1 raised to the power t.',
-        templateCode: `import numpy as np\ndw = np.array([2.0, -2.0])\nm = 0.1 * dw\nbeta1 = 0.9\nt = 1\nm_hat = m / (${b('1 - beta1 ** t')})\nprint(np.round(m_hat, 3).tolist())`,
+        prompt_ko: '[빈칸 채우기] 가중치 배열과 동일한 형태의 기울기 제곱 평균 버퍼를 초기화하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to initialize the RMSProp buffer matching W.',
+        hint_ko: '기존 배열의 모양과 자료형을 그대로 본떠 0으로 채우는 넘파이 함수를 사용하세요.',
+        hint_en: 'Use the NumPy function that creates a zero-filled array matching W.',
+        templateCode: `import numpy as np\nW = np.array([[1.0, 2.0], [3.0, 4.0]])\ndW = np.array([[1.0, 0.0], [0.0, 2.0]])\nv = ${b('np.zeros_like(W)')}\nv = 0.9 * v + 0.1 * (dW ** 2)\nprint(v.shape, np.round(v, 3).tolist())`,
         targetCode:
-          'import numpy as np\ndw = np.array([2.0, -2.0])\nm = 0.1 * dw\nbeta1 = 0.9\nt = 1\nm_hat = m / (1 - beta1 ** t)\nprint(np.round(m_hat, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[2.0, -2.0]' }],
+          'import numpy as np\nW = np.array([[1.0, 2.0], [3.0, 4.0]])\ndW = np.array([[1.0, 0.0], [0.0, 2.0]])\nv = np.zeros_like(W)\nv = 0.9 * v + 0.1 * (dW ** 2)\nprint(v.shape, np.round(v, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '(2, 2) [[0.1, 0.0], [0.0, 0.4]]' }],
       },
       {
         id: 7,
         step: 7,
         type: 'typing',
         kind: 'standard',
-        prompt_ko: 'L2 감쇠 기울기를 결합해 두 스텝 동안 Adam 옵티마이저로 가중치를 갱신해보세요.',
-        prompt_en: 'Run two Adam optimization steps with L2 weight decay included in the gradient.',
-        hint_ko: '스텝 번호가 1부터 증가하도록 반복하며 감쇠 기울기, 모멘트, 편향 보정, 가중치를 순서대로 갱신하세요.',
-        hint_en: 'Loop t from 1 to 2, compute dw_reg = dw + lam * w, then run the full Adam update.',
+        prompt_ko: '선형 계층 역전파로 가중치 기울기를 구한 뒤 RMSProp 규칙으로 가중치를 갱신해보세요.',
+        prompt_en: 'Compute the linear layer gradient dW and perform one RMSProp update step on W.',
+        hint_ko: '입력 전치와 상류 기울기의 행렬 곱으로 dW를 구한 뒤 기울기 제곱 이동 평균으로 보폭을 나누세요.',
+        hint_en: 'Compute dW = X.T @ dZ, accumulate vW, and update W with RMSProp.',
         targetCode:
-          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([0.0, 0.0])\nm = np.zeros_like(w)\nv = np.zeros_like(w)\nlam = 0.5\nbeta1 = 0.9\nbeta2 = 0.99\nlr = 0.1\neps = 1e-8\nfor t in range(1, 3):\n    dw_reg = dw + lam * w\n    m = beta1 * m + (1 - beta1) * dw_reg\n    v = beta2 * v + (1 - beta2) * (dw_reg ** 2)\n    m_hat = m / (1 - beta1 ** t)\n    v_hat = v / (1 - beta2 ** t)\n    w = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(np.round(w, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[1.8, -1.8]' }],
+          'import numpy as np\nX = np.array([[1.0, 2.0], [0.0, 1.0]])\ndZ = np.array([[1.0, 0.0], [0.0, 1.0]])\nW = np.array([[1.0, 1.0], [1.0, 1.0]])\nvW = np.zeros_like(W)\ndW = X.T @ dZ\nvW = 0.9 * vW + 0.1 * (dW ** 2)\nW = W - 0.1 * dW / (np.sqrt(vW) + 1e-8)\nprint(np.round(W, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[[0.684, 1.0], [0.684, 0.684]]' }],
       },
       {
         id: 8,
         step: 8,
         type: 'typing',
         kind: 'fill_blank',
-        prompt_ko: '[빈칸 채우기] 편향 보정된 모멘트들로 Adam 가중치 갱신 보폭을 나누도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the code to normalize the Adam update step by the root of v_hat.',
-        hint_ko: '2차 보정 모멘트의 제곱근과 수치 안정화 상수를 더한 분모를 작성하세요.',
-        hint_en: 'Write the square root of v_hat plus eps.',
-        templateCode: `import numpy as np\nw = np.array([1.0, 2.0])\ndw = np.array([0.5, 1.0])\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nm_hat = m / (1 - 0.9)\nv_hat = v / (1 - 0.99)\nlr = 0.1\neps = 1e-8\nw = w - lr * m_hat / ${b('(np.sqrt(v_hat) + eps)')}\nprint(np.round(w, 3).tolist())`,
+        prompt_ko: '[빈칸 채우기] 0으로 나누는 오류를 막기 위해 제곱근 분모에 작은 안정화 값을 더하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the RMSProp update denominator to prevent division by zero.',
+        hint_ko: '준비된 아주 작은 양수 안정화 변수를 분모 제곱근 뒤에 더하세요.',
+        hint_en: 'Add the epsilon stabilization variable eps inside the denominator.',
+        templateCode: `import numpy as np\nw = np.array([2.0, 0.0])\ndw = np.array([1.0, 0.0])\nv = np.zeros_like(w)\neps = 1e-8\nv = 0.9 * v + 0.1 * (dw ** 2)\nw = w - 0.1 * dw / (np.sqrt(v) + ${b('eps')})\nprint(np.round(w, 3).tolist())`,
         targetCode:
-          'import numpy as np\nw = np.array([1.0, 2.0])\ndw = np.array([0.5, 1.0])\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nm_hat = m / (1 - 0.9)\nv_hat = v / (1 - 0.99)\nlr = 0.1\neps = 1e-8\nw = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(np.round(w, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[0.9, 1.9]' }],
+          'import numpy as np\nw = np.array([2.0, 0.0])\ndw = np.array([1.0, 0.0])\nv = np.zeros_like(w)\neps = 1e-8\nv = 0.9 * v + 0.1 * (dw ** 2)\nw = w - 0.1 * dw / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.684, 0.0]' }],
       },
       {
         id: 9,
         step: 9,
         type: 'typing',
         kind: 'fill_blank',
-        prompt_ko: '[빈칸 채우기] 편향 보정이 포함된 Adam 모멘트 계산 단계가 완성되도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the blanks so Adam moment accumulation and bias correction work accurately.',
-        hint_ko: '같은 모양의 0 버퍼 초기화, 기울기 제곱 지수 이동 평균, 초기 스텝 편향 보정을 문맥에 맞게 채우세요.',
-        hint_en: 'Complete the zero-buffer setup, squared-gradient blending, and first-step bias correction.',
-        templateCode: `import numpy as np\nw = np.array([1.0, -1.0])\ndw = np.array([1.0, -1.0])\nm = ${b('np.zeros_like(w)')}\nv = np.zeros_like(w)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + ${b('(1 - beta2) * (dw ** 2)')}\nm_hat = ${b('m / (1 - beta1 ** t)')}\nv_hat = v / (1 - beta2 ** t)\nprint(np.round(m_hat, 3).tolist(), np.round(v_hat, 3).tolist())`,
+        prompt_ko: '[빈칸 채우기] L2 감쇠가 포함된 RMSProp 적응형 갱신 파이프라인이 완성되도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks for L2-regularized RMSProp optimization.',
+        hint_ko: '0 버퍼 초기화, 기울기 제곱 누적, 제곱근 기반 보폭 정규화 갱신을 문맥에 맞게 채우세요.',
+        hint_en: 'Fill in the zero-buffer setup, squared gradient term, and adaptive update denominator.',
+        templateCode: `import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([1.0, -1.0])\nv = ${b('np.zeros_like(w)')}\nlam = 0.5\nbeta2 = 0.9\nlr = 0.1\neps = 1e-8\ndw_reg = dw + lam * w\nv = beta2 * v + (1 - beta2) * (${b('dw_reg ** 2')})\nw = w - lr * dw_reg / ${b('(np.sqrt(v) + eps)')}\nprint(np.round(w, 3).tolist())`,
         targetCode:
-          'import numpy as np\nw = np.array([1.0, -1.0])\ndw = np.array([1.0, -1.0])\nm = np.zeros_like(w)\nv = np.zeros_like(w)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nm_hat = m / (1 - beta1 ** t)\nv_hat = v / (1 - beta2 ** t)\nprint(np.round(m_hat, 3).tolist(), np.round(v_hat, 3).tolist())',
-        testCases: [{ id: 1, input: '', expectedOutput: '[1.0, -1.0] [1.0, 1.0]' }],
+          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([1.0, -1.0])\nv = np.zeros_like(w)\nlam = 0.5\nbeta2 = 0.9\nlr = 0.1\neps = 1e-8\ndw_reg = dw + lam * w\nv = beta2 * v + (1 - beta2) * (dw_reg ** 2)\nw = w - lr * dw_reg / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.684, -1.684]' }],
       },
       {
         id: 10,
@@ -858,6 +858,216 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
         step: 11,
         type: 'typing',
         kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] RMSProp가 가중치를 손실이 줄어드는 방향으로 갱신하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so RMSProp moves weights opposite the scaled gradient.',
+        hint_ko: '경사 하강 방향을 유지하려면 현재 가중치에서 적응형 보폭을 더하지 말고 빼야 합니다.',
+        hint_en: 'Subtract the adaptive step from w instead of adding it.',
+        templateCode:
+          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([1.0, -1.0])\nv = np.array([0.1, 0.1])\nlr = 0.1\neps = 1e-8\nw = w + lr * dw / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        targetCode:
+          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([1.0, -1.0])\nv = np.array([0.1, 0.1])\nlr = 0.1\neps = 1e-8\nw = w - lr * dw / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.684, -1.684]' }],
+      },
+      {
+        id: 12,
+        step: 12,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 기울기 제곱의 지수 이동 평균을 누적해 v에 저장하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to update the exponential moving average of squared gradients in v.',
+        hint_ko: '이전 버퍼에 감쇠 계수를 곱한 값과 현재 기울기 제곱의 나머지 비율을 합산하세요.',
+        hint_en: 'Blend beta2 * v with (1 - beta2) * (dw ** 2) and assign to v.',
+        templateCode: `import numpy as np\ndw = np.array([2.0, -1.0])\nv = np.zeros_like(dw)\nbeta2 = 0.9\n${b('v = beta2 * v + (1 - beta2) * (dw ** 2)')}\nprint(np.round(v, 3).tolist())`,
+        targetCode:
+          'import numpy as np\ndw = np.array([2.0, -1.0])\nv = np.zeros_like(dw)\nbeta2 = 0.9\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nprint(np.round(v, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[0.4, 0.1]' }],
+      },
+      {
+        id: 13,
+        step: 13,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 적응형 보폭으로 가중치 w를 갱신하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line to update w using RMSProp adaptive scaling.',
+        hint_ko: '현재 가중치에서 학습률과 기울기의 곱을 v의 제곱근과 eps의 합으로 나누어 빼세요.',
+        hint_en: 'Subtract lr * dw / (np.sqrt(v) + eps) from w.',
+        templateCode: `import numpy as np\nw = np.array([3.0, -3.0])\ndw = np.array([1.0, -1.0])\nv = np.array([0.1, 0.1])\nlr = 0.1\neps = 1e-8\n${b('w = w - lr * dw / (np.sqrt(v) + eps)')}\nprint(np.round(w, 3).tolist())`,
+        targetCode:
+          'import numpy as np\nw = np.array([3.0, -3.0])\ndw = np.array([1.0, -1.0])\nv = np.array([0.1, 0.1])\nlr = 0.1\neps = 1e-8\nw = w - lr * dw / (np.sqrt(v) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[2.684, -2.684]' }],
+      },
+      {
+        id: 14,
+        step: 14,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
+        hint_ko: 'RMSProp의 2차 모멘트 크기 순서와 두 양수 가중치의 이동 방향만 비교해보세요.',
+        hint_en: 'Compare which index has the larger squared gradient in v and whether both weights decrease.',
+        targetCode:
+          'import numpy as np\nw = np.array([2.0, 2.0])\ndw = np.array([4.0, 1.0])\nv = np.zeros_like(w)\nv = 0.9 * v + 0.1 * (dw ** 2)\nw_new = w - 0.1 * dw / (np.sqrt(v) + 1e-8)\nprint(w_new.shape, int(np.argmax(v)), bool(w_new[0] < w[0]))',
+        choices: ['(2,) 0 True', '(2,) 1 True', '(2,) 0 False', '(2, 2) 1 False'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '(2,) 0 True' }],
+      },
+      {
+        id: 15,
+        step: 15,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] L2 감쇠와 결합된 RMSProp 업데이트 결과를 확인하는 다음 코드의 출력을 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output produced by L2-regularized RMSProp.',
+        hint_ko: '모든 성분이 양수인 가중치와 기울기에서 v의 부호와 가중치의 감소 여부를 확인하세요.',
+        hint_en: 'Verify that squared-gradient averages are non-negative and positive weights move toward zero.',
+        targetCode:
+          'import numpy as np\nw = np.array([3.0, 1.0])\ndw_reg = 0.5 * w\nv = 0.1 * (dw_reg ** 2)\nw_new = w - 0.1 * dw_reg / (np.sqrt(v) + 1e-8)\nprint(v.shape, bool(v[0] > v[1]), bool(w_new[1] < w[1]))',
+        choices: ['(2,) True True', '(2,) False True', '(2,) True False', '(2, 1) False False'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '(2,) True True' }],
+      },
+    ],
+  }),
+
+  // ==========================================================================
+  // Level 11 (15 Q): Adam Optimizer (m, v & Bias Correction)
+  // ==========================================================================
+  mkRound({
+    roundNumber: 11,
+    title_ko: 'Adam 옵티마이저 (m, v 및 편향 보정)',
+    title_en: 'Adam Optimizer (m, v & Bias Correction)',
+    description_ko:
+      'Momentum의 1차 모멘트와 RMSProp의 2차 모멘트를 결합하고 초기 학습 단계의 편향을 보정하는 Adam 옵티마이저를 구현합니다. 스텝별 모멘트 누적과 적응형 보폭 갱신 과정을 완성합니다.',
+    description_en:
+      'Combine first moments (m), second moments (v), and step bias correction (m_hat, v_hat) into the Adam optimizer update rule.',
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: 'Adam의 1차 모멘트와 2차 모멘트를 각각 지수 이동 평균으로 갱신해 출력해보세요.',
+        prompt_en: 'Compute the first and second moment estimates for Adam and print both.',
+        hint_ko: '1차 모멘트 m에는 기울기를, 2차 모멘트 v에는 기울기 제곱을 비율에 맞춰 누적하세요.',
+        hint_en: 'Blend m with dw using beta1 and blend v with dw ** 2 using beta2.',
+        targetCode:
+          'import numpy as np\ndw = np.array([1.0, -2.0])\nm = np.zeros_like(dw)\nv = np.zeros_like(dw)\nbeta1 = 0.9\nbeta2 = 0.99\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nprint(np.round(m, 3).tolist(), np.round(v, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[0.1, -0.2] [0.01, 0.04]' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] Adam의 1차 모멘트 이동 평균을 갱신하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to update Adam first moment m.',
+        hint_ko: '이전 모멘트와 현재 기울기를 가중 비율로 결합하는 식을 작성하세요.',
+        hint_en: 'Blend previous m and current dw with beta1.',
+        templateCode: `import numpy as np\ndw = np.array([2.0, 4.0])\nm = np.zeros_like(dw)\nbeta1 = 0.9\nm = ${b('beta1 * m + (1 - beta1) * dw')}\nprint(np.round(m, 3).tolist())`,
+        targetCode:
+          'import numpy as np\ndw = np.array([2.0, 4.0])\nm = np.zeros_like(dw)\nbeta1 = 0.9\nm = beta1 * m + (1 - beta1) * dw\nprint(np.round(m, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[0.2, 0.4]' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: 'Adam의 편향 보정 모멘트를 계산해 가중치를 한 번 갱신한 결과를 출력해보세요.',
+        prompt_en: 'Apply Adam bias correction to m and v and update the weights.',
+        hint_ko: '각 모멘트를 1에서 감쇠 계수의 스텝 거듭제곱을 뺀 값으로 나눈 뒤 가중치를 갱신하세요.',
+        hint_en: 'Divide m by (1 - beta1 ** t) and v by (1 - beta2 ** t), then update w.',
+        targetCode:
+          'import numpy as np\nw = np.array([1.0, 1.0])\ndw = np.array([1.0, -1.0])\nm = np.zeros_like(w)\nv = np.zeros_like(w)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nlr = 0.1\neps = 1e-8\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nm_hat = m / (1 - beta1 ** t)\nv_hat = v / (1 - beta2 ** t)\nw = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(np.round(m_hat, 3).tolist(), np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.0, -1.0] [0.9, 1.1]' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 첫 스텝의 1차 모멘트 편향을 보정하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to compute the bias correction factor for m.',
+        hint_ko: '1에서 감쇠 계수의 스텝 횟수 거듭제곱을 뺀 분모식을 작성하세요.',
+        hint_en: 'Write 1 minus beta1 raised to the power t.',
+        templateCode: `import numpy as np\ndw = np.array([2.0, -2.0])\nm = 0.1 * dw\nbeta1 = 0.9\nt = 1\nm_hat = m / (${b('1 - beta1 ** t')})\nprint(np.round(m_hat, 3).tolist())`,
+        targetCode:
+          'import numpy as np\ndw = np.array([2.0, -2.0])\nm = 0.1 * dw\nbeta1 = 0.9\nt = 1\nm_hat = m / (1 - beta1 ** t)\nprint(np.round(m_hat, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[2.0, -2.0]' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: 'L2 감쇠 기울기를 결합해 두 스텝 동안 Adam 옵티마이저로 가중치를 갱신해보세요.',
+        prompt_en: 'Run two Adam optimization steps with L2 weight decay included in the gradient.',
+        hint_ko: '스텝 번호가 1부터 증가하도록 반복하며 감쇠 기울기, 모멘트, 편향 보정, 가중치를 순서대로 갱신하세요.',
+        hint_en: 'Loop t from 1 to 2, compute dw_reg = dw + lam * w, then run the full Adam update.',
+        targetCode:
+          'import numpy as np\nw = np.array([2.0, -2.0])\ndw = np.array([0.0, 0.0])\nm = np.zeros_like(w)\nv = np.zeros_like(w)\nlam = 0.5\nbeta1 = 0.9\nbeta2 = 0.99\nlr = 0.1\neps = 1e-8\nfor t in range(1, 3):\n    dw_reg = dw + lam * w\n    m = beta1 * m + (1 - beta1) * dw_reg\n    v = beta2 * v + (1 - beta2) * (dw_reg ** 2)\n    m_hat = m / (1 - beta1 ** t)\n    v_hat = v / (1 - beta2 ** t)\n    w = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.8, -1.8]' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 편향 보정된 모멘트들로 Adam 가중치 갱신 보폭을 나누도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the code to normalize the Adam update step by the root of v_hat.',
+        hint_ko: '2차 보정 모멘트의 제곱근과 수치 안정화 상수를 더한 분모를 작성하세요.',
+        hint_en: 'Write the square root of v_hat plus eps.',
+        templateCode: `import numpy as np\nw = np.array([1.0, 2.0])\ndw = np.array([0.5, 1.0])\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nm_hat = m / (1 - 0.9)\nv_hat = v / (1 - 0.99)\nlr = 0.1\neps = 1e-8\nw = w - lr * m_hat / ${b('(np.sqrt(v_hat) + eps)')}\nprint(np.round(w, 3).tolist())`,
+        targetCode:
+          'import numpy as np\nw = np.array([1.0, 2.0])\ndw = np.array([0.5, 1.0])\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nm_hat = m / (1 - 0.9)\nv_hat = v / (1 - 0.99)\nlr = 0.1\neps = 1e-8\nw = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[0.9, 1.9]' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'typing',
+        kind: 'standard',
+        prompt_ko: '드롭아웃 역전파 마스크로 거른 기울기를 이용해 Adam 옵티마이저로 가중치를 갱신해보세요.',
+        prompt_en: 'Filter gradients through a dropout backward mask and apply one Adam update step.',
+        hint_ko: '상류 기울기에 마스크와 보존 확률 역수를 곱한 뒤 1차·2차 모멘트와 편향 보정으로 갱신하세요.',
+        hint_en: 'Scale dw by mask / keep_prob before computing m, v, m_hat, v_hat, and updating w.',
+        targetCode:
+          'import numpy as np\nw = np.array([2.0, 2.0])\nmask = np.array([1, 0])\ndout = np.array([1.0, 3.0])\ndw = dout * mask / 0.5\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nm_hat = m / (1 - 0.9)\nv_hat = v / (1 - 0.99)\nw = w - 0.1 * m_hat / (np.sqrt(v_hat) + 1e-8)\nprint(np.round(w, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.9, 2.0]' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 두 번째 스텝에서 2차 모멘트의 초기 편향을 보정하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the second-moment bias correction expression at step t = 2.',
+        hint_ko: '2차 모멘트 버퍼를 1에서 감쇠 계수의 스텝 거듭제곱을 뺀 값으로 나누세요.',
+        hint_en: 'Divide v by (1 - beta2 ** t).',
+        templateCode: `import numpy as np\ndw = np.array([1.0, -1.0])\nv = np.zeros_like(dw)\nbeta2 = 0.99\nfor t in range(1, 3):\n    v = beta2 * v + (1 - beta2) * (dw ** 2)\nv_hat = ${b('v / (1 - beta2 ** t)')}\nprint(np.round(v_hat, 3).tolist())`,
+        targetCode:
+          'import numpy as np\ndw = np.array([1.0, -1.0])\nv = np.zeros_like(dw)\nbeta2 = 0.99\nfor t in range(1, 3):\n    v = beta2 * v + (1 - beta2) * (dw ** 2)\nv_hat = v / (1 - beta2 ** t)\nprint(np.round(v_hat, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.0, 1.0]' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 편향 보정이 포함된 Adam 모멘트 계산 단계가 완성되도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks so Adam moment accumulation and bias correction work accurately.',
+        hint_ko: '같은 모양의 0 버퍼 초기화, 기울기 제곱 지수 이동 평균, 초기 스텝 편향 보정을 문맥에 맞게 채우세요.',
+        hint_en: 'Complete the zero-buffer setup, squared-gradient blending, and first-step bias correction.',
+        templateCode: `import numpy as np\nw = np.array([1.0, -1.0])\ndw = np.array([1.0, -1.0])\nm = ${b('np.zeros_like(w)')}\nv = np.zeros_like(w)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + ${b('(1 - beta2) * (dw ** 2)')}\nm_hat = ${b('m / (1 - beta1 ** t)')}\nv_hat = v / (1 - beta2 ** t)\nprint(np.round(m_hat, 3).tolist(), np.round(v_hat, 3).tolist())`,
+        targetCode:
+          'import numpy as np\nw = np.array([1.0, -1.0])\ndw = np.array([1.0, -1.0])\nm = np.zeros_like(w)\nv = np.zeros_like(w)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nm = beta1 * m + (1 - beta1) * dw\nv = beta2 * v + (1 - beta2) * (dw ** 2)\nm_hat = m / (1 - beta1 ** t)\nv_hat = v / (1 - beta2 ** t)\nprint(np.round(m_hat, 3).tolist(), np.round(v_hat, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[1.0, -1.0] [1.0, 1.0]' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'typing',
+        kind: 'fix_bug',
         prompt_ko: '[틀린 곳 수정] Adam 초기 스텝의 편향 보정이 크기를 축소하지 않고 올바르게 복원하도록 틀린 곳을 수정해보세요.',
         prompt_en: '[Fix Bug] Fix the bug so Adam bias correction restores early-step scale properly.',
         hint_ko: '0에 가깝게 치우친 초기 모멘트 값을 키우려면 보정 계수와의 연산 방향을 반대로 해야 합니다.',
@@ -867,6 +1077,21 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
         targetCode:
           'import numpy as np\ndw = np.array([1.0, -1.0])\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nbeta1 = 0.9\nbeta2 = 0.99\nt = 1\nm_hat = m / (1 - beta1 ** t)\nv_hat = v / (1 - beta2 ** t)\nprint(np.round(m_hat, 3).tolist(), np.round(v_hat, 3).tolist())',
         testCases: [{ id: 1, input: '', expectedOutput: '[1.0, -1.0] [1.0, 1.0]' }],
+      },
+      {
+        id: 11,
+        step: 11,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] Adam의 1차 모멘트가 기울기 방향과 일치하게 누적되도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the bug so the first moment accumulates in the positive gradient direction.',
+        hint_ko: '이전 모멘트와 현재 기울기 비율을 빼지 말고 더해 주어야 올바른 이동 방향이 유지됩니다.',
+        hint_en: 'Add the weighted gradient term to beta1 * m instead of subtracting it.',
+        templateCode:
+          'import numpy as np\ndw = np.array([2.0, 4.0])\nm = np.zeros_like(dw)\nbeta1 = 0.9\nm = beta1 * m - (1 - beta1) * dw\nprint(np.round(m, 3).tolist())',
+        targetCode:
+          'import numpy as np\ndw = np.array([2.0, 4.0])\nm = np.zeros_like(dw)\nbeta1 = 0.9\nm = beta1 * m + (1 - beta1) * dw\nprint(np.round(m, 3).tolist())',
+        testCases: [{ id: 1, input: '', expectedOutput: '[0.2, 0.4]' }],
       },
       {
         id: 12,
@@ -903,21 +1128,6 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
         kind: 'predict_output',
         prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
         prompt_en: '[Predict Output] Choose the output produced when this code runs.',
-        hint_ko: 'RMSProp의 2차 모멘트 크기 순서와 두 양수 가중치의 이동 방향만 비교해보세요.',
-        hint_en: 'Compare which index has the larger squared gradient in v and whether both weights decrease.',
-        targetCode:
-          'import numpy as np\nw = np.array([2.0, 2.0])\ndw = np.array([4.0, 1.0])\nv = np.zeros_like(w)\nv = 0.9 * v + 0.1 * (dw ** 2)\nw_new = w - 0.1 * dw / (np.sqrt(v) + 1e-8)\nprint(w_new.shape, int(np.argmax(v)), bool(w_new[0] < w[0]))',
-        choices: ['(2,) 0 True', '(2,) 1 True', '(2,) 0 False', '(2, 2) 1 False'],
-        correctChoiceIndex: 0,
-        testCases: [{ id: 1, input: '', expectedOutput: '(2,) 0 True' }],
-      },
-      {
-        id: 15,
-        step: 15,
-        type: 'quiz',
-        kind: 'predict_output',
-        prompt_ko: '[출력 결과 예측] 다음 코드를 실행했을 때 출력되는 결과를 골라보세요.',
-        prompt_en: '[Predict Output] Choose the output produced when this code runs.',
         hint_ko: '첫 스텝 편향 보정 후 m_hat의 크기가 보정 전 m보다 커지는지, 그리고 L2 감쇠가 가중치 크기를 줄이는지 확인하세요.',
         hint_en: 'Check whether bias correction enlarges the initial moment and whether w moves toward zero.',
         targetCode:
@@ -926,18 +1136,33 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
         correctChoiceIndex: 0,
         testCases: [{ id: 1, input: '', expectedOutput: '(2,) True True' }],
       },
+      {
+        id: 15,
+        step: 15,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 두 파라미터의 2차 모멘트 크기와 Adam 갱신 방향을 확인하는 다음 코드의 출력을 골라보세요.',
+        prompt_en: '[Predict Output] Choose the output comparing second-moment peaks and Adam update direction.',
+        hint_ko: '더 큰 기울기를 받은 위치의 2차 모멘트가 가장 크고, 양수 가중치는 경사 하강으로 감소합니다.',
+        hint_en: 'Identify which index holds the larger second moment and verify that positive w decreases.',
+        targetCode:
+          'import numpy as np\nw = np.array([2.0, 2.0])\ndw = np.array([1.0, 4.0])\nm = 0.1 * dw\nv = 0.01 * (dw ** 2)\nm_hat = m / (1 - 0.9)\nv_hat = v / (1 - 0.99)\nw_new = w - 0.1 * m_hat / (np.sqrt(v_hat) + 1e-8)\nprint(int(np.argmax(v_hat)), bool(v_hat[1] > v[1]), bool(w_new[1] < w[1]))',
+        choices: ['1 True True', '0 True True', '1 False True', '0 False False'],
+        correctChoiceIndex: 0,
+        testCases: [{ id: 1, input: '', expectedOutput: '1 True True' }],
+      },
     ],
   }),
 
   // ==========================================================================
-  // Level 10 (10 Q Finale): Section 2 Comprehensive Review
+  // Level 12 (10 Q Finale): Section 2 Comprehensive Review
   // ==========================================================================
   mkRound({
-    roundNumber: 10,
+    roundNumber: 12,
     title_ko: '섹션 2 종합 문제풀이',
     title_en: 'Section 2 Comprehensive Review',
     description_ko:
-      'L2 가중치 감쇠, Inverted Dropout 마스킹, Momentum·RMSProp·Adam 옵티마이저를 앞선 선형 계층 역전파와 ReLU 활성화에 통합해 학습 파이프라인을 완성합니다. 각 정규화 기법이 순전파 손실과 역전파 기울기를 어떻게 바꾸는지, 그리고 모멘트와 편향 보정이 가중치 갱신 크기에 미치는 영향을 실전 코드로 점검합니다. 훈련/추론 모드 분기나 감쇠 항·모멘트 부호 하나가 어긋나도 전체 최적화가 붕괴되므로 수식의 물리적 의미를 끝까지 확인해야 합니다.',
+      'L2 가중치 감쇠, Inverted Dropout 마스킹, Momentum·RMSProp·Adam 옵티마이저를 2층 신경망 역전파 학습에 통합합니다. 정규화 기법과 적응형 최적화 단계가 결합된 학습 파이프라인을 종합 점검합니다.',
     description_en:
       'Integrate L2 weight decay, inverted dropout, and Momentum/RMSProp/Adam optimizers with linear backprop and ReLU activations. Verify how regularization modifies forward losses and gradients, and how moments and bias correction shape updates. A single sign or mode-branch error breaks the optimization loop.',
     questions: [

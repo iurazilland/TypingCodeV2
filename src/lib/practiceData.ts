@@ -5,7 +5,18 @@ import { PracticeRound } from './practiceTypes';
  * (`public.curriculum_rounds` + `public.curriculum_questions`) finishes loading
  * or before dynamic local fallback resolves in `contentDb.ts`.
  */
-const PY_FINALES = new Set([10, 20, 30, 40, 49, 57, 65, 72, 78, 83, 94, 101, 109, 115]);
+const TRACK_FINALES: Record<string, Set<number>> = {
+  'python-basic': new Set([10, 20, 30, 40, 49, 57, 65, 72, 78, 83, 94, 101, 109, 115]),
+  'js-basic': new Set([6, 12, 17, 21, 25, 31, 36, 41]),
+  'c-basic': new Set([5, 10, 16, 23, 29, 35, 41, 47]),
+  'web-html': new Set([5, 10, 15, 20]),
+  'web-css': new Set([5, 10, 15, 20, 25]),
+  'web-responsive': new Set([5, 10, 15]),
+  'web-tailwind': new Set([5, 10, 15]),
+  'py-bigdata': new Set([5, 11, 16, 23]),
+  'py-ai': new Set([5, 10, 17]),
+  'py-deeplearning': new Set([6, 12, 18]),
+};
 
 export function getPracticeRound(language: string, roundNumber: number = 1): PracticeRound {
   const clean = (language || '').trim().toLowerCase();
@@ -59,11 +70,9 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
     description_ko: '',
     description_en: '',
     totalQuestions:
-      trackId === 'python-basic'
-        ? (PY_FINALES.has(roundNumber) ? 10 : 15)
-        : roundNumber % 5 === 0
-          ? 10
-          : 15,
+      (TRACK_FINALES[trackId] ? TRACK_FINALES[trackId].has(roundNumber) : roundNumber % 5 === 0)
+        ? 10
+        : 15,
     unlockedBlocks: trackId === 'python-basic' ? ['print'] : [],
     questions: [
       {

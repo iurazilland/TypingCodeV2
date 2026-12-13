@@ -279,7 +279,7 @@ export const PY_BIGDATA_SECTION_1: PracticeRound[] = [
         step: 3,
         type: 'typing',
         kind: 'standard',
-        prompt_ko: '지정한 상수로 채운 배열과 정수형 1로 채운 배열을 만들어 리스트로 출력해보세요.',
+        prompt_ko: '지정한 값으로 채운 배열과 정수형 1로 채운 배열을 만들어 리스트로 출력해보세요.',
         prompt_en: 'Create a constant-filled array and an integer one-filled array, then print both as lists.',
         hint_ko: 'np.full(개수, 값)과 np.ones(개수, dtype=int)를 사용하세요.',
         hint_en: 'Use np.full(count, value) and np.ones(count, dtype=int).',

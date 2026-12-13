@@ -31,10 +31,10 @@ function mkRound(spec: CRoundSpec): PracticeRound {
 
 export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
   // ==========================================================================
-  // Level 31 (15 Q): Pointers & Dereferencing
+  // Level 36 (15 Q): Pointers & Dereferencing
   // ==========================================================================
   mkRound({
-    roundNumber: 31,
+    roundNumber: 36,
     title_ko: '포인터의 시작',
     title_en: 'Pointers & Dereferencing',
     description_ko: '변수의 메모리 주소를 포인터에 저장하고, 역참조로 원래 값을 읽고 바꾸는 기본 원리를 익힙니다.',
@@ -242,10 +242,10 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 32 (15 Q): Pointer Parameters & swap
+  // Level 37 (15 Q): Pointer Parameters & swap
   // ==========================================================================
   mkRound({
-    roundNumber: 32,
+    roundNumber: 37,
     title_ko: '포인터 매개변수와 교환',
     title_en: 'Pointer Parameters & swap',
     description_ko: '함수에 변수의 주소를 전달해 호출자의 값을 직접 바꾸고, 두 변수의 값을 서로 맞바꾸는 방법을 배웁니다.',
@@ -456,10 +456,10 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 33 (15 Q): Arrays & Pointer Arithmetic
+  // Level 38 (15 Q): Arrays & Pointer Arithmetic
   // ==========================================================================
   mkRound({
-    roundNumber: 33,
+    roundNumber: 38,
     title_ko: '배열과 포인터 산술',
     title_en: 'Arrays & Pointer Arithmetic',
     description_ko: '배열 이름이 첫 요소의 주소로 쓰이는 성질과, 유효한 범위 안에서 포인터를 이동해 요소에 접근하는 법을 익힙니다.',
@@ -667,14 +667,225 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 34 (15 Q): const char * & NULL Safety
+  // Level 39 (15 Q): NULL Pointers & Safe Dereferencing
   // ==========================================================================
   mkRound({
-    roundNumber: 34,
-    title_ko: '읽기 전용 문자열과 널 검사',
-    title_en: 'const char * & NULL Safety',
-    description_ko: '문자열을 읽기 전용 포인터로 가리키고, 값을 읽기 전에 비어 있는 주소가 아닌지 안전하게 확인합니다.',
-    description_en: 'Point to read-only strings with const char * and verify pointers against NULL before reading.',
+    roundNumber: 39,
+    title_ko: 'NULL 포인터와 안전한 역참조 방어',
+    title_en: 'NULL Pointers & Safe Dereferencing',
+    description_ko: '유효한 주소를 가리키는지 먼저 확인하여 빈 포인터 접근을 방어하고, 함수에서 포인터를 안전하게 갱신하거나 판정합니다.',
+    description_en: 'Guard pointer dereferences with NULL checks and safely update or inspect addresses in functions.',
+    unlockedBlocks: ['c_comment', 'c_include', 'c_main', 'c_printf', 'c_var', 'c_assign', 'c_if', 'c_func', 'c_return', 'c_stmt'],
+    questions: [
+      {
+        id: 1,
+        step: 1,
+        type: 'block',
+        kind: 'standard',
+        prompt_ko: '빈 포인터를 선언한 뒤 사용할 수 있는 주소인지 확인해 안내 문구를 출력하는 프로그램을 조립해보세요.',
+        prompt_en: 'Assemble a program that declares an empty pointer, checks whether it is valid, and prints a notice.',
+        hint_ko: '포인터 선언 뒤에 조건 분기 블록을 두어 비어 있지 않을 때와 비어 있을 때의 출력을 나누세요.',
+        hint_en: 'Follow the NULL pointer declaration with an if-else block separating valid and empty output.',
+        targetCode:
+          '// Guard against NULL\n#include <stdio.h>\n\nint main(void) {\n  int *p = NULL;\n  if (p != NULL) {\n    printf("%d\\n", *p);\n  } else {\n    printf("Empty\\n");\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: 'Empty' }],
+      },
+      {
+        id: 2,
+        step: 2,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 포인터가 아무 주소도 가리키지 않는 빈 상태로 시작하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blank so the pointer starts out pointing to no address.',
+        hint_ko: '가리키는 대상이 없음을 나타내는 표준 상수 이름을 입력하세요.',
+        hint_en: 'Enter the standard constant representing a null pointer.',
+        templateCode: `#include <stdio.h>\n\nint main(void) {\n  int *p = ${b('NULL')};\n  if (p != NULL) {\n    printf("%d\\n", *p);\n  } else {\n    printf("None\\n");\n  }\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  int *p = NULL;\n  if (p != NULL) {\n    printf("%d\\n", *p);\n  } else {\n    printf("None\\n");\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: 'None' }],
+      },
+      {
+        id: 3,
+        step: 3,
+        type: 'block',
+        kind: 'standard',
+        prompt_ko: '변수의 주소를 포인터에 담고 유효한 주소인지 확인한 뒤 가리키는 값을 출력하는 프로그램을 조립해보세요.',
+        prompt_en: 'Assemble a program that stores a variable address, checks that it is valid, and prints the value.',
+        hint_ko: '정수 변수와 포인터를 선언한 뒤 조건 블록 안에서 역참조 값을 출력하세요.',
+        hint_en: 'Declare an integer and pointer, then print the dereferenced value inside the non-null branch.',
+        targetCode:
+          '#include <stdio.h>\n\nint main(void) {\n  int x = 15;\n  int *p = &x;\n  if (p != NULL) {\n    printf("%d\\n", *p);\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '15' }],
+      },
+      {
+        id: 4,
+        step: 4,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 포인터가 안전한 주소를 가리킬 때만 값을 읽도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blank so the value is read only when the pointer is safe.',
+        hint_ko: '포인터가 빈 주소와 다른지 비교하는 조건을 작성하세요.',
+        hint_en: 'Check that the pointer is not equal to the null pointer constant.',
+        templateCode: `#include <stdio.h>\n\nint main(void) {\n  int val = 24;\n  int *p = &val;\n  if (${b('p != NULL')}) {\n    printf("%d\\n", *p);\n  }\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  int val = 24;\n  int *p = &val;\n  if (p != NULL) {\n    printf("%d\\n", *p);\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '24' }],
+      },
+      {
+        id: 5,
+        step: 5,
+        type: 'block',
+        kind: 'standard',
+        prompt_ko: '주소가 비어 있지 않을 때만 추가 점수를 더하는 함수를 만들고 호출해 결과를 출력하는 프로그램을 조립해보세요.',
+        prompt_en: 'Assemble a program with a function that safely adds bonus points only when the pointer is non-null.',
+        hint_ko: '함수 안에서 조건 확인 후 대입 블록으로 값을 늘리고, 메인에서 주소와 빈 포인터를 각각 전달해 보세요.',
+        hint_en: 'Guard the pointer update inside the function, call it with an address and with NULL, then print.',
+        targetCode:
+          '#include <stdio.h>\n\nvoid add_bonus(int *p, int bonus) {\n  if (p != NULL) {\n    *p += bonus;\n  }\n}\n\nint main(void) {\n  int score = 30;\n  add_bonus(&score, 10);\n  add_bonus(NULL, 10);\n  printf("%d\\n", score);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '40' }],
+      },
+      {
+        id: 6,
+        step: 6,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 함수가 유효한 주소를 받았을 때만 대상을 0으로 바꾸도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blank so the function clears the value only when given a valid address.',
+        hint_ko: '포인터 매개변수를 역참조해 새 값을 대입하세요.',
+        hint_en: 'Dereference the pointer parameter and assign zero to it.',
+        templateCode: `#include <stdio.h>\n\nvoid reset_safe(int *p) {\n  if (p != NULL) {\n    ${b('*p')} = 0;\n  }\n}\n\nint main(void) {\n  int hp = 50;\n  reset_safe(NULL);\n  reset_safe(&hp);\n  printf("%d\\n", hp);\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nvoid reset_safe(int *p) {\n  if (p != NULL) {\n    *p = 0;\n  }\n}\n\nint main(void) {\n  int hp = 50;\n  reset_safe(NULL);\n  reset_safe(&hp);\n  printf("%d\\n", hp);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '0' }],
+      },
+      {
+        id: 7,
+        step: 7,
+        type: 'block',
+        kind: 'standard',
+        prompt_ko: '전달받은 주소가 사용 가능한지 판정해 결과를 돌려주는 함수를 만들고 두 경우를 출력하는 프로그램을 조립해보세요.',
+        prompt_en: 'Assemble a program that returns 1 for a valid pointer or 0 for NULL and prints both checks.',
+        hint_ko: '조건이 맞으면 1을 반환하고 아니면 0을 반환한 뒤, 메인에서 변수 주소와 빈 포인터로 호출하세요.',
+        hint_en: 'Return 1 inside the non-null branch and 0 outside, then test with an address and NULL.',
+        targetCode:
+          '#include <stdio.h>\n\nint is_valid(int *p) {\n  if (p != NULL) {\n    return 1;\n  }\n  return 0;\n}\n\nint main(void) {\n  int n = 5;\n  int a = is_valid(&n);\n  int b = is_valid(NULL);\n  printf("%d %d\\n", a, b);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '1 0' }],
+      },
+      {
+        id: 8,
+        step: 8,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 포인터가 가리키는 값을 안전하게 읽어 돌려주도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blank so the function safely returns the pointed value when valid.',
+        hint_ko: '안전 확인을 통과했으므로 포인터가 가리키는 위치의 정수를 꺼내 돌려보내세요.',
+        hint_en: 'Return the dereferenced integer inside the guarded branch.',
+        templateCode: `#include <stdio.h>\n\nint read_or_zero(int *p) {\n  if (p != NULL) {\n    return ${b('*p')};\n  }\n  return 0;\n}\n\nint main(void) {\n  int x = 42;\n  int a = read_or_zero(&x);\n  int b = read_or_zero(NULL);\n  printf("%d %d\\n", a, b);\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nint read_or_zero(int *p) {\n  if (p != NULL) {\n    return *p;\n  }\n  return 0;\n}\n\nint main(void) {\n  int x = 42;\n  int a = read_or_zero(&x);\n  int b = read_or_zero(NULL);\n  printf("%d %d\\n", a, b);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '42 0' }],
+      },
+      {
+        id: 9,
+        step: 9,
+        type: 'typing',
+        kind: 'fill_blank',
+        prompt_ko: '[빈칸 채우기] 함수가 주소를 먼저 확인해 값을 늘리고 빈 호출은 안전하게 건너뛰도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the blanks so the helper checks for an empty pointer, updates the target, and skips invalid calls.',
+        hint_ko: '안전한 주소 확인 조건, 가리키는 값에 대한 누적 대입, 비어 있음을 뜻하는 인자를 연결하세요.',
+        hint_en: 'Fill in the non-null check, dereferenced compound addition, and NULL argument.',
+        templateCode: `#include <stdio.h>\n\nvoid add_ten(int *p) {\n  if (${b('p != NULL')}) {\n    ${b('*p')} += 10;\n  }\n}\n\nint main(void) {\n  int score = 20;\n  add_ten(&score);\n  add_ten(${b('NULL')});\n  printf("%d\\n", score);\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nvoid add_ten(int *p) {\n  if (p != NULL) {\n    *p += 10;\n  }\n}\n\nint main(void) {\n  int score = 20;\n  add_ten(&score);\n  add_ten(NULL);\n  printf("%d\\n", score);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '30' }],
+      },
+      {
+        id: 10,
+        step: 10,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 유효한 주소일 때 정상 안내 문구가 출력되도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the wrong part so the valid branch runs when the pointer holds an address.',
+        hint_ko: '포인터가 실제 변수 주소를 담고 있을 때 어느 조건 비교가 참이 되어야 하는지 살펴보세요.',
+        hint_en: 'Check the comparison condition so a non-null pointer takes the valid branch.',
+        templateCode: '#include <stdio.h>\n\nint main(void) {\n  int x = 10;\n  int *p = &x;\n  if (p == NULL) {\n    printf("Valid\\n");\n  } else {\n    printf("Null\\n");\n  }\n  return 0;\n}',
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  int x = 10;\n  int *p = &x;\n  if (p != NULL) {\n    printf("Valid\\n");\n  } else {\n    printf("Null\\n");\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: 'Valid' }],
+      },
+      {
+        id: 11,
+        step: 11,
+        type: 'typing',
+        kind: 'fix_bug',
+        prompt_ko: '[틀린 곳 수정] 포인터가 실제 변수를 가리켜 값이 증가한 뒤 출력되도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the wrong part so the pointer connects to val and increments it.',
+        hint_ko: '포인터 초기화가 빈 상태에 머물러 있어 조건문 안쪽의 증가가 실행되지 않고 있습니다.',
+        hint_en: 'Connect the pointer to the variable address instead of leaving it initialized to NULL.',
+        templateCode: '#include <stdio.h>\n\nint main(void) {\n  int val = 10;\n  int *p = NULL;\n  if (p != NULL) {\n    *p += 5;\n  }\n  printf("%d\\n", val);\n  return 0;\n}',
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  int val = 10;\n  int *p = &val;\n  if (p != NULL) {\n    *p += 5;\n  }\n  printf("%d\\n", val);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '15' }],
+      },
+      {
+        id: 12,
+        step: 12,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 포인터가 사용할 수 있는 주소인지 검사해 조건문을 여는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the conditional header line that guards against an empty pointer.',
+        hint_ko: '포인터가 빈 상수와 같지 않은지 비교하고 여는 중괄호로 블록을 시작하세요.',
+        hint_en: 'Open an if block checking that p does not equal NULL.',
+        templateCode: `#include <stdio.h>\n\nint main(void) {\n  int num = 8;\n  int *p = &num;\n  ${b('if (p != NULL) {')}\n    printf("%d\\n", *p);\n  }\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  int num = 8;\n  int *p = &num;\n  if (p != NULL) {\n    printf("%d\\n", *p);\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '8' }],
+      },
+      {
+        id: 13,
+        step: 13,
+        type: 'typing',
+        kind: 'one_line',
+        prompt_ko: '[한 줄 완성] 포인터가 유효하고 가리키는 값이 양수일 때만 실행되도록 조건 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the condition checking that p is valid and its pointed value is positive.',
+        hint_ko: '널 검사를 먼저 두고 논리 곱으로 역참조 값의 양수 비교를 이어서 작성하세요.',
+        hint_en: 'Check p != NULL first, then combine with *p > 0 using logical AND.',
+        templateCode: `#include <stdio.h>\n\nvoid decay(int *p) {\n  ${b('if (p != NULL && *p > 0) {')}\n    *p -= 1;\n  }\n}\n\nint main(void) {\n  int hp = 12;\n  decay(&hp);\n  printf("%d\\n", hp);\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nvoid decay(int *p) {\n  if (p != NULL && *p > 0) {\n    *p -= 1;\n  }\n}\n\nint main(void) {\n  int hp = 12;\n  decay(&hp);\n  printf("%d\\n", hp);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '11' }],
+      },
+      {
+        id: 14,
+        step: 14,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 두 포인터의 유효성을 검사한 뒤 출력되는 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Select the output produced after checking both pointers.',
+        hint_ko: '주소가 없는 포인터 분기는 건너뛰고 실제 변수를 가리키는 포인터 분기만 실행됩니다.',
+        hint_en: 'The NULL branch is skipped while the valid pointer branch updates x.',
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  int x = 10;\n  int *p = &x;\n  int *q = NULL;\n  if (q != NULL) {\n    *q = 50;\n  }\n  if (p != NULL) {\n    *p += 5;\n  }\n  printf("%d\\n", x);\n  return 0;\n}',
+        choices: ['10', '15', '50', '55'],
+        correctChoiceIndex: 1,
+        testCases: [{ id: 1, input: '', expectedOutput: '15' }],
+      },
+      {
+        id: 15,
+        step: 15,
+        type: 'quiz',
+        kind: 'predict_output',
+        prompt_ko: '[출력 결과 예측] 안전 검사 함수에 유효한 주소와 빈 주소를 차례로 넘긴 결과를 골라보세요.',
+        prompt_en: '[Predict Output] Select the output after calling the guarded function with a valid address and NULL.',
+        hint_ko: '빈 주소를 넘긴 호출은 아무 값도 바꾸지 않고 넘어갑니다.',
+        hint_en: 'Calls passing NULL do not modify any variable.',
+        targetCode: '#include <stdio.h>\n\nvoid add_three(int *p) {\n  if (p != NULL) {\n    *p += 3;\n  }\n}\n\nint main(void) {\n  int a = 4;\n  int b = 7;\n  add_three(&a);\n  add_three(NULL);\n  printf("%d %d\\n", a, b);\n  return 0;\n}',
+        choices: ['4 7', '7 7', '7 10', '4 10'],
+        correctChoiceIndex: 1,
+        testCases: [{ id: 1, input: '', expectedOutput: '7 7' }],
+      },
+    ],
+  }),
+
+  // ==========================================================================
+  // Level 40 (15 Q): const char * Read-Only String Pointers
+  // ==========================================================================
+  mkRound({
+    roundNumber: 40,
+    title_ko: '읽기 전용 문자열 포인터',
+    title_en: 'Read-Only String Pointers (const char *)',
+    description_ko: '문자열 리터럴을 가리키는 읽기 전용 포인터를 사용하고, 보호 규칙과 널 안전 검사를 함께 적용합니다.',
+    description_en: 'Point to read-only string literals with const char *, respect immutability, and combine with NULL guards.',
     unlockedBlocks: ['c_comment', 'c_include', 'c_main', 'c_printf', 'c_var', 'c_if', 'c_func', 'c_return', 'c_stmt'],
     questions: [
       {
@@ -760,8 +971,8 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
         step: 7,
         type: 'block',
         kind: 'standard',
-        prompt_ko: '유효한 주소인지 판정하는 함수의 결과를 출력하는 블록을 조립해보세요.',
-        prompt_en: 'Assemble blocks to print the result of a function that checks whether an address is valid.',
+        prompt_ko: '유효한 문자열 주소인지 판정하는 함수의 결과를 출력하는 블록을 조립해보세요.',
+        prompt_en: 'Assemble blocks to print the result of a function that checks whether a string address is valid.',
         hint_ko: '함수 안에서 조건 분기로 1 또는 0을 반환하고, 메인에서 두 결과를 저장해 바로 출력하세요.',
         hint_en: 'Return 1 or 0 from the helper, store the results for a string and NULL in main, and print them.',
         targetCode:
@@ -773,13 +984,13 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
         step: 8,
         type: 'typing',
         kind: 'fill_blank',
-        prompt_ko: '[빈칸 채우기] 사용할 수 있는 주소일 때만 1을 돌려주도록 빈칸을 채워보세요.',
-        prompt_en: '[Fill Blank] Complete the blank so 1 is returned only when the address is usable.',
-        hint_ko: '전달받은 포인터가 빈 주소와 다른지 비교하는 조건을 작성하세요.',
-        hint_en: 'Verify that the parameter pointer does not hold the empty null value.',
-        templateCode: `#include <stdio.h>\n\nint check_str(const char *p) {\n  if (${b('p != NULL')}) {\n    return 1;\n  }\n  return 0;\n}\n\nint main(void) {\n  int res = check_str(NULL);\n  printf("%d\\n", res);\n  return 0;\n}`,
-        targetCode: '#include <stdio.h>\n\nint check_str(const char *p) {\n  if (p != NULL) {\n    return 1;\n  }\n  return 0;\n}\n\nint main(void) {\n  int res = check_str(NULL);\n  printf("%d\\n", res);\n  return 0;\n}',
-        testCases: [{ id: 1, input: '', expectedOutput: '0' }],
+        prompt_ko: '[빈칸 채우기] 함수가 읽기 전용 문자열 주소를 전달받아 검사하도록 빈칸을 채워보세요.',
+        prompt_en: '[Fill Blank] Complete the parameter so the function accepts a read-only string pointer.',
+        hint_ko: '문자열 내용을 바꾸지 않는 문자 포인터 매개변수를 선언하세요.',
+        hint_en: 'Declare a read-only character pointer parameter.',
+        templateCode: `#include <stdio.h>\n\nint check_str(${b('const char *p')}) {\n  if (p != NULL) {\n    return 1;\n  }\n  return 0;\n}\n\nint main(void) {\n  const char *tag = "Go";\n  int res = check_str(tag);\n  printf("%d\\n", res);\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nint check_str(const char *p) {\n  if (p != NULL) {\n    return 1;\n  }\n  return 0;\n}\n\nint main(void) {\n  const char *tag = "Go";\n  int res = check_str(tag);\n  printf("%d\\n", res);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: '1' }],
       },
       {
         id: 9,
@@ -799,13 +1010,13 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
         step: 10,
         type: 'typing',
         kind: 'fix_bug',
-        prompt_ko: '[틀린 곳 수정] 첫 글자를 소문자로 바꿀 수 있도록 틀린 곳을 수정해보세요.',
-        prompt_en: '[Fix Bug] Fix the wrong part so the first character changes to lowercase.',
-        hint_ko: '읽기 전용으로 선언된 포인터로는 내용을 덮어쓸 수 없지만, 원래 문자 배열 자체는 수정할 수 있습니다.',
-        hint_en: 'A read-only pointer cannot overwrite characters, whereas the underlying char array is mutable.',
-        templateCode: '#include <stdio.h>\n\nint main(void) {\n  char s[] = "Hi";\n  const char *p = s;\n  *p = \'h\';  \n  printf("%s\\n", p);\n  return 0;\n}',
-        targetCode: '#include <stdio.h>\n\nint main(void) {\n  char s[] = "Hi";\n  const char *p = s;\n  s[0] = \'h\';\n  printf("%s\\n", p);\n  return 0;\n}',
-        testCases: [{ id: 1, input: '', expectedOutput: 'hi' }],
+        prompt_ko: '[틀린 곳 수정] 읽기 보호 오류 없이 첫 글자를 대입한 뒤 문자열을 출력하도록 틀린 곳을 수정해보세요.',
+        prompt_en: '[Fix Bug] Fix the wrong part so assigning the first character compiles and prints cleanly.',
+        hint_ko: '읽기 전용 포인터가 가리키는 위치로는 쓸 수 없지만, 변경 가능한 원래 문자 배열 이름은 수정할 수 있습니다.',
+        hint_en: 'A read-only pointer cannot write, whereas the mutable char array name can be modified directly.',
+        templateCode: '#include <stdio.h>\n\nint main(void) {\n  char s[] = "hi";\n  const char *p = s;\n  *p = \'H\';\n  printf("%s\\n", p);\n  return 0;\n}',
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  char s[] = "hi";\n  const char *p = s;\n  *s = \'H\';\n  printf("%s\\n", p);\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: 'Hi' }],
       },
       {
         id: 11,
@@ -878,14 +1089,14 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
   }),
 
   // ==========================================================================
-  // Level 35 (10 Q): Section 7 Comprehensive Review
+  // Level 41 (10 Q): Section 7 Comprehensive Review
   // ==========================================================================
   mkRound({
-    roundNumber: 35,
+    roundNumber: 41,
     title_ko: '섹션 7 종합 문제풀이',
     title_en: 'Section 7 Comprehensive Review',
-    description_ko: '포인터 초기화와 역참조, 교환 함수, 배열 내 이동, 읽기 전용 문자열과 널 검사를 종합적으로 점검합니다.',
-    description_en: 'Review pointer initialization, dereferencing, swap functions, array offsets, const char *, and NULL safety.',
+    description_ko: '포인터 초기화와 역참조, 교환 함수, 배열 내 이동, 널 안전 검사와 읽기 전용 문자열 포인터를 종합 점검합니다.',
+    description_en: 'Review pointer initialization, dereferencing, swap functions, array offsets, NULL safety, and const char *.',
     unlockedBlocks: [],
     questions: [
       {
@@ -987,13 +1198,13 @@ export const C_BASIC_SECTION_7_ROUNDS: PracticeRound[] = [
         step: 8,
         type: 'typing',
         kind: 'one_line',
-        prompt_ko: '[한 줄 완성] 함수 안에서 전달받은 주소의 값을 두 배로 바꾸는 한 줄을 완성해보세요.',
-        prompt_en: '[One Line] Complete the line inside the function that doubles the pointed value.',
-        hint_ko: '포인터 매개변수를 역참조해 복합 곱셈 대입을 적용하세요.',
-        hint_en: 'Apply compound multiplication assignment on the dereferenced pointer.',
-        templateCode: `#include <stdio.h>\n\nvoid double_val(int *p) {\n  ${b('*p *= 2;')}\n}\n\nint main(void) {\n  int n = 6;\n  double_val(&n);\n  printf("%d\\n", n);\n  return 0;\n}`,
-        targetCode: '#include <stdio.h>\n\nvoid double_val(int *p) {\n  *p *= 2;\n}\n\nint main(void) {\n  int n = 6;\n  double_val(&n);\n  printf("%d\\n", n);\n  return 0;\n}',
-        testCases: [{ id: 1, input: '', expectedOutput: '12' }],
+        prompt_ko: '[한 줄 완성] 문자열 리터럴을 가리키는 읽기 전용 포인터를 선언하는 한 줄을 완성해보세요.',
+        prompt_en: '[One Line] Complete the line that declares a read-only pointer to the string literal.',
+        hint_ko: '가리키는 문자열을 수정할 수 없는 문자 포인터 변수를 선언해 초기화하세요.',
+        hint_en: 'Declare a read-only character pointer named title and initialize it.',
+        templateCode: `#include <stdio.h>\n\nint main(void) {\n  ${b('const char *title = "C99";')}\n  if (title != NULL) {\n    printf("%s\\n", title);\n  }\n  return 0;\n}`,
+        targetCode: '#include <stdio.h>\n\nint main(void) {\n  const char *title = "C99";\n  if (title != NULL) {\n    printf("%s\\n", title);\n  }\n  return 0;\n}',
+        testCases: [{ id: 1, input: '', expectedOutput: 'C99' }],
       },
       {
         id: 9,

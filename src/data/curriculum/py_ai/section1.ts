@@ -37,7 +37,7 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '특징 벡터와 내적 가중합 (np.dot)',
     title_en: 'Feature Vectors & Dot Product',
     description_ko:
-      '인공지능 모델이 데이터를 계산할 수 있도록 입력 샘플의 여러 수치를 1차원 배열인 특징 벡터(x)로 표현하고, 각 특징의 중요도인 가중치(w)를 곱해 더한 뒤 기준값인 편향(b)을 보태 선형 점수를 만듭니다. NumPy에서는 두 1차원 배열의 원소별 곱셈 합을 (x * w).sum() 대신 내적 함수 np.dot(x, w)로 간결하게 계산할 수 있습니다. 특징 벡터와 가중치 벡터의 길이(.shape)가 서로 다르면 내적 연산 시 차원 오류가 발생하므로 두 벡터의 원소 수를 반드시 맞춰야 합니다.',
+      '입력 샘플의 수치를 1차원 특징 벡터(x)로 나타내고, 가중치(w)와 편향(b)을 결합해 선형 예측 점수를 계산합니다. NumPy 내적 함수 np.dot으로 원소별 곱셈과 합산을 간결하게 처리하는 방법을 익힙니다.',
     description_en: 'Represent sample features as 1D vectors and compute linear scores with weights and bias.',
     questions: [
       {
@@ -261,7 +261,7 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '배치 데이터(2D)와 행렬 선형 결합',
     title_en: 'Batch Matrix Linear Layer (X @ W + b)',
     description_ko:
-      '실제 AI 학습에서는 샘플을 하나씩 계산하지 않고 여러 개를 행으로 묶은 2차원 배치 텐서(X)에 가중치 행렬(W)을 행렬 곱(@)해 한꺼번에 선형 점수를 구합니다. (N, F) 크기의 입력 X와 (F, C) 크기의 가중치 W를 곱하면 각 샘플별 C개의 출력이 계산되며, 가중치가 (C, F) 형태일 때는 W.T로 전치해 안쪽 차원 F를 맞춰주어야 합니다. 이때 크기가 다른 행렬에 @ 대신 원소별 곱 *을 쓰거나 안쪽 차원이 어긋나면 오류가 발생하므로 .shape으로 차원을 확인하는 습관이 중요합니다.',
+      '여러 샘플을 행으로 묶은 2차원 배치 텐서(X)에 가중치 행렬(W)을 곱해 여러 예측 점수를 한꺼번에 구합니다. 입력과 가중치의 안쪽 차원을 맞추기 위해 전치(.T)를 활용하는 배치 연산의 기본 구조를 익힙니다.',
     description_en: 'Align 2D batch matrices and weight matrices to compute linear outputs across samples.',
     questions: [
       {
@@ -485,7 +485,7 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '특징 스케일링 (Min-Max · Z-Score)',
     title_en: 'Min-Max & Z-Score Feature Scaling',
     description_ko:
-      '특징마다 값의 단위와 범위가 다르면 큰 숫자를 가진 특징이 학습을 지배하므로, 각 특징 열을 0~1 사이로 맞추는 Min-Max 정규화나 평균 0·표준편차 1로 맞추는 Z-Score 표준화로 스케일을 통일합니다. NumPy에서는 여러 샘플(행)에 걸쳐 특징 열별 최솟값·최댓값·평균·표준편차를 구할 때 반드시 axis=0을 지정해 열 단위 통계를 계산해야 합니다. 이때 axis=1로 잘못 지정하거나 분모에서 최댓값과 최솟값을 빼지 않고 더하면 차원 오류나 잘못된 스케일링이 발생하므로 축과 뺄셈 부호를 주의 깊게 확인해야 합니다.',
+      '특징마다 다른 수치 범위를 0~1 사이로 맞추는 Min-Max 정규화와 평균 0·표준편차 1로 맞추는 Z-Score 표준화를 학습합니다. 여러 샘플에 걸쳐 특징 열별 통계를 구하고 브로드캐스팅으로 스케일을 일괄 변환해 봅니다.',
     description_en: 'Implement column-wise Min-Max normalization and Z-Score standardization to align feature scales.',
     questions: [
       {
@@ -714,7 +714,7 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: 'Train/Test 분할과 원-핫 인코딩',
     title_en: 'Train/Test Split & One-Hot Encoding',
     description_ko:
-      '모델이 처음 보는 데이터에서도 잘 작동하는지 검증하려면 전체 데이터를 학습용(Train)과 테스트용(Test)으로 나누고, 정수 클래스 라벨은 크기 비교의 왜곡을 막기 위해 해당 클래스 자리만 1인 원-핫 인코딩 행렬로 변환해야 합니다. 파이썬에서는 split = int(len(X) * 비율)로 정수 분할 기준을 구해 X[:split]·X[split:]로 구간을 나누며, np.eye(클래스수)[labels].astype(int)로 정수 원-핫 행렬을 생성합니다. 이때 np.eye()의 크기를 최대 라벨 번호 이하로 작게 잡으면 인덱스 오류가 나고 학습·테스트 슬라이스 방향을 뒤집으면 평가가 오염되므로 주의해야 합니다.',
+      '모델이 처음 보는 데이터에서도 잘 작동하는지 확인하기 위해 데이터를 학습용(Train)과 테스트용(Test)으로 나눕니다. 아울러 정수 클래스 라벨을 크기 비교의 왜곡 없이 다루기 위해 원-핫 인코딩 행렬로 변환합니다.',
     description_en: 'Split datasets into train and test subsets by ratio and convert integer labels into one-hot matrices.',
     questions: [
       {
@@ -943,7 +943,7 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '섹션 1 종합 문제풀이',
     title_en: 'Section 1 Comprehensive Review',
     description_ko:
-      '섹션 1에서 배운 특징 벡터 내적(np.dot), 2차원 배치 선형 결합(X @ W + b), 열 단위 스케일링(Min-Max·Z-Score), 학습·테스트 분할, 원-핫 인코딩을 하나의 전처리 파이프라인으로 통합합니다. 각 단계에서 axis=0 축 방향, 가중치 전치(.T), 정수 분할 인덱스, 클래스 수에 맞춘 np.eye 크기가 정확히 맞물려야 다음 단계로 오류 없이 이어집니다. 복합 빈칸 채우기, 실전 버그 3종 수정, 한 줄 완성, 코드 독해 문제를 통해 AI 특징 전처리와 배치 추론의 뼈대를 완성합니다.',
+      '섹션 1에서 배운 특징 벡터 내적, 2차원 배치 선형 결합, 열 단위 스케일링, 데이터 분할, 원-핫 인코딩을 하나의 전처리 파이프라인으로 통합합니다. 각 단계의 텐서 변환과 차원 흐름을 점검하며 AI 입력 데이터 구성의 기초를 완성합니다.',
     description_en: 'Integrate dot products, batch linear layers, scaling, train/test splitting, and one-hot encoding.',
     questions: [
       {
