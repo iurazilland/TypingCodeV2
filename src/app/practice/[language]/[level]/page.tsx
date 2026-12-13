@@ -2493,9 +2493,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
   );
   const [liveHtmlCode, setLiveHtmlCode] = useState<string>('');
 
+  const conceptTrackKey = isTier2IdeTrack || isWebStudioTrack ? courseSlug : langKey;
   const activeConcept = useMemo(
-    () => (problemStudio || isTier2IdeTrack || isWebStudioTrack ? null : getConceptForLevel(langKey, levelNum)),
-    [problemStudio, isTier2IdeTrack, isWebStudioTrack, langKey, levelNum]
+    () => (problemStudio ? null : getConceptForLevel(conceptTrackKey, levelNum)),
+    [problemStudio, conceptTrackKey, levelNum]
   );
   const [isConceptOpen, setIsConceptOpen] = useState<boolean>(false);
   const conceptStorageKey = activeConcept
@@ -6386,6 +6387,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         isEn={isEn}
         language={language}
         terminalGhostPreview={terminalGhostPreview}
+        hasConceptMotion={Boolean(activeConcept)}
+        onOpenConcept={() => setIsConceptOpen(true)}
       />
     ) : isWebStudioTrack ? (
       <WebPracticeStudio

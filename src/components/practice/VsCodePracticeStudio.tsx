@@ -31,6 +31,8 @@ import { buildQuestionWorkspaceFiles, getWorkspaceFileKind } from '@/lib/workspa
 import TypingStage, { tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
 import WorkspaceFilePeek, { getFileKindMeta } from '@/components/practice/WorkspaceFilePeek';
 
+export type CheatSheetItem = string | { code: string; minLevel?: number };
+
 export interface IdeStudioConfig {
   mainFile: string;
   syntaxLanguage: 'python' | 'c' | 'javascript' | 'html' | 'css';
@@ -41,21 +43,78 @@ export interface IdeStudioConfig {
   trackColor: string;
   showDataTab: boolean;
   cheatSheetTitle: string;
-  cheatSheet: Array<{ title: string; items: string[] }>;
+  cheatSheet: Array<{ title: string; items: CheatSheetItem[] }>;
 }
 
-const PY_BIGDATA_CHEAT = [
-  { title: 'CSV & Files', items: ["pd.read_csv('data/scores.csv')", "with open('input.txt') as f:", 'json.load(f) / json.loads(s)'] },
-  { title: 'NumPy Array', items: ['np.array([...])', 'np.zeros(n) / np.ones(n)', 'np.arange(a, b, s)', 'arr.shape / arr.dtype / arr.tolist()'] },
-  { title: '2D & Matrix Ops', items: ['arr.reshape(r, c) / arr.T', 'arr.sum(axis=0|1)', 'A @ B / np.dot(a, b)', 'np.where(cond, x, y)'] },
-  { title: 'Pandas & Clean', items: ['df.loc[r, c] / df.iloc[i, j]', 'df[(c1) & (c2)] / .isin([...])', 'df.isna().sum() / .fillna() / .dropna()', 'df.groupby(col)[val].mean() / pd.merge()'] },
+const PY_BIGDATA_CHEAT: Array<{ title: string; items: CheatSheetItem[] }> = [
+  {
+    title: 'NumPy 1D',
+    items: [
+      { code: 'import numpy as np / np.array([...])', minLevel: 1 },
+      { code: 'arr.ndim / .size / .shape / .dtype / .tolist()', minLevel: 1 },
+      { code: 'np.zeros() / np.ones() / np.full() / np.arange() / np.linspace()', minLevel: 2 },
+      { code: 'arr[i] / arr[a:b] / arr[arr >= v]', minLevel: 3 },
+      { code: 'arr.sum() / .mean() / .min() / .max() / np.sqrt()', minLevel: 4 },
+    ],
+  },
+  {
+    title: '2D & Matrix Ops',
+    items: [
+      { code: 'arr.reshape(r, c) / arr.flatten() / arr.T', minLevel: 6 },
+      { code: 'arr.sum(axis=0|1) / .mean(axis=0|1) / .std() / .var()', minLevel: 7 },
+      { code: 'A @ B / np.dot(a, b) / np.where(cond, x, y)', minLevel: 8 },
+      { code: 'np.argmax() / np.argsort() / np.clip() / np.vstack() / np.hstack()', minLevel: 9 },
+    ],
+  },
+  {
+    title: 'Pandas Series & DataFrame',
+    items: [
+      { code: 'import pandas as pd / pd.Series([...], index=[...])', minLevel: 11 },
+      { code: "pd.DataFrame({...}) / pd.read_csv('data/scores.csv')", minLevel: 12 },
+      { code: 'df.shape / df.columns / df.head() / df[col]', minLevel: 12 },
+      { code: 'df.loc[row, col] / df.iloc[i, j]', minLevel: 13 },
+      { code: 'df[(c1) & (c2)] / df[(c1) | (c2)] / .isin([...])', minLevel: 14 },
+    ],
+  },
+  {
+    title: 'Clean & Aggregate',
+    items: [
+      { code: 'df.sort_values() / df.drop() / df.rename()', minLevel: 16 },
+      { code: 'df.isna().sum() / df.fillna() / df.dropna()', minLevel: 17 },
+      { code: 'df.groupby(col)[val].mean() / .value_counts() / .nunique()', minLevel: 18 },
+      { code: 'pd.merge() / pd.concat() / pd.get_dummies(..., dtype=int)', minLevel: 19 },
+    ],
+  },
 ];
 
-const PY_AI_CHEAT = [
-  { title: 'Linear & Tensor', items: ['np.dot(x, w) + b', 'X @ W + b', 'X.T', 'np.eye(k)[labels].astype(int)'] },
-  { title: 'Scaling & Split', items: ['(X - min_v) / (max_v - min_v)', '(X - mean_v) / std_v', 'X[:split], X[split:]'] },
-  { title: 'Loss & Gradient', items: ['np.mean((y_pred - y) ** 2)', 'np.mean(np.abs(y_pred - y))', 'w = w - lr * dw'] },
-  { title: 'Activations & Metrics', items: ['1 / (1 + np.exp(-z))', 'np.maximum(0, z)', 'np.where(z >= 0, 1, 0)', 'np.argmax(probs, axis=1)'] },
+const PY_AI_CHEAT: Array<{ title: string; items: CheatSheetItem[] }> = [
+  {
+    title: 'Linear & Tensor',
+    items: [
+      { code: 'np.dot(x, w) + b / x.shape', minLevel: 1 },
+      { code: 'X @ W + b / X.T', minLevel: 2 },
+      { code: '(X - min_v) / (max_v - min_v) & (X - mean_v) / std_v', minLevel: 3 },
+      { code: 'X[:split], X[split:] / np.eye(k)[labels].astype(int)', minLevel: 4 },
+    ],
+  },
+  {
+    title: 'Regression & Gradient',
+    items: [
+      { code: 'def predict(x, w, b): / residual = y_pred - y', minLevel: 6 },
+      { code: 'np.mean((y_pred - y) ** 2) / np.mean(np.abs(y_pred - y))', minLevel: 7 },
+      { code: 'dw, db / w = w - lr * dw', minLevel: 8 },
+      { code: 'for epoch in range(epochs):', minLevel: 9 },
+    ],
+  },
+  {
+    title: 'Classification & NN',
+    items: [
+      { code: '1 / (1 + np.exp(-z)) / np.clip(p, eps, 1 - eps)', minLevel: 11 },
+      { code: 'TP / FP / TN / FN · accuracy / precision / recall', minLevel: 12 },
+      { code: 'np.where(z >= 0, 1, 0) / np.maximum(0, z)', minLevel: 13 },
+      { code: 'exp_z / np.sum(exp_z, axis=1, keepdims=True) / np.argmax(probs, axis=1)', minLevel: 14 },
+    ],
+  },
 ];
 
 export const IDE_STUDIO_PRESETS: Record<string, IdeStudioConfig> = {
@@ -256,10 +315,11 @@ export interface VsCodePracticeStudioProps {
   isEn: boolean;
   language: 'ko' | 'en';
   terminalGhostPreview: string;
+  hasConceptMotion?: boolean;
+  onOpenConcept?: () => void;
 }
 
 type SidebarView = 'explorer' | 'reference';
-type BottomTab = 'terminal' | 'data';
 
 function getKindMeta(kind: PracticeQuestion['kind'], isQuiz: boolean, isEn: boolean) {
   if (isQuiz || kind === 'predict_output') {
@@ -414,6 +474,8 @@ export default function VsCodePracticeStudio({
   isEn,
   language,
   terminalGhostPreview,
+  hasConceptMotion = false,
+  onOpenConcept,
 }: VsCodePracticeStudioProps) {
   const preset = useMemo(
     () => resolveIdePreset(courseSlug, round?.language),
@@ -425,10 +487,8 @@ export default function VsCodePracticeStudio({
   const isQuiz = currentQuestion.type === 'quiz' || currentQuestion.kind === 'predict_output';
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeSidebar, setActiveSidebar] = useState<SidebarView>('explorer');
-  const [activeBottomTab, setActiveBottomTab] = useState<BottomTab>('terminal');
-  const effectiveBottomTab: BottomTab = preset.showDataTab ? activeBottomTab : 'terminal';
   const [leftPaneRatio, setLeftPaneRatio] = useState(50);
-  const [filePeekRatio, setFilePeekRatio] = useState(45);
+  const [filePeekRatio, setFilePeekRatio] = useState(44);
   const [showHint, setShowHint] = useState(false);
   const [peekFilePath, setPeekFilePath] = useState<string | null>(null);
   const [terminalCleared, setTerminalCleared] = useState(false);
@@ -466,6 +526,28 @@ export default function VsCodePracticeStudio({
     () => extractInspectorItems(runtimeMemory),
     [runtimeMemory]
   );
+
+  const unlockedCheatGroups = useMemo(() => {
+    return preset.cheatSheet
+      .map((grp) => {
+        const items = grp.items
+          .map((item) =>
+            typeof item === 'string'
+              ? { code: item, minLevel: 1 }
+              : { code: item.code, minLevel: item.minLevel ?? 1 }
+          )
+          .filter((item) => item.minLevel <= levelNum);
+        return { title: grp.title, items };
+      })
+      .filter((grp) => grp.items.length > 0);
+  }, [preset.cheatSheet, levelNum]);
+
+  const hasNewCheatItem = useMemo(
+    () => unlockedCheatGroups.some((grp) => grp.items.some((item) => item.minLevel === levelNum)),
+    [unlockedCheatGroups, levelNum]
+  );
+
+  const showTopSplitPane = Boolean(activePeekFile) || preset.showDataTab;
 
   const focusEditorInput = useCallback(() => {
     const host = editorHostRef.current;
@@ -744,8 +826,34 @@ export default function VsCodePracticeStudio({
           </span>
         </div>
 
-        {/* Right Controls: Hearts, SFX, Step Navigator */}
+        {/* Right Controls: Concept Motion, Hearts, SFX, Step Navigator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {hasConceptMotion && onOpenConcept && (
+            <button
+              type="button"
+              data-testid="vscode-concept-btn"
+              onClick={onOpenConcept}
+              title={isEn ? 'View Concept Guide' : '핵심 개념 시각화 보기'}
+              style={{
+                height: '28px',
+                padding: '0 9px',
+                borderRadius: '5px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: 'rgba(56, 189, 248, 0.14)',
+                border: '1px solid rgba(56, 189, 248, 0.4)',
+                color: '#7dd3fc',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Play size={11} />
+              <span>{isEn ? 'Concept' : '개념 보기'}</span>
+            </button>
+          )}
+
           {!isLocalServer && (
             <div
               style={{
@@ -925,6 +1033,20 @@ export default function VsCodePracticeStudio({
                   }}
                 >
                   <Icon size={19} />
+                  {btn.id === 'reference' && hasNewCheatItem && !active && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '7px',
+                        right: '8px',
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '999px',
+                        background: '#34d399',
+                        boxShadow: '0 0 6px rgba(52, 211, 153, 0.8)',
+                      }}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -1181,10 +1303,22 @@ export default function VsCodePracticeStudio({
 
             {activeSidebar === 'reference' && (
               <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', color: '#858585' }}>
-                  {preset.cheatSheetTitle}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', color: '#858585' }}>
+                    {preset.cheatSheetTitle}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '0.64rem',
+                      fontWeight: 700,
+                      color: '#38bdf8',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {isEn ? `Up to Lv.${levelNum}` : `Lv.${levelNum} 누적 해금`}
+                  </span>
                 </div>
-                {preset.cheatSheet.map((grp) => (
+                {unlockedCheatGroups.map((grp) => (
                   <div
                     key={grp.title}
                     style={{
@@ -1199,26 +1333,59 @@ export default function VsCodePracticeStudio({
                       {grp.title}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {grp.items.map((sig) => (
-                        <code
-                          key={sig}
-                          style={{
-                            display: 'block',
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '0.7rem',
-                            lineHeight: 1.45,
-                            color: '#d4d4d4',
-                            background: '#141414',
-                            padding: '4px 6px',
-                            borderRadius: '4px',
-                            whiteSpace: 'pre-wrap',
-                            wordBreak: 'break-word',
-                            overflowWrap: 'anywhere',
-                          }}
-                        >
-                          {sig}
-                        </code>
-                      ))}
+                      {grp.items.map((item) => {
+                        const isNewItem = item.minLevel === levelNum;
+                        return (
+                          <div
+                            key={item.code}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              justifyContent: 'space-between',
+                              gap: '6px',
+                              background: '#141414',
+                              padding: '4px 6px',
+                              borderRadius: '4px',
+                              border: isNewItem ? '1px solid rgba(52, 211, 153, 0.32)' : '1px solid transparent',
+                            }}
+                          >
+                            <code
+                              style={{
+                                display: 'block',
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '0.7rem',
+                                lineHeight: 1.45,
+                                color: '#d4d4d4',
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word',
+                                overflowWrap: 'anywhere',
+                                minWidth: 0,
+                                flex: 1,
+                              }}
+                            >
+                              {item.code}
+                            </code>
+                            {isNewItem && (
+                              <span
+                                style={{
+                                  flexShrink: 0,
+                                  padding: '1px 4px',
+                                  borderRadius: '3px',
+                                  background: 'rgba(16, 185, 129, 0.18)',
+                                  border: '1px solid rgba(52, 211, 153, 0.45)',
+                                  color: '#34d399',
+                                  fontSize: '0.58rem',
+                                  fontWeight: 800,
+                                  lineHeight: 1.25,
+                                  marginTop: '1px',
+                                }}
+                              >
+                                NEW
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -1343,7 +1510,7 @@ export default function VsCodePracticeStudio({
             ref={workspaceRowRef}
             style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'row', overflow: 'hidden' }}
           >
-            {/* LEFT PANE: Optional File Peek (Top) + Integrated Terminal/Data/Tests/Problems (Bottom / Full) */}
+            {/* LEFT PANE: Optional File Peek or Always-Visible DATA (Top) + Integrated Terminal (Bottom / Full) */}
             <div
               ref={leftPaneRef}
               style={{
@@ -1356,7 +1523,7 @@ export default function VsCodePracticeStudio({
                 overflow: 'hidden',
               }}
             >
-              {activePeekFile && (
+              {showTopSplitPane && (
                 <>
                   <div
                     style={{
@@ -1368,15 +1535,124 @@ export default function VsCodePracticeStudio({
                       flexShrink: 0,
                     }}
                   >
-                    <WorkspaceFilePeek
-                      filePath={activePeekFile.path}
-                      content={activePeekFile.content}
-                      isEn={isEn}
-                      onClose={() => {
-                        setPeekFilePath(null);
-                        requestAnimationFrame(() => focusEditorInput());
-                      }}
-                    />
+                    {activePeekFile ? (
+                      <WorkspaceFilePeek
+                        filePath={activePeekFile.path}
+                        content={activePeekFile.content}
+                        isEn={isEn}
+                        onClose={() => {
+                          setPeekFilePath(null);
+                          requestAnimationFrame(() => focusEditorInput());
+                        }}
+                      />
+                    ) : (
+                      <div
+                        data-testid="vscode-data-panel"
+                        style={{
+                          flex: 1,
+                          minHeight: 0,
+                          background: '#181818',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <div
+                          style={{
+                            height: '32px',
+                            borderBottom: '1px solid #2b2b2b',
+                            background: '#181818',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '0 10px',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <Table2 size={13} color="#38bdf8" />
+                            <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.03em', color: '#e2e8f0' }}>
+                              DATA
+                            </span>
+                            {inspectorItems.length > 0 && (
+                              <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#38bdf8' }}>
+                                ({inspectorItems.length})
+                              </span>
+                            )}
+                          </div>
+                          <span style={{ fontSize: '0.66rem', color: '#6e7681' }}>NumPy · Pandas</span>
+                        </div>
+
+                        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
+                          {inspectorItems.length === 0 ? (
+                            <div style={{ fontSize: '0.76rem', color: '#858585' }}>
+                              {isEn
+                                ? 'Run code containing NumPy arrays or Pandas Series/DataFrame to preview tables and plots.'
+                                : 'NumPy 배열이나 Pandas Series/DataFrame이 포함된 코드를 실행하면 표와 그래프가 표시됩니다.'}
+                            </div>
+                          ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                              {inspectorItems.map((item) => (
+                                <div
+                                  key={item.name}
+                                  style={{
+                                    background: '#1e1e1e',
+                                    border: '1px solid #2b2b2b',
+                                    borderRadius: '6px',
+                                    padding: '9px',
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.74rem' }}>
+                                    <strong style={{ color: '#9cdcfe' }}>{item.name}</strong>
+                                    <span style={{ color: '#38bdf8' }}>
+                                      {item.kind} {item.shapeLabel}
+                                    </span>
+                                  </div>
+                                  {item.rows && item.rows.length > 0 && (
+                                    <div style={{ overflowX: 'auto' }}>
+                                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.71rem' }}>
+                                        {item.columns && (
+                                          <thead>
+                                            <tr>
+                                              {item.index && <th style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#858585' }} />}
+                                              {item.columns.map((c) => (
+                                                <th
+                                                  key={c}
+                                                  style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#dcdcaa' }}
+                                                >
+                                                  {c}
+                                                </th>
+                                              ))}
+                                            </tr>
+                                          </thead>
+                                        )}
+                                        <tbody>
+                                          {item.rows.map((r, rIdx) => (
+                                            <tr key={rIdx}>
+                                              {item.index && (
+                                                <td style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#858585' }}>
+                                                  {item.index[rIdx]}
+                                                </td>
+                                              )}
+                                              {r.map((cell, cIdx) => (
+                                                <td key={cIdx} style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#e2e8f0' }}>
+                                                  {cell}
+                                                </td>
+                                              ))}
+                                            </tr>
+                                          ))}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  )}
+                                  {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                   <div
                     role="separator"
@@ -1394,7 +1670,7 @@ export default function VsCodePracticeStudio({
                 </>
               )}
 
-              {/* Integrated Terminal / Data / Tests / Problems Panel */}
+              {/* Integrated Terminal Panel (Always visible) */}
               <div
                 data-testid="vscode-bottom-panel"
                 style={{
@@ -1417,55 +1693,9 @@ export default function VsCodePracticeStudio({
                     flexShrink: 0,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', height: '100%' }}>
-                    {(
-                      [
-                        { id: 'terminal' as const, label: 'TERMINAL', icon: TerminalIcon, show: true },
-                        {
-                          id: 'data' as const,
-                          label: `DATA${inspectorItems.length > 0 ? ` (${inspectorItems.length})` : ''}`,
-                          icon: Table2,
-                          show: preset.showDataTab,
-                        },
-                      ] as const
-                    )
-                      .filter((t) => t.show)
-                      .map((t) => {
-                        const active = effectiveBottomTab === t.id;
-                        const TIcon = t.icon;
-                        return (
-                          <button
-                            key={t.id}
-                            type="button"
-                            data-testid={`vscode-bottom-tab-${t.id}`}
-                            onClick={() => setActiveBottomTab(t.id)}
-                            style={{
-                              height: '100%',
-                              border: 'none',
-                              borderBottom: active ? '2px solid #007acc' : '2px solid transparent',
-                              background: 'transparent',
-                              color:
-                                t.id === 'data' && inspectorItems.length > 0 && !active
-                                  ? '#38bdf8'
-                                  : active
-                                    ? '#ffffff'
-                                    : '#858585',
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
-                              letterSpacing: '0.03em',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              cursor: 'pointer',
-                              whiteSpace: 'nowrap',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <TIcon size={12} />
-                            <span>{t.label}</span>
-                          </button>
-                        );
-                      })}
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#ffffff', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.03em' }}>
+                    <TerminalIcon size={12} />
+                    <span>TERMINAL</span>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
@@ -1484,185 +1714,110 @@ export default function VsCodePracticeStudio({
                         Error
                       </span>
                     )}
-                    {effectiveBottomTab === 'terminal' && (
-                      <button
-                        type="button"
-                        onClick={() => setTerminalCleared(true)}
-                        style={{
-                          border: 'none',
-                          background: 'transparent',
-                          color: '#858585',
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Clear
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setTerminalCleared(true)}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#858585',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Clear
+                    </button>
                   </div>
                 </div>
 
-                {/* Terminal / Tab Content */}
+                {/* Terminal Content */}
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
-                  {effectiveBottomTab === 'terminal' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', lineHeight: 1.5 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
-                        <div data-testid="vscode-terminal-cmd" style={{ color: '#6a9955', wordBreak: 'break-all' }}>
-                          student@typingcode:~/{courseSlug}$ <span style={{ color: '#e2e8f0' }}>{displayRunCmd}</span>
-                        </div>
-                        {hasInputFile && (
-                          <button
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => setPeekFilePath('input.txt')}
-                            style={{
-                              padding: '1px 7px',
-                              borderRadius: '4px',
-                              border: '1px solid rgba(245, 158, 11, 0.35)',
-                              background: 'rgba(245, 158, 11, 0.12)',
-                              color: '#fbbf24',
-                              fontSize: '0.67rem',
-                              fontFamily: 'var(--font-sans)',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {isEn ? 'Auto stdin: input.txt' : '자동 입력: input.txt 열기'}
-                          </button>
-                        )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', lineHeight: 1.5 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
+                      <div data-testid="vscode-terminal-cmd" style={{ color: '#6a9955', wordBreak: 'break-all' }}>
+                        student@typingcode:~/{courseSlug}$ <span style={{ color: '#e2e8f0' }}>{displayRunCmd}</span>
                       </div>
+                      {hasInputFile && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => setPeekFilePath('input.txt')}
+                          style={{
+                            padding: '1px 7px',
+                            borderRadius: '4px',
+                            border: '1px solid rgba(245, 158, 11, 0.35)',
+                            background: 'rgba(245, 158, 11, 0.12)',
+                            color: '#fbbf24',
+                            fontSize: '0.67rem',
+                            fontFamily: 'var(--font-sans)',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {isEn ? 'Auto stdin: input.txt' : '자동 입력: input.txt 열기'}
+                        </button>
+                      )}
+                    </div>
 
-                      {!isQuiz && (expectedOut || terminalGhostPreview) ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                          <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '8px 10px' }}>
-                            <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#38bdf8', marginBottom: '4px' }}>
-                              {isEn ? 'ACTUAL OUTPUT' : '실행 출력'}
-                            </div>
-                            {!terminalCleared && terminalOutput && (
-                              <pre style={{ margin: 0, color: '#e2e8f0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                                {terminalOutput}
-                              </pre>
-                            )}
-                            {!terminalCleared && terminalErrorText && (
-                              <pre style={{ margin: terminalOutput ? '4px 0 0' : 0, color: '#f87171', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                                {terminalErrorText}
-                              </pre>
-                            )}
-                            {(terminalCleared || (!terminalOutput && !terminalErrorText)) && (
-                              <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
-                                {isEn ? 'Press Ctrl+Enter to run.' : 'Ctrl+Enter로 실행해 결과를 확인하세요.'}
-                              </div>
-                            )}
+                    {!isQuiz && (expectedOut || terminalGhostPreview) ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '8px 10px' }}>
+                          <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#38bdf8', marginBottom: '4px' }}>
+                            {isEn ? 'ACTUAL OUTPUT' : '실행 출력'}
                           </div>
-
-                          <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '8px 10px' }}>
-                            <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#34d399', marginBottom: '4px' }}>
-                              {isEn ? 'EXPECTED OUTPUT' : '목표 출력 예시'}
-                            </div>
-                            <pre style={{ margin: 0, color: '#a7f3d0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                              {terminalGhostPreview || expectedOut}
-                            </pre>
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
                           {!terminalCleared && terminalOutput && (
                             <pre style={{ margin: 0, color: '#e2e8f0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                               {terminalOutput}
                             </pre>
                           )}
                           {!terminalCleared && terminalErrorText && (
-                            <pre style={{ margin: '6px 0 0', color: '#f87171', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            <pre style={{ margin: terminalOutput ? '4px 0 0' : 0, color: '#f87171', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                               {terminalErrorText}
                             </pre>
                           )}
                           {(terminalCleared || (!terminalOutput && !terminalErrorText)) && (
                             <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
-                              {isQuiz
-                                ? isEn
-                                  ? 'Select the predicted output on the right and click Check Answer.'
-                                  : '오른쪽 보기에서 예상 출력 결과를 고른 뒤 정답 확인을 누르세요.'
-                                : isEn
-                                  ? 'Ready. Press Run (Ctrl+Enter) to execute locally in 0ms.'
-                                  : '준비 완료. 실행(Ctrl+Enter)을 눌러 0ms 로컬로 실행하세요.'}
+                              {isEn ? 'Press Ctrl+Enter to run.' : 'Ctrl+Enter로 실행해 결과를 확인하세요.'}
                             </div>
                           )}
                         </div>
-                      )}
-                    </div>
-                  )}
 
-                  {effectiveBottomTab === 'data' && preset.showDataTab && (
-                    <div>
-                      {inspectorItems.length === 0 ? (
-                        <div style={{ fontSize: '0.76rem', color: '#858585' }}>
-                          {isEn
-                            ? 'Run code containing NumPy arrays or Pandas Series/DataFrame to preview tables and plots.'
-                            : 'NumPy 배열이나 Pandas Series/DataFrame이 포함된 코드를 실행하면 표와 그래프가 표시됩니다.'}
+                        <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '8px 10px' }}>
+                          <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#34d399', marginBottom: '4px' }}>
+                            {isEn ? 'EXPECTED OUTPUT' : '목표 출력 예시'}
+                          </div>
+                          <pre style={{ margin: 0, color: '#a7f3d0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            {terminalGhostPreview || expectedOut}
+                          </pre>
                         </div>
-                      ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                          {inspectorItems.map((item) => (
-                            <div
-                              key={item.name}
-                              style={{
-                                background: '#1e1e1e',
-                                border: '1px solid #2b2b2b',
-                                borderRadius: '6px',
-                                padding: '9px',
-                              }}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.74rem' }}>
-                                <strong style={{ color: '#9cdcfe' }}>{item.name}</strong>
-                                <span style={{ color: '#38bdf8' }}>
-                                  {item.kind} {item.shapeLabel}
-                                </span>
-                              </div>
-                              {item.rows && item.rows.length > 0 && (
-                                <div style={{ overflowX: 'auto' }}>
-                                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.71rem' }}>
-                                    {item.columns && (
-                                      <thead>
-                                        <tr>
-                                          {item.index && <th style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#858585' }} />}
-                                          {item.columns.map((c) => (
-                                            <th
-                                              key={c}
-                                              style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#dcdcaa' }}
-                                            >
-                                              {c}
-                                            </th>
-                                          ))}
-                                        </tr>
-                                      </thead>
-                                    )}
-                                    <tbody>
-                                      {item.rows.map((r, rIdx) => (
-                                        <tr key={rIdx}>
-                                          {item.index && (
-                                            <td style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#858585' }}>
-                                              {item.index[rIdx]}
-                                            </td>
-                                          )}
-                                          {r.map((cell, cIdx) => (
-                                            <td key={cIdx} style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#e2e8f0' }}>
-                                              {cell}
-                                            </td>
-                                          ))}
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                  </table>
-                                </div>
-                              )}
-                              {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    ) : (
+                      <div>
+                        {!terminalCleared && terminalOutput && (
+                          <pre style={{ margin: 0, color: '#e2e8f0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            {terminalOutput}
+                          </pre>
+                        )}
+                        {!terminalCleared && terminalErrorText && (
+                          <pre style={{ margin: '6px 0 0', color: '#f87171', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            {terminalErrorText}
+                          </pre>
+                        )}
+                        {(terminalCleared || (!terminalOutput && !terminalErrorText)) && (
+                          <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
+                            {isQuiz
+                              ? isEn
+                                ? 'Select the predicted output on the right and click Check Answer.'
+                                : '오른쪽 보기에서 예상 출력 결과를 고른 뒤 정답 확인을 누르세요.'
+                              : isEn
+                                ? 'Ready. Press Run (Ctrl+Enter) to execute locally in 0ms.'
+                                : '준비 완료. 실행(Ctrl+Enter)을 눌러 0ms 로컬로 실행하세요.'}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
