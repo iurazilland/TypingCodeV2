@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  AlertCircle,
   ArrowLeft,
   BookOpen,
   Braces,
@@ -17,7 +16,6 @@ import {
   FolderOpen,
   GitBranch,
   Heart,
-  Info,
   Lightbulb,
   PanelLeftClose,
   PanelLeftOpen,
@@ -263,7 +261,7 @@ export interface VsCodePracticeStudioProps {
 }
 
 type SidebarView = 'explorer' | 'variables' | 'reference';
-type BottomTab = 'terminal' | 'tests' | 'data' | 'problems';
+type BottomTab = 'terminal' | 'data';
 
 function getKindMeta(kind: PracticeQuestion['kind'], isQuiz: boolean, isEn: boolean) {
   if (isQuiz || kind === 'predict_output') {
@@ -449,12 +447,10 @@ export default function VsCodePracticeStudio({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeSidebar, setActiveSidebar] = useState<SidebarView>('explorer');
   const [activeBottomTab, setActiveBottomTab] = useState<BottomTab>('terminal');
-  const [leftPaneRatio, setLeftPaneRatio] = useState(42);
+  const effectiveBottomTab: BottomTab = preset.showDataTab ? activeBottomTab : 'terminal';
+  const [leftPaneRatio, setLeftPaneRatio] = useState(50);
   const [filePeekRatio, setFilePeekRatio] = useState(45);
   const [showHint, setShowHint] = useState(false);
-  const [conceptPinned, setConceptPinned] = useState(false);
-  const [conceptHover, setConceptHover] = useState(false);
-  const showConceptInfo = conceptPinned || conceptHover;
   const [showStepMenu, setShowStepMenu] = useState(false);
   const [peekFilePath, setPeekFilePath] = useState<string | null>(null);
   const [terminalCleared, setTerminalCleared] = useState(false);
@@ -465,7 +461,6 @@ export default function VsCodePracticeStudio({
   const leftPaneRef = useRef<HTMLDivElement | null>(null);
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const hintContainerRef = useRef<HTMLDivElement | null>(null);
-  const conceptContainerRef = useRef<HTMLDivElement | null>(null);
   const stepMenuContainerRef = useRef<HTMLDivElement | null>(null);
 
   const onRunRef = useRef(onRun);
@@ -514,8 +509,6 @@ export default function VsCodePracticeStudio({
   // Reset transient overlays cleanly when switching step or level (keep peek open if same file still exists!)
   useEffect(() => {
     setShowHint(false);
-    setConceptPinned(false);
-    setConceptHover(false);
     setShowStepMenu(false);
     setTerminalCleared(false);
   }, [currentStepIndex, levelNum]);
@@ -527,7 +520,7 @@ export default function VsCodePracticeStudio({
     }
   }, [peekFilePath, workspaceFiles]);
 
-  // Keep terminal visible on output/error (never force-switch away from TERMINAL to PROBLEMS!)
+  // Show new output or errors immediately in Terminal
   useEffect(() => {
     if (terminalErrorText || terminalOutput) {
       setTerminalCleared(false);
@@ -539,12 +532,8 @@ export default function VsCodePracticeStudio({
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
-      if (showHint && hintContainerRef.current && !hintContainerRef.current.contains(target)) {
+      if (!sidebarOpen && showHint && hintContainerRef.current && !hintContainerRef.current.contains(target)) {
         setShowHint(false);
-      }
-      if (showConceptInfo && conceptContainerRef.current && !conceptContainerRef.current.contains(target)) {
-        setConceptPinned(false);
-        setConceptHover(false);
       }
       if (showStepMenu && stepMenuContainerRef.current && !stepMenuContainerRef.current.contains(target)) {
         setShowStepMenu(false);
@@ -552,7 +541,7 @@ export default function VsCodePracticeStudio({
     };
     window.addEventListener('mousedown', onPointerDown);
     return () => window.removeEventListener('mousedown', onPointerDown);
-  }, [showHint, showConceptInfo, showStepMenu]);
+  }, [sidebarOpen, showHint, showStepMenu]);
 
   // Global IDE keyboard shortcuts: Ctrl+B (Sidebar), Ctrl+Enter (Always run main file), Esc (Close overlays/peek & focus editor)
   useEffect(() => {
@@ -567,11 +556,9 @@ export default function VsCodePracticeStudio({
           onRunRef.current();
         }
       } else if (e.key === 'Escape') {
-        if (showHint || showConceptInfo || showStepMenu || peekFilePath) {
+        if (showHint || showStepMenu || peekFilePath) {
           e.preventDefault();
           setShowHint(false);
-          setConceptPinned(false);
-          setConceptHover(false);
           setShowStepMenu(false);
           setPeekFilePath(null);
           requestAnimationFrame(() => focusEditorInput());
@@ -580,7 +567,7 @@ export default function VsCodePracticeStudio({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isQuiz, isExecuting, showHint, showConceptInfo, showStepMenu, peekFilePath, focusEditorInput]);
+  }, [isQuiz, isExecuting, showHint, showStepMenu, peekFilePath, focusEditorInput]);
 
   // Draggable column splitter (file/terminal <-> editor) and row splitter (file peek <-> terminal)
   useEffect(() => {
@@ -589,7 +576,7 @@ export default function VsCodePracticeStudio({
         const rect = workspaceRowRef.current.getBoundingClientRect();
         if (rect.width > 0) {
           const pct = ((e.clientX - rect.left) / rect.width) * 100;
-          setLeftPaneRatio(Math.max(28, Math.min(58, pct)));
+          setLeftPaneRatio(Math.max(28, Math.min(65, pct)));
         }
       } else if (dragModeRef.current === 'row' && leftPaneRef.current) {
         const rect = leftPaneRef.current.getBoundingClientRect();
@@ -1117,115 +1104,200 @@ export default function VsCodePracticeStudio({
             }}
           >
             {activeSidebar === 'explorer' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 8px' }}>
-                <div
-                  style={{
-                    fontSize: '0.66rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.08em',
-                    color: '#858585',
-                    padding: '0 4px',
-                  }}
-                >
-                  EXPLORER
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    padding: '3px 4px',
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
-                    color: '#e2e8f0',
-                  }}
-                >
-                  <FolderOpen size={14} color="#38bdf8" />
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {courseSlug}/lv{String(levelNum).padStart(2, '0')}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', paddingLeft: '6px' }}>
-                  {/* Editable primary source file */}
-                  <button
-                    type="button"
-                    data-testid={`vscode-explorer-file-${preset.mainFile}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      setPeekFilePath(null);
-                      requestAnimationFrame(() => focusEditorInput());
+              <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div
+                    style={{
+                      fontSize: '0.66rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.08em',
+                      color: '#858585',
+                      padding: '0 4px',
                     }}
+                  >
+                    EXPLORER
+                  </div>
+
+                  <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '6px',
-                      width: '100%',
-                      padding: '4px 7px',
-                      borderRadius: '4px',
-                      border: 'none',
-                      background: peekFilePath === null ? '#2a2d2e' : 'transparent',
-                      color: peekFilePath === null ? '#ffffff' : '#cccccc',
+                      gap: '5px',
+                      padding: '3px 4px',
                       fontSize: '0.75rem',
-                      fontFamily: 'var(--font-mono)',
-                      cursor: 'pointer',
-                      textAlign: 'left',
+                      fontWeight: 700,
+                      color: '#e2e8f0',
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                      <FileCode2 size={13} color="#38bdf8" style={{ flexShrink: 0 }} />
-                      <span>{preset.mainFile}</span>
+                    <FolderOpen size={14} color="#38bdf8" />
+                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {courseSlug}/lv{String(levelNum).padStart(2, '0')}
                     </span>
-                    <span style={{ fontSize: '0.68rem', color: '#38bdf8' }} title={isEn ? 'Editable' : '편집 가능'}>
-                      ✏️
-                    </span>
-                  </button>
+                  </div>
 
-                  {/* Folders & nested workspace files (e.g. data/*.csv) */}
-                  {folders.map((grp) => (
-                    <div key={grp.folder} style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          padding: '3px 7px',
-                          fontSize: '0.73rem',
-                          fontFamily: 'var(--font-mono)',
-                          color: '#94a3b8',
-                        }}
-                      >
-                        <FolderOpen size={12} color="#34d399" />
-                        <span>{grp.folder}/</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', paddingLeft: '6px' }}>
+                    {/* Editable primary source file */}
+                    <button
+                      type="button"
+                      data-testid={`vscode-explorer-file-${preset.mainFile}`}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setPeekFilePath(null);
+                        requestAnimationFrame(() => focusEditorInput());
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '6px',
+                        width: '100%',
+                        padding: '4px 7px',
+                        borderRadius: '4px',
+                        border: 'none',
+                        background: peekFilePath === null ? '#2a2d2e' : 'transparent',
+                        color: peekFilePath === null ? '#ffffff' : '#cccccc',
+                        fontSize: '0.75rem',
+                        fontFamily: 'var(--font-mono)',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                        <FileCode2 size={13} color="#38bdf8" style={{ flexShrink: 0 }} />
+                        <span>{preset.mainFile}</span>
+                      </span>
+                      <span style={{ fontSize: '0.68rem', color: '#38bdf8' }} title={isEn ? 'Editable' : '편집 가능'}>
+                        ✏️
+                      </span>
+                    </button>
+
+                    {/* Folders & nested workspace files (e.g. data/*.csv) */}
+                    {folders.map((grp) => (
+                      <div key={grp.folder} style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '3px 7px',
+                            fontSize: '0.73rem',
+                            fontFamily: 'var(--font-mono)',
+                            color: '#94a3b8',
+                          }}
+                        >
+                          <FolderOpen size={12} color="#34d399" />
+                          <span>{grp.folder}/</span>
+                        </div>
+                        {grp.files.map((f) => renderExplorerFileRow(f, true))}
                       </div>
-                      {grp.files.map((f) => renderExplorerFileRow(f, true))}
-                    </div>
-                  ))}
+                    ))}
 
-                  {/* Root read-only files (input.txt, config.json, utils.py, etc.) */}
-                  {rootFiles.map((f) => renderExplorerFileRow(f, false))}
+                    {/* Root read-only files (input.txt, config.json, utils.py, etc.) */}
+                    {rootFiles.map((f) => renderExplorerFileRow(f, false))}
+                  </div>
                 </div>
 
-                {workspaceFiles.length > 0 && (
+                {/* Bottom Guide Area in Explorer: Level Concept Explanation & Hint */}
+                <div
+                  data-testid="vscode-explorer-guide"
+                  style={{
+                    marginTop: 'auto',
+                    paddingTop: '10px',
+                    borderTop: '1px solid #2b2b2b',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}
+                >
                   <div
                     style={{
-                      marginTop: '6px',
-                      padding: '8px',
+                      padding: '8px 9px',
                       borderRadius: '6px',
                       background: '#1e1e1e',
                       border: '1px solid #2b2b2b',
-                      fontSize: '0.69rem',
-                      lineHeight: 1.45,
-                      color: '#94a3b8',
                     }}
                   >
-                    {isEn
-                      ? 'Click any data or input file to inspect it side-by-side without losing your code.'
-                      : '데이터·입력 파일을 클릭하면 작성 중인 코드 옆에 띄워두고 바로 확인할 수 있습니다.'}
+                    <div
+                      style={{
+                        fontSize: '0.66rem',
+                        fontWeight: 800,
+                        color: '#38bdf8',
+                        letterSpacing: '0.04em',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      {isEn ? `LV.${levelNum} GUIDE` : `Lv.${levelNum} 학습 설명`}
+                    </div>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: '0.73rem',
+                        lineHeight: 1.5,
+                        color: '#cbd5e1',
+                        wordBreak: 'keep-all',
+                      }}
+                    >
+                      {conceptDesc}
+                    </p>
                   </div>
-                )}
+
+                  {hintText && (
+                    <div
+                      data-testid="vscode-sidebar-hint"
+                      style={{
+                        padding: '8px 9px',
+                        borderRadius: '6px',
+                        background: 'rgba(251, 191, 36, 0.06)',
+                        border: '1px solid rgba(251, 191, 36, 0.28)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        data-testid="vscode-sidebar-hint-btn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setShowHint((p) => !p)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          width: '100%',
+                          padding: 0,
+                          border: 'none',
+                          background: 'transparent',
+                          color: '#fcd34d',
+                          fontSize: '0.73rem',
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <Lightbulb size={13} />
+                          <span>{isEn ? 'Hint' : '힌트'}</span>
+                        </span>
+                        <span style={{ fontSize: '0.66rem', color: '#fbbf24' }}>
+                          {showHint ? (isEn ? 'Hide' : '접기') : isEn ? 'Show' : '보기'}
+                        </span>
+                      </button>
+
+                      {showHint && (
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: '0.74rem',
+                            lineHeight: 1.5,
+                            color: '#fde68a',
+                            wordBreak: 'keep-all',
+                          }}
+                        >
+                          {hintText}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -1328,13 +1400,13 @@ export default function VsCodePracticeStudio({
             overflow: 'hidden',
           }}
         >
-          {/* PINNED MISSION BAR AT TOP OF EDITOR COLUMN (Always visible!) */}
+          {/* PINNED MISSION BAR (Clean: Step Type Badge + Prompt only) */}
           <div
             data-testid="vscode-mission-bar"
             style={{
               background: '#1a202c',
               borderBottom: '1px solid #2d3748',
-              padding: '8px 14px',
+              padding: '9px 14px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -1342,15 +1414,15 @@ export default function VsCodePracticeStudio({
               flexShrink: 0,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
               <span
                 style={{
-                  padding: '2px 7px',
+                  padding: '2px 8px',
                   borderRadius: '4px',
                   background: kindMeta.bg,
                   border: `1px solid ${kindMeta.border}`,
                   color: kindMeta.color,
-                  fontSize: '0.68rem',
+                  fontSize: '0.69rem',
                   fontWeight: 800,
                   flexShrink: 0,
                 }}
@@ -1358,76 +1430,12 @@ export default function VsCodePracticeStudio({
                 {kindMeta.label}
               </span>
 
-              {/* Level Core Concept Chip (hover/click reveals description_ko) */}
-              <div ref={conceptContainerRef} style={{ position: 'relative', flexShrink: 0 }}>
-                <button
-                  type="button"
-                  data-testid="vscode-concept-chip"
-                  title={conceptDesc}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseEnter={() => setConceptHover(true)}
-                  onMouseLeave={() => setConceptHover(false)}
-                  onClick={() => {
-                    setConceptPinned((p) => {
-                      const next = !p;
-                      if (!next) setConceptHover(false);
-                      return next;
-                    });
-                  }}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                    background: 'rgba(56, 189, 248, 0.12)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
-                    color: '#7dd3fc',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    maxWidth: '210px',
-                  }}
-                >
-                  <Info size={12} style={{ flexShrink: 0 }} />
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {cleanTitle}
-                  </span>
-                </button>
-
-                {showConceptInfo && (
-                  <div
-                    data-testid="vscode-concept-popover"
-                    style={{
-                      position: 'absolute',
-                      top: 'calc(100% + 6px)',
-                      left: 0,
-                      width: '320px',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      background: '#0f172a',
-                      border: '1px solid rgba(56, 189, 248, 0.45)',
-                      boxShadow: '0 10px 26px rgba(0, 0, 0, 0.55)',
-                      color: '#e2e8f0',
-                      fontSize: '0.78rem',
-                      lineHeight: 1.5,
-                      zIndex: 60,
-                    }}
-                  >
-                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8', marginBottom: '4px' }}>
-                      {isEn ? `CONCEPT · Lv.${levelNum}` : `핵심 학습 개념 · Lv.${levelNum}`}
-                    </div>
-                    {conceptDesc}
-                  </div>
-                )}
-              </div>
-
               <p
                 data-testid="vscode-mission-prompt"
                 style={{
                   margin: 0,
-                  fontSize: '0.9rem',
-                  lineHeight: 1.4,
+                  fontSize: '0.92rem',
+                  lineHeight: 1.45,
                   color: '#f8fafc',
                   fontWeight: 600,
                   minWidth: 0,
@@ -1437,7 +1445,7 @@ export default function VsCodePracticeStudio({
               </p>
             </div>
 
-            {hintText && (
+            {!sidebarOpen && hintText && (
               <div ref={hintContainerRef} style={{ position: 'relative', flexShrink: 0 }}>
                 <button
                   type="button"
@@ -1570,28 +1578,21 @@ export default function VsCodePracticeStudio({
                     flexShrink: 0,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px', height: '100%', overflowX: 'auto' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', height: '100%' }}>
                     {(
                       [
                         { id: 'terminal' as const, label: 'TERMINAL', icon: TerminalIcon, show: true },
-                        { id: 'tests' as const, label: 'TESTS', icon: CheckCircle2, show: true },
                         {
                           id: 'data' as const,
                           label: `DATA${inspectorItems.length > 0 ? ` (${inspectorItems.length})` : ''}`,
                           icon: Table2,
                           show: preset.showDataTab,
                         },
-                        {
-                          id: 'problems' as const,
-                          label: `PROBLEMS (${terminalErrorText ? 1 : 0})`,
-                          icon: AlertCircle,
-                          show: true,
-                        },
                       ] as const
                     )
                       .filter((t) => t.show)
                       .map((t) => {
-                        const active = activeBottomTab === t.id;
+                        const active = effectiveBottomTab === t.id;
                         const TIcon = t.icon;
                         return (
                           <button
@@ -1605,14 +1606,12 @@ export default function VsCodePracticeStudio({
                               borderBottom: active ? '2px solid #007acc' : '2px solid transparent',
                               background: 'transparent',
                               color:
-                                t.id === 'problems' && terminalErrorText
-                                  ? '#f87171'
-                                  : t.id === 'data' && inspectorItems.length > 0 && !active
-                                    ? '#38bdf8'
-                                    : active
-                                      ? '#ffffff'
-                                      : '#858585',
-                              fontSize: '0.69rem',
+                                t.id === 'data' && inspectorItems.length > 0 && !active
+                                  ? '#38bdf8'
+                                  : active
+                                    ? '#ffffff'
+                                    : '#858585',
+                              fontSize: '0.7rem',
                               fontWeight: 700,
                               letterSpacing: '0.03em',
                               display: 'inline-flex',
@@ -1630,28 +1629,44 @@ export default function VsCodePracticeStudio({
                       })}
                   </div>
 
-                  {activeBottomTab === 'terminal' && (
-                    <button
-                      type="button"
-                      onClick={() => setTerminalCleared(true)}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        color: '#858585',
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Clear
-                    </button>
-                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    {terminalErrorText && (
+                      <span
+                        style={{
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(239, 68, 68, 0.16)',
+                          border: '1px solid rgba(239, 68, 68, 0.4)',
+                          color: '#f87171',
+                          fontSize: '0.65rem',
+                          fontWeight: 800,
+                        }}
+                      >
+                        Error
+                      </span>
+                    )}
+                    {effectiveBottomTab === 'terminal' && (
+                      <button
+                        type="button"
+                        onClick={() => setTerminalCleared(true)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: '#858585',
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Terminal / Tab Content */}
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
-                  {activeBottomTab === 'terminal' && (
+                  {effectiveBottomTab === 'terminal' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', lineHeight: 1.5 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
                         <div data-testid="vscode-terminal-cmd" style={{ color: '#6a9955', wordBreak: 'break-all' }}>
@@ -1739,46 +1754,7 @@ export default function VsCodePracticeStudio({
                     </div>
                   )}
 
-                  {activeBottomTab === 'tests' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.78rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            background: isSuccess
-                              ? 'rgba(16, 185, 129, 0.16)'
-                              : isErrorShown
-                                ? 'rgba(239, 68, 68, 0.16)'
-                                : 'rgba(148, 163, 184, 0.14)',
-                            color: isSuccess ? '#34d399' : isErrorShown ? '#f87171' : '#94a3b8',
-                            fontWeight: 800,
-                          }}
-                        >
-                          {isSuccess ? 'PASSED 1/1' : isErrorShown ? 'FAILED 0/1' : 'PENDING'}
-                        </span>
-                        <span style={{ color: '#94a3b8' }}>Case #1 (Stdout &amp; Constraints)</span>
-                      </div>
-                      {!isQuiz && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                          <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '7px 10px' }}>
-                            <div style={{ fontSize: '0.66rem', color: '#38bdf8', marginBottom: '4px' }}>ACTUAL</div>
-                            <pre style={{ margin: 0, color: '#e2e8f0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                              {terminalErrorText || terminalOutput || (isEn ? '(not run yet)' : '(미실행)')}
-                            </pre>
-                          </div>
-                          <div style={{ background: '#141414', border: '1px solid #2b2b2b', borderRadius: '6px', padding: '7px 10px' }}>
-                            <div style={{ fontSize: '0.66rem', color: '#34d399', marginBottom: '4px' }}>EXPECTED</div>
-                            <pre style={{ margin: 0, color: '#a7f3d0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                              {terminalGhostPreview || expectedOut}
-                            </pre>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {activeBottomTab === 'data' && preset.showDataTab && (
+                  {effectiveBottomTab === 'data' && preset.showDataTab && (
                     <div>
                       {inspectorItems.length === 0 ? (
                         <div style={{ fontSize: '0.76rem', color: '#858585' }}>
@@ -1844,35 +1820,6 @@ export default function VsCodePracticeStudio({
                               {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
                             </div>
                           ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {activeBottomTab === 'problems' && (
-                    <div style={{ fontSize: '0.78rem' }}>
-                      {terminalErrorText ? (
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '8px',
-                            padding: '8px 10px',
-                            borderRadius: '6px',
-                            background: 'rgba(239, 68, 68, 0.12)',
-                            border: '1px solid rgba(239, 68, 68, 0.35)',
-                            color: '#fca5a5',
-                          }}
-                        >
-                          <AlertCircle size={15} color="#f87171" style={{ marginTop: '2px', flexShrink: 0 }} />
-                          <div>
-                            <div style={{ fontWeight: 700, marginBottom: '2px' }}>{preset.mainFile}</div>
-                            <div style={{ wordBreak: 'break-word' }}>{terminalErrorText}</div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div style={{ color: '#858585' }}>
-                          {isEn ? 'No problems have been detected in the workspace.' : '발견된 구문/실행 오류가 없습니다.'}
                         </div>
                       )}
                     </div>
@@ -2228,7 +2175,7 @@ export default function VsCodePracticeStudio({
                     initialCode={initialCode}
                     hideVirtualKeyboard={true}
                     ideMode={true}
-                    codeFontSize="1.05rem"
+                    codeFontSize="1.02rem"
                     fileName={preset.mainFile}
                     syntaxLanguage={preset.syntaxLanguage}
                     onCodeChange={onCodeChange}
