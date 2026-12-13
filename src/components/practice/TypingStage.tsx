@@ -20,6 +20,7 @@ interface TypingStageProps {
   fileName?: string;
   syntaxLanguage?: 'python' | 'html' | 'css' | 'javascript' | 'c';
   ideMode?: boolean;
+  codeFontSize?: string;
 }
 
 // ============================================================================
@@ -909,6 +910,7 @@ export default function TypingStage({
   fileName = 'main.py',
   syntaxLanguage = 'python',
   ideMode = false,
+  codeFontSize = '1.25rem',
 }: TypingStageProps) {
   const isEn = language === 'en';
   const targetCode = (question.targetCode || '').replace(/\r\n/g, '\n');
@@ -1982,7 +1984,7 @@ export default function TypingStage({
             fontFamily: 'var(--font-mono), monospace',
             fontVariantLigatures: 'none',
             fontFeatureSettings: '"liga" 0, "calt" 0',
-            fontSize: '1.25rem',
+            fontSize: codeFontSize,
             lineHeight: 1.85,
             color: '#f8fafc',
           }}

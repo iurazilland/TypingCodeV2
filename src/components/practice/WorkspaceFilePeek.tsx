@@ -9,7 +9,6 @@ export interface WorkspaceFilePeekProps {
   filePath: string;
   content: string;
   isEn: boolean;
-  wideSplit: boolean;
   onClose: () => void;
 }
 
@@ -94,7 +93,6 @@ export default function WorkspaceFilePeek({
   filePath,
   content,
   isEn,
-  wideSplit,
   onClose,
 }: WorkspaceFilePeekProps) {
   const kind = getWorkspaceFileKind(filePath);
@@ -128,37 +126,17 @@ export default function WorkspaceFilePeek({
     <aside
       data-testid="vscode-file-peek"
       aria-label={`${filePath} read-only preview`}
-      style={
-        wideSplit
-          ? {
-              width: '340px',
-              flexShrink: 0,
-              borderLeft: '1px solid #2b2b2b',
-              background: '#181818',
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: 0,
-              overflow: 'hidden',
-              userSelect: 'text',
-            }
-          : {
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              bottom: 0,
-              width: '320px',
-              maxWidth: '46%',
-              borderLeft: '1px solid #3c3c3c',
-              background: '#181818',
-              boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.45)',
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: 0,
-              overflow: 'hidden',
-              zIndex: 25,
-              userSelect: 'text',
-            }
-      }
+      style={{
+        width: '100%',
+        height: '100%',
+        background: '#181818',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 0,
+        minWidth: 0,
+        overflow: 'hidden',
+        userSelect: 'text',
+      }}
     >
       {/* Peek Header */}
       <div
