@@ -98,12 +98,77 @@ export default function QuestStagePath({
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const railBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [visibleSectionId, setVisibleSectionId] = useState<string | null>(() => {
+    const activeSec = sections.find((s) => s.levels.some((l) => l.levelNumber === currentActiveLevel));
+    return activeSec?.id ?? sections[0]?.id ?? null;
+  });
 
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || sections.length === 0) return;
+
+    const updateVisibleSection = () => {
+      if (sections.length === 0) return;
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        const lastId = sections[sections.length - 1].id;
+        setVisibleSectionId((prev) => (prev === lastId ? prev : lastId));
+        return;
+      }
+      const triggerY = Math.max(140, window.innerHeight * 0.35);
+      let nextId = sections[0].id;
+      for (const sec of sections) {
+        const el = sectionRefs.current[sec.id];
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          nextId = sec.id;
+        }
+      }
+      setVisibleSectionId((prev) => (prev === nextId ? prev : nextId));
+    };
+
+    let scrollRaf = 0;
+    const onScrollOrResize = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        updateVisibleSection();
+      });
+    };
+
+    updateVisibleSection();
+    const initRaf = requestAnimationFrame(() => {
+      updateVisibleSection();
+    });
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(initRaf);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [sections]);
+
+  useEffect(() => {
+    if (!visibleSectionId) return;
+    const rail = railRef.current;
+    const btn = railBtnRefs.current[visibleSectionId];
+    if (!rail || !btn) return;
+    const btnTop = btn.offsetTop;
+    const btnBottom = btnTop + btn.offsetHeight;
+    if (btnTop < rail.scrollTop + 6) {
+      rail.scrollTop = Math.max(0, btnTop - 10);
+    } else if (btnBottom > rail.scrollTop + rail.clientHeight - 6) {
+      rail.scrollTop = btnBottom - rail.clientHeight + 10;
+    }
+  }, [visibleSectionId]);
 
   useEffect(() => {
     const onScroll = () => setHoveredLevel(null);
@@ -206,6 +271,7 @@ export default function QuestStagePath({
 
   const scrollToSection = (sectionId: string) => {
     playTone('jump');
+    setVisibleSectionId(sectionId);
     sectionRefs.current[sectionId]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -895,9 +961,10 @@ export default function QuestStagePath({
         })}
       </div>
 
-      {/* Dark Glass Right-Edge Chapter Quick-Jump Rail with Chapter Signature Colors */}
-      {sections.length >= 4 && (
+      {/* Dark Glass Right-Edge Chapter Quick-Jump Rail with Scroll-Spy Highlight */}
+      {sections.length >= 2 && (
         <div
+          ref={railRef}
           className="stage-chapter-rail"
           style={{
             position: 'fixed',
@@ -921,20 +988,32 @@ export default function QuestStagePath({
           {sections.map((sec, idx) => {
             const theme = CHAPTER_THEMES[idx % CHAPTER_THEMES.length];
             const done = sec.levels.every((l) => clearedLevels.has(l.levelNumber));
-            const active = sec.levels.some((l) => l.levelNumber === currentActiveLevel);
+            const isPlayActive = sec.levels.some((l) => l.levelNumber === currentActiveLevel);
+            const isCurrentView = visibleSectionId === sec.id;
             return (
               <button
                 key={sec.id}
+                ref={(el) => {
+                  railBtnRefs.current[sec.id] = el;
+                }}
                 type="button"
+                data-testid={`stage-rail-btn-${sec.sectionNumber}`}
+                aria-current={isCurrentView ? 'true' : undefined}
                 onClick={() => scrollToSection(sec.id)}
                 title={`${String(sec.sectionNumber).padStart(2, '0')} · ${isEn ? sec.title_en : sec.title_ko}`}
                 style={{
                   width: '28px',
                   height: '24px',
                   borderRadius: '999px',
-                  border: active ? `1.5px solid ${theme.light}` : '1.5px solid transparent',
-                  background: active ? theme.main : done ? `${theme.main}33` : 'transparent',
-                  color: active ? '#ffffff' : done ? theme.light : '#94a3b8',
+                  border: isCurrentView
+                    ? `1.5px solid ${theme.light}`
+                    : isPlayActive
+                      ? `1.5px solid ${theme.main}99`
+                      : '1.5px solid transparent',
+                  background: isCurrentView ? theme.main : done ? `${theme.main}33` : 'transparent',
+                  color: isCurrentView ? '#ffffff' : done ? theme.light : isPlayActive ? theme.light : '#94a3b8',
+                  boxShadow: isCurrentView ? `0 0 12px ${theme.glow}` : 'none',
+                  transform: isCurrentView ? 'scale(1.12)' : 'scale(1)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.67rem',
                   fontWeight: 900,

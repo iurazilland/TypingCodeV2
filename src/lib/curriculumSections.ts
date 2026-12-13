@@ -1365,6 +1365,61 @@ const WEB_TAILWIND_SECTIONS: LevelSection[] = [
   },
 ];
 
+// Web Interactive Sections & Levels (4 Sections, 19 Levels)
+const WEB_INTERACTIVE_SECTIONS: LevelSection[] = [
+  {
+    id: 'web-interactive-sec-1',
+    sectionNumber: 1,
+    title_ko: 'DOM 상태 제어와 이벤트 기초',
+    title_en: 'DOM State & Event Basics',
+    levels: [
+      { levelNumber: 1, title_ko: '클릭 이벤트와 카운터 상태 제어', title_en: 'Click Events & Counter State', syntaxTags: ['addEventListener', 'textContent'] },
+      { levelNumber: 2, title_ko: '클래스 토글과 다크모드 전환', title_en: 'Class Toggle & Dark Mode', syntaxTags: ['classList.toggle', '.dark / .active'] },
+      { levelNumber: 3, title_ko: '스타일·속성 제어와 버튼 잠금', title_en: 'Style, Attributes & Button Lock', syntaxTags: ['style', 'disabled'] },
+      { levelNumber: 4, title_ko: '데이터 속성(dataset)과 이벤트 대상', title_en: 'dataset & event.target', syntaxTags: ['event.target', 'dataset'] },
+      { levelNumber: 5, title_ko: '섹션 1 종합 문제풀이', title_en: 'Section 1 Comprehensive Review', syntaxTags: ['Sec 1 Review', 'DOM events'] },
+    ],
+  },
+  {
+    id: 'web-interactive-sec-2',
+    sectionNumber: 2,
+    title_ko: '인터랙티브 UI 컴포넌트 패턴',
+    title_en: 'Interactive UI Component Patterns',
+    levels: [
+      { levelNumber: 6, title_ko: '탭(Tab) 메뉴 전환 패턴', title_en: 'Tab Menu Switching Pattern', syntaxTags: ['querySelectorAll', 'forEach'] },
+      { levelNumber: 7, title_ko: '아코디언(Accordion)과 접근성 속성', title_en: 'Accordion & aria-expanded', syntaxTags: ['nextElementSibling', 'aria-expanded'] },
+      { levelNumber: 8, title_ko: '모달(Modal) 열기·닫기와 키보드 이벤트', title_en: 'Modal & Escape Keydown', syntaxTags: ['keydown', 'Escape'] },
+      { levelNumber: 9, title_ko: '드롭다운 메뉴와 외부 클릭 닫기', title_en: 'Dropdown & Outside Click Close', syntaxTags: ['stopPropagation', 'contains()'] },
+      { levelNumber: 10, title_ko: '섹션 2 종합 문제풀이', title_en: 'Section 2 Comprehensive Review', syntaxTags: ['Sec 2 Review', 'UI patterns'] },
+    ],
+  },
+  {
+    id: 'web-interactive-sec-3',
+    sectionNumber: 3,
+    title_ko: '입력 폼 검증과 실시간 피드백',
+    title_en: 'Form Validation & Live Feedback',
+    levels: [
+      { levelNumber: 11, title_ko: 'input 이벤트와 실시간 글자 수 카운터', title_en: 'Live Input & Character Counter', syntaxTags: ['input event', 'value.trim()'] },
+      { levelNumber: 12, title_ko: 'submit 제어와 폼 유효성 검증', title_en: 'Form Submit & Validation', syntaxTags: ['submit', 'preventDefault()'] },
+      { levelNumber: 13, title_ko: '체크박스와 셀렉트 기반 동적 계산', title_en: 'Checkbox & Select Calculation', syntaxTags: ['change', 'checked'] },
+      { levelNumber: 14, title_ko: '섹션 3 종합 문제풀이', title_en: 'Section 3 Comprehensive Review', syntaxTags: ['Sec 3 Review', 'form UI'] },
+    ],
+  },
+  {
+    id: 'web-interactive-sec-4',
+    sectionNumber: 4,
+    title_ko: '동적 리스트, 검색 필터와 상태 저장',
+    title_en: 'Dynamic Lists, Search & Storage',
+    levels: [
+      { levelNumber: 15, title_ko: '동적 요소 생성과 리스트 추가', title_en: 'Dynamic Element Creation', syntaxTags: ['createElement', 'appendChild'] },
+      { levelNumber: 16, title_ko: '이벤트 위임으로 동적 항목 완료·삭제', title_en: 'Event Delegation & Remove', syntaxTags: ['closest()', 'remove()'] },
+      { levelNumber: 17, title_ko: '실시간 검색 필터링과 빈 결과 안내', title_en: 'Live Search Filter & Empty State', syntaxTags: ['toLowerCase()', 'includes()'] },
+      { levelNumber: 18, title_ko: 'localStorage와 JSON 상태 저장·복원', title_en: 'localStorage & JSON Persistence', syntaxTags: ['localStorage', 'JSON.parse'] },
+      { levelNumber: 19, title_ko: '웹 인터랙션 파이널 마스터 종합', title_en: 'Web Interactive Final Master Review', syntaxTags: ['Final Master', 'HTML+CSS+JS'] },
+    ],
+  },
+];
+
 // JavaScript Basic Sections & Levels (5 Sections, 25 Levels)
 const JS_BASIC_SECTIONS: LevelSection[] = [
   {
@@ -1658,6 +1713,9 @@ export function getCourseSections(trackId: string, moduleId: string, totalLevels
   }
   if (normModule === 'web-tailwind' || normModule === 'web_tailwind') {
     return WEB_TAILWIND_SECTIONS;
+  }
+  if (normModule === 'web-interactive' || normModule === 'web_interactive' || normModule === 'interactive') {
+    return WEB_INTERACTIVE_SECTIONS;
   }
   if (
     normModule === 'js-basic' ||

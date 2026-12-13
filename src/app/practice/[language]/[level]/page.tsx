@@ -2428,6 +2428,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     (cleanRawLang === 'tailwind' ||
       cleanRawLang === 'web-tailwind' ||
       cleanRawLang === 'web_tailwind');
+  const isWebInteractive =
+    !problemStudio &&
+    (cleanRawLang === 'interactive' ||
+      cleanRawLang === 'web-interactive' ||
+      cleanRawLang === 'web_interactive');
   const isJsBasic =
     !problemStudio &&
     (cleanRawLang === 'js' ||
@@ -2459,7 +2464,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       cleanRawLang === 'python_deeplearning' ||
       cleanRawLang === 'deeplearning');
   const isTier2IdeTrack = isPyBigdata || isPyAi || isPyDeeplearning;
-  const isWebStudioTrack = isWebCss || isWebTailwind || isWebResponsive;
+  const isWebStudioTrack = isWebCss || isWebTailwind || isWebResponsive || isWebInteractive;
   const isHtmlMarkupTrack = isWebHtml || isWebTailwind;
   const isCssTrack = isWebCss || isWebResponsive;
   const isWebPreviewTrack = isHtmlMarkupTrack || isCssTrack;
@@ -2467,7 +2472,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
     ? 'html'
     : isCssTrack
       ? 'css'
-      : isJsBasic
+      : isJsBasic || isWebInteractive
         ? 'javascript'
         : isCBasic
           ? 'c'
@@ -2480,7 +2485,9 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         ? 'web-responsive'
         : isWebTailwind
           ? 'web-tailwind'
-          : isJsBasic
+          : isWebInteractive
+            ? 'web-interactive'
+            : isJsBasic
             ? 'js-basic'
             : isCBasic
               ? 'c-basic'
@@ -4357,7 +4364,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         if (isWebPreviewTrack) {
           setTerminalOutput('');
           markStepSolved(stepIdxAtRun);
-        } else if (isJsBasic) {
+        } else if (isJsBasic || isWebInteractive) {
           const jsOut = evaluateJsLocally(currentQuestion.targetCode, currentQuestion.starterCode || '');
           setTerminalOutput((jsOut.stdout || currentQuestion.testCases?.[0]?.expectedOutput || '').trim());
           markStepSolved(stepIdxAtRun);
@@ -4488,7 +4495,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
       return;
     }
 
-    if (isJsBasic) {
+    if (isJsBasic || isWebInteractive) {
       lastExecutedCodeRef.current = codeToRun;
       const jsGrade = evaluateJsSubmission(codeToRun, currentQuestion, isEn);
       setTerminalOutput(jsGrade.stdout || '');

@@ -37,8 +37,9 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '특징 벡터와 내적 가중합 (np.dot)',
     title_en: 'Feature Vectors & Dot Product',
     description_ko:
-      '입력 샘플의 수치를 1차원 특징 벡터(x)로 나타내고, 가중치(w)와 편향(b)을 결합해 선형 예측 점수를 계산합니다. NumPy 내적 함수 np.dot으로 원소별 곱셈과 합산을 간결하게 처리하는 방법을 익힙니다.',
-    description_en: 'Represent sample features as 1D vectors and compute linear scores with weights and bias.',
+      '1차원 특징 벡터와 가중치의 내적에 편향을 더해 선형 예측 점수를 계산합니다.',
+    description_en:
+      'Compute linear scores from 1D feature vectors using dot products and bias.',
     questions: [
       {
         id: 1,
@@ -261,8 +262,9 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '배치 데이터(2D)와 행렬 선형 결합',
     title_en: 'Batch Matrix Linear Layer (X @ W + b)',
     description_ko:
-      '여러 샘플을 행으로 묶은 2차원 배치 텐서(X)에 가중치 행렬(W)을 곱해 여러 예측 점수를 한꺼번에 구합니다. 입력과 가중치의 안쪽 차원을 맞추기 위해 전치(.T)를 활용하는 배치 연산의 기본 구조를 익힙니다.',
-    description_en: 'Align 2D batch matrices and weight matrices to compute linear outputs across samples.',
+      '여러 샘플을 묶은 2차원 배치 행렬과 가중치 행렬을 곱해 예측 점수를 한 번에 구합니다.',
+    description_en:
+      'Multiply 2D feature batches by weight matrices to compute predictions at once.',
     questions: [
       {
         id: 1,
@@ -485,8 +487,9 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '특징 스케일링 (Min-Max · Z-Score)',
     title_en: 'Min-Max & Z-Score Feature Scaling',
     description_ko:
-      '특징마다 다른 수치 범위를 0~1 사이로 맞추는 Min-Max 정규화와 평균 0·표준편차 1로 맞추는 Z-Score 표준화를 학습합니다. 여러 샘플에 걸쳐 특징 열별 통계를 구하고 브로드캐스팅으로 스케일을 일괄 변환해 봅니다.',
-    description_en: 'Implement column-wise Min-Max normalization and Z-Score standardization to align feature scales.',
+      '서로 다른 특징 범위를 0~1 정규화와 평균 0·표준편차 1 표준화로 일괄 변환합니다.',
+    description_en:
+      'Scale numeric features into consistent ranges with Min-Max and Z-Score methods.',
     questions: [
       {
         id: 1,
@@ -714,8 +717,9 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: 'Train/Test 분할과 원-핫 인코딩',
     title_en: 'Train/Test Split & One-Hot Encoding',
     description_ko:
-      '모델이 처음 보는 데이터에서도 잘 작동하는지 확인하기 위해 데이터를 학습용(Train)과 테스트용(Test)으로 나눕니다. 아울러 정수 클래스 라벨을 크기 비교의 왜곡 없이 다루기 위해 원-핫 인코딩 행렬로 변환합니다.',
-    description_en: 'Split datasets into train and test subsets by ratio and convert integer labels into one-hot matrices.',
+      '데이터를 학습용과 테스트용으로 나누고 정수 클래스 라벨을 원-핫 행렬로 변환합니다.',
+    description_en:
+      'Split datasets into train/test subsets and encode integer labels as one-hot matrices.',
     questions: [
       {
         id: 1,
@@ -943,8 +947,9 @@ export const PY_AI_SECTION_1: PracticeRound[] = [
     title_ko: '섹션 1 종합 문제풀이',
     title_en: 'Section 1 Comprehensive Review',
     description_ko:
-      '섹션 1에서 배운 특징 벡터 내적, 2차원 배치 선형 결합, 열 단위 스케일링, 데이터 분할, 원-핫 인코딩을 하나의 전처리 파이프라인으로 통합합니다. 각 단계의 텐서 변환과 차원 흐름을 점검하며 AI 입력 데이터 구성의 기초를 완성합니다.',
-    description_en: 'Integrate dot products, batch linear layers, scaling, train/test splitting, and one-hot encoding.',
+      '벡터 내적, 배치 행렬 연산, 스케일링, 분할과 원-핫 인코딩을 전처리 흐름으로 통합합니다.',
+    description_en:
+      'Integrate dot products, batch math, feature scaling, splits, and one-hot encoding.',
     questions: [
       {
         id: 1,

@@ -23,6 +23,7 @@ import {
   Terminal as TerminalIcon,
   Volume2,
   VolumeX,
+  X,
   Zap,
 } from 'lucide-react';
 import type { PracticeQuestion, PracticeRound, WorkspaceFile } from '@/lib/practiceTypes';
@@ -601,16 +602,17 @@ export default function VsCodePracticeStudio({
   const isQuiz = currentQuestion.type === 'quiz' || currentQuestion.kind === 'predict_output';
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeSidebar, setActiveSidebar] = useState<SidebarView>('explorer');
-  const [leftPaneRatio, setLeftPaneRatio] = useState(50);
-  const [filePeekRatio, setFilePeekRatio] = useState(44);
+  const [editorPaneRatio, setEditorPaneRatio] = useState(50);
+  const [dataPaneRatio, setDataPaneRatio] = useState(44);
   const [showHint, setShowHint] = useState(false);
-  const [peekFilePath, setPeekFilePath] = useState<string | null>(null);
+  const [openTabs, setOpenTabs] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<string>(preset.mainFile);
   const [terminalCleared, setTerminalCleared] = useState(false);
   const [editorResetNonce, setEditorResetNonce] = useState(0);
 
   const dragModeRef = useRef<'col' | 'row' | null>(null);
   const workspaceRowRef = useRef<HTMLDivElement | null>(null);
-  const leftPaneRef = useRef<HTMLDivElement | null>(null);
+  const rightPaneRef = useRef<HTMLDivElement | null>(null);
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const hintContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -631,9 +633,10 @@ export default function VsCodePracticeStudio({
     () => groupWorkspaceFiles(workspaceFiles),
     [workspaceFiles]
   );
-  const activePeekFile = useMemo(
-    () => (peekFilePath ? workspaceFiles.find((f) => f.path === peekFilePath) ?? null : null),
-    [peekFilePath, workspaceFiles]
+  const isViewingMain = activeTab === preset.mainFile;
+  const activeTabFile = useMemo(
+    () => (!isViewingMain ? workspaceFiles.find((f) => f.path === activeTab) ?? null : null),
+    [isViewingMain, activeTab, workspaceFiles]
   );
 
   const inspectorItems = useMemo<PyDataInspectorItem[]>(
@@ -661,7 +664,13 @@ export default function VsCodePracticeStudio({
     [unlockedCheatGroups, levelNum]
   );
 
-  const showTopSplitPane = Boolean(activePeekFile) || preset.showDataTab;
+  const currentLevelCheatItems = useMemo(
+    () =>
+      unlockedCheatGroups.flatMap((grp) =>
+        grp.items.filter((item) => item.minLevel === levelNum).map((item) => item.code)
+      ),
+    [unlockedCheatGroups, levelNum]
+  );
 
   const focusEditorInput = useCallback(() => {
     const host = editorHostRef.current;
@@ -672,18 +681,48 @@ export default function VsCodePracticeStudio({
     focusTarget?.focus();
   }, []);
 
-  // Reset transient overlays cleanly when switching step or level (keep peek open if same file still exists!)
+  const selectMainTab = useCallback(() => {
+    setActiveTab(preset.mainFile);
+    requestAnimationFrame(() => focusEditorInput());
+  }, [preset.mainFile, focusEditorInput]);
+
+  const openFileTab = useCallback((filePath: string) => {
+    setOpenTabs((prev) => (prev.includes(filePath) ? prev : [...prev, filePath]));
+    setActiveTab(filePath);
+  }, []);
+
+  const closeFileTab = useCallback(
+    (filePath: string) => {
+      const idx = openTabs.indexOf(filePath);
+      if (idx === -1) return;
+      const nextTabs = openTabs.filter((p) => p !== filePath);
+      setOpenTabs(nextTabs);
+      if (activeTab === filePath) {
+        const fallbackTab = nextTabs[idx - 1] ?? nextTabs[0] ?? preset.mainFile;
+        setActiveTab(fallbackTab);
+        if (fallbackTab === preset.mainFile) {
+          requestAnimationFrame(() => focusEditorInput());
+        }
+      }
+    },
+    [openTabs, activeTab, preset.mainFile, focusEditorInput]
+  );
+
+  // Reset transient overlays cleanly when switching step or level (keep open tabs if files still exist)
   useEffect(() => {
     setShowHint(false);
     setTerminalCleared(false);
   }, [currentStepIndex, levelNum]);
 
-  // Clear invalid peek path automatically when the new step lacks that file
+  // Keep open tabs & active tab valid across steps / preset changes
   useEffect(() => {
-    if (peekFilePath && !workspaceFiles.some((f) => f.path === peekFilePath)) {
-      setPeekFilePath(null);
-    }
-  }, [peekFilePath, workspaceFiles]);
+    const validPaths = new Set(workspaceFiles.map((f) => f.path));
+    setOpenTabs((prev) => prev.filter((p) => validPaths.has(p)));
+    setActiveTab((prev) => {
+      if (prev === preset.mainFile || validPaths.has(prev)) return prev;
+      return preset.mainFile;
+    });
+  }, [workspaceFiles, preset.mainFile]);
 
   // Show new output or errors immediately in Terminal
   useEffect(() => {
@@ -692,20 +731,7 @@ export default function VsCodePracticeStudio({
     }
   }, [terminalErrorText, terminalOutput]);
 
-  // Close collapsed hint popover on outside click
-  useEffect(() => {
-    const onPointerDown = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (!sidebarOpen && showHint && hintContainerRef.current && !hintContainerRef.current.contains(target)) {
-        setShowHint(false);
-      }
-    };
-    window.addEventListener('mousedown', onPointerDown);
-    return () => window.removeEventListener('mousedown', onPointerDown);
-  }, [sidebarOpen, showHint]);
-
-  // Global IDE keyboard shortcuts: Ctrl+B (Sidebar), Ctrl+Enter (Always run main file), Esc (Close overlays/peek & focus editor)
+  // Global IDE keyboard shortcuts: Ctrl+B (Sidebar), Ctrl+Enter (Always run main file), Esc (Close hint or return to main tab)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
@@ -718,32 +744,33 @@ export default function VsCodePracticeStudio({
           onRunRef.current();
         }
       } else if (e.key === 'Escape') {
-        if (showHint || peekFilePath) {
+        if (showHint) {
           e.preventDefault();
           setShowHint(false);
-          setPeekFilePath(null);
-          requestAnimationFrame(() => focusEditorInput());
+        } else if (!isViewingMain) {
+          e.preventDefault();
+          selectMainTab();
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isQuiz, isExecuting, showHint, peekFilePath, focusEditorInput]);
+  }, [isQuiz, isExecuting, showHint, isViewingMain, selectMainTab]);
 
-  // Draggable column splitter (file/terminal <-> editor) and row splitter (file peek <-> terminal)
+  // Draggable column splitter (center editor <-> right data/terminal) and row splitter (data <-> terminal)
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (dragModeRef.current === 'col' && workspaceRowRef.current) {
         const rect = workspaceRowRef.current.getBoundingClientRect();
         if (rect.width > 0) {
           const pct = ((e.clientX - rect.left) / rect.width) * 100;
-          setLeftPaneRatio(Math.max(28, Math.min(65, pct)));
+          setEditorPaneRatio(Math.max(30, Math.min(70, pct)));
         }
-      } else if (dragModeRef.current === 'row' && leftPaneRef.current) {
-        const rect = leftPaneRef.current.getBoundingClientRect();
+      } else if (dragModeRef.current === 'row' && rightPaneRef.current) {
+        const rect = rightPaneRef.current.getBoundingClientRect();
         if (rect.height > 0) {
           const pct = ((e.clientY - rect.top) / rect.height) * 100;
-          setFilePeekRatio(Math.max(25, Math.min(70, pct)));
+          setDataPaneRatio(Math.max(22, Math.min(72, pct)));
         }
       }
     };
@@ -790,7 +817,7 @@ export default function VsCodePracticeStudio({
     const kind = getWorkspaceFileKind(file.path);
     const meta = getFileKindMeta(kind, isEn);
     const Icon = meta.Icon;
-    const isActive = peekFilePath === file.path;
+    const isActive = activeTab === file.path;
     const displayName = nested ? file.path.slice(file.path.indexOf('/') + 1) : file.path;
     return (
       <button
@@ -798,7 +825,7 @@ export default function VsCodePracticeStudio({
         type="button"
         data-testid={`vscode-explorer-file-${file.path}`}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => setPeekFilePath((prev) => (prev === file.path ? null : file.path))}
+        onClick={() => openFileTab(file.path)}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -1253,10 +1280,7 @@ export default function VsCodePracticeStudio({
                       type="button"
                       data-testid={`vscode-explorer-file-${preset.mainFile}`}
                       onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        setPeekFilePath(null);
-                        requestAnimationFrame(() => focusEditorInput());
-                      }}
+                      onClick={selectMainTab}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -1266,8 +1290,8 @@ export default function VsCodePracticeStudio({
                         padding: '4px 7px',
                         borderRadius: '4px',
                         border: 'none',
-                        background: peekFilePath === null ? '#2a2d2e' : 'transparent',
-                        color: peekFilePath === null ? '#ffffff' : '#cccccc',
+                        background: isViewingMain ? '#2a2d2e' : 'transparent',
+                        color: isViewingMain ? '#ffffff' : '#cccccc',
                         fontSize: '0.76rem',
                         fontFamily: 'var(--font-mono)',
                         cursor: 'pointer',
@@ -1309,7 +1333,7 @@ export default function VsCodePracticeStudio({
                   </div>
                 </div>
 
-                {/* Lower 50%: Level Concept Explanation & Hint */}
+                {/* Lower 50%: Level Concept Explanation */}
                 <div
                   data-testid="vscode-explorer-guide"
                   style={{
@@ -1353,64 +1377,53 @@ export default function VsCodePracticeStudio({
                     >
                       {conceptDesc}
                     </p>
-                  </div>
 
-                  {hintText && (
-                    <div
-                      data-testid="vscode-sidebar-hint"
-                      style={{
-                        padding: '9px 10px',
-                        borderRadius: '6px',
-                        background: 'rgba(251, 191, 36, 0.06)',
-                        border: '1px solid rgba(251, 191, 36, 0.28)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px',
-                      }}
-                    >
-                      <button
-                        type="button"
-                        data-testid="vscode-sidebar-hint-btn"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => setShowHint((p) => !p)}
+                    {currentLevelCheatItems.length > 0 && (
+                      <div
+                        data-testid="vscode-explorer-key-syntax"
                         style={{
+                          marginTop: '9px',
+                          paddingTop: '8px',
+                          borderTop: '1px solid #2b2b2b',
                           display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          width: '100%',
-                          padding: 0,
-                          border: 'none',
-                          background: 'transparent',
-                          color: '#fcd34d',
-                          fontSize: '0.75rem',
-                          fontWeight: 800,
-                          cursor: 'pointer',
+                          flexDirection: 'column',
+                          gap: '4px',
                         }}
                       >
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                          <Lightbulb size={13} />
-                          <span>{isEn ? 'Hint' : '힌트'}</span>
-                        </span>
-                        <span style={{ fontSize: '0.68rem', color: '#fbbf24' }}>
-                          {showHint ? (isEn ? 'Hide' : '접기') : isEn ? 'Show' : '보기'}
-                        </span>
-                      </button>
-
-                      {showHint && (
-                        <p
+                        <div
                           style={{
-                            margin: 0,
-                            fontSize: '0.75rem',
-                            lineHeight: 1.55,
-                            color: '#fde68a',
-                            wordBreak: 'keep-all',
+                            fontSize: '0.65rem',
+                            fontWeight: 800,
+                            color: '#34d399',
+                            letterSpacing: '0.04em',
                           }}
                         >
-                          {hintText}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                          {isEn ? 'KEY SYNTAX' : '핵심 문법'}
+                        </div>
+                        {currentLevelCheatItems.map((code) => (
+                          <code
+                            key={code}
+                            style={{
+                              display: 'block',
+                              padding: '4px 6px',
+                              borderRadius: '4px',
+                              background: '#141414',
+                              border: '1px solid #262626',
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '0.69rem',
+                              lineHeight: 1.45,
+                              color: '#d4d4d4',
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              overflowWrap: 'anywhere',
+                            }}
+                          >
+                            {code}
+                          </code>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -1520,10 +1533,12 @@ export default function VsCodePracticeStudio({
             overflow: 'hidden',
           }}
         >
-          {/* PINNED MISSION BAR (Clean: Step Type Badge + Prompt only) */}
+          {/* PINNED MISSION BAR (Step Type Badge + Prompt + Hover Hint Button) */}
           <div
             data-testid="vscode-mission-bar"
             style={{
+              position: 'relative',
+              zIndex: 30,
               background: '#1a202c',
               borderBottom: '1px solid #2d3748',
               padding: '9px 14px',
@@ -1565,425 +1580,118 @@ export default function VsCodePracticeStudio({
               </p>
             </div>
 
-            {!sidebarOpen && hintText && (
-              <div ref={hintContainerRef} style={{ position: 'relative', flexShrink: 0 }}>
+            {hintText && (
+              <div
+                ref={hintContainerRef}
+                style={{ position: 'relative', flexShrink: 0 }}
+                onMouseEnter={() => setShowHint(true)}
+                onMouseLeave={() => setShowHint(false)}
+              >
                 <button
                   type="button"
                   data-testid="vscode-hint-btn"
                   onMouseDown={(e) => e.preventDefault()}
+                  onFocus={() => setShowHint(true)}
+                  onBlur={() => setShowHint(false)}
                   onClick={() => setShowHint((p) => !p)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '4px',
-                    padding: '4px 9px',
-                    borderRadius: '5px',
-                    border: '1px solid rgba(251, 191, 36, 0.4)',
-                    background: showHint ? 'rgba(251, 191, 36, 0.2)' : 'rgba(251, 191, 36, 0.08)',
-                    color: '#fcd34d',
-                    fontSize: '0.73rem',
-                    fontWeight: 700,
+                    gap: '6px',
+                    padding: '0 12px',
+                    height: '30px',
+                    borderRadius: '8px',
+                    background: showHint ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.08)',
+                    border: showHint ? '1px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.15)',
+                    color: showHint ? '#fbbf24' : '#e2e8f0',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
                     cursor: 'pointer',
+                    transition: 'all 0.2s ease',
                   }}
                 >
-                  <Lightbulb size={13} />
-                  <span>{isEn ? 'Hint' : '힌트'}</span>
+                  <Lightbulb size={14} color={showHint ? '#fbbf24' : '#94a3b8'} />
+                  <span>{isEn ? 'Hint' : '도움말'}</span>
                 </button>
 
                 {showHint && (
                   <div
-                    data-testid="vscode-hint-popover"
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 6px)',
+                      top: '100%',
                       right: 0,
-                      width: '340px',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      background: '#1c1917',
-                      border: '1px solid rgba(251, 191, 36, 0.45)',
-                      boxShadow: '0 10px 26px rgba(0, 0, 0, 0.55)',
-                      color: '#fde68a',
-                      fontSize: '0.8rem',
-                      lineHeight: 1.5,
-                      zIndex: 60,
+                      paddingTop: '8px',
+                      zIndex: 100,
                     }}
                   >
-                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#fbbf24', marginBottom: '4px' }}>
-                      💡 {isEn ? 'HINT' : '힌트'}
+                    <div
+                      data-testid="vscode-hint-popover"
+                      style={{
+                        width: '380px',
+                        maxWidth: 'calc(100vw - 48px)',
+                        padding: '14px 16px',
+                        background: 'rgba(15, 23, 42, 0.97)',
+                        border: '1px solid rgba(245, 158, 11, 0.45)',
+                        borderRadius: '12px',
+                        boxShadow: '0 16px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(245, 158, 11, 0.15)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          color: '#fbbf24',
+                          fontWeight: 800,
+                          fontSize: '0.86rem',
+                          borderBottom: '1px solid rgba(245, 158, 11, 0.2)',
+                          paddingBottom: '8px',
+                        }}
+                      >
+                        <Lightbulb size={16} color="#fbbf24" />
+                        <span>{isEn ? 'Hint' : '도움말'}</span>
+                      </div>
+                      <div
+                        style={{
+                          color: '#fef3c7',
+                          fontFamily: 'var(--font-prompt)',
+                          fontSize: '0.85rem',
+                          lineHeight: 1.55,
+                          whiteSpace: 'pre-wrap',
+                          wordBreak: 'keep-all',
+                        }}
+                      >
+                        {hintText}
+                      </div>
                     </div>
-                    {hintText}
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* Split Workbench Row: Left File Peek + Terminal | Right Code Typing */}
+          {/* Split Workbench Row: Center Code/File Tabs | Right DATA + TERMINAL */}
           <div
             ref={workspaceRowRef}
             style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'row', overflow: 'hidden' }}
           >
-            {/* LEFT PANE: Optional File Peek or Always-Visible DATA (Top) + Integrated Terminal (Bottom / Full) */}
-            <div
-              ref={leftPaneRef}
-              style={{
-                width: `calc(${leftPaneRatio}% - 2.5px)`,
-                minWidth: '280px',
-                display: 'flex',
-                flexDirection: 'column',
-                background: '#181818',
-                flexShrink: 0,
-                overflow: 'hidden',
-              }}
-            >
-              {showTopSplitPane && (
-                <>
-                  <div
-                    style={{
-                      height: `${filePeekRatio}%`,
-                      minHeight: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      overflow: 'hidden',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {activePeekFile ? (
-                      <WorkspaceFilePeek
-                        filePath={activePeekFile.path}
-                        content={activePeekFile.content}
-                        isEn={isEn}
-                        onClose={() => {
-                          setPeekFilePath(null);
-                          requestAnimationFrame(() => focusEditorInput());
-                        }}
-                      />
-                    ) : (
-                      <div
-                        data-testid="vscode-data-panel"
-                        style={{
-                          flex: 1,
-                          minHeight: 0,
-                          background: '#181818',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            height: '32px',
-                            borderBottom: '1px solid #2b2b2b',
-                            background: '#181818',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '0 10px',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <Table2 size={13} color="#38bdf8" />
-                            <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.03em', color: '#e2e8f0' }}>
-                              DATA
-                            </span>
-                            {inspectorItems.length > 0 && (
-                              <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#38bdf8' }}>
-                                ({inspectorItems.length})
-                              </span>
-                            )}
-                          </div>
-                          <span style={{ fontSize: '0.66rem', color: '#6e7681' }}>NumPy · Pandas</span>
-                        </div>
-
-                        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
-                          {inspectorItems.length === 0 ? (
-                            <div style={{ fontSize: '0.76rem', color: '#858585' }}>
-                              {isEn
-                                ? 'Run code containing NumPy arrays or Pandas Series/DataFrame to preview tables and plots.'
-                                : 'NumPy 배열이나 Pandas Series/DataFrame이 포함된 코드를 실행하면 표와 그래프가 표시됩니다.'}
-                            </div>
-                          ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                              {inspectorItems.map((item) => (
-                                <div
-                                  key={item.name}
-                                  style={{
-                                    background: '#1e1e1e',
-                                    border: '1px solid #2b2b2b',
-                                    borderRadius: '6px',
-                                    padding: '9px',
-                                  }}
-                                >
-                                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.74rem' }}>
-                                    <strong style={{ color: '#9cdcfe' }}>{item.name}</strong>
-                                    <span style={{ color: '#38bdf8' }}>
-                                      {item.kind} {item.shapeLabel}
-                                    </span>
-                                  </div>
-                                  {courseSlug === 'py-deeplearning' && item.kind === 'ndarray' && item.matrix2d && item.matrix2d.length > 0 ? (
-                                    <MatrixHeatmap
-                                      matrix={item.matrix2d}
-                                      accent={resolvedColor}
-                                      truncated={item.matrix2dTruncated}
-                                    />
-                                  ) : (
-                                    <>
-                                      {item.rows && item.rows.length > 0 && (
-                                        <div style={{ overflowX: 'auto' }}>
-                                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.71rem' }}>
-                                            {item.columns && (
-                                              <thead>
-                                                <tr>
-                                                  {item.index && <th style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#858585' }} />}
-                                                  {item.columns.map((c, colIdx) => (
-                                                    <th
-                                                      key={`${c}-${colIdx}`}
-                                                      style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#dcdcaa' }}
-                                                    >
-                                                      {c}
-                                                    </th>
-                                                  ))}
-                                                </tr>
-                                              </thead>
-                                            )}
-                                            <tbody>
-                                              {item.rows.map((r, rIdx) => (
-                                                <tr key={rIdx}>
-                                                  {item.index && (
-                                                    <td style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#858585' }}>
-                                                      {item.index[rIdx]}
-                                                    </td>
-                                                  )}
-                                                  {r.map((cell, cIdx) => (
-                                                    <td key={cIdx} style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#e2e8f0' }}>
-                                                      {cell}
-                                                    </td>
-                                                  ))}
-                                                </tr>
-                                              ))}
-                                            </tbody>
-                                          </table>
-                                        </div>
-                                      )}
-                                      {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
-                                    </>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div
-                    role="separator"
-                    aria-orientation="horizontal"
-                    onMouseDown={() => {
-                      dragModeRef.current = 'row';
-                    }}
-                    style={{
-                      height: '5px',
-                      background: '#2b2b2b',
-                      cursor: 'row-resize',
-                      flexShrink: 0,
-                    }}
-                  />
-                </>
-              )}
-
-              {/* Integrated Terminal Panel (Always visible) */}
-              <div
-                data-testid="vscode-bottom-panel"
-                style={{
-                  flex: 1,
-                  minHeight: 0,
-                  background: '#181818',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    height: '32px',
-                    borderBottom: '1px solid #2b2b2b',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0 10px',
-                    flexShrink: 0,
-                  }}
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#ffffff', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.03em' }}>
-                    <TerminalIcon size={12} />
-                    <span>TERMINAL</span>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                    {terminalErrorText && (
-                      <span
-                        style={{
-                          padding: '1px 6px',
-                          borderRadius: '4px',
-                          background: 'rgba(239, 68, 68, 0.16)',
-                          border: '1px solid rgba(239, 68, 68, 0.4)',
-                          color: '#f87171',
-                          fontSize: '0.65rem',
-                          fontWeight: 800,
-                        }}
-                      >
-                        Error
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setTerminalCleared(true)}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        color: '#858585',
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-
-                {/* Terminal Content */}
-                <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', lineHeight: 1.5 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
-                      <div data-testid="vscode-terminal-cmd" style={{ color: '#6a9955', wordBreak: 'break-all' }}>
-                        student@typingcode:~/{courseSlug}$ <span style={{ color: '#e2e8f0' }}>{displayRunCmd}</span>
-                      </div>
-                      {hasInputFile && (
-                        <button
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => setPeekFilePath('input.txt')}
-                          style={{
-                            padding: '1px 7px',
-                            borderRadius: '4px',
-                            border: '1px solid rgba(245, 158, 11, 0.35)',
-                            background: 'rgba(245, 158, 11, 0.12)',
-                            color: '#fbbf24',
-                            fontSize: '0.67rem',
-                            fontFamily: 'var(--font-sans)',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {isEn ? 'Auto stdin: input.txt' : '자동 입력: input.txt 열기'}
-                        </button>
-                      )}
-                    </div>
-
-                    {(() => {
-                      const ghostPreview = !isQuiz ? terminalGhostPreview || expectedOut : '';
-                      const hasLiveOutput = !terminalCleared && Boolean(terminalOutput || terminalErrorText);
-                      if (hasLiveOutput) {
-                        return (
-                          <div>
-                            {terminalOutput && (
-                              <pre
-                                style={{
-                                  margin: 0,
-                                  color: '#f8fafc',
-                                  fontSize: '0.84rem',
-                                  lineHeight: 1.6,
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                {terminalOutput}
-                              </pre>
-                            )}
-                            {terminalErrorText && (
-                              <pre
-                                style={{
-                                  margin: terminalOutput ? '6px 0 0' : 0,
-                                  color: '#f87171',
-                                  fontSize: '0.84rem',
-                                  lineHeight: 1.6,
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                {terminalErrorText}
-                              </pre>
-                            )}
-                          </div>
-                        );
-                      }
-                      if (ghostPreview) {
-                        return (
-                          <pre
-                            data-testid="vscode-terminal-ghost"
-                            style={{
-                              margin: 0,
-                              color: 'rgba(226, 232, 240, 0.34)',
-                              fontSize: '0.84rem',
-                              lineHeight: 1.6,
-                              whiteSpace: 'pre-wrap',
-                              wordBreak: 'break-word',
-                              userSelect: 'none',
-                            }}
-                          >
-                            {ghostPreview}
-                          </pre>
-                        );
-                      }
-                      return (
-                        <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
-                          {isQuiz
-                            ? isEn
-                              ? 'Select the predicted output on the right and click Check Answer.'
-                              : '오른쪽 보기에서 예상 출력 결과를 고른 뒤 정답 확인을 누르세요.'
-                            : isEn
-                              ? 'Ready. Press Run (Ctrl+Enter) to execute locally in 0ms.'
-                              : '준비 완료. 실행(Ctrl+Enter)을 눌러 0ms 로컬로 실행하세요.'}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Draggable Vertical Column Splitter (Left Peek/Terminal <-> Right Editor) */}
-            <div
-              role="separator"
-              aria-orientation="vertical"
-              onMouseDown={() => {
-                dragModeRef.current = 'col';
-              }}
-              style={{
-                width: '5px',
-                background: '#2b2b2b',
-                cursor: 'col-resize',
-                flexShrink: 0,
-              }}
-            />
-
-            {/* RIGHT PANE: Code Typing Area (Always full height, never covered by file peek!) */}
+            {/* CENTER PANE: Multi-Tab Code Typing & Read-Only Workspace File Viewer */}
             <div
               style={{
-                flex: 1,
-                minWidth: 0,
+                width: `calc(${editorPaneRatio}% - 2.5px)`,
+                minWidth: '300px',
                 minHeight: 0,
                 display: 'flex',
                 flexDirection: 'column',
                 background: '#1e1e1e',
+                flexShrink: 0,
                 overflow: 'hidden',
               }}
             >
-              {/* Editor Tab Bar (34px — single editable main file + action buttons) */}
+              {/* Editor Tab Bar (34px — multi-tab strip + action buttons) */}
               <div
                 style={{
                   height: '34px',
@@ -1993,55 +1701,117 @@ export default function VsCodePracticeStudio({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingRight: '12px',
+                  gap: '8px',
                   flexShrink: 0,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
-                  <div
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    height: '100%',
+                    minWidth: 0,
+                    flex: 1,
+                    overflowX: 'auto',
+                  }}
+                >
+                  <button
+                    type="button"
+                    data-testid="vscode-tab-main"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={selectMainTab}
                     style={{
                       height: '100%',
                       padding: '0 14px',
+                      border: 'none',
                       borderRight: '1px solid #2b2b2b',
-                      borderTop: `2px solid ${isSuccess ? '#10b981' : '#38bdf8'}`,
-                      background: '#1e1e1e',
-                      color: '#ffffff',
+                      borderTop: `2px solid ${isViewingMain ? (isSuccess ? '#10b981' : '#38bdf8') : 'transparent'}`,
+                      background: isViewingMain ? '#1e1e1e' : '#181818',
+                      color: isViewingMain ? '#ffffff' : '#94a3b8',
                       fontSize: '0.78rem',
                       fontWeight: 700,
                       fontFamily: 'var(--font-mono)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
+                      flexShrink: 0,
+                      cursor: 'pointer',
                     }}
                   >
-                    <Code2 size={13} color={isSuccess ? '#10b981' : '#38bdf8'} />
+                    <Code2 size={13} color={isViewingMain ? (isSuccess ? '#10b981' : '#38bdf8') : '#64748b'} />
                     <span>{preset.mainFile}</span>
-                  </div>
+                  </button>
 
-                  {activePeekFile && (
-                    <div
-                      style={{
-                        height: '100%',
-                        padding: '0 10px',
-                        borderRight: '1px solid #2b2b2b',
-                        background: '#1b1b1e',
-                        color: '#94a3b8',
-                        fontSize: '0.72rem',
-                        fontStyle: 'italic',
-                        fontFamily: 'var(--font-mono)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                      }}
-                    >
-                      <span>{activePeekFile.path}</span>
-                      <span style={{ fontStyle: 'normal', fontSize: '0.62rem', color: '#64748b' }}>
-                        {isEn ? '(left)' : '(좌측)'}
-                      </span>
-                    </div>
-                  )}
+                  {openTabs.map((tabPath) => {
+                    const tabMeta = getFileKindMeta(getWorkspaceFileKind(tabPath), isEn);
+                    const TabIcon = tabMeta.Icon;
+                    const isTabActive = activeTab === tabPath;
+                    const shortName = tabPath.includes('/') ? tabPath.slice(tabPath.lastIndexOf('/') + 1) : tabPath;
+                    return (
+                      <div
+                        key={tabPath}
+                        role="tab"
+                        aria-selected={isTabActive}
+                        data-testid={`vscode-tab-${tabPath}`}
+                        title={tabPath}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setActiveTab(tabPath)}
+                        onAuxClick={(e) => {
+                          if (e.button === 1) {
+                            e.preventDefault();
+                            closeFileTab(tabPath);
+                          }
+                        }}
+                        style={{
+                          height: '100%',
+                          padding: '0 8px 0 11px',
+                          borderRight: '1px solid #2b2b2b',
+                          borderTop: `2px solid ${isTabActive ? tabMeta.color : 'transparent'}`,
+                          background: isTabActive ? '#1e1e1e' : '#181818',
+                          color: isTabActive ? '#ffffff' : '#94a3b8',
+                          fontSize: '0.75rem',
+                          fontWeight: isTabActive ? 700 : 500,
+                          fontFamily: 'var(--font-mono)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          flexShrink: 0,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <TabIcon size={12} color={tabMeta.color} style={{ flexShrink: 0 }} />
+                        <span>{shortName}</span>
+                        <button
+                          type="button"
+                          data-testid={`vscode-tab-close-${tabPath}`}
+                          aria-label={`Close ${tabPath}`}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            closeFileTab(tabPath);
+                          }}
+                          style={{
+                            width: '16px',
+                            height: '16px',
+                            padding: 0,
+                            border: 'none',
+                            borderRadius: '3px',
+                            background: 'transparent',
+                            color: isTabActive ? '#94a3b8' : '#64748b',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                   {isSuccess && (
                     <span
                       style={{
@@ -2121,7 +1891,7 @@ export default function VsCodePracticeStudio({
                         }}
                       >
                         <Play size={11} fill="currentColor" />
-                        <span>{isEn ? 'Run (Ctrl+Enter)' : '실행 (Ctrl+Enter)'}</span>
+                        <span>{isEn ? 'Run' : '실행'}</span>
                       </button>
                     </>
                   )}
@@ -2132,7 +1902,14 @@ export default function VsCodePracticeStudio({
               <div
                 ref={editorHostRef}
                 data-testid="vscode-editor-host"
-                style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  minHeight: 0,
+                  display: isViewingMain ? 'flex' : 'none',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                }}
               >
                 {isQuiz ? (
                   <div
@@ -2314,18 +2091,369 @@ export default function VsCodePracticeStudio({
                   />
                 )}
               </div>
+
+              {!isViewingMain && activeTabFile && (
+                <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                  <WorkspaceFilePeek
+                    filePath={activeTabFile.path}
+                    content={activeTabFile.content}
+                    isEn={isEn}
+                    onClose={selectMainTab}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Draggable Vertical Column Splitter (Center Editor <-> Right DATA/TERMINAL) */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              onMouseDown={() => {
+                dragModeRef.current = 'col';
+              }}
+              style={{
+                width: '5px',
+                background: '#2b2b2b',
+                cursor: 'col-resize',
+                flexShrink: 0,
+              }}
+            />
+
+            {/* RIGHT PANE: Optional Always-Visible DATA (Top) + Integrated TERMINAL (Bottom / Full) */}
+            <div
+              ref={rightPaneRef}
+              style={{
+                flex: 1,
+                minWidth: '280px',
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                background: '#181818',
+                overflow: 'hidden',
+              }}
+            >
+              {preset.showDataTab && (
+                <>
+                  <div
+                    style={{
+                      height: `${dataPaneRatio}%`,
+                      minHeight: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      data-testid="vscode-data-panel"
+                      style={{
+                        flex: 1,
+                        minHeight: 0,
+                        background: '#181818',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
+                        style={{
+                          height: '32px',
+                          borderBottom: '1px solid #2b2b2b',
+                          background: '#181818',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '0 10px',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <Table2 size={13} color="#38bdf8" />
+                          <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.03em', color: '#e2e8f0' }}>
+                            DATA
+                          </span>
+                          {inspectorItems.length > 0 && (
+                            <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#38bdf8' }}>
+                              ({inspectorItems.length})
+                            </span>
+                          )}
+                        </div>
+                        <span style={{ fontSize: '0.66rem', color: '#6e7681' }}>NumPy · Pandas</span>
+                      </div>
+
+                      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
+                        {inspectorItems.length === 0 ? (
+                          <div style={{ fontSize: '0.76rem', color: '#858585' }}>
+                            {isEn
+                              ? 'Run code containing NumPy arrays or Pandas Series/DataFrame to preview tables and plots.'
+                              : 'NumPy 배열이나 Pandas Series/DataFrame이 포함된 코드를 실행하면 표와 그래프가 표시됩니다.'}
+                          </div>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            {inspectorItems.map((item) => (
+                              <div
+                                key={item.name}
+                                style={{
+                                  background: '#1e1e1e',
+                                  border: '1px solid #2b2b2b',
+                                  borderRadius: '6px',
+                                  padding: '9px',
+                                }}
+                              >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.74rem' }}>
+                                  <strong style={{ color: '#9cdcfe' }}>{item.name}</strong>
+                                  <span style={{ color: '#38bdf8' }}>
+                                    {item.kind} {item.shapeLabel}
+                                  </span>
+                                </div>
+                                {courseSlug === 'py-deeplearning' && item.kind === 'ndarray' && item.matrix2d && item.matrix2d.length > 0 ? (
+                                  <MatrixHeatmap
+                                    matrix={item.matrix2d}
+                                    accent={resolvedColor}
+                                    truncated={item.matrix2dTruncated}
+                                  />
+                                ) : (
+                                  <>
+                                    {item.rows && item.rows.length > 0 && (
+                                      <div style={{ overflowX: 'auto' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.71rem' }}>
+                                          {item.columns && (
+                                            <thead>
+                                              <tr>
+                                                {item.index && <th style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#858585' }} />}
+                                                {item.columns.map((c, colIdx) => (
+                                                  <th
+                                                    key={`${c}-${colIdx}`}
+                                                    style={{ textAlign: 'left', padding: '3px 6px', borderBottom: '1px solid #3c3c3c', color: '#dcdcaa' }}
+                                                  >
+                                                    {c}
+                                                  </th>
+                                                ))}
+                                              </tr>
+                                            </thead>
+                                          )}
+                                          <tbody>
+                                            {item.rows.map((r, rIdx) => (
+                                              <tr key={rIdx}>
+                                                {item.index && (
+                                                  <td style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#858585' }}>
+                                                    {item.index[rIdx]}
+                                                  </td>
+                                                )}
+                                                {r.map((cell, cIdx) => (
+                                                  <td key={cIdx} style={{ padding: '3px 6px', borderBottom: '1px solid #252526', color: '#e2e8f0' }}>
+                                                    {cell}
+                                                  </td>
+                                                ))}
+                                              </tr>
+                                            ))}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    )}
+                                    {item.flatNumbers && <NumericSparkline numbers={item.flatNumbers} accent={resolvedColor} />}
+                                  </>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    role="separator"
+                    aria-orientation="horizontal"
+                    onMouseDown={() => {
+                      dragModeRef.current = 'row';
+                    }}
+                    style={{
+                      height: '5px',
+                      background: '#2b2b2b',
+                      cursor: 'row-resize',
+                      flexShrink: 0,
+                    }}
+                  />
+                </>
+              )}
+
+              {/* Integrated Terminal Panel (Always visible) */}
+              <div
+                data-testid="vscode-bottom-panel"
+                style={{
+                  flex: 1,
+                  minHeight: 0,
+                  background: '#181818',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '32px',
+                    borderBottom: '1px solid #2b2b2b',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '0 10px',
+                    flexShrink: 0,
+                  }}
+                >
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#ffffff', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.03em' }}>
+                    <TerminalIcon size={12} />
+                    <span>TERMINAL</span>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    {terminalErrorText && (
+                      <span
+                        style={{
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(239, 68, 68, 0.16)',
+                          border: '1px solid rgba(239, 68, 68, 0.4)',
+                          color: '#f87171',
+                          fontSize: '0.65rem',
+                          fontWeight: 800,
+                        }}
+                      >
+                        Error
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setTerminalCleared(true)}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#858585',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+
+                {/* Terminal Content */}
+                <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', lineHeight: 1.5 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
+                      <div data-testid="vscode-terminal-cmd" style={{ color: '#6a9955', wordBreak: 'break-all' }}>
+                        student@typingcode:~/{courseSlug}$ <span style={{ color: '#e2e8f0' }}>{displayRunCmd}</span>
+                      </div>
+                      {hasInputFile && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => openFileTab('input.txt')}
+                          style={{
+                            padding: '1px 7px',
+                            borderRadius: '4px',
+                            border: '1px solid rgba(245, 158, 11, 0.35)',
+                            background: 'rgba(245, 158, 11, 0.12)',
+                            color: '#fbbf24',
+                            fontSize: '0.67rem',
+                            fontFamily: 'var(--font-sans)',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {isEn ? 'Auto stdin: input.txt' : '자동 입력: input.txt 열기'}
+                        </button>
+                      )}
+                    </div>
+
+                    {(() => {
+                      const ghostPreview = !isQuiz ? terminalGhostPreview || expectedOut : '';
+                      const hasLiveOutput = !terminalCleared && Boolean(terminalOutput || terminalErrorText);
+                      if (hasLiveOutput) {
+                        return (
+                          <div>
+                            {terminalOutput && (
+                              <pre
+                                style={{
+                                  margin: 0,
+                                  color: '#f8fafc',
+                                  fontSize: '0.84rem',
+                                  lineHeight: 1.6,
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                }}
+                              >
+                                {terminalOutput}
+                              </pre>
+                            )}
+                            {terminalErrorText && (
+                              <pre
+                                style={{
+                                  margin: terminalOutput ? '6px 0 0' : 0,
+                                  color: '#f87171',
+                                  fontSize: '0.84rem',
+                                  lineHeight: 1.6,
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                }}
+                              >
+                                {terminalErrorText}
+                              </pre>
+                            )}
+                          </div>
+                        );
+                      }
+                      if (ghostPreview) {
+                        return (
+                          <pre
+                            data-testid="vscode-terminal-ghost"
+                            style={{
+                              margin: 0,
+                              color: 'rgba(226, 232, 240, 0.34)',
+                              fontSize: '0.84rem',
+                              lineHeight: 1.6,
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              userSelect: 'none',
+                            }}
+                          >
+                            {ghostPreview}
+                          </pre>
+                        );
+                      }
+                      return (
+                        <div style={{ color: '#6e7681', fontSize: '0.75rem' }}>
+                          {isQuiz
+                            ? isEn
+                              ? 'Select the predicted output on the left and click Check Answer.'
+                              : '왼쪽 보기에서 예상 출력 결과를 고른 뒤 정답 확인을 누르세요.'
+                            : isEn
+                              ? 'Ready. Press Run (Ctrl+Enter) to execute locally in 0ms.'
+                              : '준비 완료. 실행(Ctrl+Enter)을 눌러 0ms 로컬로 실행하세요.'}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
       </div>
 
-      {/* 3. VS CODE STATUS BAR (22px) */}
+      {/* 3. VS CODE STATUS BAR (24px — Muted Dark Neutral) */}
       <footer
         data-testid="vscode-status-bar"
         style={{
-          height: '22px',
-          background: isSuccess ? '#15803d' : isErrorShown ? '#b91c1c' : '#007acc',
-          color: '#ffffff',
+          height: '24px',
+          background: isSuccess ? '#13241c' : isErrorShown ? '#261417' : '#181818',
+          borderTop: isSuccess
+            ? '1px solid rgba(16, 185, 129, 0.35)'
+            : isErrorShown
+              ? '1px solid rgba(239, 68, 68, 0.35)'
+              : '1px solid #2b2b2b',
+          color: isSuccess ? '#86efac' : isErrorShown ? '#fca5a5' : '#9ca3af',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -2336,7 +2464,15 @@ export default function VsCodePracticeStudio({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontWeight: 700,
+              color: isSuccess ? '#86efac' : isErrorShown ? '#fca5a5' : '#cbd5e1',
+            }}
+          >
             <GitBranch size={11} />
             main
           </span>

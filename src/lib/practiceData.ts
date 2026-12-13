@@ -13,6 +13,7 @@ const TRACK_FINALES: Record<string, Set<number>> = {
   'web-css': new Set([5, 10, 15, 20, 25]),
   'web-responsive': new Set([5, 10, 15]),
   'web-tailwind': new Set([5, 10, 15]),
+  'web-interactive': new Set([5, 10, 14, 19]),
   'py-bigdata': new Set([5, 11, 16, 23]),
   'py-ai': new Set([5, 10, 17]),
   'py-deeplearning': new Set([6, 12, 18]),
@@ -22,7 +23,9 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
   const clean = (language || '').trim().toLowerCase();
   const isC = clean === 'c' || clean === 'c-basic' || clean === 'c_basic';
   const isWeb =
-    clean.startsWith('web') || clean === 'html' || clean === 'css' || clean === 'responsive' || clean === 'tailwind';
+    clean.startsWith('web') || clean === 'html' || clean === 'css' || clean === 'responsive' || clean === 'tailwind' || clean === 'interactive';
+  const isWebInteractive =
+    clean === 'web-interactive' || clean === 'web_interactive' || clean === 'interactive';
   const isJs =
     clean === 'js' || clean === 'javascript' || clean === 'js-basic' || clean === 'js_basic';
 
@@ -37,7 +40,7 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
     clean === 'python_deeplearning' ||
     clean === 'deeplearning';
 
-  const resolvedLang = isC ? 'c' : isWeb ? 'web' : isJs ? 'javascript' : 'python';
+  const resolvedLang = isC ? 'c' : isWebInteractive || isJs ? 'javascript' : isWeb ? 'web' : 'python';
   const trackId =
     isC
       ? 'c-basic'
@@ -47,7 +50,9 @@ export function getPracticeRound(language: string, roundNumber: number = 1): Pra
           ? 'py-ai'
           : isPyDeeplearning
             ? 'py-deeplearning'
-          : clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
+            : isWebInteractive
+              ? 'web-interactive'
+              : clean === 'web-html' || clean === 'web_html' || clean === 'html' || clean === 'web'
             ? 'web-html'
             : clean === 'web-css' || clean === 'web_css' || clean === 'css'
               ? 'web-css'

@@ -37,9 +37,9 @@ export const PY_DEEPLEARNING_SECTION_3: PracticeRound[] = [
     title_ko: '2D 합성곱과 제로 패딩 (np.pad)',
     title_en: '2D Convolution & Zero-Padding (np.pad)',
     description_ko:
-      '2차원 이미지 행렬 위를 작은 커널 필터가 이동하며 원소별 곱셈과 합산으로 특징을 추출하는 합성곱 연산을 익힙니다. 가장자리 정보 손실을 막기 위해 주위를 0으로 채우는 제로 패딩과 스트라이드 설정에 따른 출력 크기 공식까지 직접 구현해봅니다.',
+      '2D 이미지 위를 커널이 이동하며 특징을 뽑는 합성곱과 제로 패딩 연산을 구현합니다.',
     description_en:
-      'Implement 2D convolution sliding windows over image matrices with elementwise kernel products. Apply zero-padding and stride-aware output size formulas to control spatial feature map dimensions.',
+      'Implement 2D sliding-window convolutions with zero padding and stride sizing.',
     questions: [
       {
         id: 1,
@@ -471,9 +471,9 @@ export const PY_DEEPLEARNING_SECTION_3: PracticeRound[] = [
     title_ko: '2D Max Pooling과 Flatten → Linear',
     title_en: '2D Max Pooling & Flatten Bridge',
     description_ko:
-      '특징 맵에서 영역별 최댓값만 추려 공간 해상도를 절반으로 줄이는 2D Max Pooling 연산을 구현합니다. 이어서 2차원 특징 맵을 1차원 벡터로 평탄화한 뒤 선형 분류층에 전달해 예측 점수를 만드는 CNN 순전파 브리지를 완성합니다.',
+      '영역별 최댓값으로 크기를 줄이는 Max Pooling과 Flatten→선형 분류층 연결을 구현합니다.',
     description_en:
-      'Downsample feature maps by taking local window maxima with 2D Max Pooling. Flatten pooled 2D maps into feature vectors and connect them to a linear layer for classification logits.',
+      'Downsample feature maps with 2D Max Pooling and bridge Flatten into linear classifiers.',
     questions: [
       {
         id: 1,
@@ -899,9 +899,9 @@ export const PY_DEEPLEARNING_SECTION_3: PracticeRound[] = [
     title_ko: 'Scaled Dot-Product Self-Attention (Q · K · V)',
     title_en: 'Scaled Dot-Product Self-Attention (QKV)',
     description_ko:
-      '입력 시퀀스 행렬로부터 Query, Key, Value를 선형 투영한 뒤 내적 유사도를 특징 차원의 제곱근으로 나누어 스케일링 어텐션 점수를 계산합니다. 이어서 행 단위 안정적 Softmax로 어텐션 가중치를 구하고 Value 행렬과 결합해 문맥 벡터를 산출하는 Self-Attention 순전파를 구현합니다.',
+      'Query·Key·Value 투영과 스케일링 Softmax로 문맥 벡터를 만드는 Self-Attention을 구현합니다.',
     description_en:
-      'Project input sequences into Q, K, and V, scale dot-product attention scores by the square root of the key dimension, apply row-wise Softmax, and compute context vectors.',
+      'Compute Scaled Dot-Product Self-Attention context vectors from Q, K, and V projections.',
     questions: [
       {
         id: 1,
@@ -1311,9 +1311,9 @@ export const PY_DEEPLEARNING_SECTION_3: PracticeRound[] = [
     title_ko: '인과 마스크(Causal Mask) Self-Attention과 문맥 집계',
     title_en: 'Causal Mask Self-Attention & Context',
     description_ko:
-      '자기회귀 언어 모델이 현재 시점에서 미래 토큰의 정보를 엿보지 않도록 하삼각 이진 마스크를 적용하는 인과 마스킹(Causal Masking) 원리를 익힙니다. 매우 작은 음수로 차단된 미래 위치는 Softmax 통과 후 확률이 0이 되어 과거와 현재 토큰만의 가중합으로 인과적 문맥 벡터를 산출합니다.',
+      '미래 토큰 참조를 차단하는 하삼각 인과 마스크를 적용해 자기회귀 어텐션을 구현합니다.',
     description_en:
-      'Prevent autoregressive tokens from attending to future positions by masking disallowed scores to a large negative constant before Softmax and Value aggregation.',
+      'Apply lower-triangular causal masks so autoregressive attention only attends to past tokens.',
     questions: [
       {
         id: 1,
@@ -1748,9 +1748,9 @@ export const PY_DEEPLEARNING_SECTION_3: PracticeRound[] = [
     title_ko: 'Residual Connection과 LayerNorm',
     title_en: 'Residual Connection & Layer Normalization',
     description_ko:
-      '깊은 신경망에서 입력을 서브레이어 출력에 그대로 더해 기울기 소실을 방지하는 Residual Connection을 학습합니다. 아울러 각 토큰 벡터의 특징 축(axis=1 또는 axis=-1) 평균과 분산을 정규화하고 학습 파라미터 감마·베타를 적용하는 LayerNorm을 구현합니다.',
+      '입력을 출력에 더하는 Residual 연결과 토큰별 특징 축을 정규화하는 LayerNorm을 구현합니다.',
     description_en:
-      'Implement residual skip connections that stabilize deep gradient flow. Normalize token feature vectors across the last axis using mean, variance, gamma, and beta in Layer Normalization.',
+      'Implement Residual skip connections and per-token Layer Normalization.',
     questions: [
       {
         id: 1,
@@ -2180,9 +2180,9 @@ export const PY_DEEPLEARNING_SECTION_3: PracticeRound[] = [
     title_ko: '딥러닝 심화 파이널 마스터 종합',
     title_en: 'Deep Learning Final Master Review',
     description_ko:
-      '역전파 기울기 전파와 L2 정규화·Dropout, Momentum·Adam 옵티마이저부터 2D CNN 합성곱·풀링, Self-Attention과 Residual·LayerNorm까지 딥러닝 심화 전 과정을 하나로 종합 검증합니다. 핵심 수식과 차원 흐름을 직접 완성하고 오류를 진단하며 아키텍처 전반의 구현 역량을 완성합니다.',
+      '역전파, 정규화·옵티마이저, CNN, Self-Attention과 LayerNorm까지 딥러닝 전 과정을 종합 검증합니다.',
     description_en:
-      'Synthesize the entire deep learning curriculum from backpropagation, regularization, and optimizers to 2D CNNs, Self-Attention, and Residual LayerNorm blocks.',
+      'Verify the complete deep learning stack across backprop, optimizers, CNNs, and Transformers.',
     questions: [
       {
         id: 1,

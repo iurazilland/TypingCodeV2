@@ -37,9 +37,9 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
     title_ko: 'Pandas Series 시작하기',
     title_en: 'Getting Started with pd.Series',
     description_ko:
-      'pandas의 1차원 라벨 자료구조인 Series를 pd.Series()로 생성하고, 정수 위치뿐 아니라 이름 라벨로 데이터를 관리하는 원리를 익힙니다. .index·.values·.tolist()로 구성 요소를 확인하고, 조건 필터링과 .sum()·.mean()·.max()·.min() 등 벡터 집계를 수행합니다. 딕셔너리나 NumPy 배열도 바로 Series로 변환할 수 있으며, 집계 결과 스칼라는 int()나 float()로 변환해 깔끔하게 출력합니다.',
+      '이름 라벨이 붙은 1차원 Pandas Series를 만들고 라벨 조회와 기본 집계를 익힙니다.',
     description_en:
-      'Create 1D labeled Series objects in pandas, inspect indexes and values, filter by condition, and compute aggregations.',
+      'Create labeled 1D Pandas Series and perform label lookups and summary aggregations.',
     questions: [
       {
         id: 1,
@@ -245,9 +245,9 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
     title_ko: 'DataFrame 생성과 구조 파악',
     title_en: 'DataFrame Creation & Inspection',
     description_ko:
-      '행과 열로 구성된 2차원 표 자료구조 DataFrame을 딕셔너리나 CSV 파일(pd.read_csv)로부터 생성하는 방법을 배웁니다. .shape·.columns·.index·.dtypes로 표의 크기와 열 구성을 파악하고, .head()·.tail()로 상하위 행을 확인하며 단일 열과 다중 열을 선택합니다. 여러 열을 선택할 때는 열 이름 리스트를 대괄호 안에 넣어 df[["c1", "c2"]] 형태로 작성해야 합니다.',
+      '딕셔너리나 CSV 파일로 2차원 표 DataFrame을 만들고 크기와 열 구조를 파악합니다.',
     description_en:
-      'Build DataFrames from dictionaries or CSV files and inspect shape, columns, top/bottom rows, and single or multiple columns.',
+      'Load DataFrames from dicts or CSV files and inspect their shape and columns.',
     questions: [
       {
         id: 1,
@@ -459,9 +459,9 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
     title_ko: '라벨(loc)과 위치(iloc) 인덱싱',
     title_en: 'Label (.loc) & Position (.iloc) Indexing',
     description_ko:
-      '행과 열의 이름 라벨로 데이터를 조회하는 .loc와 0부터 시작하는 정수 순서로 조회하는 .iloc의 차이를 익힙니다. df.loc[행라벨, 열라벨]과 df.iloc[행번호, 열번호]로 단일 셀부터 원하는 행·열 부분집합까지 정확히 추출할 수 있습니다. 특히 슬라이싱에서 .loc["a":"b"]는 끝 라벨 "b"를 포함하지만, .iloc[0:2]는 끝 번호 2 직전까지만 포함한다는 점에 주의하세요.',
+      '이름 라벨 기준과 정수 위치 기준으로 DataFrame의 원하는 행과 열을 정확히 추출합니다.',
     description_en:
-      'Select single cells, slices, and subsets using label-based .loc and integer-position-based .iloc.',
+      'Select specific DataFrame rows and columns using label-based and position-based indexing.',
     questions: [
       {
         id: 1,
@@ -667,9 +667,9 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
     title_ko: '조건 필터링과 다중 조건 조합',
     title_en: 'Boolean Filtering (&, |, ~, isin)',
     description_ko:
-      '불리언 조건식과 &, |, ~ 논리 조합 및 .isin() 메서드로 DataFrame에서 원하는 행만 걸러내는 방법을 익힙니다. 여러 조건을 결합할 때는 파이썬의 and·or 대신 &, |를 사용하고, 각 비교식을 반드시 소괄호 ()로 감싸야 연산자 우선순위 오류를 피할 수 있습니다. 조건으로 행을 추리면서 특정 열만 뽑으려면 df.loc[조건식, 열이름] 형태를 활용하세요.',
+      '단일·복합 불리언 조건과 포함 여부 검사로 DataFrame에서 필요한 행만 필터링합니다.',
     description_en:
-      'Filter DataFrame rows using boolean conditions, &, |, ~ combinations, and .isin().',
+      'Filter DataFrame rows using single, compound boolean, and membership conditions.',
     questions: [
       {
         id: 1,
@@ -887,9 +887,9 @@ export const PY_BIGDATA_SECTION_3: PracticeRound[] = [
     title_ko: '섹션 3 종합 문제풀이',
     title_en: 'Section 3 Comprehensive Review',
     description_ko:
-      'Section 3에서 배운 Series, DataFrame 구조 파악, loc·iloc 인덱싱, 다중 조건 필터링을 하나의 흐름으로 종합 검증합니다. NumPy 배열 생성(np.arange)이나 조건 분기(np.where)를 Pandas 표와 결합해 필요한 데이터를 정확히 조회하고 요약하는 실전 문제를 풀어봅니다. 라벨·위치 슬라이싱 범위 차이와 복합 조건식의 괄호·기호(&, |, ~) 규칙을 놓치지 마세요.',
+      'Series와 DataFrame 탐색, 라벨·위치 인덱싱, 조건 필터링을 종합해 복습합니다.',
     description_en:
-      'Master Pandas Series, DataFrame inspection, loc/iloc indexing, and multi-condition filtering with NumPy integration.',
+      'Combine Series, DataFrame inspection, label/position indexing, and row filtering.',
     questions: [
       {
         id: 1,

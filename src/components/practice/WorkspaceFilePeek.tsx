@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Code2, FileCode2, FileJson, FileText, Lock, Table2, Terminal, X } from 'lucide-react';
+import { Code2, FileCode2, FileJson, FileText, Lock, Table2, Terminal } from 'lucide-react';
 import { getWorkspaceFileKind, parseCsvRows, type WorkspaceFileKind } from '@/lib/workspaceFiles';
 import { tokenizeCLines, tokenizeJsLines, tokenizePythonLines, VSCODE_DARK_PLUS } from '@/components/practice/TypingStage';
 
@@ -129,7 +129,7 @@ export default function WorkspaceFilePeek({
       style={{
         width: '100%',
         height: '100%',
-        background: '#181818',
+        background: '#1e1e1e',
         display: 'flex',
         flexDirection: 'column',
         minHeight: 0,
@@ -207,8 +207,8 @@ export default function WorkspaceFilePeek({
             flexShrink: 0,
           }}
         >
-          <span>{isEn ? 'Code' : '코드로'}</span>
-          <X size={12} />
+          <span>{isEn ? 'Back to Code' : '코드로 돌아가기'}</span>
+          <Code2 size={12} />
         </button>
       </div>
 

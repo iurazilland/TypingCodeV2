@@ -2664,7 +2664,7 @@ class CEvalVM {
       if (!this.headers.has('stdio.h')) throw new CCompileError('getchar()를 쓰려면 #include <stdio.h>가 필요합니다.');
       const ch = this.nextScanfChar(false);
       if (ch === null) return { type: { base: 'int', ptrDepth: 0 }, num: -1 };
-      if (this.pauseOnMissingInput) this.displayStdout += ch;
+      this.echoScanfToken(ch);
       return { type: { base: 'int', ptrDepth: 0 }, num: ch.charCodeAt(0) };
     }
     if (name === 'strlen') {
@@ -2932,6 +2932,12 @@ class CEvalVM {
     return ch;
   }
 
+  private echoScanfToken(tok: string): void {
+    const nextCh = this.stdinCharBuffer[0];
+    const sep = nextCh === ' ' || nextCh === '\t' ? ' ' : '\n';
+    this.displayStdout += `${tok}${sep}`;
+  }
+
   private runScanf(fmt: string, destArgs: CVal[]): number {
     let ai = 0;
     let i = 0;
@@ -3000,7 +3006,7 @@ class CEvalVM {
         const ch = this.nextScanfChar(false);
         if (ch === null) return sawConversion ? assigned : -1;
         sawConversion = true;
-        if (this.pauseOnMissingInput) this.displayStdout += `${ch}\n`;
+        this.echoScanfToken(ch);
         this.writeAddr(destAddr, ch.charCodeAt(0), { base: 'char', ptrDepth: 0 });
         assigned++;
       } else if (spec === 's') {
@@ -3014,7 +3020,7 @@ class CEvalVM {
         sawConversion = true;
         const tok = this.consumeScanfPrefix(/^\S+/);
         if (!tok) return assigned;
-        if (this.pauseOnMissingInput) this.displayStdout += `${tok}\n`;
+        this.echoScanfToken(tok);
         for (let k = 0; k < tok.length; k++) {
           this.writeAddr(destAddr + k, tok.charCodeAt(k), { base: 'char', ptrDepth: 0 });
         }
@@ -3031,7 +3037,7 @@ class CEvalVM {
         sawConversion = true;
         const tok = this.consumeScanfPrefix(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
         if (!tok) return assigned;
-        if (this.pauseOnMissingInput) this.displayStdout += `${tok}\n`;
+        this.echoScanfToken(tok);
         this.writeAddr(destAddr, parseFloat(tok), targetType);
         assigned++;
       } else {
@@ -3045,7 +3051,7 @@ class CEvalVM {
         sawConversion = true;
         const tok = this.consumeScanfPrefix(spec === 'x' ? /^[+-]?(?:0[xX])?[0-9a-fA-F]+/ : /^[+-]?\d+/);
         if (!tok) return assigned;
-        if (this.pauseOnMissingInput) this.displayStdout += `${tok}\n`;
+        this.echoScanfToken(tok);
         this.writeAddr(destAddr, parseInt(tok, spec === 'x' ? 16 : 10), targetType);
         assigned++;
       }

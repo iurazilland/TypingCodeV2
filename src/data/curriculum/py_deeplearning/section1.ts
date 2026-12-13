@@ -37,9 +37,9 @@ export const PY_DEEPLEARNING_SECTION_1: PracticeRound[] = [
     title_ko: '계산 그래프와 국소 기울기',
     title_en: 'Computational Graph & Local Gradients',
     description_ko:
-      '계산 그래프에서 덧셈 노드가 상류 기울기를 분배하는 방식과 곱셈 노드가 순전파 입력을 교차해 전달하는 원리를 익힙니다. 순전파 중간값을 보관했다가 연쇄 법칙을 따라 역방향으로 국소 기울기를 계산해 봅니다.',
+      '계산 그래프에서 덧셈·곱셈 노드의 국소 기울기를 연쇄 법칙으로 역전파하는 원리를 익힙니다.',
     description_en:
-      'Learn how computational graphs propagate local gradients backward through addition nodes (equal split) and multiplication nodes (input swap), and compose two-step chains.',
+      'Propagate local gradients backward through addition and multiplication nodes using the chain rule.',
     questions: [
       {
         id: 1,
@@ -476,9 +476,9 @@ export const PY_DEEPLEARNING_SECTION_1: PracticeRound[] = [
     title_ko: '선형 계층 역전파 (dW, db, dX)',
     title_en: 'Linear Layer Backprop (dW, db, dX)',
     description_ko:
-      '배치 선형 계층(Z = X @ W + b)으로 상류 기울기가 전달될 때 가중치·편향·입력 기울기를 각각 구하는 역전파 공식을 익힙니다. 원본 텐서와 기울기 행렬의 크기가 일치하도록 행렬 곱 순서와 전치를 정렬합니다.',
+      '배치 선형 계층의 상류 기울기로부터 가중치·편향·입력의 기울기를 행렬 연산으로 구합니다.',
     description_en:
-      'Compute linear layer gradients dW = X.T @ dZ, db = np.sum(dZ, axis=0), and dX = dZ @ W.T while matching tensor shapes via transposes and axis summation.',
+      'Compute weight, bias, and input gradients for batched linear layers during backpropagation.',
     questions: [
       {
         id: 1,
@@ -918,9 +918,9 @@ export const PY_DEEPLEARNING_SECTION_1: PracticeRound[] = [
     title_ko: '활성화 함수 역전파 (ReLU · Sigmoid)',
     title_en: 'Activation Backprop (ReLU & Sigmoid)',
     description_ko:
-      'ReLU 역전파에서 양수 영역만 기울기를 통과시키는 마스킹 방식과 시그모이드 도함수의 역전파 계산을 익힙니다. 비선형 활성화 미분을 앞선 선형 계층 역전파와 연결하는 흐름을 구현합니다.',
+      'ReLU 마스킹 미분과 시그모이드 도함수로 활성화 계층의 오차 기울기를 역전파합니다.',
     description_en:
-      'Propagate gradients backward through ReLU via positive masking dout * (z > 0) and through Sigmoid via cached output dout * s * (1 - s), chained with linear layer gradients.',
+      'Backpropagate error gradients through ReLU masks and Sigmoid derivatives.',
     questions: [
       {
         id: 1,
@@ -1326,9 +1326,9 @@ export const PY_DEEPLEARNING_SECTION_1: PracticeRound[] = [
     title_ko: 'Softmax 교차 엔트로피(ce)와 통합 기울기(p - y)',
     title_en: 'Softmax Cross-Entropy & Combined Gradient',
     description_ko:
-      '다중 분류 교차 엔트로피 손실과 Softmax-CE 통합 기울기를 계산하고 출력층 선형 역전파와 연결합니다. 배치 평균 스케일을 맞춰 안정적인 출력층 기울기를 산출하는 원리를 익힙니다.',
+      '다중 분류 교차 엔트로피 손실과 Softmax-CE 통합 출력층 기울기를 계산합니다.',
     description_en:
-      'Compute clipped multi-class cross-entropy loss and the combined Softmax-CE gradient dZ = (probs - y_onehot) / n, propagating it into output layer gradients.',
+      'Compute multi-class cross-entropy loss and combined Softmax-CE output gradients.',
     questions: [
       {
         id: 1,
@@ -1756,9 +1756,9 @@ export const PY_DEEPLEARNING_SECTION_1: PracticeRound[] = [
     title_ko: '2층 MLP 전체 순전파·역전파 학습 루프',
     title_en: '2-Layer MLP Forward & Backprop Training Loop',
     description_ko:
-      '은닉 ReLU 계층과 출력 Softmax-CE 통합 기울기를 연결해 순전파, 손실 및 출력층 기울기 계산, 은닉층 오차 역전파, 그리고 두 층의 파라미터를 동시에 갱신하는 에포크 학습 루프를 완성합니다. 모든 가중치와 편향의 기울기 차원을 맞추고 경사 하강 방향으로 업데이트해 학습이 수렴하는 과정을 확인합니다.',
+      '2층 MLP의 순전파, 손실, 역전파와 가중치 갱신을 하나의 에포크 학습 루프로 완성합니다.',
     description_en:
-      'Connect hidden ReLU activations with Softmax-CE gradients into a complete 2-layer MLP forward pass, backpropagation through both layers, and an epoch training loop.',
+      'Complete a full 2-layer MLP training loop combining forward pass, backprop, and updates.',
     questions: [
       {
         id: 1,
@@ -2298,9 +2298,9 @@ export const PY_DEEPLEARNING_SECTION_1: PracticeRound[] = [
     title_ko: '섹션 1 종합 문제풀이',
     title_en: 'Section 1 Comprehensive Review',
     description_ko:
-      '계산 그래프의 국소 기울기부터 선형 계층, 활성화 함수 미분, Softmax-CE 통합 기울기를 활용한 2층 MLP 학습 루프까지 섹션 1 전체를 통합합니다. 순전파 중간값을 저장했다가 연쇄 법칙으로 오차를 전파하는 전체 역전파 흐름을 완성합니다.',
+      '계산 그래프부터 선형·활성화·Softmax-CE 역전파와 2층 MLP 학습까지 종합 복습합니다.',
     description_en:
-      'Synthesize computational graph local gradients, linear layer dW/db/dX, ReLU/Sigmoid derivatives, and Softmax-CE 2-layer MLP backpropagation into one end-to-end review.',
+      'Integrate computational graphs, layer backprop, Softmax-CE gradients, and 2-layer MLP training.',
     questions: [
       {
         id: 1,

@@ -87,12 +87,14 @@ export default function WebPreview({
         ? buildCssPreviewSrcDoc(htmlCode, cssCode, theme)
         : buildHtmlPreviewSrcDoc(htmlCode, theme, enableTailwind);
 
-    // Forward-compatible hook for future JS-enabled tracks (e.g. web-interactive)
+    // Forward-compatible hook for JS-enabled tracks (e.g. web-interactive)
     if (allowScripts && jsCode) {
       const safeJs = jsCode.replace(/<\/script/gi, '<\\/script');
+      const storageShim =
+        '(function(){try{window.localStorage.setItem("__tc_t","1");window.localStorage.removeItem("__tc_t");}catch(e){var _s={};var m={get length(){return Object.keys(_s).length;},getItem:function(k){return Object.prototype.hasOwnProperty.call(_s,String(k))?_s[String(k)]:null;},setItem:function(k,v){_s[String(k)]=String(v);},removeItem:function(k){delete _s[String(k)];},clear:function(){_s={};},key:function(i){return Object.keys(_s)[i]||null;}};try{Object.defineProperty(window,"localStorage",{value:m,configurable:true});}catch(_){}}})();';
       baseDoc = baseDoc
         .replace(/default-src\s+'none'\s*;/i, "default-src 'none'; script-src 'unsafe-inline';")
-        .replace('</body>', `<script>${safeJs}</script></body>`);
+        .replace('</body>', `<script>${storageShim}\ntry{\n${safeJs}\n}catch(_e){}</script></body>`);
     }
     return baseDoc;
   }, [htmlCode, cssCode, jsCode, allowScripts, enableTailwind, theme]);

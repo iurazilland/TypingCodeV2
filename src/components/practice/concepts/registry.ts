@@ -117,6 +117,7 @@ export const PLANNED_CONCEPT_LEVELS: Record<string, number[]> = {
   'py-bigdata': [1, 6, 7, 13, 20],
   'py-ai': [1, 2, 8, 11, 15],
   'py-deeplearning': [1, 11, 13, 15],
+  'web-interactive': [1, 6, 12, 16],
 };
 
 export function hasPlannedConceptForLevel(moduleId: string, levelNum: number): boolean {

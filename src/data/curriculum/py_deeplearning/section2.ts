@@ -37,9 +37,9 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
     title_ko: 'L2 정규화와 가중치 감쇠',
     title_en: 'L2 Regularization & Weight Decay',
     description_ko:
-      '과적합을 완화하기 위해 손실 함수에 가중치 제곱합 페널티를 더하는 L2 정규화 원리를 익힙니다. 역전파 기울기에 감쇠 항을 반영해 매 업데이트마다 큰 가중치를 완만하게 줄여 줍니다.',
+      '손실과 기울기에 가중치 감쇠 항을 더해 과적합을 완화하는 L2 정규화를 구현합니다.',
     description_en:
-      'Prevent overfitting by adding a squared-weight penalty (0.5 * lam * np.sum(W ** 2)) to the loss function. Adding the decay term (dW + lam * W) to the gradient naturally shrinks large weights toward zero at each step. Omitting the 0.5 factor or flipping the decay sign distorts gradient magnitudes or causes weights to diverge.',
+      'Add L2 weight-decay penalties to loss and gradients to reduce overfitting.',
     questions: [
       {
         id: 1,
@@ -262,9 +262,9 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
     title_ko: 'Inverted Dropout 마스킹',
     title_en: 'Inverted Dropout Masking & Eval Mode',
     description_ko:
-      '학습 시 일부 뉴런 출력을 마스크로 비활성화하고 보존 확률로 스케일을 보정하는 Inverted Dropout을 구현합니다. 역전파 시 같은 마스크를 적용하고 추론 모드에서는 마스크 없이 통과시키는 분기 구조를 익힙니다.',
+      '학습 시 일부 뉴런을 마스킹하고 스케일을 보정하는 Inverted Dropout을 구현합니다.',
     description_en:
-      'Zero out selected hidden units with a binary mask during training and divide surviving activations by keep_prob (h * mask / keep_prob) to preserve expected scale. Apply the same scaled mask in backprop (dout * mask / keep_prob), and pass activations unchanged when is_train is False. Multiplying by keep_prob or leaving dropout active at evaluation time distorts output magnitudes.',
+      'Implement Inverted Dropout masking with train/eval branching and scale correction.',
     questions: [
       {
         id: 1,
@@ -487,9 +487,9 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
     title_ko: '모멘텀(Momentum) 옵티마이저',
     title_en: 'SGD with Momentum Optimizer',
     description_ko:
-      '이전 스텝의 이동 속도에 관성 계수를 곱해 현재 기울기와 누적하는 Momentum 옵티마이저를 구현합니다. 0으로 초기화된 속도 버퍼를 활용해 진동을 줄이고 안정적으로 수렴하는 업데이트 흐름을 익힙니다.',
+      '이전 이동 속도에 관성을 누적해 진동을 줄이는 Momentum 옵티마이저를 구현합니다.',
     description_en:
-      'Accumulate velocity by blending previous velocity with the current gradient (v = beta * v + dw) to dampen oscillations and accelerate along consistent directions. Update weights with w = w - lr * v after initializing the velocity buffer via np.zeros_like(w). Flipping the velocity or update sign, or resetting velocity each step, breaks momentum or causes divergence.',
+      'Implement Momentum optimization to smooth parameter updates with velocity buffers.',
     questions: [
       {
         id: 1,
@@ -712,9 +712,9 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
     title_ko: 'RMSProp과 적응형 학습률 (Adaptive Learning Rate)',
     title_en: 'RMSProp & Adaptive Learning Rate',
     description_ko:
-      'RMSProp은 기울기 제곱의 지수 이동 평균을 추적해 파라미터별 학습 보폭을 기울기 크기의 제곱근에 반비례하도록 자동 조절합니다. 분모의 작은 안전 상수로 0 나눗셈을 막고 앞선 속도 버퍼 초기화 및 정규화 기울기 결합을 통해 적응형 최적화 원리를 익힙니다.',
+      '기울기 제곱의 이동 평균으로 파라미터별 학습 보폭을 자동 조절하는 RMSProp을 익힙니다.',
     description_en:
-      'Track an exponential moving average of squared gradients and scale weight updates inversely by the root of accumulated squared gradients in RMSProp.',
+      'Adapt per-parameter step sizes using running squared-gradient averages in RMSProp.',
     questions: [
       {
         id: 1,
@@ -937,9 +937,9 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
     title_ko: 'Adam 옵티마이저 (m, v 및 편향 보정)',
     title_en: 'Adam Optimizer (m, v & Bias Correction)',
     description_ko:
-      'Momentum의 1차 모멘트와 RMSProp의 2차 모멘트를 결합하고 초기 학습 단계의 편향을 보정하는 Adam 옵티마이저를 구현합니다. 스텝별 모멘트 누적과 적응형 보폭 갱신 과정을 완성합니다.',
+      '1차·2차 모멘트 누적과 편향 보정을 결합한 Adam 옵티마이저 갱신 과정을 구현합니다.',
     description_en:
-      'Combine first moments (m), second moments (v), and step bias correction (m_hat, v_hat) into the Adam optimizer update rule.',
+      'Combine first/second moment tracking and bias correction in the Adam optimizer.',
     questions: [
       {
         id: 1,
@@ -1162,9 +1162,9 @@ export const PY_DEEPLEARNING_SECTION_2: PracticeRound[] = [
     title_ko: '섹션 2 종합 문제풀이',
     title_en: 'Section 2 Comprehensive Review',
     description_ko:
-      'L2 가중치 감쇠, Inverted Dropout 마스킹, Momentum·RMSProp·Adam 옵티마이저를 2층 신경망 역전파 학습에 통합합니다. 정규화 기법과 적응형 최적화 단계가 결합된 학습 파이프라인을 종합 점검합니다.',
+      'L2 정규화, Dropout, Momentum·RMSProp·Adam 옵티마이저를 2층 신경망 학습에 통합합니다.',
     description_en:
-      'Integrate L2 weight decay, inverted dropout, and Momentum/RMSProp/Adam optimizers with linear backprop and ReLU activations. Verify how regularization modifies forward losses and gradients, and how moments and bias correction shape updates. A single sign or mode-branch error breaks the optimization loop.',
+      'Integrate L2 decay, Dropout, and Momentum/RMSProp/Adam optimizers into neural training.',
     questions: [
       {
         id: 1,

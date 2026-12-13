@@ -37,8 +37,9 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '선형 회귀 예측 함수(predict)와 잔차',
     title_en: 'Linear Hypothesis & Residual Error',
     description_ko:
-      '선형 회귀는 입력 특징에 가중치를 곱하고 편향을 더하는 예측 함수(predict)로 연속 수치를 추정하며, 예측값과 정답의 차이를 잔차로 나타냅니다. 단일 특징과 2차원 배치 행렬 형태에 맞춰 일괄 예측을 수행하는 함수를 구현합니다.',
-    description_en: 'Implement linear predict functions for single and batch inputs and compute prediction residuals.',
+      '입력 특징으로 연속값을 추정하는 선형 예측 함수와 정답과의 차이(잔차)를 구현합니다.',
+    description_en:
+      'Implement linear regression predictions and measure residuals against true targets.',
     questions: [
       {
         id: 1,
@@ -464,8 +465,9 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '손실 함수 (MSE, MAE, RMSE)',
     title_en: 'Loss Functions (MSE, MAE, RMSE)',
     description_ko:
-      '여러 샘플의 예측 오차를 하나의 지표로 요약하기 위해 평균 제곱 오차(MSE), 평균 절대 오차(MAE), 그리고 원래 단위로 복원한 RMSE를 구현합니다. 각 손실 함수의 계산 구조와 오차 크기에 따른 민감도를 비교해 봅니다.',
-    description_en: 'Implement MSE, MAE, and RMSE loss functions to measure regression prediction error.',
+      '예측 오차를 하나의 숫자로 요약하는 평균 제곱·절대 오차(MSE·MAE·RMSE)를 계산합니다.',
+    description_en:
+      'Summarize prediction errors using MSE, MAE, and RMSE regression loss metrics.',
     questions: [
       {
         id: 1,
@@ -877,8 +879,9 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '미분 기울기(Gradient)와 1회 업데이트',
     title_en: 'Gradient Computation & Single Update',
     description_ko:
-      '예측 오차를 줄이기 위해 손실이 감소하는 방향으로 파라미터를 1회 조정하는 경사 하강법의 핵심 원리를 익힙니다. 단일 특징과 다변량 배치 행렬 각각에서 가중치·편향 기울기를 구해 학습률만큼 업데이트합니다.',
-    description_en: 'Compute MSE gradients dw and db and perform one gradient descent parameter update step.',
+      '손실이 줄어드는 방향의 기울기를 구해 가중치와 편향을 학습률만큼 1회 업데이트합니다.',
+    description_en:
+      'Compute loss gradients and perform a single gradient-descent parameter update.',
     questions: [
       {
         id: 1,
@@ -1343,8 +1346,9 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '에포크(Epoch) 경사 하강법 학습 루프',
     title_en: 'Epoch-Based Gradient Descent Loop',
     description_ko:
-      '한 번의 갱신만으로는 최적값에 도달하기 어려우므로 여러 에포크에 걸쳐 오차와 기울기를 반복 계산하며 파라미터를 수렴시킵니다. 학습 전후 손실 변화를 확인하고 학습 데이터와 테스트 데이터의 일반화 오차를 비교합니다.',
-    description_en: 'Train linear regression weights over multiple epochs and track loss reduction.',
+      '여러 에포크 동안 기울기 업데이트를 반복해 손실을 줄이고 일반화 오차를 확인합니다.',
+    description_en:
+      'Run multi-epoch gradient descent loops to minimize loss and check test generalization.',
     questions: [
       {
         id: 1,
@@ -1873,8 +1877,9 @@ export const PY_AI_SECTION_2: PracticeRound[] = [
     title_ko: '섹션 2 종합 문제풀이',
     title_en: 'Section 2 Comprehensive Review',
     description_ko:
-      '예측 함수, 회귀 손실 지표, 기울기 계산과 에포크 학습 루프를 앞선 전처리·데이터 분할과 결합해 완전한 회귀 파이프라인을 완성합니다. 학습 데이터 기반 수렴부터 테스트 데이터 일반화 검증까지 전 과정을 종합 점검합니다.',
-    description_en: 'Synthesize feature scaling, train/test splitting, gradient descent, and regression loss evaluation.',
+      '전처리부터 예측, 손실 계산, 경사 하강법 학습 루프까지 회귀 파이프라인을 종합 점검합니다.',
+    description_en:
+      'Combine preprocessing, prediction, loss, and training loops into a full regression pipeline.',
     questions: [
       {
         id: 1,

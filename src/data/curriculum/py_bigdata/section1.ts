@@ -37,9 +37,9 @@ export const PY_BIGDATA_SECTION_1: PracticeRound[] = [
     title_ko: 'NumPy 시작하기와 1차원 배열',
     title_en: 'NumPy Intro & 1D Arrays',
     description_ko:
-      'NumPy는 대용량 수치 데이터를 빠르고 간결하게 다루기 위한 핵심 배열 라이브러리로, 일반 리스트와 달리 모든 원소를 같은 자료형으로 저장해 연산 효율이 높습니다. import numpy as np로 불러온 뒤 np.array()로 1차원 배열을 만들고, .shape·.ndim·.size·.dtype으로 구조와 자료형을 확인하며 .tolist()로 파이썬 리스트로 되돌릴 수 있습니다. 파이썬 기본 리스트에는 .shape나 .dtype 같은 속성이 없으므로 반드시 배열로 변환한 변수에서 속성을 조회해야 합니다.',
+      '숫자 데이터를 빠르게 다루는 NumPy 1차원 배열을 만들고 크기와 자료형 속성을 확인합니다.',
     description_en:
-      'NumPy stores homogeneous numeric arrays efficiently compared to plain Python lists. Import numpy as np, create 1D arrays with np.array(), inspect metadata with .shape, .ndim, .size, and .dtype, and convert back with .tolist(). Plain Python lists lack array attributes like .shape or .dtype, so always inspect the converted ndarray.',
+      'Create 1D NumPy arrays for fast numeric computing and inspect their shape and dtype.',
     questions: [
       {
         id: 1,
@@ -245,9 +245,9 @@ export const PY_BIGDATA_SECTION_1: PracticeRound[] = [
     title_ko: '규칙 배열 생성 (zeros, ones, arange)',
     title_en: 'Array Creation (zeros, ones, arange)',
     description_ko:
-      '파이썬 반복문으로 리스트를 채우지 않아도 NumPy 전용 생성 함수를 사용하면 규칙적인 1차원 배열을 즉시 만들 수 있습니다. np.zeros(), np.ones(), np.full()로 초기값 배열을 만들고, np.arange(start, stop, step)와 np.linspace(start, stop, num)로 간격 또는 개수 기준 수열 배열을 생성하며 dtype=int 옵션으로 정수형 지정도 가능합니다. np.arange()는 끝값을 포함하지 않지만 np.linspace()는 시작값과 끝값을 모두 포함해 등분한다는 차이에 주의하세요.',
+      '반복문 없이 0·1·상수나 일정 간격의 규칙적인 1차원 배열을 한 번에 생성합니다.',
     description_en:
-      'Create initialized 1D arrays with np.zeros, np.ones, and np.full, and generate sequences with np.arange(start, stop, step) and np.linspace(start, stop, num). Pass dtype=int when integer elements are needed instead of default floats. Remember that np.arange excludes the stop bound while np.linspace includes both endpoints.',
+      'Generate filled, range, and evenly spaced 1D arrays without writing loops.',
     questions: [
       {
         id: 1,
@@ -458,9 +458,9 @@ export const PY_BIGDATA_SECTION_1: PracticeRound[] = [
     title_ko: '1차원 배열 인덱싱·슬라이싱·마스킹',
     title_en: '1D Indexing, Slicing & Boolean Masks',
     description_ko:
-      '1차원 배열에서 특정 위치의 값이나 연속 구간을 꺼낼 때는 정수 인덱싱과 슬라이싱을, 특정 조건을 만족하는 원소만 골라낼 때는 불리언 마스킹을 사용합니다. nums[0]과 nums[-1]로 양 끝 원소에 접근하고 nums[start:stop]으로 구간을 자르며, (arr >= a) & (arr <= b) 또는 (arr < a) | (arr > b)처럼 각 비교식을 괄호로 감싸 조건 필터링을 적용할 수 있습니다. 조건식을 결합할 때 파이썬 키워드 and·or 대신 &와 |를 사용하고 비교식마다 괄호를 빠뜨리지 않아야 오류가 나지 않습니다.',
+      '인덱싱과 슬라이싱으로 원하는 구간을 꺼내고, 조건 마스크로 필요한 원소만 골라냅니다.',
     description_en:
-      'Use integer indexing and slicing to extract positions or ranges from 1D arrays, and boolean masking to filter elements by condition. Access endpoints with [0] or [-1], slice with [start:stop], and combine conditions with & or | wrapping each comparison in parentheses. Always use & and | instead of Python and/or keywords for elementwise NumPy masks.',
+      'Extract elements via indexing and slicing, and filter values with boolean masks.',
     questions: [
       {
         id: 1,
@@ -666,9 +666,9 @@ export const PY_BIGDATA_SECTION_1: PracticeRound[] = [
     title_ko: '벡터 사칙연산과 기본 통계 집계',
     title_en: 'Vector Arithmetic & Basic Stats',
     description_ko:
-      'NumPy 배열은 반복문을 돌리지 않아도 배열 전체 원소에 사칙연산과 거듭제곱을 한꺼번에 적용하는 벡터 연산을 지원합니다. .sum()·.mean()·.min()·.max() 메서드로 통계를 요약하고, np.abs()·np.sqrt()·np.round() 함수로 절댓값·제곱근·반올림을 계산할 수 있습니다. 조건 필터링 결과에 바로 집계 메서드를 이어 붙이면 원하는 부분집합의 통계를 한 줄로 깔끔하게 구할 수 있습니다.',
+      '배열 전체에 사칙연산을 한꺼번에 적용하고 합계·평균·최솟값·최댓값을 집계합니다.',
     description_en:
-      'NumPy performs vectorized arithmetic and powers across all elements without explicit loops. Summarize arrays with .sum(), .mean(), .min(), and .max(), and transform values using np.abs(), np.sqrt(), and np.round(). You can chain aggregations directly onto boolean-filtered slices for concise subset summaries.',
+      'Apply vectorized arithmetic across arrays and compute basic summary statistics.',
     questions: [
       {
         id: 1,
@@ -874,9 +874,9 @@ export const PY_BIGDATA_SECTION_1: PracticeRound[] = [
     title_ko: '섹션 1 종합 문제풀이',
     title_en: 'Section 1 Comprehensive Review',
     description_ko:
-      '섹션 1에서 배운 1차원 배열 생성, 속성 확인, 슬라이싱, 불리언 마스킹, 벡터 연산과 기초 통계 집계를 하나의 흐름으로 통합합니다. np.arange()나 np.linspace()로 만든 배열에서 원하는 구간과 조건을 걸러낸 뒤, 산술 연산과 통계 메서드를 연결해 간결한 데이터 처리 파이프라인을 작성합니다. 조건 결합 시 괄호와 &·| 사용, 끝값 경계 포함 여부, 파이썬 리스트와 NumPy 배열의 메서드 차이를 점검하며 실전 감각을 다져보세요.',
+      '1차원 배열 생성, 슬라이싱, 조건 필터링, 벡터 통계 집계를 하나로 통합해 복습합니다.',
     description_en:
-      'Integrate Section 1 skills—1D array creation, metadata inspection, slicing, boolean masking, vectorized math, and basic statistics—into complete data pipelines. Filter sequences with slices or compound masks and chain vectorized transforms and aggregations. Watch out for operator precedence with & and |, exclusive arange bounds, and Python list vs. ndarray differences.',
+      'Combine 1D array creation, slicing, boolean filtering, and vectorized aggregations.',
     questions: [
       {
         id: 1,

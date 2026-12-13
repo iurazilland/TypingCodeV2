@@ -1,4 +1,4 @@
-import type { PracticeQuestion } from './practiceTypes';
+import type { DomSimEvent, PracticeQuestion } from './practiceTypes';
 
 const ORIG_ARRAY_JOIN = Array.prototype.join;
 const ORIG_ARRAY_FROM = Array.from;
@@ -22,8 +22,15 @@ export interface JsExecResult {
   success: boolean;
   stdout: string;
   stderr: string;
+  domSnapshot?: string;
+  storageSnapshot?: Record<string, string>;
   errorTitle?: string;
   errorMessage?: string;
+}
+
+export interface JsExecOptions {
+  domEvents?: DomSimEvent[];
+  initialStorage?: Record<string, string>;
 }
 
 class MockClassList {
@@ -1806,10 +1813,65 @@ function containsUnsupportedAsyncSyntax(code: string): boolean {
   return false;
 }
 
+function serializeStableDom(node: MockElement): string {
+  const serializeChild = (el: MockElement): string => {
+    const tag = el.tagName.toLowerCase();
+    const attrMap: Record<string, string> = {};
+    for (const [k, v] of ORIG_OBJECT_ENTRIES(el.attributes)) {
+      if (k === 'class' || k === 'id') continue;
+      attrMap[k] = String(v);
+    }
+    if (el.id) {
+      attrMap['id'] = String(el.id);
+    }
+    const cls = ORIG_STRING_TRIM.call(String(el.className || ''))
+      .split(/\s+/)
+      .filter(Boolean)
+      .sort()
+      .join(' ');
+    if (cls) {
+      attrMap['class'] = cls;
+    }
+    const styleEntries = ORIG_OBJECT_ENTRIES(el.style)
+      .filter(([, v]) => v !== '' && v !== undefined && v !== null)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, v]) => `${k}:${String(v).trim()}`);
+    if (styleEntries.length > 0) {
+      attrMap['style'] = styleEntries.join(';');
+    }
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      attrMap['__value'] = String(el.value ?? '');
+    }
+    if (el.checked) {
+      attrMap['__checked'] = 'true';
+    }
+    if (el.disabled) {
+      attrMap['__disabled'] = 'true';
+    }
+    const sortedAttrs = ORIG_OBJECT_KEYS(attrMap)
+      .sort()
+      .map((k) => `${k}=${ORIG_JSON_STRINGIFY(attrMap[k])}`)
+      .join(' ');
+    const open = sortedAttrs ? `<${tag} ${sortedAttrs}>` : `<${tag}>`;
+    if (el.children.length === 0) {
+      const txt = ORIG_STRING_TRIM.call(el.textContent || '');
+      return `${open}${txt}</${tag}>`;
+    }
+    const inner = el.children.map((ch) => serializeChild(ch)).join('');
+    return `${open}${inner}</${tag}>`;
+  };
+  return serializeChild(node);
+}
+
 /**
  * Executes beginner JavaScript locally in 0ms with console capture and lightweight mock DOM APIs.
  */
-export function evaluateJsLocally(code: string, starterDomHtml = '', stdinText = ''): JsExecResult {
+export function evaluateJsLocally(
+  code: string,
+  starterDomHtml = '',
+  stdinText = '',
+  options?: JsExecOptions
+): JsExecResult {
   const cleanCode = ORIG_STRING_TRIM.call(code || '');
   if (!cleanCode) {
     return {
@@ -1836,6 +1898,31 @@ export function evaluateJsLocally(code: string, starterDomHtml = '', stdinText =
 
   const domRoot = parseSimpleHtmlTree(starterDomHtml);
   const docListeners: Record<string, ListenerEntry[]> = {};
+  const storageMap = new Map<string, string>(
+    options?.initialStorage ? ORIG_OBJECT_ENTRIES(options.initialStorage).map(([k, v]) => [String(k), String(v)]) : []
+  );
+  const mockLocalStorage = {
+    get length() {
+      return storageMap.size;
+    },
+    getItem(key: string): string | null {
+      const k = String(key);
+      return storageMap.has(k) ? (storageMap.get(k) ?? null) : null;
+    },
+    setItem(key: string, value: string): void {
+      storageMap.set(String(key), String(value));
+    },
+    removeItem(key: string): void {
+      storageMap.delete(String(key));
+    },
+    clear(): void {
+      storageMap.clear();
+    },
+    key(idx: number): string | null {
+      const keys = ORIG_ARRAY_FROM(storageMap.keys());
+      return idx >= 0 && idx < keys.length ? keys[idx] : null;
+    },
+  };
   let ticks = 0;
   let guardTripped = false;
   let uncaughtRuntimeError: unknown = null;
@@ -2283,27 +2370,27 @@ export function evaluateJsLocally(code: string, starterDomHtml = '', stdinText =
         mockWindow,
         mockWindow,
         mockWindow,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined
+        undefined, // top
+        undefined, // parent
+        undefined, // frames
+        undefined, // fetch
+        undefined, // XMLHttpRequest
+        undefined, // Function
+        undefined, // eval
+        mockLocalStorage, // localStorage
+        undefined, // sessionStorage
+        undefined, // location
+        undefined, // history
+        undefined, // Image
+        undefined, // Audio
+        undefined, // Option
+        undefined, // DOMParser
+        undefined, // navigator
+        undefined, // WebSocket
+        undefined, // EventSource
+        undefined, // Worker
+        undefined, // indexedDB
+        undefined // caches
       );
 
       drainMicrotasks();
@@ -2352,6 +2439,55 @@ export function evaluateJsLocally(code: string, starterDomHtml = '', stdinText =
         }
       }
       drainMicrotasks();
+
+      // Replay optional DOM simulation events (used by web-interactive grading)
+      if (options?.domEvents && options.domEvents.length > 0) {
+        for (const simEv of options.domEvents) {
+          tickGuard();
+          try {
+            if (simEv.selector) {
+              const targetEl = mockDocument.querySelector(simEv.selector);
+              if (targetEl) {
+                if (simEv.value !== undefined) targetEl.value = simEv.value;
+                if (simEv.checked !== undefined) targetEl.checked = simEv.checked;
+                if (simEv.type === 'click') {
+                  targetEl.click();
+                } else {
+                  targetEl.dispatchEvent({ type: simEv.type, key: simEv.key });
+                }
+              }
+            } else {
+              const listeners = docListeners[simEv.type] || [];
+              let docPrevented = false;
+              const docEvt: MockEvent = {
+                target: domRoot,
+                currentTarget: mockDocument,
+                type: simEv.type,
+                key: simEv.key,
+                get defaultPrevented() {
+                  return docPrevented;
+                },
+                preventDefault() {
+                  docPrevented = true;
+                },
+                stopPropagation() {},
+                stopImmediatePropagation() {},
+              };
+              for (const entry of [...listeners]) {
+                if (entry.once) {
+                  const idx = listeners.indexOf(entry);
+                  if (idx !== -1) listeners.splice(idx, 1);
+                }
+                tickGuard();
+                entry.fn.call(mockDocument, docEvt);
+              }
+            }
+          } catch (err) {
+            recordUncaught(err);
+          }
+          drainMicrotasks();
+        }
+      }
 
       let timerFlushes = 0;
       while (timerQueue.length > 0) {
@@ -2403,10 +2539,17 @@ export function evaluateJsLocally(code: string, starterDomHtml = '', stdinText =
       };
     }
 
+    const sortedStorage: Record<string, string> = {};
+    for (const k of ORIG_ARRAY_FROM(storageMap.keys()).sort()) {
+      sortedStorage[k] = storageMap.get(k) ?? '';
+    }
+
     return {
       success: true,
       stdout: ORIG_ARRAY_JOIN.call(logs, '\n'),
       stderr: '',
+      domSnapshot: serializeStableDom(domRoot),
+      storageSnapshot: sortedStorage,
     };
   } catch (err) {
     if (guardTripped) {
@@ -2803,7 +2946,11 @@ export function evaluateJsSubmission(
 
   let lastStdout = '';
   for (const tc of cases) {
-    const execRes = evaluateJsLocally(userCode, starterDom, tc.input ?? '');
+    const execOpts: JsExecOptions | undefined =
+      (tc.domEvents && tc.domEvents.length > 0) || tc.initialStorage
+        ? { domEvents: tc.domEvents, initialStorage: tc.initialStorage }
+        : undefined;
+    const execRes = evaluateJsLocally(userCode, starterDom, tc.input ?? '', execOpts);
     if (!execRes.success) {
       return {
         passed: false,
@@ -2814,18 +2961,51 @@ export function evaluateJsSubmission(
       };
     }
     lastStdout = execRes.stdout;
+
+    if (execOpts && question.targetCode) {
+      const targetRes = evaluateJsLocally(question.targetCode, starterDom, tc.input ?? '', execOpts);
+      if (targetRes.success) {
+        if (execRes.domSnapshot !== targetRes.domSnapshot) {
+          return {
+            passed: false,
+            stdout: execRes.stdout,
+            stderr: '',
+            errorTitle: isEn ? 'DOM State Does Not Match Target' : '화면(DOM) 동작 결과가 목표와 다릅니다',
+            errorMessage: isEn
+              ? 'Triggering the UI event did not produce the expected DOM text, classes, or attributes.'
+              : '클릭·입력 이벤트를 실행했을 때 화면의 텍스트·클래스·속성 변화가 목표와 일치하지 않습니다.',
+          };
+        }
+        const actualStorage = ORIG_JSON_STRINGIFY(execRes.storageSnapshot || {});
+        const targetStorage = ORIG_JSON_STRINGIFY(targetRes.storageSnapshot || {});
+        if (actualStorage !== targetStorage) {
+          return {
+            passed: false,
+            stdout: execRes.stdout,
+            stderr: '',
+            errorTitle: isEn ? 'Saved Storage Does Not Match' : 'localStorage 저장 값이 목표와 다릅니다',
+            errorMessage: isEn
+              ? `Expected storage: ${targetStorage}\nGot: ${actualStorage}`
+              : `기대 저장값: ${targetStorage} / 실제 저장값: ${actualStorage}`,
+          };
+        }
+      }
+    }
+
     const actual = normalizeEndLines(execRes.stdout);
     const expected = normalizeEndLines(tc.expectedOutput ?? '');
-    if (actual !== expected) {
-      return {
-        passed: false,
-        stdout: execRes.stdout,
-        stderr: '',
-        errorTitle: isEn ? 'Output Does Not Match Expected' : '출력 결과가 기대값과 다릅니다',
-        errorMessage: isEn
-          ? `Expected:\n${expected}\nGot:\n${actual || '(empty)'}`
-          : `기대 출력: ${expected || '(없음)'} / 실제 출력: ${actual || '(없음)'}`,
-      };
+    if (expected || !execOpts) {
+      if (actual !== expected) {
+        return {
+          passed: false,
+          stdout: execRes.stdout,
+          stderr: '',
+          errorTitle: isEn ? 'Output Does Not Match Expected' : '출력 결과가 기대값과 다릅니다',
+          errorMessage: isEn
+            ? `Expected:\n${expected}\nGot:\n${actual || '(empty)'}`
+            : `기대 출력: ${expected || '(없음)'} / 실제 출력: ${actual || '(없음)'}`,
+        };
+      }
     }
   }
 

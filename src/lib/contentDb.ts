@@ -11,7 +11,7 @@ const cachedCurriculumRounds = new Map<string, PracticeRound>();
 const inflightCurriculumRequests = new Map<string, Promise<PracticeRound>>();
 
 const STORAGE_PROBLEMS_KEY = 'tc_coding_problems_cache_v2';
-const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v28_';
+const STORAGE_ROUND_PREFIX = 'tc_curriculum_round_cache_v30_';
 
 async function loadLocalCourseRoundFallback(
   trackId: string,
@@ -33,6 +33,10 @@ async function loadLocalCourseRoundFallback(
     if (trackId === 'web-tailwind') {
       const mod = await import('@/data/curriculum/web_tailwind');
       return mod.getWebTailwindRound(levelNumber);
+    }
+    if (trackId === 'web-interactive') {
+      const mod = await import('@/data/curriculum/web_interactive');
+      return mod.getWebInteractiveRound(levelNumber);
     }
     if (trackId === 'js-basic') {
       const mod = await import('@/data/curriculum/js_basic');
@@ -98,6 +102,9 @@ export function resolveCurriculumTrack(rawLang: string): CurriculumTrackMeta | n
   if (clean === 'web-tailwind' || clean === 'web_tailwind' || clean === 'tailwind') {
     return { trackId: 'web-tailwind', language: 'web', maxLevel: 15 };
   }
+  if (clean === 'web-interactive' || clean === 'web_interactive' || clean === 'interactive') {
+    return { trackId: 'web-interactive', language: 'javascript', maxLevel: 19 };
+  }
   if (clean === 'js-basic' || clean === 'js_basic' || clean === 'js' || clean === 'javascript') {
     return { trackId: 'js-basic', language: 'javascript', maxLevel: 41 };
   }
@@ -142,6 +149,7 @@ export function clearContentDbCache(): void {
       }
       for (let lv = 1; lv <= 47; lv++) {
         localStorage.removeItem(`tc_curriculum_round_cache_v27_c-basic:${lv}`);
+        localStorage.removeItem(`tc_curriculum_round_cache_v28_c-basic:${lv}`);
         localStorage.removeItem(`${STORAGE_ROUND_PREFIX}c-basic:${lv}`);
       }
       for (let lv = 1; lv <= 41; lv++) {
@@ -151,12 +159,15 @@ export function clearContentDbCache(): void {
           'tc_curriculum_round_cache_v25_',
           'tc_curriculum_round_cache_v26_',
           'tc_curriculum_round_cache_v27_',
+          'tc_curriculum_round_cache_v28_',
+          'tc_curriculum_round_cache_v29_',
           STORAGE_ROUND_PREFIX,
         ]) {
           localStorage.removeItem(`${pfx}web-html:${lv}`);
           localStorage.removeItem(`${pfx}web-css:${lv}`);
           localStorage.removeItem(`${pfx}web-responsive:${lv}`);
           localStorage.removeItem(`${pfx}web-tailwind:${lv}`);
+          localStorage.removeItem(`${pfx}web-interactive:${lv}`);
           localStorage.removeItem(`${pfx}js-basic:${lv}`);
           localStorage.removeItem(`${pfx}py-bigdata:${lv}`);
           localStorage.removeItem(`${pfx}py-ai:${lv}`);

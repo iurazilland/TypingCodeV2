@@ -37,9 +37,9 @@ export const PY_BIGDATA_SECTION_2: PracticeRound[] = [
     title_ko: '2차원 행렬 생성·reshape·전치(.T)',
     title_en: '2D Matrices, reshape & Transpose',
     description_ko:
-      '2차원 행렬은 행(row)과 열(column)의 격자 구조로 표 형태의 수치 데이터를 다루는 핵심 도구입니다. 중첩 리스트, np.zeros((r, c)), np.ones((r, c)), np.eye(n)이나 .reshape(r, c)로 행렬을 만들고 mat[r, c]·mat[:, c]·mat[r, :]로 원하는 원소·행·열을 뽑아내며 .T와 .flatten()으로 행과 열을 뒤집거나 1차원으로 펼칠 수 있습니다. 행렬 크기 변환 시 행과 열의 곱이 전체 원소 개수와 같아야 하며, 2차원 인덱싱에서는 항상 행이 먼저, 열이 뒤에 온다는 점을 기억하세요.',
+      '행과 열로 이루어진 2차원 행렬을 만들고 모양 변환과 전치, 2차원 인덱싱을 익힙니다.',
     description_en:
-      '2D matrices organize numeric data in rows and columns for tabular and linear algebra tasks. Build them with nested lists, np.zeros((r, c)), np.ones((r, c)), np.eye(n), or .reshape(r, c), slice with mat[r, c], mat[r, :], or mat[:, c], and transform layouts via .T and .flatten(). Ensure reshape dimensions multiply to the total element count and always put row selectors before column selectors.',
+      'Build 2D matrices and practice reshaping, transposing, flattening, and 2D indexing.',
     questions: [
       {
         id: 1,
@@ -255,9 +255,9 @@ export const PY_BIGDATA_SECTION_2: PracticeRound[] = [
     title_ko: '축(axis) 기반 집계와 분산·표준편차',
     title_en: 'Axis Aggregations, Variance & Std',
     description_ko:
-      '2차원 행렬에서는 전체 원소를 하나로 합치는 것뿐만 아니라 세로 열 방향(axis=0)이나 가로 행 방향(axis=1)으로 통계를 따로 구할 수 있으며, .var()와 .std()로 데이터의 흩어진 정도(분산·표준편차)까지 측정합니다. axis=0은 각 열을 따라 내려가며 집계하고 axis=1은 각 행을 따라 옆으로 집계하며, keepdims=True를 주면 집계 뒤에도 2차원 형태가 유지되어 행렬과 바로 연산하기 좋습니다. 행별 집계를 원할 때 axis=0을 쓰면 열별 결과가 나와 반대로 계산되므로 축 번호의 방향을 혼동하지 않아야 합니다.',
+      '열(axis=0)과 행(axis=1) 방향별 통계를 구하고 분산과 표준편차로 산포도를 확인합니다.',
     description_en:
-      'Aggregate 2D matrices along columns (axis=0) or rows (axis=1), and measure spread using .var() and .std(). Pass keepdims=True to preserve 2D dimensions so aggregated results broadcast cleanly back onto the original matrix. Double-check axis numbers: axis=0 collapses rows down each column, while axis=1 collapses columns across each row.',
+      'Compute column-wise and row-wise statistics along axes, plus variance and std.',
     questions: [
       {
         id: 1,
@@ -473,9 +473,9 @@ export const PY_BIGDATA_SECTION_2: PracticeRound[] = [
     title_ko: '행렬 곱셈(@, dot)과 조건 분기(where)',
     title_en: 'Matrix Multiply (@) & np.where',
     description_ko:
-      '행렬 곱셈(@, np.dot, np.matmul)은 두 벡터나 행렬의 가중합을 한 번에 계산하는 선형대수 핵심 연산이고, 조건 분기 함수(np.where)는 조건의 참·거짓에 따라 배열 값을 다른 값으로 치환합니다. 1차원 벡터 내적은 np.dot(x, w)로, 2차원 행렬 곱은 a @ b로 계산하며, np.where(조건, 참일_때_값, 거짓일_때_값) 형태로 각 원소 값을 분기할 수 있습니다. 원소별 곱셈(*)과 행렬 곱셈(@)은 완전히 다른 연산이며, 행렬 곱셈에서는 앞 행렬의 열 수와 뒤 행렬의 행 수가 반드시 같아야 합니다.',
+      '벡터 내적과 행렬 곱셈으로 가중합을 구하고 조건에 따라 배열 값을 분기 치환합니다.',
     description_en:
-      'Matrix multiplication (@, np.dot, np.matmul) computes weighted sums in one step, while np.where(cond, x, y) replaces array elements conditionally. Remember that @ differs completely from elementwise *, and inner dimensions of the two matrices must match (use .T to align if needed).',
+      'Compute dot products and matrix multiplications, and branch values conditionally.',
     questions: [
       {
         id: 1,
@@ -691,9 +691,9 @@ export const PY_BIGDATA_SECTION_2: PracticeRound[] = [
     title_ko: '극값 위치(argmax·argmin)와 1D 정렬 인덱스(np.sort·np.argsort)',
     title_en: 'Extrema Positions & 1D Functional Sorting',
     description_ko:
-      '데이터에서 최댓값·최솟값 자체보다 그 값이 위치한 인덱스(np.argmax, np.argmin)를 1차원과 2차원 축(axis=0/1) 기준으로 찾고, 1차원 배열을 오름차순으로 정렬한 값(np.sort)과 순위 인덱스(np.argsort)를 함수형으로 추출합니다. 2차원 행렬에서는 axis=0(열별)과 axis=1(행별)을 구분해 극값 위치를 구할 수 있으며, 정렬 함수는 1차원 배열에만 적용합니다.',
+      '최댓값·최솟값의 인덱스 위치를 찾고 1차원 배열의 정렬 결과와 순위 인덱스를 구합니다.',
     description_en:
-      'Locate extreme value indices with np.argmax/np.argmin across 1D and 2D axes, and extract sorted values or rank indices from 1D arrays using functional np.sort(arr) and np.argsort(arr).',
+      'Find indices of extreme values and extract sorted 1D arrays and ranking indices.',
     questions: [
       {
         id: 1,
@@ -909,9 +909,9 @@ export const PY_BIGDATA_SECTION_2: PracticeRound[] = [
     title_ko: '값 제한(clip)과 배열 결합(vstack·hstack·concatenate)',
     title_en: 'Value Clipping & Array Stacking',
     description_ko:
-      '데이터 전처리에서 이상치 값을 지정한 하한과 상한 범위 안으로 잘라내는 np.clip(arr, lo, hi)과, 여러 1차원·2차원 배열을 세로(vstack)·가로(hstack)·축 기준(concatenate)으로 이어 붙이는 결합 함수를 익힙니다. np.vstack()은 열 개수가, np.hstack()은 행 개수가 같아야 오류 없이 결합되며, 결합 후 np.argmax나 np.argsort와 조합해 다중 배치 데이터를 한 번에 처리할 수 있습니다.',
+      '이상치 값을 허용 범위 안으로 제한하고 여러 배열을 세로·가로 축으로 이어 붙입니다.',
     description_en:
-      'Clamp outlier values within bounds using np.clip(arr, lo, hi) and combine arrays vertically, horizontally, or along an axis with np.vstack, np.hstack, and np.concatenate.',
+      'Clamp outlier values into bounds and stack or concatenate multiple arrays.',
     questions: [
       {
         id: 1,
@@ -1127,9 +1127,9 @@ export const PY_BIGDATA_SECTION_2: PracticeRound[] = [
     title_ko: '섹션 2 종합 문제풀이',
     title_en: 'Section 2 Comprehensive Review',
     description_ko:
-      '섹션 2에서 익힌 2차원 행렬 변환(.reshape, .T, .flatten), 축(axis) 기반 통계 집계, 행렬 곱셈(@, np.dot), 조건 분기(np.where), 극값·정렬·클리핑과 배열 결합을 하나의 수치 파이프라인으로 완성합니다. 여러 행렬을 결합하고 차원을 맞춘 뒤 행렬 곱과 조건 변환을 거쳐 핵심 지표와 순위를 뽑아내는 전 과정을 점검합니다. 행렬 곱셈의 차원 정렬, 축 방향(axis=0/1) 선택, 행·열 슬라이싱 순서 같은 실수 포인트를 직접 수정하고 추론하며 2차원 NumPy 활용 능력을 완성해보세요.',
+      '2차원 행렬 변환, 축 집계, 행렬 곱, 조건 분기와 배열 결합을 종합해 복습합니다.',
     description_en:
-      'Integrate Section 2 skills—2D reshaping and transpose, axis-based aggregations, matrix multiplication, conditional np.where, extrema/sorting/clipping, and stacking—into end-to-end numerical pipelines. Verify dimension alignment in matrix products, axis directions, and row/column slicing order across compound fill-in-the-blank, debugging, one-line, and code-reading tasks.',
+      'Integrate 2D reshaping, axis stats, matrix multiplication, branching, and stacking.',
     questions: [
       {
         id: 1,

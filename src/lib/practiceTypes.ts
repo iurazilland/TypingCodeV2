@@ -28,11 +28,21 @@ export interface WorkspaceFile {
   content: string; // Read-only file content (ASCII)
 }
 
+export interface DomSimEvent {
+  selector?: string; // CSS selector (omitted => document/window event)
+  type: 'click' | 'input' | 'change' | 'submit' | 'keydown';
+  value?: string; // For input / select value update before dispatch
+  checked?: boolean; // For checkbox state update before dispatch
+  key?: string; // For keydown event (e.g. 'Escape', 'Enter')
+}
+
 export interface TestCase {
   id?: string | number;
   input?: string; // Standard input (stdin) for input() execution
   expectedOutput: string; // Expected terminal stdout
   expectedVariables?: Record<string, any>; // Expected variable state in memory
+  domEvents?: DomSimEvent[]; // Optional DOM event simulation sequence (web-interactive)
+  initialStorage?: Record<string, string>; // Optional initial localStorage entries
   isHidden?: boolean; // Hidden test case flag for grading mode
 }
 

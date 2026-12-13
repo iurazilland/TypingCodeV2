@@ -37,9 +37,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '파생 열 생성과 값 정렬 (sort_values, reset_index)',
     title_en: 'Derived Columns, sort_values & reset_index',
     description_ko:
-      '기존 열들의 벡터 연산으로 새로운 파생 열을 추가하고, .sort_values()로 값을 기준으로 정렬한 뒤 .reset_index(drop=True)로 행 번호를 0부터 다시 매기는 방법을 익힙니다. 조건 분기(np.where)나 필터링 결과에 정렬을 연결하고, .round(n)으로 소수 자릿수를 깔끔하게 정리할 수 있습니다. drop=True를 지정하지 않으면 기존 행 번호가 별도 열로 남는다는 점에 주의하세요.',
+      '열 연산으로 새 파생 열을 추가하고 값 기준으로 정렬한 뒤 행 인덱스를 정리합니다.',
     description_en:
-      'Add derived columns with vectorized arithmetic and np.where, sort rows with sort_values, round decimals, and reset row indices cleanly with reset_index(drop=True).',
+      'Add derived columns, sort rows by values, and reset DataFrame row indices cleanly.',
     questions: [
       {
         id: 1,
@@ -255,9 +255,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '열 구조 정리 (drop, rename)',
     title_en: 'Column Cleanup (drop & rename)',
     description_ko:
-      '분석에 불필요한 열을 .drop(columns=[...])으로 제거하고, .rename(columns={...})으로 직관적인 열 이름으로 정리하는 방법을 익힙니다. 여러 열을 한 번에 삭제할 때는 리스트를, 열 이름을 바꿀 때는 {기존이름: 새이름} 딕셔너리를 전달해야 하며, 파생 열 생성·정렬·필터링과 체이닝해 깔끔한 정제 파이프라인을 구성할 수 있습니다.',
+      '분석에 불필요한 열을 제거하고 열 이름을 보기 좋게 변경해 표 구조를 정리합니다.',
     description_en:
-      'Remove unused columns with df.drop(columns=[...]) and rename headers via df.rename(columns={...}), distinguishing list vs dictionary arguments in cleanup pipelines.',
+      'Drop unnecessary columns and rename remaining columns to tidy up DataFrame schemas.',
     questions: [
       {
         id: 1,
@@ -473,9 +473,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '결측치 탐지와 정제 (isna, fillna, dropna)',
     title_en: 'Missing Data Cleaning (isna, fillna, dropna)',
     description_ko:
-      '데이터 속 비어 있는 결측치(np.nan, None)를 .isna()·.notna()로 탐지하고, .fillna()로 값을 대체하거나 .dropna()로 결측 행을 제거하는 정제 기법을 익힙니다. CSV 파일에서 빈 셀을 읽어 들이면 자동으로 결측치로 인식되며, .isna().sum()으로 각 열의 결측 개수를 먼저 파악한 뒤 대체 또는 제거 전략을 선택합니다. .fillna()와 .dropna()는 새 표를 반환하므로 결과를 다시 변수에 대입해야 정제가 반영됩니다.',
+      '표 속 빈 값(결측치)을 찾아 개수를 확인하고 기본값으로 채우거나 결측 행을 제거합니다.',
     description_en:
-      'Detect missing values (np.nan / None) from DataFrames and CSV files, and clean tables using fillna or dropna.',
+      'Detect missing values and clean tables by filling defaults or dropping null rows.',
     questions: [
       {
         id: 1,
@@ -699,9 +699,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '그룹별 집계와 빈도 분석 (groupby)',
     title_en: 'GroupBy Aggregations & value_counts',
     description_ko:
-      '범주형 열을 기준으로 행을 묶어 그룹별 통계를 계산하는 .groupby()와 여러 통계를 한 번에 구하는 .agg(), 그리고 고유값·빈도수를 요약하는 .value_counts()·.unique()·.nunique()를 익힙니다. groupby() 집계 결과는 그룹 이름 오름차순으로 정렬되어 반환되므로 크기순 정렬이 필요하면 .sort_values(ascending=False)를 연결해야 합니다. 집계 전에 .dropna()나 .fillna()로 결측치를 먼저 정제하면 정확한 그룹 통계를 얻을 수 있습니다.',
+      '범주별로 행을 묶어 그룹 통계를 계산하고 고유값 개수와 빈도 분포를 분석합니다.',
     description_en:
-      'Aggregate metrics by group from DataFrames and CSV files, apply multiple summary functions, and count unique values.',
+      'Group rows by category for aggregations and inspect value frequencies and uniqueness.',
     questions: [
       {
         id: 1,
@@ -924,9 +924,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '다중 테이블 결합 (pd.merge, pd.concat)',
     title_en: 'Multi-Table Joins (pd.merge & pd.concat)',
     description_ko:
-      '공통 키 열을 기준으로 두 CSV나 테이블을 병합하는 pd.merge()와 행·열 축 방향으로 표를 이어 붙이는 pd.concat()을 익힙니다. pd.merge(..., how="left")는 왼쪽 표의 모든 행을 유지하며, pd.concat(..., axis=0, ignore_index=True)를 쓰면 행 번호를 깔끔하게 새로 매길 수 있습니다. 병합이나 결합 뒤에는 결측치 정제(fillna)나 그룹 집계(groupby)와 연결해 실전 분석 파이프라인을 완성할 수 있습니다.',
+      '공통 키로 두 테이블을 병합하거나 여러 표를 행·열 방향으로 이어 붙여 통합합니다.',
     description_en:
-      'Join tables on shared key columns with pd.merge and stack DataFrames along rows or columns with pd.concat, integrated with CSV files, missing-value cleaning, and groupby.',
+      'Combine multiple tables by merging on shared keys or concatenating along axes.',
     questions: [
       {
         id: 1,
@@ -1157,9 +1157,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '범주형 원-핫 인코딩과 자료형 변환 (pd.get_dummies, .astype)',
     title_en: 'Categorical One-Hot Encoding & Casting',
     description_ko:
-      '머신러닝과 AI 입력에 바로 활용할 수 있도록 범주형 문자열 열을 0과 1의 정수 이진 열로 펼치는 pd.get_dummies(df, columns=[...], dtype=int)와, 불리언·문자열 수치 열을 원하는 숫자 자료형으로 변환하는 df["col"].astype(int|float)를 익힙니다. pd.get_dummies()는 고유 범주를 알파벳 순서의 새 열로 생성하므로 dtype=int를 지정해 정수 0·1 특성으로 만드는 것이 핵심입니다.',
+      '문자열 범주 열을 0·1 이진 열로 인코딩하고 열의 자료형을 숫자형으로 변환합니다.',
     description_en:
-      'Encode categorical columns into 0/1 integer indicator features using pd.get_dummies(df, columns=[...], dtype=int) and cast Series dtypes via .astype(int|float) for numeric pipelines.',
+      'One-hot encode categorical columns into 0/1 indicators and cast column data types.',
     questions: [
       {
         id: 1,
@@ -1387,9 +1387,9 @@ export const PY_BIGDATA_SECTION_4: PracticeRound[] = [
     title_ko: '파이썬 빅데이터 파이널 마스터 종합',
     title_en: 'Python Big Data Final Master Review',
     description_ko:
-      'NumPy 수치 연산부터 Pandas 결측치 정제, 파생 지표 생성, 다중 CSV 테이블 병합(merge·concat), 그룹 집계(groupby), 원-핫·자료형 변환(get_dummies·astype)과 정렬까지 빅데이터 파이프라인 전체 흐름을 완주합니다. 여러 CSV 파일에서 데이터를 읽어 합치고 결측치를 보완한 뒤 핵심 지표로 요약하는 실전 코드를 직접 완성하고 검증합니다. 각 단계에서 반환 객체의 형태 변화와 축·결측 함정을 꼼꼼히 점검하세요.',
+      'NumPy 연산부터 CSV 정제, 병합, 그룹 집계, 인코딩까지 빅데이터 전 과정을 종합 검증합니다.',
     description_en:
-      'Master the end-to-end NumPy and Pandas pipeline: cleaning, derived metrics, multi-CSV joins, grouping, and sorting.',
+      'Complete an end-to-end big data pipeline across NumPy, CSV cleaning, merges, and grouping.',
     questions: [
       {
         id: 1,

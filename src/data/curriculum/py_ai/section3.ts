@@ -37,9 +37,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '시그모이드 함수와 로지스틱 이진 분류',
     title_en: 'Sigmoid & Logistic Binary Classification',
     description_ko:
-      '이진 분류에서는 선형 결합 점수를 시그모이드 함수에 통과시켜 0과 1 사이 확률로 변환한 뒤 임계값을 기준으로 클래스를 판정합니다. 특징 표준화와 선형 점수 계산, 확률 기반 이진 판정 흐름을 구현합니다.',
+      '선형 점수를 시그모이드 확률로 변환하고 임계값 기준으로 이진 클래스를 판정합니다.',
     description_en:
-      'Transform linear scores into probabilities between 0 and 1 via sigmoid 1 / (1 + np.exp(-z)), and classify samples using threshold 0.5 with np.where or .astype(int).',
+      'Convert linear scores into sigmoid probabilities and classify binary outcomes by threshold.',
     questions: [
       {
         id: 1,
@@ -431,9 +431,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '이진 교차 엔트로피 손실(BCE)과 확률 클리핑',
     title_en: 'Binary Cross-Entropy Loss & Clipping',
     description_ko:
-      '이진 분류 모델이 예측한 확률 분포의 오차를 측정하는 이진 교차 엔트로피(BCE) 손실 개념을 익힙니다. 확률이 0 또는 1에 닿아 로그 계산이 발산하는 현상을 막기 위해 안전한 구간으로 값을 제한한 뒤 시그모이드·표준화 파이프라인과 연결해 손실을 평가합니다.',
+      '확률 값을 안전한 구간으로 제한한 뒤 이진 교차 엔트로피(BCE) 손실을 계산합니다.',
     description_en:
-      'Measure binary probability errors with Binary Cross-Entropy (BCE) and bound probabilities safely before taking logarithms.',
+      'Clip predicted probabilities safely and evaluate binary cross-entropy loss.',
     questions: [
       {
         id: 1,
@@ -846,9 +846,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '분류 평가지표 (정확도·정밀도·재현율)',
     title_en: 'Accuracy, Precision & Recall Metrics',
     description_ko:
-      '불균형 데이터에서도 분류 모델을 정확히 평가할 수 있도록 혼동행렬의 네 요소(TP, FP, TN, FN)를 집계합니다. 이를 바탕으로 정확도(Accuracy), 정밀도(Precision), 재현율(Recall) 지표를 직접 계산해 봅니다.',
+      '혼동행렬(TP·FP·TN·FN)을 집계해 정확도·정밀도·재현율 분류 지표를 계산합니다.',
     description_en:
-      'Compute confusion matrix counts via boolean masks and evaluate accuracy, precision, and recall.',
+      'Tally confusion matrix counts to compute accuracy, precision, and recall metrics.',
     questions: [
       {
         id: 1,
@@ -1266,9 +1266,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '단층 퍼셉트론과 ReLU 활성화 함수',
     title_en: 'Step Perceptron & ReLU Activation',
     description_ko:
-      '단층 퍼셉트론의 계단 활성화 함수로 AND·OR 논리 게이트를 구현하며 신경망의 기초 판단 원리를 익힙니다. 이어서 음수 영역을 0으로 차단하고 양수를 그대로 통과시키는 비선형 활성화 함수 ReLU를 학습합니다.',
+      '단층 퍼셉트론으로 논리 게이트를 구현하고 음수를 차단하는 ReLU 활성화를 익힙니다.',
     description_en:
-      'Implement step-function perceptron logic gates and the ReLU activation function.',
+      'Build perceptron logic gates and apply the ReLU activation function.',
     questions: [
       {
         id: 1,
@@ -1679,9 +1679,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '다중 클래스 Softmax 확률 변환과 클래스 예측',
     title_en: 'Multi-Class Softmax & Class Prediction',
     description_ko:
-      '여러 클래스의 로짓 점수에서 행별 최댓값을 빼 지수 폭발을 막는 수치 안정 Softmax 변환과 다중 클래스 예측을 익힙니다. 행별 확률 합이 1이 되도록 정규화한 뒤 원-핫 라벨과 연결해 다중 분류 정확도를 검증합니다.',
+      '다중 클래스 점수를 수치 안정 Softmax 확률로 변환하고 최댓값 클래스를 예측합니다.',
     description_en:
-      'Implement numerically stable row-wise Softmax, predict class indices along rows, and evaluate predictions against one-hot targets.',
+      'Transform multi-class logits into stable Softmax probabilities and predicted classes.',
     questions: [
       {
         id: 1,
@@ -2072,9 +2072,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '2층 신경망(MLP) 순전파와 다중 분류 추론',
     title_en: '2-Layer MLP Forward & Multi-Class Inference',
     description_ko:
-      '은닉층 선형 결합과 ReLU 활성화를 거쳐 출력층 선형 결합과 Softmax 확률 변환까지 하나의 2층 순전파 파이프라인으로 연결합니다. 입력 차원에서 은닉 차원, 출력 클래스 차원으로 텐서 크기가 변환되는 흐름을 추적하며 다중 분류 정확도 평가를 완성합니다.',
+      '은닉층 ReLU와 출력층 Softmax를 연결한 2층 신경망(MLP) 순전파 추론을 완성합니다.',
     description_en:
-      'Chain hidden linear and ReLU layers with an output linear and Softmax layer in a 2-layer MLP forward pipeline, tracking tensor dimensions and multi-class accuracy.',
+      'Chain hidden ReLU and output Softmax layers for 2-layer MLP forward inference.',
     questions: [
       {
         id: 1,
@@ -2560,9 +2560,9 @@ export const PY_AI_SECTION_3: PracticeRound[] = [
     title_ko: '파이썬 인공지능 파이널 마스터 종합',
     title_en: 'Python AI Final Master Review',
     description_ko:
-      '특징 전처리와 경사 하강법 회귀 학습부터 시그모이드 이진 분류, 혼동행렬 평가, ReLU·Softmax 기반 2층 신경망 순전파까지 AI 핵심 흐름을 하나로 통합합니다. 각 단계의 텐서 차원과 축 방향을 점검하며 순수 NumPy 기반 AI 구현 역량을 최종 검증합니다.',
+      '전처리, 회귀 학습, 이진·다중 분류 평가와 2층 MLP 순전파까지 AI 전 과정을 종합 검증합니다.',
     description_en:
-      'Master the full Python AI pipeline from preprocessing and gradient descent to classification metrics and 2-layer neural networks.',
+      'Verify the full AI workflow from preprocessing and regression to classification and 2-layer MLP.',
     questions: [
       {
         id: 1,
