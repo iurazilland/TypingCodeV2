@@ -94,8 +94,7 @@ export function FuncDefConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['d', 'e', 'f', ' ', '()']}
-        subtitle="def greet():"
+        tiles={['F', 'U', 'N', 'C']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -363,8 +362,7 @@ export function FuncReturnConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['r', 'e', 't', 'u', 'r', 'n']}
-        subtitle="print vs return"
+        tiles={['R', 'E', 'T', 'U', 'R', 'N']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -579,7 +577,6 @@ export function VarScopeConceptScene({
     return (
       <KineticTitleStage
         tiles={['S', 'C', 'O', 'P', 'E']}
-        subtitle="local vs global"
         cycleKey={sceneCycleKey}
       />
     );
@@ -997,8 +994,7 @@ export function SetOpsConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['&', ' ', '|', ' ', '-']}
-        subtitle="A & B   A | B   A - B"
+        tiles={['S', 'E', 'T', 'S']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -1116,8 +1112,7 @@ export function ListCompConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['[', 'x', 'f', 'o', 'r', ']']}
-        subtitle="[x * 2 for x in nums]"
+        tiles={['C', 'O', 'M', 'P']}
         cycleKey={sceneCycleKey}
       />
     );

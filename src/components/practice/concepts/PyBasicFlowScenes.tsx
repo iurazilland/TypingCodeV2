@@ -18,7 +18,7 @@ import type { ConceptSceneState } from './registry';
  * 1. LogicOpsConceptScene (Lv.24: Logical Operators `and` / `or`)
  * ============================================================================ */
 
-const LOGIC_TILES = ['a', 'n', 'd', '/', 'o', 'r'];
+const LOGIC_TILES = ['L', 'O', 'G', 'I', 'C'];
 
 function GateNode({
   label,
@@ -149,7 +149,7 @@ export function LogicOpsConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={LOGIC_TILES} subtitle="and / or" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={LOGIC_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -333,7 +333,7 @@ export function LogicOpsConceptScene({
  * 2. NestedForConceptScene (Lv.39: Nested `for` Loops & 2D Grid)
  * ============================================================================ */
 
-const NESTED_FOR_TILES = ['f', 'o', 'r', '×', '2'];
+const NESTED_FOR_TILES = ['N', 'E', 'S', 'T', 'E', 'D'];
 
 export function NestedForConceptScene({
   sceneIndex,
@@ -412,7 +412,7 @@ export function NestedForConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={NESTED_FOR_TILES} subtitle="for r ... for c ..." cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={NESTED_FOR_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -640,7 +640,7 @@ export function NestedForConceptScene({
  * 3. ListSlicingConceptScene (Lv.43: List Slicing `[a:b]`)
  * ============================================================================ */
 
-const SLICE_TILES = ['[', 'a', ':', 'b', ']'];
+const SLICE_TILES = ['S', 'L', 'I', 'C', 'E'];
 const SLICE_NUMS = [10, 20, 30, 40, 50];
 
 function IndexedListRow({
@@ -790,7 +790,7 @@ export function ListSlicingConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={SLICE_TILES} subtitle="nums[start:stop]" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={SLICE_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -900,7 +900,7 @@ export function ListSlicingConceptScene({
  * 4. FStringConceptScene (Lv.54: `f-string` Formatting)
  * ============================================================================ */
 
-const FSTR_TILES = ['f', '"', '{', 'x', '}', '"'];
+const FSTR_TILES = ['F', 'O', 'R', 'M', 'A', 'T'];
 
 export function FStringConceptScene({
   sceneIndex,
@@ -975,7 +975,7 @@ export function FStringConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={FSTR_TILES} subtitle='f"{name}: {score}"' cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={FSTR_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -1151,7 +1151,7 @@ export function FStringConceptScene({
  * 5. StrSplitConceptScene (Lv.56: `.split()` String Splitting)
  * ============================================================================ */
 
-const SPLIT_TILES = ['.', 's', 'p', 'l', 'i', 't'];
+const SPLIT_TILES = ['S', 'P', 'L', 'I', 'T'];
 
 export function StrSplitConceptScene({
   sceneIndex,
@@ -1228,7 +1228,7 @@ export function StrSplitConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={SPLIT_TILES} subtitle=".split()" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={SPLIT_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {

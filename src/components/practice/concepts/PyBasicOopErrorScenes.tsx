@@ -19,7 +19,7 @@ import type { ConceptSceneState } from './registry';
  * 1. ClassBasicConceptScene (Lv.73: Class Blueprint & Instances)
  * ============================================================================ */
 
-const CLASS_TILES = ['c', 'l', 'a', 's', 's'];
+const CLASS_TILES = ['C', 'L', 'A', 'S', 'S'];
 
 export function ClassBasicConceptScene({
   sceneIndex,
@@ -95,7 +95,7 @@ export function ClassBasicConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={CLASS_TILES} subtitle="class Dog: -> d1, d2" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={CLASS_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -340,7 +340,7 @@ export function ClassBasicConceptScene({
  * 2. ClassInitConceptScene (Lv.74: Constructor __init__ & self)
  * ============================================================================ */
 
-const INIT_TILES = ['i', 'n', 'i', 't'];
+const INIT_TILES = ['I', 'N', 'I', 'T'];
 
 export function ClassInitConceptScene({
   sceneIndex,
@@ -416,7 +416,7 @@ export function ClassInitConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={INIT_TILES} subtitle="__init__(self, name)" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={INIT_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -596,7 +596,7 @@ export function ClassInitConceptScene({
  * 3. TryExceptConceptScene (Lv.79: try - except Exception Handling)
  * ============================================================================ */
 
-const TRY_TILES = ['t', 'r', 'y', '!'];
+const TRY_TILES = ['T', 'R', 'Y'];
 
 export function TryExceptConceptScene({
   sceneIndex,
@@ -671,7 +671,7 @@ export function TryExceptConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={TRY_TILES} subtitle="try: ... except:" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={TRY_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -836,7 +836,7 @@ export function TryExceptConceptScene({
  * 4. ClassInheritConceptScene (Lv.111: Inheritance, Overriding & super())
  * ============================================================================ */
 
-const SUPER_TILES = ['s', 'u', 'p', 'e', 'r'];
+const SUPER_TILES = ['S', 'U', 'P', 'E', 'R'];
 
 export function ClassInheritConceptScene({
   sceneIndex,
@@ -912,7 +912,7 @@ export function ClassInheritConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={SUPER_TILES} subtitle="class Dog(Animal):" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={SUPER_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {
@@ -1095,7 +1095,7 @@ export function ClassInheritConceptScene({
  * 5. TryElseFinallyConceptScene (Lv.112: try - except - else - finally)
  * ============================================================================ */
 
-const FINAL_TILES = ['f', 'i', 'n', 'a', 'l'];
+const FINAL_TILES = ['F', 'I', 'N', 'A', 'L'];
 
 function FlowBlock({
   title,
@@ -1214,7 +1214,7 @@ export function TryElseFinallyConceptScene({
   });
 
   if (sceneIndex === 0) {
-    return <KineticTitleStage tiles={FINAL_TILES} subtitle="try / except / else / finally" cycleKey={sceneCycleKey} />;
+    return <KineticTitleStage tiles={FINAL_TILES} cycleKey={sceneCycleKey} />;
   }
 
   if (sceneIndex === 1) {

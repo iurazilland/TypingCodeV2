@@ -42,7 +42,7 @@ function LockIcon({ locked, color }: { locked: boolean; color: string }) {
 /* ============================================================================
  * 1. Lv.58 — TupleUnpackConceptScene
  * ========================================================================== */
-const TUPLE_TILES = ['(', 'a', ',', 'b', ')'];
+const TUPLE_TILES = ['T', 'U', 'P', 'L', 'E'];
 
 export function TupleUnpackConceptScene({
   sceneIndex,
@@ -121,7 +121,6 @@ export function TupleUnpackConceptScene({
     return (
       <KineticTitleStage
         tiles={TUPLE_TILES}
-        subtitle="tuple & unpacking"
         cycleKey={sceneCycleKey}
       />
     );
@@ -517,7 +516,7 @@ export function TupleUnpackConceptScene({
 /* ============================================================================
  * 2. Lv.60 — DictBasicConceptScene
  * ========================================================================== */
-const DICT_TILES = ['{', 'k', ':', 'v', '}'];
+const DICT_TILES = ['D', 'I', 'C', 'T'];
 
 export function DictBasicConceptScene({
   sceneIndex,
@@ -594,7 +593,6 @@ export function DictBasicConceptScene({
     return (
       <KineticTitleStage
         tiles={DICT_TILES}
-        subtitle="dict {key: value}"
         cycleKey={sceneCycleKey}
       />
     );
@@ -735,7 +733,7 @@ export function DictBasicConceptScene({
 /* ============================================================================
  * 3. Lv.63 — SetBasicConceptScene
  * ========================================================================== */
-const SET_TILES = ['s', 'e', 't', '{', '}'];
+const SET_TILES = ['S', 'E', 'T'];
 const SET_INPUT = [
   { val: '1', dup: false },
   { val: '2', dup: false },
@@ -819,7 +817,6 @@ export function SetBasicConceptScene({
     return (
       <KineticTitleStage
         tiles={SET_TILES}
-        subtitle="unique items only"
         cycleKey={sceneCycleKey}
       />
     );
@@ -1048,7 +1045,7 @@ export function SetBasicConceptScene({
 /* ============================================================================
  * 4. Lv.84 — List2DConceptScene
  * ========================================================================== */
-const GRID_TILES = ['[', 'r', ']', '[', 'c', ']'];
+const GRID_TILES = ['G', 'R', 'I', 'D'];
 const GRID_DATA = [
   [1, 2, 3],
   [4, 5, 6],
@@ -1264,7 +1261,6 @@ export function List2DConceptScene({
     return (
       <KineticTitleStage
         tiles={GRID_TILES}
-        subtitle="2D list grid[r][c]"
         cycleKey={sceneCycleKey}
       />
     );
@@ -1377,7 +1373,7 @@ export function List2DConceptScene({
 /* ============================================================================
  * 5. Lv.87 — ListCopyConceptScene
  * ========================================================================== */
-const COPY_TILES = ['.', 'c', 'o', 'p', 'y', '()'];
+const COPY_TILES = ['C', 'O', 'P', 'Y'];
 
 function ListBoxBadge({
   items,
@@ -1506,7 +1502,6 @@ export function ListCopyConceptScene({
     return (
       <KineticTitleStage
         tiles={COPY_TILES}
-        subtitle="reference vs .copy()"
         cycleKey={sceneCycleKey}
       />
     );

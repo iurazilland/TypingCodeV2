@@ -91,8 +91,7 @@ export function StrJoinConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['.', 'j', 'o', 'i', 'n']}
-        subtitle='"-".join(["a", "b", "c"])'
+        tiles={['J', 'O', 'I', 'N']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -271,8 +270,7 @@ export function FStringSpecConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={[':', '.', '2', 'f']}
-        subtitle='f"{val:spec}"'
+        tiles={['S', 'P', 'E', 'C']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -434,8 +432,7 @@ export function BuiltinMapConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['m', 'a', 'p', '()']}
-        subtitle="map(func, iterable)"
+        tiles={['M', 'A', 'P']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -623,8 +620,7 @@ export function BuiltinZipConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['z', 'i', 'p', '()']}
-        subtitle="zip(names, scores)"
+        tiles={['Z', 'I', 'P']}
         cycleKey={sceneCycleKey}
       />
     );
@@ -822,8 +818,7 @@ export function ArgsLambdaConceptScene({
   if (sceneIndex === 0) {
     return (
       <KineticTitleStage
-        tiles={['l', 'a', 'm', 'b', 'd', 'a']}
-        subtitle="*args / **kwargs / lambda"
+        tiles={['L', 'A', 'M', 'B', 'D', 'A']}
         cycleKey={sceneCycleKey}
       />
     );
