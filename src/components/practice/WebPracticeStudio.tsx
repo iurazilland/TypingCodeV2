@@ -33,7 +33,11 @@ import {
 } from 'lucide-react';
 import type { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
 import { buildQuestionWorkspaceFiles } from '@/lib/workspaceFiles';
-import { VisualQuizChoicePreview, isVisualQuizChoice } from '@/components/practice/VisualQuizChoicePreview';
+import {
+  VisualQuizChoicePreview,
+  isVisualQuizChoice,
+  parseVisualQuizChoice,
+} from '@/components/practice/VisualQuizChoicePreview';
 import WebPreview, { type ViewportSize, VIEWPORT_PRESETS } from '@/components/WebPreview';
 import { findHighlightedHtmlLines } from '@/components/practice/HtmlReferencePanel';
 import TypingStage, {
@@ -830,6 +834,30 @@ export default function WebPracticeStudio({
 
   const renderPreviewFrame = (kind: 'live' | 'expected') => {
     if (isQuiz && !isSuccess) {
+      const selectedVisual =
+        kind === 'live' && selectedChoiceIndex !== null
+          ? parseVisualQuizChoice(rawChoices[selectedChoiceIndex])
+          : null;
+
+      if (selectedVisual?.isVisual) {
+        return (
+          <WebPreview
+            htmlCode={selectedVisual.html}
+            enableTailwind={selectedVisual.enableTailwind || config.enableTailwind}
+            allowScripts={false}
+            viewport={viewport}
+            onViewportChange={setViewport}
+            virtualScale
+            onScaleChange={setScaleInfo}
+            theme="light"
+            hideHeader
+            compact
+            title={isEn ? 'Selected Option Preview' : '선택한 보기 크게 보기'}
+          />
+        );
+      }
+
+      const hasVisualQuiz = rawChoices.some(isVisualQuizChoice);
       return (
         <div
           style={{
@@ -846,9 +874,13 @@ export default function WebPracticeStudio({
             background: '#141414',
           }}
         >
-          {isEn
-            ? 'Select an answer on the left and click Check Answer to reveal the preview.'
-            : '왼쪽 보기에서 정답을 선택한 뒤 정답 확인을 누르면 화면이 표시됩니다.'}
+          {kind === 'live' && hasVisualQuiz
+            ? isEn
+              ? 'Click any option card on the left to inspect it at full size here.'
+              : '왼쪽 보기 카드를 클릭하면 여기에서 크게 미리볼 수 있습니다.'
+            : isEn
+              ? 'Select an answer on the left and click Check Answer to reveal the preview.'
+              : '왼쪽 보기에서 정답을 선택한 뒤 정답 확인을 누르면 화면이 표시됩니다.'}
         </div>
       );
     }

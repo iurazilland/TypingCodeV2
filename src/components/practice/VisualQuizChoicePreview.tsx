@@ -11,6 +11,21 @@ export function isVisualQuizChoice(choice: string | undefined): boolean {
   return choice.startsWith(PREVIEW_PREFIX) || choice.startsWith(PREVIEW_TW_PREFIX);
 }
 
+export function parseVisualQuizChoice(choice: string | undefined): {
+  isVisual: boolean;
+  html: string;
+  enableTailwind: boolean;
+} {
+  if (!choice) return { isVisual: false, html: '', enableTailwind: false };
+  if (choice.startsWith(PREVIEW_TW_PREFIX)) {
+    return { isVisual: true, html: choice.slice(PREVIEW_TW_PREFIX.length), enableTailwind: true };
+  }
+  if (choice.startsWith(PREVIEW_PREFIX)) {
+    return { isVisual: true, html: choice.slice(PREVIEW_PREFIX.length), enableTailwind: false };
+  }
+  return { isVisual: false, html: '', enableTailwind: false };
+}
+
 /**
  * Compact sandboxed iframe thumbnail rendering an HTML / CSS / Tailwind quiz choice.
  * Scripts are disabled (`sandbox=""`) and pointer events are disabled so the parent

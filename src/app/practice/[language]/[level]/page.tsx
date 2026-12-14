@@ -33,7 +33,11 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/AuthContext';
-import { VisualQuizChoicePreview, isVisualQuizChoice } from '@/components/practice/VisualQuizChoicePreview';
+import {
+  VisualQuizChoicePreview,
+  isVisualQuizChoice,
+  parseVisualQuizChoice,
+} from '@/components/practice/VisualQuizChoicePreview';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import SpotlightTour from '@/components/practice/SpotlightTour';
 import { ConceptMotionModal } from '@/components/practice/ConceptMotionModal';
@@ -7108,26 +7112,77 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                 </div>
 
                 <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ flex: 1, minHeight: 0 }}>
-                    <WebPreview
-                      htmlCode={
-                        isCssTrack
-                          ? (currentQuestion.starterCode || '<div class="card"><h1>Preview</h1><p>Sample text</p></div>')
-                          : isQuiz
-                            ? (isSuccess ? currentQuestion.targetCode : '')
-                            : liveHtmlCode
+                  <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                    {(() => {
+                      const selectedVisualChoice =
+                        isQuiz && !isSuccess && selectedChoiceIndex !== null
+                          ? parseVisualQuizChoice((currentQuestion.choices || [])[selectedChoiceIndex])
+                          : null;
+
+                      if (isQuiz && !isSuccess && !selectedVisualChoice?.isVisual) {
+                        const hasVisualQuiz = (currentQuestion.choices || []).some(isVisualQuizChoice);
+                        return (
+                          <div
+                            style={{
+                              flex: 1,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '20px',
+                              textAlign: 'center',
+                              color: '#64748b',
+                              fontSize: '0.86rem',
+                              fontWeight: 700,
+                              lineHeight: 1.6,
+                              background: '#0f172a',
+                            }}
+                          >
+                            {hasVisualQuiz
+                              ? isEn
+                                ? 'Click any option card on the right to inspect it at full size here.'
+                                : '오른쪽 보기 카드를 클릭하면 여기에서 크게 미리볼 수 있습니다.'
+                              : isEn
+                                ? 'Select an answer and check to reveal the preview.'
+                                : '보기를 선택하고 정답을 확인하면 화면이 표시됩니다.'}
+                          </div>
+                        );
                       }
-                      cssCode={
-                        isCssTrack
-                          ? (isQuiz ? (isSuccess ? currentQuestion.targetCode : '') : liveHtmlCode)
-                          : undefined
+
+                      if (selectedVisualChoice?.isVisual) {
+                        return (
+                          <WebPreview
+                            htmlCode={selectedVisualChoice.html}
+                            enableTailwind={selectedVisualChoice.enableTailwind || isWebTailwind}
+                            showViewportToggle={isWebResponsive || isWebTailwind}
+                            theme="light"
+                            hideHeader
+                            title={isEn ? 'Selected Option Preview' : '선택한 보기 크게 보기'}
+                          />
+                        );
                       }
-                      enableTailwind={isWebTailwind}
-                      showViewportToggle={isWebResponsive || isWebTailwind}
-                      theme="light"
-                      hideHeader
-                      title={isEn ? 'Live Preview' : '실시간 미리보기'}
-                    />
+
+                      return (
+                        <WebPreview
+                          htmlCode={
+                            isCssTrack
+                              ? (currentQuestion.starterCode || '<div class="card"><h1>Preview</h1><p>Sample text</p></div>')
+                              : isQuiz
+                                ? (isSuccess ? currentQuestion.targetCode : '')
+                                : liveHtmlCode
+                          }
+                          cssCode={
+                            isCssTrack
+                              ? (isQuiz ? (isSuccess ? currentQuestion.targetCode : '') : liveHtmlCode)
+                              : undefined
+                          }
+                          enableTailwind={isWebTailwind}
+                          showViewportToggle={isWebResponsive || isWebTailwind}
+                          theme="light"
+                          hideHeader
+                          title={isEn ? 'Live Preview' : '실시간 미리보기'}
+                        />
+                      );
+                    })()}
                   </div>
                   {terminalErrorText && (
                     <div
