@@ -308,15 +308,148 @@ function canonicalizeAttributes(attrStr: string): string {
 }
 
 function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
-  const makeImgDataUri = (rawLabel: string) => {
-    const safeLabel = (rawLabel || 'image')
-      .replace(/[<>&"']/g, '')
-      .slice(0, 18);
-    const bg = isDark ? '%231e293b' : '%23f1f5f9';
-    const fg = isDark ? '%2394a3b8' : '%23475569';
-    const stroke = isDark ? '%23475569' : '%23cbd5e1';
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="72" viewBox="0 0 160 72"><rect x="1" y="1" width="158" height="70" rx="8" fill="${bg}" stroke="${stroke}"/><text x="80" y="40" text-anchor="middle" font-family="sans-serif" font-size="11" fill="${fg}">${encodeURIComponent(safeLabel)}</text></svg>`;
-    return `data:image/svg+xml;charset=utf-8,${svg.replace(/"/g, '%22')}`;
+  // Tiny 0.5s silent PCM WAV (8kHz 8-bit mono) so <audio controls> shows an active playable bar
+  const SILENT_AUDIO_URI =
+    'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+
+  const toDataUri = (svg: string) =>
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+  const escapeSvgText = (txt: string) =>
+    (txt || '').replace(/[<>&"']/g, '').slice(0, 18);
+
+  const makeIllustratedImgUri = (rawSrc: string, rawAlt: string) => {
+    const key = `${rawSrc} ${rawAlt}`.toLowerCase();
+    const label = escapeSvgText(rawAlt || rawSrc || 'image');
+
+    // Cat illustration (cat.png)
+    if (/\bcat\b|kitten/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100">` +
+          `<rect width="160" height="100" rx="10" fill="#fef3c7"/>` +
+          `<polygon points="52,44 62,18 76,36" fill="#f59e0b"/>` +
+          `<polygon points="108,44 98,18 84,36" fill="#f59e0b"/>` +
+          `<circle cx="80" cy="54" r="28" fill="#fbbf24"/>` +
+          `<circle cx="70" cy="50" r="3.5" fill="#1e293b"/>` +
+          `<circle cx="90" cy="50" r="3.5" fill="#1e293b"/>` +
+          `<polygon points="77,58 83,58 80,62" fill="#f43f5e"/>` +
+          `<path d="M73 66 Q80 71 87 66" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>` +
+          `<text x="80" y="93" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#92400e">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Avatar / user / profile
+    if (/avatar|user|profile|member|person/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">` +
+          `<rect width="120" height="100" rx="10" fill="#e0f2fe"/>` +
+          `<circle cx="60" cy="36" r="16" fill="#0284c7"/>` +
+          `<path d="M30 82 C30 62 90 62 90 82 Z" fill="#38bdf8"/>` +
+          `<text x="60" y="95" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#0369a1">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Brand logo / mark / ui
+    if (/logo|brand|mark|\bui\b/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="84" viewBox="0 0 150 84">` +
+          `<rect width="150" height="84" rx="10" fill="#eef2ff"/>` +
+          `<rect x="53" y="14" width="44" height="44" rx="12" fill="#4f46e5"/>` +
+          `<polygon points="75,24 88,48 62,48" fill="#a5b4fc"/>` +
+          `<circle cx="75" cy="40" r="5" fill="#ffffff"/>` +
+          `<text x="75" y="74" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#3730a3">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Chart / wave
+    if (/chart|wave|graph|stat/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">` +
+          `<rect width="160" height="96" rx="10" fill="#ecfdf5"/>` +
+          `<rect x="26" y="48" width="18" height="28" rx="4" fill="#34d399"/>` +
+          `<rect x="54" y="34" width="18" height="42" rx="4" fill="#10b981"/>` +
+          `<rect x="82" y="20" width="18" height="56" rx="4" fill="#059669"/>` +
+          `<rect x="110" y="40" width="18" height="36" rx="4" fill="#0d9488"/>` +
+          `<text x="80" y="89" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#065f46">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Map / location
+    if (/\bmap\b|location|pin/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">` +
+          `<rect width="160" height="96" rx="10" fill="#dcfce7"/>` +
+          `<path d="M10 64 Q55 40 95 62 T150 48" fill="none" stroke="#86efac" stroke-width="8"/>` +
+          `<path d="M80 18 C67 18 58 27 58 39 C58 54 80 72 80 72 C80 72 102 54 102 39 C102 27 93 18 80 18 Z" fill="#ef4444"/>` +
+          `<circle cx="80" cy="39" r="8" fill="#ffffff"/>` +
+          `<text x="80" y="89" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#166534">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Podcast / studio / mic / desk
+    if (/podcast|mic|desk|studio|audio/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">` +
+          `<rect width="160" height="96" rx="10" fill="#f3e8ff"/>` +
+          `<rect x="69" y="16" width="22" height="36" rx="11" fill="#7c3aed"/>` +
+          `<path d="M58 44 A22 22 0 0 0 102 44" fill="none" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>` +
+          `<line x1="80" y1="66" x2="80" y2="76" stroke="#6d28d9" stroke-width="3.5"/>` +
+          `<line x1="66" y1="76" x2="94" y2="76" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>` +
+          `<text x="80" y="90" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#5b21b6">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Product / shoe / item
+    if (/shoe|item|product|card|shop/.test(key)) {
+      return toDataUri(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">` +
+          `<rect width="160" height="96" rx="10" fill="#ffedd5"/>` +
+          `<rect x="44" y="20" width="72" height="50" rx="10" fill="#fb923c"/>` +
+          `<circle cx="80" cy="45" r="14" fill="#ffffff" opacity="0.85"/>` +
+          `<path d="M74 45 L79 50 L88 40" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<text x="80" y="88" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#9a3412">${label}</text>` +
+        `</svg>`
+      );
+    }
+
+    // Sunset / landscape / hero / banner / default scenic photo
+    const isSunset = /sunset|warm/.test(key);
+    const sky = isSunset ? '#fed7aa' : isDark ? '#1e3a5f' : '#bae6fd';
+    const sun = isSunset ? '#f97316' : '#fbbf24';
+    const hill1 = isSunset ? '#ea580c' : '#34d399';
+    const hill2 = isSunset ? '#9a3412' : '#059669';
+    return toDataUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 180 100">` +
+        `<rect width="180" height="100" rx="10" fill="${sky}"/>` +
+        `<circle cx="136" cy="28" r="14" fill="${sun}"/>` +
+        `<path d="M0 84 L52 38 L108 84 Z" fill="${hill1}"/>` +
+        `<path d="M64 84 L122 44 L180 84 Z" fill="${hill2}"/>` +
+        `<rect x="0" y="80" width="180" height="20" fill="#0f172a" opacity="0.55"/>` +
+        `<text x="90" y="93" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#ffffff">${label}</text>` +
+      `</svg>`
+    );
+  };
+
+  const makeVideoPosterUri = (rawName: string) => {
+    const label = escapeSvgText(rawName || 'video.mp4');
+    return toDataUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="135" viewBox="0 0 240 135">` +
+        `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>` +
+        `<rect width="240" height="135" rx="8" fill="url(#g)"/>` +
+        `<circle cx="120" cy="60" r="24" fill="#38bdf8" opacity="0.92"/>` +
+        `<polygon points="114,49 114,71 134,60" fill="#0f172a"/>` +
+        `<rect x="14" y="108" width="212" height="5" rx="2.5" fill="#334155"/>` +
+        `<rect x="14" y="108" width="68" height="5" rx="2.5" fill="#38bdf8"/>` +
+        `<text x="16" y="100" font-family="monospace" font-size="10" font-weight="700" fill="#e2e8f0">${label}</text>` +
+        `<text x="224" y="100" text-anchor="end" font-family="monospace" font-size="9" fill="#94a3b8">00:15</text>` +
+      `</svg>`
+    );
   };
 
   let out = html.replace(/<meta\b[^>]*http-equiv\s*=\s*(?:"refresh"|'refresh'|refresh)[^>]*>/gi, '');
@@ -325,8 +458,14 @@ function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
     const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|"([^"]*)$|'([^']*)$|([^\s"'=<>`]+))/i);
     if (!srcMatch) return closeTok ? full : `${full}>`;
     const rawSrc = (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? srcMatch[4] ?? srcMatch[5] ?? '').trim();
-    const label = altMatch ? (altMatch[1] ?? altMatch[2] ?? rawSrc) : rawSrc;
-    const dataUri = makeImgDataUri(label);
+
+    // Preserve intentional broken-image lessons (missing.png, broken.png, etc.) so native alt fallback shows
+    if (/missing|broken|404|error|invalid/i.test(rawSrc)) {
+      return closeTok ? full : `${full}>`;
+    }
+
+    const rawAlt = altMatch ? (altMatch[1] ?? altMatch[2] ?? '') : '';
+    const dataUri = makeIllustratedImgUri(rawSrc, rawAlt);
     let replacedAny = false;
     const updatedAttrs = attrs.replace(
       /\bsrc\s*=\s*(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^\s"'=<>`]+)/gi,
@@ -341,14 +480,28 @@ function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
   });
 
   out = out.replace(/<(audio|video|source)\b([^>]*)(>|$)/gi, (full, tag: string, attrs: string, closeTok: string) => {
+    const tagLower = tag.toLowerCase();
+    const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+    const rawSrc = (srcMatch?.[1] ?? srcMatch?.[2] ?? srcMatch?.[3] ?? '').trim();
+
     let updatedAttrs = attrs.replace(
       /\s+\bsrc\s*=\s*(?:"(?!data:)[^"]*(?:"|$)|'(?!data:)[^']*(?:'|$)|(?!(?:data:))[^\s"'=<>`]+)/gi,
       ''
     );
-    updatedAttrs = updatedAttrs.replace(
-      /\bposter\s*=\s*(?:"((?!data:)[^"]*)(?:"|$)|'((?!data:)[^']*)(?:'|$)|(?!(?:data:))([^\s"'=<>`]+))/gi,
-      () => `poster="${makeImgDataUri('VIDEO')}"`
-    );
+    if (tagLower === 'audio' && rawSrc && !/^data:/i.test(rawSrc)) {
+      updatedAttrs = ` src="${SILENT_AUDIO_URI}"${updatedAttrs}`;
+    }
+    if (tagLower === 'video') {
+      const posterUri = makeVideoPosterUri(rawSrc || 'video.mp4');
+      if (/\bposter\s*=/i.test(updatedAttrs)) {
+        updatedAttrs = updatedAttrs.replace(
+          /\bposter\s*=\s*(?:"((?!data:)[^"]*)(?:"|$)|'((?!data:)[^']*)(?:'|$)|(?!(?:data:))([^\s"'=<>`]+))/gi,
+          () => `poster="${posterUri}"`
+        );
+      } else {
+        updatedAttrs = ` poster="${posterUri}"${updatedAttrs}`;
+      }
+    }
     return `<${tag}${updatedAttrs}${closeTok || '>'}`;
   });
 
