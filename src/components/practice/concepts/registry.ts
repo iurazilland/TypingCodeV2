@@ -114,14 +114,32 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
 };
 
 export const PLANNED_CONCEPT_LEVELS: Record<string, number[]> = {
-  'py-bigdata': [1, 6, 7, 13, 20],
-  'py-ai': [1, 2, 8, 11, 15],
-  'py-deeplearning': [1, 11, 13, 15],
-  'web-interactive': [1, 6, 12, 16],
+  // Python Basic (Lv.1~51은 라이브 11개 구현 완료, Lv.52~115 핵심 변곡점)
+  'py-basic': [60, 68, 71, 74, 79, 84, 87, 90, 93, 111, 112],
+  // Python 전문 트랙
+  'py-bigdata': [6, 7, 8, 13, 15, 20, 21],
+  'py-ai': [2, 8, 9, 11, 15, 16],
+  'py-deeplearning': [1, 8, 11, 13, 15, 16],
+  // C / JavaScript 기초
+  'c-basic': [9, 26, 27, 32, 34, 36, 37, 38, 45],
+  'js-basic': [9, 15, 23, 28, 29, 30, 35],
+  // Web 트랙
+  'web-html': [4, 9, 11, 16, 17],
+  'web-css': [6, 8, 12, 17, 21, 24],
+  'web-tailwind': [1, 8, 11, 12],
+  'web-responsive': [2, 3, 7, 11, 13],
+  'web-interactive': [1, 9, 12, 16, 18],
+};
+
+const PLANNED_MODULE_ALIASES: Record<string, string> = {
+  python: 'py-basic',
+  'python-basic': 'py-basic',
+  py_basic: 'py-basic',
 };
 
 export function hasPlannedConceptForLevel(moduleId: string, levelNum: number): boolean {
-  const key = (moduleId || '').trim().toLowerCase();
+  const raw = (moduleId || '').trim().toLowerCase();
+  const key = PLANNED_MODULE_ALIASES[raw] ?? raw;
   return Boolean(PLANNED_CONCEPT_LEVELS[key]?.includes(levelNum));
 }
 
