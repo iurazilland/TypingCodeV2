@@ -62,6 +62,9 @@ function getNodeCoords(sectionIdx: number, levelIdx: number, totalInSection: num
 }
 
 function getShortNodeLabel(level: LevelItem, isEn: boolean): string {
+  if (level.shortTitle) {
+    return level.shortTitle;
+  }
   if (level.syntaxTags && level.syntaxTags.length > 0) {
     return level.syntaxTags[0];
   }
