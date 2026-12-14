@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import type { PracticeQuestion, PracticeRound } from '@/lib/practiceTypes';
 import { buildQuestionWorkspaceFiles } from '@/lib/workspaceFiles';
+import { VisualQuizChoicePreview, isVisualQuizChoice } from '@/components/practice/VisualQuizChoicePreview';
 import WebPreview, { type ViewportSize, VIEWPORT_PRESETS } from '@/components/WebPreview';
 import { findHighlightedHtmlLines } from '@/components/practice/HtmlReferencePanel';
 import TypingStage, {
@@ -1940,62 +1941,86 @@ export default function WebPracticeStudio({
                       {renderCodePreviewLines(currentQuestion.targetCode || '', activeSyntaxLang)}
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {shuffledQuizIndices.map((origIdx, displayIdx) => {
-                        const choiceText = rawChoices[origIdx] ?? '';
-                        const isSelected = selectedChoiceIndex === origIdx;
-                        const isCorrectDone = isSuccess && isSelected;
-                        return (
-                          <button
-                            key={origIdx}
-                            type="button"
-                            disabled={isSuccess}
-                            onClick={() => onSelectChoice(origIdx)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '10px',
-                              padding: '10px 12px',
-                              borderRadius: '8px',
-                              textAlign: 'left',
-                              cursor: isSuccess ? 'default' : 'pointer',
-                              background: isCorrectDone
-                                ? 'rgba(16, 185, 129, 0.16)'
-                                : isSelected
-                                  ? 'rgba(0, 122, 204, 0.22)'
-                                  : '#252526',
-                              border: isCorrectDone
-                                ? '1.5px solid #10b981'
-                                : isSelected
-                                  ? '1.5px solid #38bdf8'
-                                  : '1.5px solid #3c3c3c',
-                            }}
-                          >
-                            <span
-                              style={{
-                                width: '21px',
-                                height: '21px',
-                                minWidth: '21px',
-                                borderRadius: '5px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: '0.75rem',
-                                fontWeight: 800,
-                                background: isCorrectDone ? '#10b981' : isSelected ? '#38bdf8' : '#333333',
-                                color: isCorrectDone || isSelected ? '#0f172a' : '#cccccc',
-                              }}
-                            >
-                              {displayIdx + 1}
-                            </span>
-                            <span style={{ fontSize: '0.88rem', color: '#f1f5f9', lineHeight: 1.5 }}>
-                              {choiceText}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {(() => {
+                      const hasVisualChoices = rawChoices.some(isVisualQuizChoice);
+                      return (
+                        <div
+                          style={
+                            hasVisualChoices
+                              ? { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }
+                              : { display: 'flex', flexDirection: 'column', gap: '8px' }
+                          }
+                        >
+                          {shuffledQuizIndices.map((origIdx, displayIdx) => {
+                            const choiceText = rawChoices[origIdx] ?? '';
+                            const isVisual = isVisualQuizChoice(choiceText);
+                            const isSelected = selectedChoiceIndex === origIdx;
+                            const isCorrectDone = isSuccess && isSelected;
+                            return (
+                              <button
+                                key={origIdx}
+                                type="button"
+                                disabled={isSuccess}
+                                onClick={() => onSelectChoice(origIdx)}
+                                style={{
+                                  display: 'flex',
+                                  flexDirection: isVisual ? 'column' : 'row',
+                                  alignItems: isVisual ? 'stretch' : 'flex-start',
+                                  gap: isVisual ? '6px' : '10px',
+                                  padding: isVisual ? '8px' : '10px 12px',
+                                  borderRadius: '8px',
+                                  textAlign: 'left',
+                                  cursor: isSuccess ? 'default' : 'pointer',
+                                  background: isCorrectDone
+                                    ? 'rgba(16, 185, 129, 0.16)'
+                                    : isSelected
+                                      ? 'rgba(0, 122, 204, 0.22)'
+                                      : '#252526',
+                                  border: isCorrectDone
+                                    ? '1.5px solid #10b981'
+                                    : isSelected
+                                      ? '1.5px solid #38bdf8'
+                                      : '1.5px solid #3c3c3c',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span
+                                    style={{
+                                      width: '21px',
+                                      height: '21px',
+                                      minWidth: '21px',
+                                      borderRadius: '5px',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontFamily: 'var(--font-mono)',
+                                      fontSize: '0.75rem',
+                                      fontWeight: 800,
+                                      background: isCorrectDone ? '#10b981' : isSelected ? '#38bdf8' : '#333333',
+                                      color: isCorrectDone || isSelected ? '#0f172a' : '#cccccc',
+                                    }}
+                                  >
+                                    {displayIdx + 1}
+                                  </span>
+                                  {isVisual && (
+                                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: isSelected ? '#7dd3fc' : '#9ca3af' }}>
+                                      {isEn ? `Option ${displayIdx + 1}` : `화면 ${displayIdx + 1}`}
+                                    </span>
+                                  )}
+                                </div>
+                                {isVisual ? (
+                                  <VisualQuizChoicePreview choice={choiceText} height={116} />
+                                ) : (
+                                  <span style={{ fontSize: '0.88rem', color: '#f1f5f9', lineHeight: 1.5 }}>
+                                    {choiceText}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
 
                     <div>
                       <button

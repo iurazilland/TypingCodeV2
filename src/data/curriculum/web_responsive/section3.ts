@@ -383,10 +383,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           '.tag {\n  opacity: 1;\n  transition: opacity 0.4s ease 0.1s;\n}\n.tag:hover {\n  opacity: 0.6;\n}',
         choices: [
-          '마우스를 올리면 지연 없이 즉시 opacity가 0.6으로 바뀐다',
-          '0.1초 기다린 뒤 0.4초 동안 opacity가 0.6으로 부드럽게 바뀐다',
-          '0.4초 기다린 뒤 0.1초 동안 배경색만 바뀐다',
-          'opacity는 전환되지 않고 마우스를 뗄 때만 0.6으로 고정된다',
+          '지연 없이 즉시 opacity 0.6 전환',
+          '0.1초 대기 후 0.4초간 0.6으로 전환',
+          '0.4초 대기 후 0.1초간 배경색만 변경',
+          '전환 없이 마우스를 뗄 때만 0.6 고정',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -414,10 +414,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           ':root {\n  --accent: #3b82f6;\n}\n.nav-item {\n  color: #1e293b;\n  transition: color 0.1s linear;\n}\n.nav-item:hover {\n  color: var(--accent);\n}\n@media (min-width: 768px) {\n  .nav-item {\n    transition-duration: 0.4s;\n  }\n}',
         choices: [
-          '900px에서는 미디어 쿼리가 적용되지 않아 0.1초로만 바뀐다',
-          '글자색 변화가 0.4초 동안 일정한 속도로 #3b82f6까지 이어진다',
-          '글자색 대신 배경색이 0.4초 동안 검은색으로 변한다',
-          'hover 시 글자색이 #1e293b로 되돌아가고 움직임이 멈춘다',
+          '미디어 쿼리 미적용, 0.1초로만 전환',
+          '0.4초간 일정 속도로 #3b82f6 전환',
+          '0.4초간 배경색이 검은색으로 변경',
+          'hover 시 #1e293b로 되돌아감',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -784,10 +784,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           '.avatar {\n  transition: transform 0.3s ease;\n}\n.avatar:hover {\n  transform: translateY(-10px) scale(1.1);\n}',
         choices: [
-          '주변 요소를 밀어내며 아래로 10px 이동하고 절반 크기로 줄어든다',
-          '주변 레이아웃을 밀어내지 않으면서 0.3초 동안 위로 10px 이동하고 1.1배 커진다',
-          '먼저 선언된 translateY만 적용되고 scale은 무시된다',
-          '마우스를 올린 순간 0.3초 뒤에 한 번에 순간이동한다',
+          '__PREVIEW__:<style>.row{display:flex;align-items:center;gap:12px;margin-top:24px;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;font-family:sans-serif}.avatar{width:44px;height:44px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;transform:translateY(14px) scale(0.6)}.name{font-weight:700;color:#0f172a;transform:translateY(14px)}</style><div class="row"><div class="avatar">U</div><span class="name">Alex</span></div>',
+          '__PREVIEW__:<style>.row{display:flex;align-items:center;gap:12px;margin-top:28px;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;font-family:sans-serif}.avatar{width:44px;height:44px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;transform:translateY(-12px) scale(1.15);box-shadow:0 6px 12px rgba(37,99,235,0.28)}.name{font-weight:700;color:#0f172a}</style><div class="row"><div class="avatar">U</div><span class="name">Alex</span></div>',
+          '__PREVIEW__:<style>.row{display:flex;align-items:center;gap:12px;margin-top:28px;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;font-family:sans-serif}.avatar{width:44px;height:44px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;transform:translateY(-12px) scale(0.85)}.name{font-weight:700;color:#0f172a}</style><div class="row"><div class="avatar">U</div><span class="name">Alex</span></div>',
+          '__PREVIEW__:<style>.row{display:flex;align-items:center;gap:12px;margin-top:28px;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;font-family:sans-serif}.avatar{width:44px;height:44px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;transform:translateX(26px)}.name{font-weight:700;color:#0f172a}</style><div class="row"><div class="avatar">U</div><span class="name">Alex</span></div>',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -816,10 +816,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           '.hero-card {\n  aspect-ratio: 16 / 9;\n  padding: clamp(1rem, 3vw, 2rem);\n  transition: transform 0.3s ease;\n}\n.hero-card:hover {\n  transform: rotate(-2deg) scale(1.04);\n}',
         choices: [
-          '16:9 비율을 유지한 채 호버 시 반시계 방향으로 2도 기울어지며 1.04배 커진다',
-          '호버하면 16:9 비율이 깨지고 시계 방향으로 2도 회전한다',
-          'clamp 여백이 0으로 줄어들고 요소가 화면에서 사라진다',
-          'scale(1.04)만 동작하고 회전은 transition에 포함되지 않는다',
+          '__PREVIEW__:<style>.stage{display:flex;justify-content:center;padding-top:12px;font-family:sans-serif}.hero-card{width:170px;aspect-ratio:16/9;padding:14px;background:#2563eb;color:#fff;border-radius:8px;box-sizing:border-box;transform:rotate(-3deg) scale(1.05)}.hero-card h2{margin:0;font-size:15px}</style><div class="stage"><section class="hero-card"><h2>Showcase</h2></section></div>',
+          '__PREVIEW__:<style>.stage{display:flex;justify-content:center;padding-top:12px;font-family:sans-serif}.hero-card{width:84px;aspect-ratio:1/1;padding:10px;background:#2563eb;color:#fff;border-radius:8px;box-sizing:border-box;transform:rotate(5deg)}.hero-card h2{margin:0;font-size:13px}</style><div class="stage"><section class="hero-card"><h2>Showcase</h2></section></div>',
+          '__PREVIEW__:<style>.stage{display:flex;justify-content:center;padding-top:12px;font-family:sans-serif}.hero-card{width:170px;aspect-ratio:16/9;border:1px dashed #cbd5e1;border-radius:8px;opacity:0.08}.hero-card h2{margin:0;font-size:15px}</style><div class="stage"><section class="hero-card"><h2>Showcase</h2></section></div>',
+          '__PREVIEW__:<style>.stage{display:flex;justify-content:center;padding-top:12px;font-family:sans-serif}.hero-card{width:170px;aspect-ratio:16/9;padding:14px;background:#2563eb;color:#fff;border-radius:8px;box-sizing:border-box;transform:scale(1.05)}.hero-card h2{margin:0;font-size:15px}</style><div class="stage"><section class="hero-card"><h2>Showcase</h2></section></div>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1187,10 +1187,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           '@keyframes slideIn {\n  from {\n    opacity: 0;\n    transform: translateY(20px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n.card {\n  opacity: 0;\n  animation: slideIn 0.5s ease forwards;\n}',
         choices: [
-          '종료 직후 기본 스타일인 opacity: 0으로 되돌아가 화면에서 사라진다',
-          'opacity: 1과 원래 위치(translateY(0)) 상태를 유지한 채 화면에 보인다',
-          '다시 20px 아래로 내려가며 무한 반복을 시작한다',
-          '마우스를 올릴 때까지 애니메이션이 시작되지 않는다',
+          '__PREVIEW__:<style>.frame{border:1px dashed #cbd5e1;border-radius:8px;padding:12px;min-height:76px;font-family:sans-serif}.card{opacity:0;background:#10b981;color:#fff;padding:14px;border-radius:6px;font-weight:700}</style><div class="frame"><article class="card">Lesson Complete</article></div>',
+          '__PREVIEW__:<style>.frame{border:1px dashed #cbd5e1;border-radius:8px;padding:12px;min-height:76px;font-family:sans-serif}.card{opacity:1;transform:translateY(0);background:#10b981;color:#fff;padding:14px;border-radius:6px;font-weight:700;font-size:14px}</style><div class="frame"><article class="card">Lesson Complete</article></div>',
+          '__PREVIEW__:<style>.frame{border:1px dashed #cbd5e1;border-radius:8px;padding:12px;min-height:76px;font-family:sans-serif}.card{opacity:0.45;transform:translateY(24px);background:#10b981;color:#fff;padding:14px;border-radius:6px;font-weight:700;font-size:14px}</style><div class="frame"><article class="card">Lesson Complete</article></div>',
+          '__PREVIEW__:<style>.frame{border:1px dashed #cbd5e1;border-radius:8px;padding:12px;min-height:76px;font-family:sans-serif}.card{opacity:0.15;transform:translateY(14px);background:#10b981;color:#fff;padding:14px;border-radius:6px;font-weight:700;font-size:14px}</style><div class="frame"><article class="card">Lesson Complete</article></div>',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -1218,10 +1218,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           ':root {\n  --panel-bg: #f1f5f9;\n}\n@keyframes floatUp {\n  from {\n    opacity: 0;\n    transform: translateY(10px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n.panel {\n  background-color: var(--panel-bg);\n  padding: 1rem;\n  animation: floatUp 0.6s ease forwards;\n}\n@media (min-width: 768px) {\n  .panel {\n    padding: 2rem;\n    animation-duration: 0.3s;\n  }\n}',
         choices: [
-          '배경색 #f1f5f9에 padding 2rem이 적용되고 0.3초 동안 위로 떠오른 뒤 고정된다',
-          'padding은 1rem으로 유지되고 애니메이션은 0.6초 동안 재생된다',
-          '768px 이상에서는 @keyframes가 비활성화되어 움직이지 않는다',
-          '배경색이 사라지고 무한히 위아래로 왕복한다',
+          '__PREVIEW__:<style>.panel{background:#f1f5f9;border:1px solid #cbd5e1;padding:30px;border-radius:6px;font-family:sans-serif;font-weight:700;color:#0f172a}.panel span{display:block;background:#fff;border:1px dashed #94a3b8;padding:6px 10px;font-size:13px}</style><section class="panel"><span>Dashboard</span></section>',
+          '__PREVIEW__:<style>.panel{background:#f1f5f9;border:1px solid #cbd5e1;padding:12px;border-radius:6px;font-family:sans-serif;font-weight:700;color:#0f172a}.panel span{display:block;background:#fff;border:1px dashed #94a3b8;padding:6px 10px;font-size:13px}</style><section class="panel"><span>Dashboard</span></section>',
+          '__PREVIEW__:<style>.panel{background:#f1f5f9;border:1px solid #cbd5e1;padding:30px;border-radius:6px;font-family:sans-serif;opacity:0.15;transform:translateY(14px)}.panel span{display:block;background:#fff;padding:6px 10px;font-size:13px}</style><section class="panel"><span>Dashboard</span></section>',
+          '__PREVIEW__:<style>.panel{background:transparent;padding:12px;font-family:sans-serif;font-weight:700;color:#0f172a;transform:translateY(18px)}.panel span{display:block;border:1px dashed #94a3b8;padding:6px 10px;font-size:13px}</style><section class="panel"><span>Dashboard</span></section>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1589,10 +1589,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           '.card {\n  transition: transform 0.3s ease;\n}\n.card:hover {\n  transform: translateY(-6px);\n}\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n  }\n}',
         choices: [
-          '0.3초 동안 부드럽게 미끄러지듯 위로 올라간다',
-          '부드러운 이동 애니메이션 없이 즉시 -6px 위치로 전환된다',
-          '카드 전체가 화면에서 숨겨진다',
-          '마우스를 올려도 아무런 변화가 전혀 일어나지 않고 0.3초 뒤 초기화된다',
+          '0.3초간 부드럽게 위로 이동',
+          '전환 효과 없이 즉시 -6px 이동',
+          '카드 전체가 화면에서 숨겨짐',
+          '아무 변화 없이 0.3초 뒤 초기화',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -1620,10 +1620,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           ':root {\n  --spot-bg: #ffffff;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --spot-bg: #1e293b;\n  }\n}\n@keyframes pulseSpot {\n  0% {\n    transform: scale(1);\n  }\n  100% {\n    transform: scale(1.04);\n  }\n}\n.spotlight {\n  aspect-ratio: 16 / 9;\n  background-color: var(--spot-bg);\n  animation: pulseSpot 2s ease infinite alternate;\n}\n@media (prefers-reduced-motion: reduce) {\n  .spotlight {\n    animation: none;\n  }\n}',
         choices: [
-          '배경색이 #ffffff로 고정되고 카드는 계속 커졌다 작아진다',
-          '배경색은 #1e293b 다크 테마가 적용되고 16:9 비율을 유지하며 펄스 애니메이션은 정지한다',
-          'aspect-ratio가 해제되고 배경색이 투명으로 바뀐다',
-          '다크 모드 미디어 쿼리가 동작 줄이기 미디어 쿼리를 덮어써서 애니메이션이 계속 재생된다',
+          '#ffffff 배경, 펄스 애니메이션 유지',
+          '#1e293b·16:9 유지, 애니메이션 정지',
+          '비율 해제, 배경색 투명으로 변경',
+          '다크 모드가 덮어써 애니메이션 지속',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -1871,10 +1871,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           ':root {\n  --surface: #ffffff;\n  --gap: clamp(1rem, 2vw, 1.5rem);\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --surface: #1e293b;\n  }\n}\n.layout {\n  display: grid;\n  gap: var(--gap);\n  grid-template-columns: 1fr;\n}\n.card {\n  background-color: var(--surface);\n}\n@media (min-width: 768px) {\n  .layout {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}',
         choices: [
-          '1열 세로 배치에 #ffffff 배경색이 적용된다',
-          '2열 그리드 배치에 clamp 계산 간격이 적용되고 카드 배경색은 #1e293b가 된다',
-          '다크 모드에서는 그리드 간격이 0으로 초기화된다',
-          '900px에서는 min-width 조건이 맞지 않아 카드가 숨겨진다',
+          '__PREVIEW__:<style>.layout{display:grid;gap:12px;grid-template-columns:1fr;font-family:sans-serif}.card{background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;padding:12px;border-radius:6px;font-weight:700;text-align:center}</style><div class="layout"><article class="card">A</article><article class="card">B</article></div>',
+          '__PREVIEW__:<style>html,body{background:#0f172a !important}.layout{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);font-family:sans-serif}.card{background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:24px 12px;border-radius:6px;font-weight:700;text-align:center}</style><div class="layout"><article class="card">A</article><article class="card">B</article></div>',
+          '__PREVIEW__:<style>html,body{background:#0f172a !important}.layout{display:grid;gap:0;grid-template-columns:repeat(2,1fr);font-family:sans-serif}.card{background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:24px 12px;font-weight:700;text-align:center}</style><div class="layout"><article class="card">A</article><article class="card">B</article></div>',
+          '__PREVIEW__:<style>html,body{background:#0f172a !important}.layout{display:none}</style><div class="layout"><article class="card">A</article><article class="card">B</article></div>',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -1902,10 +1902,10 @@ export const WEB_RESPONSIVE_SECTION_3: PracticeRound[] = [
         targetCode:
           '@keyframes enterTile {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}\n.hero-tile {\n  aspect-ratio: 16 / 9;\n  animation: enterTile 0.4s ease forwards;\n  transition: transform 0.25s ease;\n}\n.hero-tile:hover {\n  transform: scale(1.03);\n}\n@media (prefers-reduced-motion: reduce) {\n  .hero-tile {\n    animation: none;\n    transition: none;\n  }\n}',
         choices: [
-          '동작 줄이기 규칙이 항상 적용되어 아무 움직임도 일어나지 않는다',
-          '16:9 비율로 0.4초간 서서히 나타나 고정된 뒤, 마우스를 올리면 0.25초 동안 1.03배로 확대된다',
-          'enterTile 애니메이션이 끝나면 투명도가 다시 0으로 돌아간다',
-          '마우스를 올릴 때마다 enterTile 애니메이션이 무한 반복된다',
+          '동작 줄이기 적용으로 움직임 없음',
+          '0.4초 등장 고정 후 호버 시 1.03배',
+          '등장 종료 후 투명도 0으로 복귀',
+          '호버할 때마다 등장 애니메이션 반복',
         ],
         correctChoiceIndex: 1,
         testCases: [

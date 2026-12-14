@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/AuthContext';
+import { VisualQuizChoicePreview, isVisualQuizChoice } from '@/components/practice/VisualQuizChoicePreview';
 import { findCurriculumModuleBySlug } from '@/lib/curriculum';
 import SpotlightTour from '@/components/practice/SpotlightTour';
 import { ConceptMotionModal } from '@/components/practice/ConceptMotionModal';
@@ -9528,6 +9529,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                           : (currentQuestion.choices || []).map((_, i) => i)
                         ).map((origIdx, displayIdx) => {
                           const choiceText = (currentQuestion.choices || [])[origIdx];
+                          const isVisual = isVisualQuizChoice(choiceText);
                           const isSelected = selectedChoiceIndex === origIdx;
                           const isCorrectDone = isSuccess && origIdx === (currentQuestion.correctChoiceIndex ?? 0);
                           return (
@@ -9542,9 +9544,10 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                               }}
                               style={{
                                 display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: '10px',
-                                padding: '11px 14px',
+                                flexDirection: isVisual ? 'column' : 'row',
+                                alignItems: isVisual ? 'stretch' : 'flex-start',
+                                gap: isVisual ? '6px' : '10px',
+                                padding: isVisual ? '8px' : '11px 14px',
                                 borderRadius: '10px',
                                 textAlign: 'left',
                                 cursor: isSuccess ? 'default' : 'pointer',
@@ -9563,41 +9566,52 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                                 transition: 'background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease',
                               }}
                             >
-                              <span
-                                style={{
-                                  width: '22px',
-                                  height: '22px',
-                                  minWidth: '22px',
-                                  borderRadius: '6px',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '0.76rem',
-                                  fontWeight: 900,
-                                  fontFamily: 'var(--font-mono)',
-                                  background: isCorrectDone
-                                    ? '#10b981'
-                                    : isSelected
-                                      ? '#38bdf8'
-                                      : 'rgba(255, 255, 255, 0.12)',
-                                  color: isCorrectDone || isSelected ? '#0f172a' : '#cbd5e1',
-                                }}
-                              >
-                                {displayIdx + 1}
-                              </span>
-                              <pre
-                                style={{
-                                  margin: 0,
-                                  fontFamily: 'var(--font-mono), monospace',
-                                  fontSize: '0.96rem',
-                                  lineHeight: 1.5,
-                                  color: '#f8fafc',
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                {choiceText}
-                              </pre>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span
+                                  style={{
+                                    width: '22px',
+                                    height: '22px',
+                                    minWidth: '22px',
+                                    borderRadius: '6px',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '0.76rem',
+                                    fontWeight: 900,
+                                    fontFamily: 'var(--font-mono)',
+                                    background: isCorrectDone
+                                      ? '#10b981'
+                                      : isSelected
+                                        ? '#38bdf8'
+                                        : 'rgba(255, 255, 255, 0.12)',
+                                    color: isCorrectDone || isSelected ? '#0f172a' : '#cbd5e1',
+                                  }}
+                                >
+                                  {displayIdx + 1}
+                                </span>
+                                {isVisual && (
+                                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: isSelected ? '#7dd3fc' : '#94a3b8' }}>
+                                    {isEn ? `Option ${displayIdx + 1}` : `화면 ${displayIdx + 1}`}
+                                  </span>
+                                )}
+                              </div>
+                              {isVisual ? (
+                                <VisualQuizChoicePreview choice={choiceText} height={116} />
+                              ) : (
+                                <pre
+                                  style={{
+                                    margin: 0,
+                                    fontFamily: 'var(--font-mono), monospace',
+                                    fontSize: '0.96rem',
+                                    lineHeight: 1.5,
+                                    color: '#f8fafc',
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word',
+                                  }}
+                                >
+                                  {choiceText}
+                                </pre>
+                              )}
                             </button>
                           );
                         })}

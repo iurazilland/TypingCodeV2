@@ -316,10 +316,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8">\n    <title>App Title</title>\n  </head>\n  <body>\n    <h1>Main Heading</h1>\n  </body>\n</html>',
         choices: [
-          '브라우저 탭에 "App Title"이 뜨고, 화면 본문에는 큰 제목 "Main Heading"만 보임',
-          '화면 본문 맨 위에 "App Title"과 "Main Heading"이 나란히 출력됨',
-          '"UTF-8" 문자열이 화면 왼쪽 위에 먼저 출력됨',
-          '<!DOCTYPE html> 문구가 제목보다 크게 화면에 표시됨',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: App Title</div><h1>Main Heading</h1>',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Untitled</div><p>App Title <strong>Main Heading</strong></p>',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: App Title</div><p>UTF-8</p><h1>Main Heading</h1>',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: App Title</div><h1>&lt;!DOCTYPE html&gt;</h1><p>Main Heading</p>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -347,10 +347,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <title>Portal</title>\n  </head>\n  <body>\n    <!-- Navigation -->\n    <ul>\n      <li>Home</li>\n    </ul>\n    <a href="#help">Help</a>\n  </body>\n</html>',
         choices: [
-          '탭 제목은 "Portal"이고, 본문에는 점 목록 "Home"과 "Help" 링크만 표시됨',
-          '"Navigation" 주석 문구까지 본문 첫 줄에 함께 표시됨',
-          '"Portal"이 본문 제목으로 나오고 목록에는 번호 1이 붙음',
-          '링크 주소 "#help" 글자만 화면에 보이고 "Help"는 숨겨짐',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Portal</div><ul><li>Home</li></ul><a href="#help">Help</a>',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Portal</div><p>Navigation</p><ul><li>Home</li></ul><a href="#help">Help</a>',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Untitled</div><h2>Portal</h2><ol><li>Home</li></ol><a href="#help">Help</a>',
+          '__PREVIEW__:<div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Portal</div><ul><li>Home</li></ul><a href="#help">#help</a>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -696,10 +696,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<header>\n  <h1>Shop</h1>\n  <nav><a href="#all">All</a></nav>\n</header>\n<main>\n  <p>Sale</p>\n</main>\n<footer>\n  <p>2026</p>\n</footer>',
         choices: [
-          '제목 "Shop"과 "All" 링크가 상단에, "Sale"이 중간에, "2026"이 맨 아래에 차례로 표시',
-          'header, main, footer라는 태그 이름이 화면에 글자로 함께 출력됨',
-          'footer가 항상 화면 맨 위로 올라가고 header가 아래로 내려감',
-          'nav 안의 링크는 화면에서 숨겨지고 검색 엔진에만 전달됨',
+          '__PREVIEW__:<style>header,nav,main,footer{border:none;background:none;padding:0;margin:0}h1,p{margin:2px 0}</style><header><h1>Shop</h1><nav><a href="#all">All</a></nav></header><main><p>Sale</p></main><footer><p>2026</p></footer>',
+          '__PREVIEW__:<style>p{margin:2px 0;font-size:12px}</style><p>&lt;header&gt; Shop All &lt;/header&gt;</p><p>&lt;main&gt; Sale &lt;/main&gt;</p><p>&lt;footer&gt; 2026 &lt;/footer&gt;</p>',
+          '__PREVIEW__:<style>h1,p{margin:2px 0}</style><p>2026</p><p>Sale</p><h1>Shop</h1><a href="#all">All</a>',
+          '__PREVIEW__:<style>h1,p{margin:2px 0}</style><h1>Shop</h1><p>Sale</p><p>2026</p>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -727,10 +727,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head><title>Store</title></head>\n  <body>\n    <!-- Top layout -->\n    <header><nav><ul><li>Menu</li></ul></nav></header>\n    <main><p>Open</p></main>\n    <footer><p>Bye</p></footer>\n  </body>\n</html>',
         choices: [
-          '탭 제목은 "Store"이고, 본문에는 점 목록 "Menu", 문단 "Open", 바닥글 "Bye"가 순서대로 표시됨',
-          '"Top layout" 주석과 "Store"가 본문 첫 줄에 함께 표시됨',
-          'ul 목록이 nav 안에 있으면 점 기호 대신 번호 1이 붙음',
-          'main과 footer 사이의 문단은 화면에서 자동으로 가운데 정렬됨',
+          '__PREVIEW__:<style>header,nav,main,footer{border:none;background:none;padding:0;margin:0}ul,p{margin:3px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Store</div><header><nav><ul><li>Menu</li></ul></nav></header><main><p>Open</p></main><footer><p>Bye</p></footer>',
+          '__PREVIEW__:<style>ul,p{margin:3px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Store</div><p>Top layout Store</p><ul><li>Menu</li></ul><p>Open</p>',
+          '__PREVIEW__:<style>ol,p{margin:3px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Store</div><ol><li>Menu</li></ol><p>Open</p><p>Bye</p>',
+          '__PREVIEW__:<style>ul,p{margin:3px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Store</div><ul><li>Menu</li></ul><p style="text-align:center">Open</p><p style="text-align:center">Bye</p>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1089,10 +1089,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<main>\n  <section>\n    <h2>News</h2>\n    <article>\n      <h3>Day 1</h3>\n      <p>Launch</p>\n    </article>\n  </section>\n  <aside>\n    <p>Note</p>\n  </aside>\n</main>',
         choices: [
-          '"News", "Day 1", "Launch", "Note" 텍스트가 제목 크기와 문단 크기에 맞게 차례로 표시',
-          'aside 안의 "Note"만 화면 오른쪽 끝에 회색 상자로 자동 고정됨',
-          'article 요소만 보이고 section 안의 "News"는 생략됨',
-          '각 시맨틱 구역마다 자동으로 굵은 테두리 선이 그려짐',
+          '__PREVIEW__:<style>main,section,article,aside{border:none;background:none;padding:0;margin:0}h2,h3,p{margin:2px 0}</style><main><section><h2>News</h2><article><h3>Day 1</h3><p>Launch</p></article></section><aside><p>Note</p></aside></main>',
+          '__PREVIEW__:<style>h2,h3,p{margin:2px 0}</style><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2>News</h2><h3>Day 1</h3><p>Launch</p></div><div style="background:#e2e8f0;padding:4px 8px;border-radius:4px;font-size:12px">Note</div></div>',
+          '__PREVIEW__:<style>h3,p{margin:2px 0}</style><h3>Day 1</h3><p>Launch</p><p>Note</p>',
+          '__PREVIEW__:<style>h2,h3,p{margin:2px 0}.bx{border:2px solid #334155;padding:3px 6px;margin:2px 0}</style><div class="bx"><h2>News</h2><div class="bx"><h3>Day 1</h3><p>Launch</p></div></div><div class="bx"><p>Note</p></div>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1120,10 +1120,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<section>\n  <figure>\n    <img src="logo.png" alt="Brand logo">\n    <figcaption>Official mark</figcaption>\n  </figure>\n</section>',
         choices: [
-          'logo.png 이미지와 그 아래 설명 문구 "Official mark"가 함께 표시됨',
-          '"Brand logo" 글자가 이미지 위에 겹쳐서 크게 표시됨',
-          'figcaption은 마우스를 올렸을 때만 말풍선으로 나타남',
-          'section 안에서는 figure 요소가 화면에 그려지지 않음',
+          '__PREVIEW__:<style>section,figure{border:none;background:none;padding:0;margin:0}</style><figure><div style="width:96px;height:48px;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1d4ed8">logo.png</div><figcaption>Official mark</figcaption></figure>',
+          '__PREVIEW__:<style>figure{border:none;background:none;padding:0;margin:0}</style><figure><div style="width:96px;height:48px;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f172a">Brand logo</div><figcaption>Official mark</figcaption></figure>',
+          '__PREVIEW__:<style>figure{border:none;background:none;padding:0;margin:0}</style><figure><div style="width:96px;height:48px;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1d4ed8">logo.png</div></figure>',
+          '__PREVIEW__:<p style="color:#94a3b8;font-size:12px">(Nothing rendered)</p>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1435,10 +1435,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<video src="clip.mp4" controls></video>\n<button type="button" aria-label="Mute sound">Mute</button>',
         choices: [
-          '조작 막대가 있는 동영상과 "Mute" 버튼이 보이며, 스크린 리더는 버튼을 "Mute sound"로 읽어줌',
-          '버튼 안에 "Mute sound Mute"가 모두 화면에 출력됨',
-          'aria-label이 붙으면 버튼이 비활성화되어 클릭되지 않음',
-          '동영상에 controls가 있어도 재생 버튼은 숨겨지고 버튼을 눌러야만 보임',
+          '영상·Mute 버튼, 리더 Mute sound',
+          '버튼에 Mute sound까지 함께 출력',
+          'aria-label 때문에 버튼 클릭 불가',
+          '동영상 조작 막대가 기본으로 숨겨짐',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1466,10 +1466,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<figure>\n  <img src="podcast.jpg" alt="Studio mic">\n  <figcaption>Host desk</figcaption>\n</figure>\n<audio src="ep1.mp3" controls></audio>',
         choices: [
-          '깨진 이미지 자리에 "Studio mic" 대체 글자가 보이고, 아래에 "Host desk" 캡션과 오디오 플레이어가 표시됨',
-          '이미지가 실패하면 figure와 audio 전체가 화면에서 사라짐',
-          '대체 글자 대신 파일명 "podcast.jpg"가 자동으로 출력됨',
-          'Host desk가 오디오 플레이어 안쪽 버튼 텍스트로 들어감',
+          '__PREVIEW__:<style>figure{border:none;background:none;padding:0;margin:0 0 6px}</style><figure><div style="display:inline-flex;align-items:center;gap:4px;border:1px solid #cbd5e1;padding:2px 6px;font-size:12px;color:#475569">[x] Studio mic</div><figcaption>Host desk</figcaption></figure><div style="display:inline-flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:16px;padding:4px 10px;font-size:11px;color:#334155"><span>&#9654;</span><span>0:00</span><span style="width:60px;height:4px;background:#94a3b8;border-radius:2px;display:inline-block"></span></div>',
+          '__PREVIEW__:<p style="color:#94a3b8;font-size:12px">(Nothing rendered)</p>',
+          '__PREVIEW__:<style>figure{border:none;background:none;padding:0;margin:0 0 6px}</style><figure><div style="display:inline-flex;align-items:center;gap:4px;border:1px solid #cbd5e1;padding:2px 6px;font-size:12px;color:#475569">[x] podcast.jpg</div><figcaption>Host desk</figcaption></figure><div style="display:inline-flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:16px;padding:4px 10px;font-size:11px;color:#334155"><span>&#9654;</span><span>0:00</span><span style="width:60px;height:4px;background:#94a3b8;border-radius:2px;display:inline-block"></span></div>',
+          '__PREVIEW__:<div style="display:inline-flex;align-items:center;gap:4px;border:1px solid #cbd5e1;padding:2px 6px;font-size:12px;color:#475569;margin-bottom:6px">[x] Studio mic</div><br><div style="display:inline-flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:16px;padding:4px 10px;font-size:11px;color:#334155"><span>&#9654; Host desk</span><span style="width:45px;height:4px;background:#94a3b8;border-radius:2px;display:inline-block"></span></div>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1697,10 +1697,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<!DOCTYPE html>\n<html lang="en">\n  <head><title>Master</title></head>\n  <body>\n    <header><nav><a href="#top">Home</a></nav></header>\n    <main><ul><li>HTML5</li></ul></main>\n    <footer>Done</footer>\n  </body>\n</html>',
         choices: [
-          '탭 제목 "Master", 본문에 "Home" 링크와 점 목록 "HTML5", 바닥글 "Done"이 차례로 표시',
-          '"Master"가 본문 첫 줄에 가장 큰 제목으로 출력됨',
-          'nav와 footer 구역은 화면에서 숨겨지고 목록만 표시됨',
-          '목록 항목 "HTML5" 앞에 번호 1이 붙어서 표시됨',
+          '__PREVIEW__:<style>header,nav,main,footer{border:none;background:none;padding:0;margin:0}ul{margin:4px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Master</div><header><nav><a href="#top">Home</a></nav></header><main><ul><li>HTML5</li></ul></main><footer>Done</footer>',
+          '__PREVIEW__:<style>h1,ul{margin:3px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Untitled</div><h1>Master</h1><a href="#top">Home</a><ul><li>HTML5</li></ul><div>Done</div>',
+          '__PREVIEW__:<style>ul{margin:4px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Master</div><ul><li>HTML5</li></ul>',
+          '__PREVIEW__:<style>ol{margin:4px 0}</style><div style="background:#e2e8f0;padding:3px 8px;font-size:11px;border-radius:4px 4px 0 0;margin-bottom:6px">Tab: Master</div><a href="#top">Home</a><ol><li>HTML5</li></ol><div>Done</div>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1728,10 +1728,10 @@ export const WEB_HTML_SECTION_4: PracticeRound[] = [
         targetCode:
           '<section>\n  <article>\n    <h2>Quiz</h2>\n    <form>\n      <input type="email" placeholder="Email" required>\n      <button type="submit" aria-label="Send form">Send</button>\n    </form>\n  </article>\n  <aside><p>Tip</p></aside>\n</section>',
         choices: [
-          '제목 "Quiz", 이메일 입력창("Email" 안내), "Send" 버튼, 문단 "Tip"이 표시되며 빈칸 제출을 막고 스크린 리더는 버튼을 "Send form"으로 읽음',
-          '버튼 글자가 "Send form"으로 바뀌어 화면에 출력됨',
-          'required 속성 때문에 이메일 입력창이 읽기 전용으로 잠겨 입력할 수 없음',
-          'aside 안의 "Tip"이 자동으로 폼 제출 버튼 아래가 아니라 브라우저 탭에 표시됨',
+          '필수 검증, 리더는 Send form 읽기',
+          '버튼 글자가 Send form으로 바뀜',
+          'required로 입력창이 읽기 전용 잠김',
+          'Tip 문단이 브라우저 상단 탭에 표시됨',
         ],
         correctChoiceIndex: 0,
         testCases: [

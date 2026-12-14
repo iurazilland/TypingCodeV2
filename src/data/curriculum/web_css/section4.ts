@@ -314,10 +314,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
           '<div class="box">\n  <div>A</div>\n  <div>B</div>\n  <div>C</div>\n</div>',
         targetCode: '.box {\n  display: flex;\n  flex-direction: column-reverse;\n}',
         choices: [
-          '위에서 아래로 A, B, C 순서로 세로 배치됨',
-          '위에서 아래로 C, B, A 순서로 세로 배치됨',
-          '왼쪽에서 오른쪽으로 C, B, A 순서로 가로 배치됨',
-          '세 항목이 한 위치에 겹쳐서 C만 보임',
+          '__PREVIEW__:<style>.box{display:flex;flex-direction:column;gap:4px;}.box div{background:#dbeafe;border:1px solid #2563eb;padding:4px 12px;font-weight:bold;}</style><div class="box"><div>A</div><div>B</div><div>C</div></div>',
+          '__PREVIEW__:<style>.box{display:flex;flex-direction:column-reverse;gap:4px;}.box div{background:#dbeafe;border:1px solid #2563eb;padding:4px 12px;font-weight:bold;}</style><div class="box"><div>A</div><div>B</div><div>C</div></div>',
+          '__PREVIEW__:<style>.box{display:flex;flex-direction:row-reverse;gap:4px;}.box div{background:#dbeafe;border:1px solid #2563eb;padding:4px 12px;font-weight:bold;}</style><div class="box"><div>A</div><div>B</div><div>C</div></div>',
+          '__PREVIEW__:<style>.box{display:flex;flex-direction:row;gap:4px;}.box div{background:#dbeafe;border:1px solid #2563eb;padding:4px 12px;font-weight:bold;}</style><div class="box"><div>A</div><div>B</div><div>C</div></div>',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -346,10 +346,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.bar {\n  display: flex;\n  flex-direction: row-reverse;\n  padding: 10px;\n  border-radius: 8px;\n}\n.chip {\n  padding: 4px 8px;\n}\n.chip:hover {\n  color: #2563eb;\n}',
         choices: [
-          '위에서 아래로 First, Second, Third가 쌓이고 전체 배경이 파란색이 됨',
-          '왼쪽에서 오른쪽으로 First, Second, Third가 배치되고 테두리가 사라짐',
-          '왼쪽에서 오른쪽으로 Third, Second, First 순서로 놓이며 마우스를 올린 칩의 글자가 파래짐',
-          '오른쪽에서 왼쪽으로 세로 줄바꿈되며 모든 칩 글자가 항상 파란색임',
+          '세로 First→Third, 전체 배경 파랑',
+          '가로 First→Third, 테두리 사라짐',
+          '가로 Third→First, 호버 칩만 파랑',
+          '세로 줄바꿈, 모든 칩 글자 항상 파랑',
         ],
         correctChoiceIndex: 2,
         testCases: [
@@ -653,10 +653,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.panel {\n  display: flex;\n  flex-direction: column;\n  justify-content: flex-end;\n  align-items: center;\n  height: 200px;\n}',
         choices: [
-          '가로 한 줄로 오른쪽 끝에 모여 위쪽에 붙음',
-          '가로 한 줄로 맨 위 정중앙에 배치됨',
-          '세로로 쌓여 왼쪽 위 모서리에 붙음',
-          '세로로 쌓여 컨테이너의 바닥 쪽 가로 가운데에 놓임',
+          '__PREVIEW__:<style>.panel{display:flex;flex-direction:row;justify-content:flex-end;align-items:flex-start;height:200px;width:300px;background:#f1f5f9;border:2px solid #64748b;gap:4px;padding:6px;box-sizing:border-box;transform:scale(0.62);transform-origin:top left;}.panel span{background:#dbeafe;border:1px solid #2563eb;padding:4px 10px;}</style><div class="panel"><span>Item 1</span><span>Item 2</span></div>',
+          '__PREVIEW__:<style>.panel{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;height:200px;width:300px;background:#f1f5f9;border:2px solid #64748b;gap:4px;padding:6px;box-sizing:border-box;transform:scale(0.62);transform-origin:top left;}.panel span{background:#dbeafe;border:1px solid #2563eb;padding:4px 10px;}</style><div class="panel"><span>Item 1</span><span>Item 2</span></div>',
+          '__PREVIEW__:<style>.panel{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;height:200px;width:300px;background:#f1f5f9;border:2px solid #64748b;gap:4px;padding:6px;box-sizing:border-box;transform:scale(0.62);transform-origin:top left;}.panel span{background:#dbeafe;border:1px solid #2563eb;padding:4px 10px;}</style><div class="panel"><span>Item 1</span><span>Item 2</span></div>',
+          '__PREVIEW__:<style>.panel{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:200px;width:300px;background:#f1f5f9;border:2px solid #64748b;gap:4px;padding:6px;box-sizing:border-box;transform:scale(0.62);transform-origin:top left;}.panel span{background:#dbeafe;border:1px solid #2563eb;padding:4px 10px;}</style><div class="panel"><span>Item 1</span><span>Item 2</span></div>',
         ],
         correctChoiceIndex: 3,
         testCases: [
@@ -685,10 +685,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 12px;\n  border-bottom: 1px solid #cbd5e1;\n}\n.nav-link:hover {\n  color: #2563eb;\n}',
         choices: [
-          'Brand는 왼쪽, Login은 오른쪽 끝에 놓여 세로 중앙에 맞춰지고 Login에 커서를 올리면 파란색이 됨',
-          'Brand와 Login이 세로로 쌓여 가운데 정렬되고 항상 파란색으로 표시됨',
-          'Brand와 Login이 왼쪽 끝에 붙고 아래 테두리가 점선으로 표시됨',
-          'Login이 먼저 왼쪽에 나오고 Brand가 오른쪽 끝에 배치됨',
+          '__PREVIEW__:<style>.header{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #cbd5e1;}.nav-link:hover{color:#2563eb;}</style><header class="header"><strong>Brand</strong><a class="nav-link" href="#login">Login</a></header>',
+          '__PREVIEW__:<style>.header{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-bottom:1px solid #cbd5e1;}.nav-link{color:#2563eb;}</style><header class="header"><strong>Brand</strong><a class="nav-link" href="#login">Login</a></header>',
+          '__PREVIEW__:<style>.header{display:flex;justify-content:flex-start;align-items:center;gap:8px;padding:12px;border-bottom:2px dashed #cbd5e1;}</style><header class="header"><strong>Brand</strong><a class="nav-link" href="#login">Login</a></header>',
+          '__PREVIEW__:<style>.header{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #cbd5e1;}</style><header class="header"><strong>Brand</strong><a class="nav-link" href="#login">Login</a></header>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -989,10 +989,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.container {\n  display: flex;\n  flex-wrap: wrap;\n  row-gap: 20px;\n  column-gap: 10px;\n  width: 220px;\n}\n.box {\n  width: 100px;\n  height: 40px;\n}',
         choices: [
-          '세 상자가 모두 한 줄에 들어가며 가로 간격이 20px이 됨',
-          '한 줄에 상자 1개씩 총 3줄로 세로 배치됨',
-          '첫 줄에 1·2가 10px 간격으로 놓이고, 20px 아래 둘째 줄에 3이 배치됨',
-          '세 상자가 220px 폭을 넘겨 가로로 잘린 채 한 줄에 놓임',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:nowrap;column-gap:20px;width:220px;border:1px dashed #94a3b8;padding:4px;}.box{width:100px;height:40px;background:#dbeafe;border:1px solid #2563eb;display:flex;align-items:center;justify-content:center;font-weight:bold;box-sizing:border-box;}</style><div class="container"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>',
+          '__PREVIEW__:<style>.container{display:flex;flex-direction:column;row-gap:6px;width:220px;border:1px dashed #94a3b8;padding:4px;}.box{width:100px;height:32px;background:#dbeafe;border:1px solid #2563eb;display:flex;align-items:center;justify-content:center;font-weight:bold;box-sizing:border-box;}</style><div class="container"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:wrap;row-gap:20px;column-gap:10px;width:220px;border:1px dashed #94a3b8;padding:4px;}.box{width:100px;height:40px;background:#dbeafe;border:1px solid #2563eb;display:flex;align-items:center;justify-content:center;font-weight:bold;box-sizing:border-box;}</style><div class="container"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:nowrap;column-gap:10px;width:220px;overflow:hidden;border:1px dashed #94a3b8;padding:4px;}.box{flex-shrink:0;width:100px;height:40px;background:#dbeafe;border:1px solid #2563eb;display:flex;align-items:center;justify-content:center;font-weight:bold;box-sizing:border-box;}</style><div class="container"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>',
         ],
         correctChoiceIndex: 2,
         testCases: [
@@ -1021,10 +1021,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.tags {\n  display: flex;\n  flex-wrap: nowrap;\n  gap: 8px;\n  width: 180px;\n  overflow: hidden;\n}\n.tag {\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.tag:hover {\n  background-color: #dbeafe;\n}',
         choices: [
-          '자동으로 두 줄로 내려가며 모든 태그가 전부 보임',
-          '한 줄을 유지한 채 180px 바깥으로 넘치는 부분이 잘려서 숨겨짐',
-          '태그가 세로 방향(column)으로 바뀌어 위아래로 쌓임',
-          '넘치는 태그의 모서리 둥글기가 자동으로 제거됨',
+          '__PREVIEW__:<style>.tags{display:flex;flex-wrap:wrap;gap:8px;width:180px;overflow:hidden;border:2px solid #64748b;padding:6px;background:#f8fafc;}.tag{padding:4px 10px;border-radius:999px;background:#e2e8f0;font-size:13px;}</style><div class="tags"><span class="tag">Layout</span><span class="tag">Flexbox</span><span class="tag">Spacing</span><span class="tag">Responsive</span></div>',
+          '__PREVIEW__:<style>.tags{display:flex;flex-wrap:nowrap;gap:8px;width:180px;overflow:hidden;border:2px solid #64748b;padding:6px;background:#f8fafc;}.tag{padding:4px 10px;border-radius:999px;background:#e2e8f0;font-size:13px;}</style><div class="tags"><span class="tag">Layout</span><span class="tag">Flexbox</span><span class="tag">Spacing</span><span class="tag">Responsive</span></div>',
+          '__PREVIEW__:<style>.tags{display:flex;flex-direction:column;gap:4px;width:180px;border:2px solid #64748b;padding:6px;background:#f8fafc;}.tag{padding:2px 10px;border-radius:999px;background:#e2e8f0;font-size:12px;width:fit-content;}</style><div class="tags"><span class="tag">Layout</span><span class="tag">Flexbox</span><span class="tag">Spacing</span><span class="tag">Responsive</span></div>',
+          '__PREVIEW__:<style>.tags{display:flex;flex-wrap:wrap;gap:8px;width:180px;border:2px solid #64748b;padding:6px;background:#f8fafc;}.tag{padding:4px 10px;border-radius:0;background:#e2e8f0;font-size:13px;}</style><div class="tags"><span class="tag">Layout</span><span class="tag">Flexbox</span><span class="tag">Spacing</span><span class="tag">Responsive</span></div>',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -1326,10 +1326,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.row {\n  display: flex;\n  width: 300px;\n}\n.item {\n  width: 0;\n}\n.a {\n  flex-grow: 1;\n}\n.b {\n  flex-grow: 2;\n}',
         choices: [
-          '.a는 100px, .b는 200px로 확장됨',
-          '.a와 .b 모두 동일하게 150px씩 차지함',
-          '.a는 200px, .b는 100px로 확장됨',
-          '기본 너비가 0이므로 두 요소 모두 화면에 0px로 보임',
+          '__PREVIEW__:<style>.row{display:flex;width:300px;border:2px solid #64748b;padding:4px;gap:4px;box-sizing:border-box;}.item{width:0;padding:10px 0;text-align:center;font-weight:bold;}.a{flex-grow:1;background:#bfdbfe;border:1px solid #2563eb;}.b{flex-grow:2;background:#fde68a;border:1px solid #d97706;}</style><div class="row"><div class="item a">A</div><div class="item b">B</div></div>',
+          '__PREVIEW__:<style>.row{display:flex;width:300px;border:2px solid #64748b;padding:4px;gap:4px;box-sizing:border-box;}.item{width:0;padding:10px 0;text-align:center;font-weight:bold;}.a{flex-grow:1;background:#bfdbfe;border:1px solid #2563eb;}.b{flex-grow:1;background:#fde68a;border:1px solid #d97706;}</style><div class="row"><div class="item a">A</div><div class="item b">B</div></div>',
+          '__PREVIEW__:<style>.row{display:flex;width:300px;border:2px solid #64748b;padding:4px;gap:4px;box-sizing:border-box;}.item{width:0;padding:10px 0;text-align:center;font-weight:bold;}.a{flex-grow:2;background:#bfdbfe;border:1px solid #2563eb;}.b{flex-grow:1;background:#fde68a;border:1px solid #d97706;}</style><div class="row"><div class="item a">A</div><div class="item b">B</div></div>',
+          '__PREVIEW__:<style>.row{display:flex;width:300px;height:44px;border:2px solid #64748b;padding:4px;box-sizing:border-box;}.item{width:0;overflow:hidden;}</style><div class="row"><div class="item a">A</div><div class="item b">B</div></div>',
         ],
         correctChoiceIndex: 0,
         testCases: [
@@ -1358,10 +1358,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.box {\n  display: flex;\n  align-items: flex-start;\n  height: 120px;\n  padding: 10px;\n  border: 1px solid #cbd5e1;\n}\n.item {\n  padding: 8px;\n  border-radius: 6px;\n}\n.special {\n  align-self: flex-end;\n  background-color: #2563eb;\n  color: #ffffff;\n}',
         choices: [
-          '세 항목 모두 아래쪽 끝에 맞춰 나란히 배치됨',
-          '모든 항목이 120px 전체 높이로 늘어나서 채워짐',
-          'Two가 첫 번째 자리로 이동해 위쪽에 붙음',
-          'One과 Three는 위쪽에 붙고 파란색 Two만 아래쪽 끝에 놓임',
+          '__PREVIEW__:<style>.box{display:flex;align-items:flex-end;gap:8px;height:120px;padding:10px;border:1px solid #cbd5e1;box-sizing:border-box;}.item{padding:8px;border-radius:6px;background:#e2e8f0;}.special{background-color:#2563eb;color:#ffffff;}</style><div class="box"><div class="item">One</div><div class="item special">Two</div><div class="item">Three</div></div>',
+          '__PREVIEW__:<style>.box{display:flex;align-items:stretch;gap:8px;height:120px;padding:10px;border:1px solid #cbd5e1;box-sizing:border-box;}.item{padding:8px;border-radius:6px;background:#e2e8f0;}.special{background-color:#2563eb;color:#ffffff;}</style><div class="box"><div class="item">One</div><div class="item special">Two</div><div class="item">Three</div></div>',
+          '__PREVIEW__:<style>.box{display:flex;align-items:flex-start;gap:8px;height:120px;padding:10px;border:1px solid #cbd5e1;box-sizing:border-box;}.item{padding:8px;border-radius:6px;background:#e2e8f0;}.special{order:-1;align-self:flex-start;background-color:#2563eb;color:#ffffff;}</style><div class="box"><div class="item">One</div><div class="item special">Two</div><div class="item">Three</div></div>',
+          '__PREVIEW__:<style>.box{display:flex;align-items:flex-start;gap:8px;height:120px;padding:10px;border:1px solid #cbd5e1;box-sizing:border-box;}.item{padding:8px;border-radius:6px;background:#e2e8f0;}.special{align-self:flex-end;background-color:#2563eb;color:#ffffff;}</style><div class="box"><div class="item">One</div><div class="item special">Two</div><div class="item">Three</div></div>',
         ],
         correctChoiceIndex: 3,
         testCases: [
@@ -1569,10 +1569,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.stack {\n  display: flex;\n  flex-direction: column-reverse;\n  justify-content: space-between;\n  align-items: center;\n  height: 180px;\n}',
         choices: [
-          '위에서 아래로 1, 2, 3 순서로 왼쪽에 붙어 배치됨',
-          '위에서 아래로 3, 2, 1 순서로 위·중간·아래에 나뉘어 가로 가운데에 놓임',
-          '왼쪽에서 오른쪽으로 3, 2, 1 순서로 한 줄에 놓임',
-          '세 요소가 모두 바닥 가운데에 겹쳐서 표시됨',
+          '__PREVIEW__:<style>.stack{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;height:180px;width:280px;background:#f1f5f9;border:2px solid #64748b;padding:6px;box-sizing:border-box;transform:scale(0.68);transform-origin:top left;}.stack div{background:#dbeafe;border:1px solid #2563eb;padding:4px 14px;font-weight:bold;}</style><div class="stack"><div>1</div><div>2</div><div>3</div></div>',
+          '__PREVIEW__:<style>.stack{display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center;height:180px;width:280px;background:#f1f5f9;border:2px solid #64748b;padding:6px;box-sizing:border-box;transform:scale(0.68);transform-origin:top left;}.stack div{background:#dbeafe;border:1px solid #2563eb;padding:4px 14px;font-weight:bold;}</style><div class="stack"><div>1</div><div>2</div><div>3</div></div>',
+          '__PREVIEW__:<style>.stack{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;height:180px;width:280px;background:#f1f5f9;border:2px solid #64748b;padding:6px;box-sizing:border-box;transform:scale(0.68);transform-origin:top left;}.stack div{background:#dbeafe;border:1px solid #2563eb;padding:4px 14px;font-weight:bold;}</style><div class="stack"><div>1</div><div>2</div><div>3</div></div>',
+          '__PREVIEW__:<style>.stack{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:4px;height:180px;width:280px;background:#f1f5f9;border:2px solid #64748b;padding:6px;box-sizing:border-box;transform:scale(0.68);transform-origin:top left;}.stack div{background:#dbeafe;border:1px solid #2563eb;padding:4px 14px;font-weight:bold;}</style><div class="stack"><div>1</div><div>2</div><div>3</div></div>',
         ],
         correctChoiceIndex: 1,
         testCases: [
@@ -1601,10 +1601,10 @@ export const WEB_CSS_SECTION_4: PracticeRound[] = [
         targetCode:
           '.container {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  width: 210px;\n}\n.card {\n  width: 100px;\n  border-radius: 8px;\n}\n.wide {\n  flex-grow: 1;\n}',
         choices: [
-          '세 카드 모두 폭이 줄어들어 첫 줄에 나란히 배치됨',
-          'Card 1만 첫 줄에 남고 Card 2와 Card 3이 둘째 줄로 내려감',
-          '첫 줄에 Card 1·Card 2가 놓이고, 둘째 줄로 내려간 Card 3은 줄 전체 너비(210px)로 확장됨',
-          'flex-wrap 때문에 Card 3의 flex-grow 속성이 무시되어 100px로 유지됨',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:nowrap;gap:10px;width:210px;border:1px dashed #94a3b8;padding:4px;}.card{width:100px;border-radius:8px;background:#dbeafe;border:1px solid #2563eb;padding:6px 4px;box-sizing:border-box;text-align:center;font-size:13px;}</style><div class="container"><div class="card">Card 1</div><div class="card">Card 2</div><div class="card wide">Card 3</div></div>',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:wrap;gap:10px;width:210px;border:1px dashed #94a3b8;padding:4px;}.card{width:130px;border-radius:8px;background:#dbeafe;border:1px solid #2563eb;padding:6px;box-sizing:border-box;text-align:center;font-size:13px;}.wide{width:70px;}</style><div class="container"><div class="card">Card 1</div><div class="card">Card 2</div><div class="card wide">Card 3</div></div>',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:wrap;gap:10px;width:210px;border:1px dashed #94a3b8;padding:4px;}.card{width:100px;border-radius:8px;background:#dbeafe;border:1px solid #2563eb;padding:8px;box-sizing:border-box;text-align:center;font-size:13px;}.wide{flex-grow:1;}</style><div class="container"><div class="card">Card 1</div><div class="card">Card 2</div><div class="card wide">Card 3</div></div>',
+          '__PREVIEW__:<style>.container{display:flex;flex-wrap:wrap;gap:10px;width:210px;border:1px dashed #94a3b8;padding:4px;}.card{width:100px;border-radius:8px;background:#dbeafe;border:1px solid #2563eb;padding:8px;box-sizing:border-box;text-align:center;font-size:13px;}</style><div class="container"><div class="card">Card 1</div><div class="card">Card 2</div><div class="card wide">Card 3</div></div>',
         ],
         correctChoiceIndex: 2,
         testCases: [
