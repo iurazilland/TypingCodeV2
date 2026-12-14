@@ -49,6 +49,14 @@ import {
   BuiltinZipConceptScene,
   ArgsLambdaConceptScene,
 } from './concepts/PyBasicUtilScenes';
+import {
+  HtmlHeadingConceptScene,
+  HtmlDivSpanConceptScene,
+  HtmlTableConceptScene,
+  HtmlTableSpanConceptScene,
+  HtmlFormConceptScene,
+  HtmlSemanticConceptScene,
+} from './concepts/WebHtmlConceptScenes';
 import type { ConceptSceneProps } from './concepts/ConceptScenePrimitives';
 import type { ConceptConfig, ConceptId, ConceptSceneState, MascotMood } from './concepts/registry';
 
@@ -89,6 +97,12 @@ const CONCEPT_SCENE_MAP: Record<ConceptId, React.ComponentType<ConceptSceneProps
   builtin_map: BuiltinMapConceptScene,
   builtin_zip: BuiltinZipConceptScene,
   args_lambda: ArgsLambdaConceptScene,
+  html_heading: HtmlHeadingConceptScene,
+  html_div_span: HtmlDivSpanConceptScene,
+  html_table: HtmlTableConceptScene,
+  html_table_span: HtmlTableSpanConceptScene,
+  html_form: HtmlFormConceptScene,
+  html_semantic: HtmlSemanticConceptScene,
 };
 
 interface ConceptMotionModalProps {
@@ -107,7 +121,7 @@ const MASCOT_SRC: Record<MascotMood, string> = {
 };
 
 const SPEECH_TOKEN_RE =
-  /(print\(\s*\)|input\(\)|len\(\)|range\(\d+\)|\[\s*\]|\.split\(\)|\.join\(\)|\.copy\(\)|super\(\)|__init__|map\(\)|zip\(\)|set\(\)|dict\(\)|tuple\(\)|\b(?:True|False|None|while|for|if|else|elif|def|global|self|try|except|finally|lambda|sep|end|int|str|float|bool|type|list)\b)/g;
+  /(<\/?[a-z][a-z0-9]*>|print\(\s*\)|input\(\)|len\(\)|range\(\d+\)|\[\s*\]|\.split\(\)|\.join\(\)|\.copy\(\)|super\(\)|__init__|map\(\)|zip\(\)|set\(\)|dict\(\)|tuple\(\)|\b(?:True|False|None|while|for|if|else|elif|def|global|self|try|except|finally|lambda|sep|end|int|str|float|bool|type|list|colspan|rowspan)\b)/g;
 
 function renderSpeechText(text: string) {
   const parts = text.split(SPEECH_TOKEN_RE);

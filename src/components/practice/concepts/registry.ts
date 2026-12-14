@@ -50,7 +50,14 @@ export type ConceptId =
   | 'fstring_spec'
   | 'builtin_map'
   | 'builtin_zip'
-  | 'args_lambda';
+  | 'args_lambda'
+  // Web HTML5 6 concepts
+  | 'html_heading'
+  | 'html_div_span'
+  | 'html_table'
+  | 'html_table_span'
+  | 'html_form'
+  | 'html_semantic';
 
 export interface ConceptConfig {
   id: ConceptId;
@@ -326,6 +333,49 @@ export const CONCEPT_REGISTRY: Record<ConceptId, ConceptConfig> = {
     badge: 'finally',
     sceneDurations: [2000, 5600, 5600, 5400],
   },
+  // --- Web HTML5 6 live concepts ---
+  html_heading: {
+    id: 'html_heading',
+    titleKo: 'HTML 제목(<h1>~<h6>)과 문단(<p>)',
+    titleEn: 'HTML Headings (<h1>~<h6>) & <p>',
+    badge: '<h1> / <p>',
+    sceneDurations: [2000, 5000, 5200, 5200],
+  },
+  html_div_span: {
+    id: 'html_div_span',
+    titleKo: '<div> 블록 vs <span> 인라인',
+    titleEn: '<div> Block vs <span> Inline',
+    badge: 'div / span',
+    sceneDurations: [2000, 5000, 5000, 5200],
+  },
+  html_table: {
+    id: 'html_table',
+    titleKo: '표 기본 구조 (<table>·<tr>·<th>·<td>)',
+    titleEn: 'HTML Table Structure',
+    badge: '<table>',
+    sceneDurations: [2000, 5000, 5200, 5200],
+  },
+  html_table_span: {
+    id: 'html_table_span',
+    titleKo: '표 셀 병합 (colspan · rowspan)',
+    titleEn: 'Table Cell Merging (colspan / rowspan)',
+    badge: 'colspan / rowspan',
+    sceneDurations: [2000, 5200, 5200, 5200],
+  },
+  html_form: {
+    id: 'html_form',
+    titleKo: '입력 폼(<form>·<input>·<label>)',
+    titleEn: 'HTML Forms, Inputs & Labels',
+    badge: '<form>',
+    sceneDurations: [2000, 5000, 5400, 5200],
+  },
+  html_semantic: {
+    id: 'html_semantic',
+    titleKo: '시맨틱 레이아웃 (<header>·<nav>·<main>·<footer>)',
+    titleEn: 'HTML5 Semantic Layout',
+    badge: 'semantic',
+    sceneDurations: [2000, 5000, 5400, 5200],
+  },
 };
 
 export const PLANNED_CONCEPT_LEVELS: Record<string, number[]> = {
@@ -338,8 +388,8 @@ export const PLANNED_CONCEPT_LEVELS: Record<string, number[]> = {
   // C / JavaScript 기초
   'c-basic': [1, 9, 12, 15, 17, 24, 26, 27, 32, 34, 36, 37, 38, 42, 45],
   'js-basic': [2, 5, 9, 13, 22, 23, 28, 29, 30, 32, 34, 35, 40],
-  // Web 트랙
-  'web-html': [1, 4, 8, 9, 11, 17],
+  // Web 트랙 (web-html 6개 전부 라이브 구현 완료!)
+  'web-html': [],
   'web-css': [1, 6, 8, 11, 12, 17, 21, 24],
   'web-tailwind': [1, 6, 8, 11, 12],
   'web-responsive': [2, 3, 6, 11, 12, 13],
@@ -397,6 +447,15 @@ const PYTHON_CONCEPT_LEVEL_MAP: Record<number, ConceptId> = {
   112: 'try_else_finally',
 };
 
+const WEB_HTML_CONCEPT_LEVEL_MAP: Record<number, ConceptId> = {
+  1: 'html_heading',
+  4: 'html_div_span',
+  8: 'html_table',
+  9: 'html_table_span',
+  11: 'html_form',
+  17: 'html_semantic',
+};
+
 /**
  * Returns the ConceptConfig attached to a given course language & level, if any.
  */
@@ -404,6 +463,10 @@ export function getConceptForLevel(langKey: string, levelNum: number): ConceptCo
   const norm = (langKey || '').trim().toLowerCase();
   if (norm === 'python' || norm === 'py-basic' || norm === 'python-basic' || norm === 'py_basic') {
     const id = PYTHON_CONCEPT_LEVEL_MAP[levelNum];
+    return id ? CONCEPT_REGISTRY[id] : null;
+  }
+  if (norm === 'web-html' || norm === 'web_html' || norm === 'html') {
+    const id = WEB_HTML_CONCEPT_LEVEL_MAP[levelNum];
     return id ? CONCEPT_REGISTRY[id] : null;
   }
   return null;
