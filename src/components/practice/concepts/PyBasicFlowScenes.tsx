@@ -373,12 +373,12 @@ export function NestedForConceptScene({
       {
         bgColor: '#8B5CF6',
         mascot: {
-          mood: 'neutral',
-          badge: 'TIP',
-          badgeBg: '#ef4444',
+          mood: 'happy',
+          badge: '2D',
+          badgeBg: '#10b981',
           speech: isEn
-            ? 'Without print(), all stars stay on one flat line!'
-            : 'print() 줄바꿈을 빼면 별이 한 줄로 쭉 이어져요!',
+            ? 'Outer for controls rows, inner for controls columns!'
+            : '바깥 for는 행(줄), 안쪽 for는 열(칸)을 담당해요!',
         },
         transition: 'diag',
       },
@@ -403,11 +403,11 @@ export function NestedForConceptScene({
     else sfx.ding([523, 659, 784]);
   });
 
-  // Scene 3: compare missing print() vs with print()
-  const sc3Phase = sceneLocalMs < 1600 ? 0 : sceneLocalMs < 3200 ? 1 : 2;
+  // Scene 3: Summary card (Outer = rows, Inner = cols + 2x3 mini grid)
+  const sc3Phase = sceneLocalMs < 1100 ? 0 : sceneLocalMs < 2200 ? 1 : 2;
   usePhaseSfx(sceneIndex === 3, sc3Phase, sceneCycleKey, (p) => {
-    if (p === 0) sfx.pop(480);
-    else if (p === 1) sfx.boing();
+    if (p === 0) sfx.pop(520);
+    else if (p === 1) sfx.pop(640);
     else sfx.ding([523, 659, 784]);
   });
 
@@ -571,66 +571,137 @@ export function NestedForConceptScene({
   }
 
   return (
-    <SceneStage stageKey={`nested-3-${sceneCycleKey}`} gap={14}>
-      <div style={{ display: 'flex', gap: '18px', alignItems: 'stretch' }}>
+    <SceneStage stageKey={`nested-3-${sceneCycleKey}`} gap={12}>
+      <div style={{ display: 'flex', gap: '16px', alignItems: 'stretch' }}>
         <div
-          className={sc3Phase === 1 ? 'cm-confused-shake' : 'cm-card-rise'}
+          className="cm-card-rise"
           style={{
-            width: '305px',
+            width: '286px',
             borderRadius: '16px',
             background: '#ffffff',
-            border: '3px solid #ef4444',
-            padding: '12px 14px',
-            boxShadow: '0 10px 22px rgba(15,23,42,0.18)',
+            border: '3px solid #2563eb',
+            padding: '10px 14px',
+            boxShadow: '0 8px 20px rgba(15,23,42,0.16)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            alignItems: 'center',
+            gap: '7px',
           }}
         >
-          <StatusPill text="NO print()  X" bg="#ef4444" color="#ffffff" />
-          <CodeCard
-            dark
-            lines={[
-              'for r in range(3):',
-              '    for c in range(4):',
-              '        print("*", end="")',
-            ]}
-            errorLine={sc3Phase >= 1 ? 2 : -1}
-            minWidth={250}
-            fontSize="0.82rem"
-          />
-          <TerminalBox title="OUTPUT" lines={['************']} minWidth={250} />
+          <StatusPill text="OUTER  for r" bg="#2563eb" color="#ffffff" />
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.9rem',
+              fontWeight: 900,
+              color: '#0f172a',
+              background: '#eff6ff',
+              padding: '4px 12px',
+              borderRadius: '8px',
+              border: '1.5px solid #bfdbfe',
+            }}
+          >
+            for r in range(2):
+          </div>
+          <div style={{ fontSize: '0.84rem', fontWeight: 900, color: '#1d4ed8' }}>
+            {isEn ? 'Rows (vertical ↓) : r = 0, 1' : '행 / 줄 (세로 ↓) : r = 0, 1'}
+          </div>
         </div>
 
         <div
-          className={sc3Phase === 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+          className="cm-card-rise"
           style={{
-            width: '305px',
+            width: '286px',
             borderRadius: '16px',
             background: '#ffffff',
-            border: '3px solid #10b981',
-            padding: '12px 14px',
-            boxShadow: '0 10px 22px rgba(15,23,42,0.18)',
+            border: '3px solid #d97706',
+            padding: '10px 14px',
+            boxShadow: '0 8px 20px rgba(15,23,42,0.16)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            alignItems: 'center',
+            gap: '7px',
           }}
         >
-          <StatusPill text="WITH print()  OK" bg="#10b981" color="#ffffff" pulse={sc3Phase === 2} />
-          <CodeCard
-            dark
-            lines={[
-              'for r in range(3):',
-              '    for c in range(4):',
-              '        print("*", end="")',
-              '    print()',
-            ]}
-            highlightLine={sc3Phase >= 2 ? 3 : -1}
-            minWidth={250}
-            fontSize="0.82rem"
-          />
-          <TerminalBox title="OUTPUT" lines={['****', '****', '****']} minWidth={250} />
+          <StatusPill text="INNER  for c" bg="#d97706" color="#ffffff" />
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.9rem',
+              fontWeight: 900,
+              color: '#0f172a',
+              background: '#fffbeb',
+              padding: '4px 12px',
+              borderRadius: '8px',
+              border: '1.5px solid #fde68a',
+            }}
+          >
+            for c in range(3):
+          </div>
+          <div style={{ fontSize: '0.84rem', fontWeight: 900, color: '#b45309' }}>
+            {isEn ? 'Cols (horizontal →) : c = 0, 1, 2' : '열 / 칸 (가로 →) : c = 0, 1, 2'}
+          </div>
         </div>
+      </div>
+
+      <div
+        className={sc3Phase >= 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+        style={{
+          background: '#ffffff',
+          borderRadius: '16px',
+          padding: '10px 18px',
+          border: sc3Phase >= 2 ? '3px solid #10b981' : '2.5px solid rgba(15,23,42,0.16)',
+          boxShadow: '0 8px 20px rgba(15,23,42,0.16)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '18px',
+          fontFamily: 'var(--font-mono)',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {[0, 1].map((r) => (
+            <div key={r} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span
+                style={{
+                  width: '34px',
+                  fontSize: '0.76rem',
+                  fontWeight: 900,
+                  color: '#2563eb',
+                  textAlign: 'right',
+                }}
+              >
+                r={r}
+              </span>
+              {[0, 1, 2].map((c) => (
+                <div
+                  key={c}
+                  style={{
+                    width: '60px',
+                    height: '32px',
+                    borderRadius: '8px',
+                    background: r === 0 ? '#dbeafe' : '#fef3c7',
+                    border: `2px solid ${r === 0 ? '#60a5fa' : '#f59e0b'}`,
+                    color: '#0f172a',
+                    fontSize: '0.82rem',
+                    fontWeight: 900,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  ({r},{c})
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <StatusPill
+          text="2 x 3 = 6"
+          bg="#10b981"
+          color="#ffffff"
+          pulse={sc3Phase >= 2}
+        />
       </div>
     </SceneStage>
   );
@@ -756,11 +827,11 @@ export function ListSlicingConceptScene({
         bgColor: '#A78BFA',
         mascot: {
           mood: 'happy',
-          badge: '::-1',
+          badge: '[a:b]',
           badgeBg: '#7c3aed',
           speech: isEn
-            ? 'Step -1 walks backward and reverses the list!'
-            : 'step을 -1로 주면 리스트가 거꾸로 뒤집혀요!',
+            ? 'nums[start:end] — stop index is always excluded!'
+            : 'nums[시작:끝] — 끝 번호는 포함되지 않는 핵심 3패턴!',
         },
         transition: 'diag',
       },
@@ -783,9 +854,9 @@ export function ListSlicingConceptScene({
     else sfx.ding([523, 659, 784]);
   });
 
-  const revCount = Math.min(5, Math.floor(sceneLocalMs / 720) + 1);
-  usePhaseSfx(sceneIndex === 3, revCount, sceneCycleKey, (p) => {
-    if (p < 5) sfx.pop(660 - p * 45);
+  const sc3Rows = Math.min(3, Math.floor(sceneLocalMs / 850) + 1);
+  usePhaseSfx(sceneIndex === 3, sc3Rows, sceneCycleKey, (p) => {
+    if (p < 3) sfx.pop(500 + p * 70);
     else sfx.ding([523, 659, 784]);
   });
 
@@ -852,43 +923,136 @@ export function ListSlicingConceptScene({
     );
   }
 
-  const activeOrigIdx = 5 - revCount;
-  const reversedSoFar = [...SLICE_NUMS].reverse().slice(0, revCount);
+  const slicePatterns = [
+    {
+      expr: 'nums[1:4]',
+      result: '[20, 30, 40]',
+      note: isEn ? 'idx 1..3 (4 excl.)' : '1~3번 (4 제외)',
+      accent: '#2563eb',
+      bg: '#eff6ff',
+    },
+    {
+      expr: 'nums[:3]',
+      result: '[10, 20, 30]',
+      note: isEn ? 'start to idx 2' : '처음부터 3개',
+      accent: '#059669',
+      bg: '#ecfdf5',
+    },
+    {
+      expr: 'nums[2:]',
+      result: '[30, 40, 50]',
+      note: isEn ? 'idx 2 to end' : '2번부터 끝까지',
+      accent: '#7c3aed',
+      bg: '#f5f3ff',
+    },
+  ];
 
   return (
-    <SceneStage stageKey={`slice-3-${sceneCycleKey}`} gap={14}>
-      <CodeCard lines={['nums[::-1]  # step = -1']} highlightLine={0} minWidth={320} fontSize="1.05rem" />
-
-      <IndexedListRow
-        items={SLICE_NUMS}
-        selectedIndices={new Set([activeOrigIdx])}
-        activeIndex={activeOrigIdx}
-      />
-
-      <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#ffffff', fontFamily: 'var(--font-mono)' }}>
-        ← ← ← REVERSE STEP (-1) ← ← ←
-      </div>
-
-      <div style={{ display: 'flex', gap: '8px', fontFamily: 'var(--font-mono)' }}>
-        {reversedSoFar.map((val, i) => (
-          <div
-            key={`${val}-${i}`}
-            className="cm-bubble-pop"
+    <SceneStage stageKey={`slice-3-${sceneCycleKey}`} gap={12}>
+      <div
+        className="cm-card-rise"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '7px 16px',
+          borderRadius: '14px',
+          background: '#0f172a',
+          border: '2px solid rgba(255,255,255,0.22)',
+          fontFamily: 'var(--font-mono)',
+          fontWeight: 900,
+          color: '#ffffff',
+          fontSize: '0.92rem',
+        }}
+      >
+        <span style={{ color: '#94a3b8' }}>nums = [</span>
+        {SLICE_NUMS.map((val, idx) => (
+          <span
+            key={idx}
             style={{
-              width: '62px',
-              height: '46px',
-              borderRadius: '12px',
-              background: '#0f172a',
-              border: '2.5px solid #F4C427',
-              color: '#fef08a',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 900,
-              fontSize: '1.08rem',
+              gap: '4px',
+              padding: '2px 8px',
+              borderRadius: '8px',
+              background: 'rgba(255,255,255,0.1)',
             }}
           >
-            {val}
+            <span style={{ color: '#fef08a', fontSize: '0.72rem' }}>[{idx}]</span>
+            <span>{val}</span>
+          </span>
+        ))}
+        <span style={{ color: '#94a3b8' }}>]</span>
+      </div>
+
+      <div
+        className="cm-card-rise"
+        style={{
+          width: '586px',
+          borderRadius: '16px',
+          background: '#ffffff',
+          border: '3px solid #7c3aed',
+          boxShadow: '0 10px 24px rgba(15,23,42,0.18)',
+          padding: '12px 14px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          fontFamily: 'var(--font-mono)',
+        }}
+      >
+        {slicePatterns.slice(0, sc3Rows).map((row, idx) => (
+          <div
+            key={row.expr}
+            className="cm-bubble-pop"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              padding: '8px 12px',
+              borderRadius: '12px',
+              background: row.bg,
+              border: `2px solid ${row.accent}`,
+            }}
+          >
+            <span
+              style={{
+                minWidth: '104px',
+                fontSize: '0.96rem',
+                fontWeight: 900,
+                color: row.accent,
+              }}
+            >
+              {row.expr}
+            </span>
+            <span style={{ fontSize: '0.95rem', fontWeight: 900, color: '#64748b' }}>→</span>
+            <span
+              style={{
+                flex: 1,
+                fontSize: '0.96rem',
+                fontWeight: 900,
+                color: '#0f172a',
+              }}
+            >
+              {row.result}
+            </span>
+            <span
+              style={{
+                fontFamily: 'var(--font-sans, sans-serif)',
+                fontSize: '0.76rem',
+                fontWeight: 800,
+                color: '#ffffff',
+                background: row.accent,
+                padding: '3px 10px',
+                borderRadius: '999px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {row.note}
+            </span>
+            {idx === 2 && sc3Rows >= 3 && (
+              <span style={{ color: '#10b981', fontWeight: 900, fontSize: '0.95rem' }}>✓</span>
+            )}
           </div>
         ))}
       </div>
@@ -938,14 +1102,14 @@ export function FStringConceptScene({
         irisColor: '#F59E0B',
       },
       {
-        bgColor: '#FB7185',
+        bgColor: '#34D399',
         mascot: {
-          mood: 'tired',
-          badge: '!',
-          badgeBg: '#dc2626',
+          mood: 'happy',
+          badge: 'f"{}"',
+          badgeBg: '#059669',
           speech: isEn
-            ? 'Forget the f prefix and {name} prints literally!'
-            : '앞에 f를 빠뜨리면 {name} 글자가 그대로 출력돼요!',
+            ? 'Inside f"...", {var} and {expr} turn into values!'
+            : 'f"..." 안의 {변수}와 {수식}은 값으로 자동 치환돼요!',
         },
         transition: 'diag',
       },
@@ -967,10 +1131,10 @@ export function FStringConceptScene({
     else sfx.ding([523, 659, 784]);
   });
 
-  const sc3Phase = sceneLocalMs < 1500 ? 0 : sceneLocalMs < 3100 ? 1 : 2;
+  const sc3Phase = sceneLocalMs < 1100 ? 0 : sceneLocalMs < 2200 ? 1 : 2;
   usePhaseSfx(sceneIndex === 3, sc3Phase, sceneCycleKey, (p) => {
-    if (p === 0) sfx.pop(460);
-    else if (p === 1) sfx.boing();
+    if (p === 0) sfx.pop(520);
+    else if (p === 1) sfx.pop(640);
     else sfx.ding([523, 659, 784]);
   });
 
@@ -1091,58 +1255,121 @@ export function FStringConceptScene({
   }
 
   return (
-    <SceneStage stageKey={`fstr-3-${sceneCycleKey}`} gap={16}>
+    <SceneStage stageKey={`fstr-3-${sceneCycleKey}`} gap={12}>
+      <div style={{ display: 'flex', gap: '10px', fontFamily: 'var(--font-mono)' }}>
+        <StatusPill text='name = "Ada"' bg="#0f172a" color="#93c5fd" />
+        <StatusPill text="a = 10" bg="#0f172a" color="#fde68a" />
+        <StatusPill text="b = 5" bg="#0f172a" color="#fde68a" />
+      </div>
+
       <div style={{ display: 'flex', gap: '18px', alignItems: 'stretch' }}>
         <div
-          className={sc3Phase === 1 ? 'cm-confused-shake' : 'cm-card-rise'}
+          className="cm-card-rise"
           style={{
-            width: '306px',
+            width: '286px',
             borderRadius: '16px',
             background: '#ffffff',
-            border: '3px solid #ef4444',
-            padding: '12px 14px',
-            boxShadow: '0 10px 22px rgba(15,23,42,0.18)',
+            border: '3px solid #2563eb',
+            padding: '12px 16px',
+            boxShadow: '0 10px 22px rgba(15,23,42,0.16)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
-          <StatusPill text="MISSING f  X" bg="#ef4444" color="#ffffff" />
-          <CodeCard
-            dark
-            lines={['print("{name}: {score}")']}
-            errorLine={sc3Phase >= 1 ? 0 : -1}
-            minWidth={256}
-            fontSize="0.88rem"
-          />
-          <TerminalBox title="OUTPUT" lines={['{name}: {score}']} minWidth={256} />
+          <StatusPill text={isEn ? 'VARIABLE  {var}' : '변수 치환  {var}'} bg="#2563eb" color="#ffffff" />
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.12rem',
+              fontWeight: 900,
+              color: '#0f172a',
+              background: '#eff6ff',
+              border: '2px solid #93c5fd',
+              borderRadius: '10px',
+              padding: '6px 14px',
+            }}
+          >
+            f&quot;{'{name}'}&quot;
+          </div>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 900, color: '#059669' }}>
+            ↓
+          </span>
+          <div
+            className={sc3Phase >= 1 ? 'cm-bubble-pop' : undefined}
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.12rem',
+              fontWeight: 900,
+              color: '#047857',
+              background: '#dcfce7',
+              border: '2px solid #10b981',
+              borderRadius: '10px',
+              padding: '5px 18px',
+            }}
+          >
+            &quot;Ada&quot;
+          </div>
         </div>
 
         <div
-          className={sc3Phase === 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+          className="cm-card-rise"
           style={{
-            width: '306px',
+            width: '286px',
             borderRadius: '16px',
             background: '#ffffff',
-            border: '3px solid #10b981',
-            padding: '12px 14px',
-            boxShadow: '0 10px 22px rgba(15,23,42,0.18)',
+            border: '3px solid #7c3aed',
+            padding: '12px 16px',
+            boxShadow: '0 10px 22px rgba(15,23,42,0.16)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
-          <StatusPill text="WITH f  OK" bg="#10b981" color="#ffffff" pulse={sc3Phase === 2} />
-          <CodeCard
-            dark
-            lines={['print(f"{name}: {score}")']}
-            highlightLine={sc3Phase >= 2 ? 0 : -1}
-            minWidth={256}
-            fontSize="0.88rem"
-          />
-          <TerminalBox title="OUTPUT" lines={['Ada: 95']} minWidth={256} />
+          <StatusPill text={isEn ? 'EXPRESSION  {expr}' : '수식 계산  {expr}'} bg="#7c3aed" color="#ffffff" />
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.12rem',
+              fontWeight: 900,
+              color: '#0f172a',
+              background: '#f5f3ff',
+              border: '2px solid #c4b5fd',
+              borderRadius: '10px',
+              padding: '6px 14px',
+            }}
+          >
+            f&quot;{'{a + b}'}&quot;
+          </div>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 900, color: '#059669' }}>
+            ↓
+          </span>
+          <div
+            className={sc3Phase >= 2 ? 'cm-bubble-pop' : undefined}
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.12rem',
+              fontWeight: 900,
+              color: '#047857',
+              background: '#dcfce7',
+              border: '2px solid #10b981',
+              borderRadius: '10px',
+              padding: '5px 18px',
+            }}
+          >
+            &quot;15&quot;
+          </div>
         </div>
       </div>
+
+      <StatusPill
+        text='✓  f"..." + { }  ->  OK'
+        bg="#059669"
+        color="#ffffff"
+        pulse={sc3Phase >= 2}
+      />
     </SceneStage>
   );
 }

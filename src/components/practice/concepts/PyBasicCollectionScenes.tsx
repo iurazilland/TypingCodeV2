@@ -83,11 +83,11 @@ export function TupleUnpackConceptScene({
         bgColor: '#FEF3C7',
         mascot: {
           mood: 'happy',
-          badge: '(5,)',
-          badgeBg: '#d97706',
+          badge: '[ ] vs ( )',
+          badgeBg: '#7c3aed',
           speech: isEn
-            ? 'A 1-item tuple must have a trailing comma , !'
-            : '값이 하나인 튜플은 꼭 쉼표 , 를 붙여야 해요!',
+            ? 'Lists use [ ] (mutable), tuples use ( ) (locked)!'
+            : '리스트는 [ ] 수정 가능, 튜플은 ( ) 수정 불가!',
         },
         transition: 'diag',
       },
@@ -111,10 +111,11 @@ export function TupleUnpackConceptScene({
     if (p === 3) sfx.ding([523, 659, 784]);
   });
 
-  const sc3Phase = sceneLocalMs < 1200 ? 0 : sceneLocalMs < 2500 ? 1 : 2;
+  const sc3Phase = sceneLocalMs < 1100 ? 0 : sceneLocalMs < 2200 ? 1 : 2;
   usePhaseSfx(sceneIndex === 3, sc3Phase, sceneCycleKey, (p) => {
-    if (p === 1) sfx.boing();
-    if (p === 2) sfx.ding([523, 659, 784]);
+    if (p === 0) sfx.pop(520);
+    else if (p === 1) sfx.pop(640);
+    else sfx.ding([523, 659, 784]);
   });
 
   if (sceneIndex === 0) {
@@ -415,57 +416,19 @@ export function TupleUnpackConceptScene({
     );
   }
 
-  // Scene 3: Single-element tuple (5,)
+  // Scene 3: Summary contrast card — List [ ] vs Tuple ( )
   return (
-    <SceneStage stageKey={`tuple-s3-${sceneCycleKey}`} gap={16}>
-      <div style={{ display: 'flex', gap: '22px', alignItems: 'stretch' }}>
-        {/* Without comma */}
-        <div
-          key={`not-tuple-${sc3Phase >= 1 ? 'err' : 'init'}`}
-          className={sc3Phase === 1 ? 'cm-confused-shake' : 'cm-card-rise'}
-          style={{
-            width: '264px',
-            borderRadius: '18px',
-            background: '#ffffff',
-            border: sc3Phase >= 1 ? '2.5px solid #ef4444' : '2.5px solid #cbd5e1',
-            boxShadow: '0 8px 20px rgba(15,23,42,0.12)',
-            padding: '16px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '12px',
-          }}
-        >
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '1.3rem',
-              fontWeight: 900,
-              color: '#0f172a',
-            }}
-          >
-            {renderPyCode('a = (5)')}
-          </div>
-          <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b' }}>
-            {isEn ? 'No comma' : '쉼표 없음'}
-          </div>
-          <div style={{ minHeight: '36px', display: 'flex', alignItems: 'center' }}>
-            {sc3Phase >= 1 && <StatusPill text="type(a) -> int" bg="#ef4444" />}
-          </div>
-        </div>
-
-        {/* With trailing comma */}
+    <SceneStage stageKey={`tuple-s3-${sceneCycleKey}`} gap={14}>
+      <div style={{ display: 'flex', gap: '20px', alignItems: 'stretch', justifyContent: 'center' }}>
+        {/* Left: List (mutable) */}
         <div
           className="cm-card-rise"
           style={{
-            width: '264px',
+            width: '286px',
             borderRadius: '18px',
             background: '#ffffff',
-            border: sc3Phase >= 2 ? '3px solid #10b981' : '2.5px solid #7c3aed',
-            boxShadow:
-              sc3Phase >= 2
-                ? '0 0 0 5px rgba(16,185,129,0.22), 0 10px 24px rgba(15,23,42,0.16)'
-                : '0 8px 20px rgba(15,23,42,0.12)',
+            border: '3px solid #2563eb',
+            boxShadow: '0 10px 24px rgba(15,23,42,0.14)',
             padding: '16px',
             display: 'flex',
             flexDirection: 'column',
@@ -473,40 +436,172 @@ export function TupleUnpackConceptScene({
             gap: '12px',
           }}
         >
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '1.3rem',
-              fontWeight: 900,
-              color: '#0f172a',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '2px',
-            }}
-          >
-            <span>b = (</span>
-            <span style={{ color: '#059669' }}>5</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <LockIcon locked={false} color="#2563eb" />
             <span
-              className={sc3Phase >= 2 ? 'cm-zoom-ring' : undefined}
               style={{
-                display: 'inline-block',
-                padding: '0 6px',
-                borderRadius: '6px',
-                background: '#F4C427',
-                color: '#0f172a',
-                margin: '0 2px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.96rem',
+                fontWeight: 900,
+                color: '#2563eb',
               }}
             >
-              ,
+              List [ ]
             </span>
-            <span>)</span>
           </div>
-          <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#059669' }}>
-            {isEn ? 'Trailing comma required!' : '쉼표 , 필수!'}
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.16rem',
+              fontWeight: 900,
+            }}
+          >
+            <span style={{ color: '#2563eb' }}>[</span>
+            <span
+              style={{
+                padding: '6px 14px',
+                borderRadius: '10px',
+                background: '#eff6ff',
+                border: '2px solid #93c5fd',
+                color: '#0f172a',
+              }}
+            >
+              10
+            </span>
+            <span style={{ color: '#64748b' }}>,</span>
+            <span
+              style={{
+                padding: '6px 14px',
+                borderRadius: '10px',
+                background: '#eff6ff',
+                border: '2px solid #93c5fd',
+                color: '#0f172a',
+              }}
+            >
+              20
+            </span>
+            <span style={{ color: '#2563eb' }}>]</span>
           </div>
-          <div style={{ minHeight: '36px', display: 'flex', alignItems: 'center' }}>
-            {sc3Phase >= 2 && <StatusPill text="type(b) -> tuple" bg="#10b981" pulse />}
+
+          <div
+            style={{
+              width: '100%',
+              padding: '6px 10px',
+              borderRadius: '10px',
+              background: '#f8fafc',
+              border: '1.5px solid #dbeafe',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.86rem',
+              fontWeight: 700,
+              textAlign: 'center',
+            }}
+          >
+            {renderPyCode('a[0] = 99')}
           </div>
+
+          <StatusPill
+            text={isEn ? '✏️ Mutable (Editable)' : '✏️ 수정 가능'}
+            bg="#2563eb"
+            color="#ffffff"
+          />
+        </div>
+
+        {/* Right: Tuple (immutable) */}
+        <div
+          className={sc3Phase >= 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+          style={{
+            width: '286px',
+            borderRadius: '18px',
+            background: '#ffffff',
+            border: '3px solid #7c3aed',
+            boxShadow:
+              sc3Phase >= 2
+                ? '0 0 0 4px rgba(124,58,237,0.22), 0 10px 24px rgba(15,23,42,0.16)'
+                : '0 10px 24px rgba(15,23,42,0.14)',
+            padding: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <LockIcon locked color="#7c3aed" />
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.96rem',
+                fontWeight: 900,
+                color: '#7c3aed',
+              }}
+            >
+              Tuple ( )
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.16rem',
+              fontWeight: 900,
+            }}
+          >
+            <span style={{ color: '#7c3aed' }}>(</span>
+            <span
+              style={{
+                padding: '6px 14px',
+                borderRadius: '10px',
+                background: '#f5f3ff',
+                border: '2px solid #c4b5fd',
+                color: '#0f172a',
+              }}
+            >
+              10
+            </span>
+            <span style={{ color: '#64748b' }}>,</span>
+            <span
+              style={{
+                padding: '6px 14px',
+                borderRadius: '10px',
+                background: '#f5f3ff',
+                border: '2px solid #c4b5fd',
+                color: '#0f172a',
+              }}
+            >
+              20
+            </span>
+            <span style={{ color: '#7c3aed' }}>)</span>
+          </div>
+
+          <div
+            style={{
+              width: '100%',
+              padding: '6px 10px',
+              borderRadius: '10px',
+              background: '#f8fafc',
+              border: '1.5px solid #ede9fe',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.86rem',
+              fontWeight: 700,
+              textAlign: 'center',
+            }}
+          >
+            {renderPyCode('x, y = (10, 20)')}
+          </div>
+
+          <StatusPill
+            text={isEn ? '🔒 Immutable (Locked)' : '🔒 수정 불가'}
+            bg="#7c3aed"
+            color="#ffffff"
+            pulse={sc3Phase >= 2}
+          />
         </div>
       </div>
     </SceneStage>
@@ -778,14 +873,14 @@ export function SetBasicConceptScene({
         irisColor: '#22C55E',
       },
       {
-        bgColor: '#FEE2E2',
+        bgColor: '#DCFCE7',
         mascot: {
-          mood: 'tired',
-          badge: 'No [0]',
-          badgeBg: '#ef4444',
+          mood: 'happy',
+          badge: '[ ] vs { }',
+          badgeBg: '#059669',
           speech: isEn
-            ? 'Sets have no order, so s[0] raises an error!'
-            : '집합은 순서가 없어 s[0]처럼 번호로 꺼낼 수 없어요!',
+            ? 'Lists [ ] keep duplicates, sets { } remove duplicates!'
+            : '리스트 [ ]는 순서·중복 유지, 집합 { }은 중복 자동 제거!',
         },
         transition: 'diag',
       },
@@ -807,10 +902,11 @@ export function SetBasicConceptScene({
     if (p === 2) sfx.boing();
   });
 
-  const sc3Phase = sceneLocalMs < 1300 ? 0 : sceneLocalMs < 2900 ? 1 : 2;
+  const sc3Phase = sceneLocalMs < 1100 ? 0 : sceneLocalMs < 2200 ? 1 : 2;
   usePhaseSfx(sceneIndex === 3, sc3Phase, sceneCycleKey, (p) => {
-    if (p === 1) sfx.boing();
-    if (p === 2) sfx.ding([523, 659]);
+    if (p === 0) sfx.pop(520);
+    else if (p === 1) sfx.pop(640);
+    else sfx.ding([523, 659, 784]);
   });
 
   if (sceneIndex === 0) {
@@ -978,65 +1074,180 @@ export function SetBasicConceptScene({
     );
   }
 
-  // Scene 3: Unordered & no indexing
+  // Scene 3: Summary contrast card — List [ ] vs Set { }
   return (
     <SceneStage stageKey={`set-s3-${sceneCycleKey}`} gap={14}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+      <div style={{ display: 'flex', gap: '20px', alignItems: 'stretch', justifyContent: 'center' }}>
+        {/* Left: List (ordered, allows duplicates) */}
         <div
           className="cm-card-rise"
           style={{
-            padding: '14px 20px',
-            borderRadius: '24px',
+            width: '286px',
+            borderRadius: '18px',
             background: '#ffffff',
-            border: '2.5px dashed #ef4444',
+            border: '3px solid #2563eb',
+            boxShadow: '0 10px 24px rgba(15,23,42,0.14)',
+            padding: '16px',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            gap: '10px',
-            boxShadow: '0 8px 18px rgba(15,23,42,0.1)',
+            gap: '12px',
           }}
         >
-          {[
-            { v: '3', rot: '-8deg' },
-            { v: '1', rot: '7deg' },
-            { v: '4', rot: '-5deg' },
-            { v: '2', rot: '9deg' },
-          ].map((item) => (
-            <span
-              key={item.v}
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '999px',
-                background: '#fee2e2',
-                color: '#991b1b',
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 900,
-                fontSize: '1.1rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transform: `rotate(${item.rot})`,
-              }}
-            >
-              {item.v}
-            </span>
-          ))}
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.96rem',
+              fontWeight: 900,
+              color: '#2563eb',
+            }}
+          >
+            List [ ]
+          </span>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.1rem',
+              fontWeight: 900,
+            }}
+          >
+            <span style={{ color: '#2563eb' }}>[</span>
+            {['1', '2', '2', '3'].map((v, idx) => {
+              const isDup = v === '2';
+              return (
+                <span
+                  key={idx}
+                  style={{
+                    width: '36px',
+                    height: '38px',
+                    borderRadius: '9px',
+                    background: isDup ? '#fef3c7' : '#eff6ff',
+                    border: isDup ? '2px solid #f59e0b' : '2px solid #93c5fd',
+                    color: '#0f172a',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {v}
+                </span>
+              );
+            })}
+            <span style={{ color: '#2563eb' }}>]</span>
+          </div>
+
+          <div
+            style={{
+              width: '100%',
+              padding: '6px 10px',
+              borderRadius: '10px',
+              background: '#f8fafc',
+              border: '1.5px solid #dbeafe',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.84rem',
+              fontWeight: 700,
+              textAlign: 'center',
+            }}
+          >
+            {renderPyCode('nums = [1, 2, 2, 3]')}
+          </div>
+
+          <StatusPill
+            text={isEn ? 'Order O · Duplicates O' : '순서 O · 중복 O'}
+            bg="#2563eb"
+            color="#ffffff"
+          />
         </div>
 
-        <CodeCard
-          lines={['s = {1, 2, 3, 4}', 'print(s[0])']}
-          errorLine={sc3Phase >= 1 ? 1 : -1}
-          minWidth={240}
-        />
-      </div>
+        {/* Right: Set (auto deduplicate) */}
+        <div
+          className={sc3Phase >= 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+          style={{
+            width: '286px',
+            borderRadius: '18px',
+            background: '#ffffff',
+            border: '3px solid #059669',
+            boxShadow:
+              sc3Phase >= 2
+                ? '0 0 0 4px rgba(5,150,105,0.22), 0 10px 24px rgba(15,23,42,0.16)'
+                : '0 10px 24px rgba(15,23,42,0.14)',
+            padding: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.96rem',
+              fontWeight: 900,
+              color: '#059669',
+            }}
+          >
+            Set {'{ }'}
+          </span>
 
-      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', minHeight: '40px' }}>
-        {sc3Phase >= 1 && (
-          <div className="cm-confused-shake">
-            <StatusPill text="TypeError: no indexing!" bg="#ef4444" />
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '1.1rem',
+              fontWeight: 900,
+            }}
+          >
+            <span style={{ color: '#059669' }}>{'{'}</span>
+            {['1', '2', '3'].map((v) => (
+              <span
+                key={v}
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '9px',
+                  background: '#dcfce7',
+                  border: '2px solid #34d399',
+                  color: '#0f172a',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {v}
+              </span>
+            ))}
+            <span style={{ color: '#059669' }}>{'}'}</span>
           </div>
-        )}
-        {sc3Phase >= 2 && <StatusPill text="2 in s  ->  True" bg="#0f172a" color="#4ade80" />}
+
+          <div
+            style={{
+              width: '100%',
+              padding: '6px 10px',
+              borderRadius: '10px',
+              background: '#f8fafc',
+              border: '1.5px solid #d1fae5',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.84rem',
+              fontWeight: 700,
+              textAlign: 'center',
+            }}
+          >
+            {renderPyCode('uniq = {1, 2, 3}')}
+          </div>
+
+          <StatusPill
+            text={isEn ? 'Auto Deduplicate ✨' : '중복 자동 제거 ✨'}
+            bg="#059669"
+            color="#ffffff"
+            pulse={sc3Phase >= 2}
+          />
+        </div>
       </div>
     </SceneStage>
   );

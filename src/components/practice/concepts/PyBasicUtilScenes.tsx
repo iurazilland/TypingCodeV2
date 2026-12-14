@@ -54,15 +54,15 @@ export function StrJoinConceptScene({
         },
       },
       {
-        bgColor: '#FEE2E2',
+        bgColor: '#DCFCE7',
         transition: 'diag',
         mascot: {
-          mood: 'tired',
-          badge: 'TypeError!',
-          badgeBg: '#dc2626',
+          mood: 'happy',
+          badge: 'split ↔ join',
+          badgeBg: '#16a34a',
           speech: isEn
-            ? 'join() only accepts str items — ints raise TypeError!'
-            : '숫자 리스트를 바로 join하면 TypeError가 나요!',
+            ? 'split() turns text to list, join() turns list to text!'
+            : 'split()은 쪼개서 리스트로, join()은 묶어서 문자열로!',
         },
       },
     ],
@@ -84,8 +84,8 @@ export function StrJoinConceptScene({
     if (p === 2) sfx.ding([587, 784]);
   });
   usePhaseSfx(sceneIndex === 3, s3Phase, sceneCycleKey, (p) => {
-    if (p === 1) sfx.boing();
-    if (p === 2) sfx.ding([523, 659]);
+    if (p === 1) sfx.pop(600);
+    if (p === 2) sfx.ding([523, 659, 784]);
   });
 
   if (sceneIndex === 0) {
@@ -168,27 +168,60 @@ export function StrJoinConceptScene({
     );
   }
 
+  // Scene 3: Bidirectional split <-> join summary card
   return (
-    <SceneStage stageKey={`join-s3-${sceneCycleKey}`} gap={12}>
-      <CodeCard
-        lines={['nums = [1, 2]', '"-".join(nums)']}
-        errorLine={s3Phase >= 1 ? 1 : -1}
-        minWidth={280}
-        fontSize="1rem"
-      />
+    <SceneStage stageKey={`join-s3-${sceneCycleKey}`} gap={14}>
+      <div
+        className="cm-card-rise"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '16px',
+          padding: '18px 22px',
+          borderRadius: '20px',
+          background: '#ffffff',
+          border: '3px solid #16a34a',
+          boxShadow: '0 10px 24px rgba(15,23,42,0.14)',
+        }}
+      >
+        <MemoryBox
+          label="str"
+          value='"a-b-c"'
+          accent="#0284c7"
+          active={s3Phase >= 2}
+        />
 
-      {s3Phase >= 1 && (
-        <div className="cm-confused-shake" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <StatusPill text="TypeError: expected str, int found" bg="#dc2626" color="#ffffff" />
-        </div>
-      )}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', minWidth: '188px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', width: '100%' }}>
+            <StatusPill text='.split("-")' bg="#16a34a" color="#ffffff" pulse={s3Phase === 1} />
+            <svg width="176" height="18" viewBox="0 0 176 18" style={{ display: 'block' }}>
+              <line x1="8" y1="9" x2="160" y2="9" stroke="#16a34a" strokeWidth="3.5" strokeLinecap="round" />
+              <polygon points="170,9 156,2 156,16" fill="#16a34a" />
+            </svg>
+          </div>
 
-      {s3Phase >= 2 && (
-        <div className="cm-bubble-pop" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <CodeCard lines={['"-".join(["1", "2"])']} minWidth={240} fontSize="0.96rem" />
-          <StatusPill text='→ "1-2"' bg="#16a34a" color="#ffffff" pulse />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', width: '100%' }}>
+            <svg width="176" height="18" viewBox="0 0 176 18" style={{ display: 'block' }}>
+              <line x1="16" y1="9" x2="168" y2="9" stroke="#7c3aed" strokeWidth="3.5" strokeLinecap="round" />
+              <polygon points="6,9 20,2 20,16" fill="#7c3aed" />
+            </svg>
+            <StatusPill text='"-".join(...)' bg="#7c3aed" color="#ffffff" pulse={s3Phase === 2} />
+          </div>
         </div>
-      )}
+
+        <MemoryBox
+          label="list"
+          value='["a", "b", "c"]'
+          accent="#7c3aed"
+          active={s3Phase >= 1}
+        />
+      </div>
+
+      <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+        <StatusPill text='str  ->  .split("-")  ->  list' bg="#0f172a" color="#4ade80" />
+        <StatusPill text='list  ->  "-".join()  ->  str' bg="#0f172a" color="#c4b5fd" />
+      </div>
     </SceneStage>
   );
 }
@@ -233,15 +266,15 @@ export function FStringSpecConceptScene({
         },
       },
       {
-        bgColor: '#E0F2FE',
+        bgColor: '#DCFCE7',
         transition: 'diag',
         mascot: {
           mood: 'happy',
-          badge: ':03d',
+          badge: 'f"{x:...}"',
           badgeBg: '#0284c7',
           speech: isEn
-            ? ':03d pads with leading zeros up to width 3!'
-            : ':03d로 빈 앞자리를 0으로 채워 3자리 완성!',
+            ? ':.2f decimals · :, commas · :03d zero-pad!'
+            : ':.2f 소수점 · :, 콤마 · :03d 0채움, 서식 3대장!',
         },
       },
     ],
@@ -312,42 +345,120 @@ export function FStringSpecConceptScene({
     );
   }
 
-  const digits = s3Phase >= 1 ? ['0', '0', '7'] : [' ', ' ', '7'];
+  // Scene 3: 3-column f-string format cheatsheet summary cards
+  const specs = [
+    {
+      spec: ':.2f',
+      label: isEn ? '2 DECIMALS' : '소수 둘째 자리',
+      code: 'f"{3.1415:.2f}"',
+      output: '"3.14"',
+      accent: '#7c3aed',
+      tagBg: '#ede9fe',
+    },
+    {
+      spec: ':,',
+      label: isEn ? 'COMMAS' : '천 단위 콤마',
+      code: 'f"{12000:,}"',
+      output: '"12,000"',
+      accent: '#d97706',
+      tagBg: '#fef3c7',
+    },
+    {
+      spec: ':03d',
+      label: isEn ? 'ZERO-PAD' : '0 채움 3자리',
+      code: 'f"{7:03d}"',
+      output: '"007"',
+      accent: '#0284c7',
+      tagBg: '#e0f2fe',
+    },
+  ];
+
   return (
-    <SceneStage stageKey={`fspec-s3-${sceneCycleKey}`} gap={14}>
-      <CodeCard lines={['n = 7', 'print(f"{n:03d}")']} highlightLine={s3Phase >= 1 ? 1 : 0} minWidth={280} />
+    <SceneStage stageKey={`fspec-s3-${sceneCycleKey}`} gap={12}>
+      <div style={{ display: 'flex', gap: '12px', width: '100%', justifyContent: 'center' }}>
+        {specs.map((item, idx) => (
+          <div
+            key={item.spec}
+            className={s3Phase >= 2 && idx === 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+            style={{
+              width: '206px',
+              borderRadius: '16px',
+              background: '#ffffff',
+              border: `3px solid ${item.accent}`,
+              padding: '12px 12px 14px',
+              boxShadow: '0 8px 20px rgba(15,23,42,0.14)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '9px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.96rem',
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  background: item.accent,
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                }}
+              >
+                {item.spec}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 900,
+                  color: item.accent,
+                  background: item.tagBg,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                }}
+              >
+                {item.label}
+              </span>
+            </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <MemoryBox label="n" value="7" accent="#64748b" active={s3Phase === 0} />
-        <StatusPill text=":03d →" bg={s3Phase >= 1 ? '#0284c7' : '#94a3b8'} pulse={s3Phase === 1} />
-
-        <div style={{ display: 'flex', gap: '6px' }}>
-          {digits.map((d, i) => (
             <div
-              key={`${i}-${d}`}
-              className="cm-bubble-pop"
               style={{
-                width: '44px',
-                height: '50px',
-                borderRadius: '12px',
-                background: i < 2 && s3Phase >= 1 ? '#0284c7' : '#0f172a',
-                color: i < 2 && s3Phase >= 1 ? '#fef08a' : '#4ade80',
+                width: '100%',
+                textAlign: 'center',
+                padding: '9px 6px',
+                borderRadius: '10px',
+                background: '#f8fafc',
+                border: '1.5px solid #e2e8f0',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '1.35rem',
-                fontWeight: 900,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '2px solid rgba(255,255,255,0.3)',
-                boxShadow: '0 6px 14px rgba(15,23,42,0.18)',
+                fontSize: '0.86rem',
+                fontWeight: 800,
+                color: '#0f172a',
               }}
             >
-              {d}
+              {item.code}
             </div>
-          ))}
-        </div>
 
-        {s3Phase >= 2 && <StatusPill text='"007"' bg="#16a34a" pulse />}
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.95rem', fontWeight: 900, color: item.accent, lineHeight: 1 }}>
+              ↓
+            </div>
+
+            <div
+              style={{
+                width: '100%',
+                textAlign: 'center',
+                padding: '7px 8px',
+                borderRadius: '10px',
+                background: '#0f172a',
+                color: '#4ade80',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.96rem',
+                fontWeight: 900,
+              }}
+            >
+              {item.output}
+            </div>
+          </div>
+        ))}
       </div>
     </SceneStage>
   );

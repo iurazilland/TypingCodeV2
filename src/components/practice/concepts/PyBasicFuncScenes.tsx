@@ -921,6 +921,129 @@ function SetVennSvg({
   );
 }
 
+function MiniVennSvg({
+  mode,
+}: {
+  mode: 'intersection' | 'union' | 'difference';
+}) {
+  const uid = useId().replace(/:/g, '');
+  const clipAId = `miniClipA-${uid}`;
+  const maskDiffId = `miniMaskDiff-${uid}`;
+
+  const aOnlyActive = mode === 'union' || mode === 'difference';
+  const bothActive = mode === 'intersection' || mode === 'union';
+  const bOnlyActive = mode === 'union';
+
+  return (
+    <svg width="160" height="92" viewBox="0 0 180 104" style={{ display: 'block' }}>
+      <defs>
+        <clipPath id={clipAId}>
+          <circle cx="66" cy="56" r="36" />
+        </clipPath>
+        <mask id={maskDiffId}>
+          <rect x="0" y="0" width="180" height="104" fill="white" />
+          <circle cx="114" cy="56" r="36" fill="black" />
+        </mask>
+      </defs>
+
+      <circle
+        cx="66"
+        cy="56"
+        r="36"
+        fill={mode === 'union' ? 'rgba(56, 189, 248, 0.72)' : 'rgba(241, 245, 249, 0.85)'}
+        stroke="#0f172a"
+        strokeWidth="2.4"
+      />
+      <circle
+        cx="114"
+        cy="56"
+        r="36"
+        fill={mode === 'union' ? 'rgba(56, 189, 248, 0.72)' : 'rgba(241, 245, 249, 0.85)'}
+        stroke="#0f172a"
+        strokeWidth="2.4"
+        strokeDasharray={mode === 'difference' ? '4 4' : undefined}
+        opacity={mode === 'difference' ? 0.5 : 1}
+      />
+
+      {mode === 'intersection' && (
+        <circle
+          cx="114"
+          cy="56"
+          r="36"
+          clipPath={`url(#${clipAId})`}
+          fill="#F4C427"
+          stroke="#b45309"
+          strokeWidth="2.4"
+        />
+      )}
+
+      {mode === 'difference' && (
+        <circle
+          cx="66"
+          cy="56"
+          r="36"
+          mask={`url(#${maskDiffId})`}
+          fill="#fb7185"
+          stroke="#be123c"
+          strokeWidth="2.4"
+        />
+      )}
+
+      <text x="42" y="15" textAnchor="middle" fontSize="12" fontWeight="900" fill="#475569" fontFamily="monospace">
+        A
+      </text>
+      <text x="138" y="15" textAnchor="middle" fontSize="12" fontWeight="900" fill="#475569" fontFamily="monospace">
+        B
+      </text>
+
+      <text
+        x="48"
+        y="61"
+        textAnchor="middle"
+        fontSize="16"
+        fontWeight="900"
+        fontFamily="monospace"
+        fill={aOnlyActive ? '#0f172a' : 'rgba(15,23,42,0.28)'}
+      >
+        1
+      </text>
+      <text
+        x="90"
+        y="50"
+        textAnchor="middle"
+        fontSize="15"
+        fontWeight="900"
+        fontFamily="monospace"
+        fill={bothActive ? '#0f172a' : 'rgba(15,23,42,0.28)'}
+      >
+        2
+      </text>
+      <text
+        x="90"
+        y="71"
+        textAnchor="middle"
+        fontSize="15"
+        fontWeight="900"
+        fontFamily="monospace"
+        fill={bothActive ? '#0f172a' : 'rgba(15,23,42,0.28)'}
+      >
+        3
+      </text>
+      <text
+        x="132"
+        y="61"
+        textAnchor="middle"
+        fontSize="16"
+        fontWeight="900"
+        fontFamily="monospace"
+        fill={bOnlyActive ? '#0f172a' : 'rgba(15,23,42,0.28)'}
+      >
+        4
+      </text>
+    </svg>
+  );
+}
+
 export function SetOpsConceptScene({
   sceneIndex,
   sceneLocalMs,
@@ -960,14 +1083,14 @@ export function SetOpsConceptScene({
         },
       },
       {
-        bgColor: '#EF765E',
+        bgColor: '#8BC34A',
         mascot: {
           mood: 'happy',
-          badge: 'A - B',
-          badgeBg: '#be123c',
+          badge: '& | -',
+          badgeBg: '#059669',
           speech: isEn
-            ? '- (difference) removes B from A, leaving the left crescent!'
-            : '- 차집합은 A에서 B를 빼고 왼쪽 초승달만 남겨요!',
+            ? '& intersect · | union · - diff — all 3 at a glance!'
+            : '& 교집합 · | 합집합 · - 차집합, 3가지 연산 한눈에!',
         },
       },
     ],
@@ -987,7 +1110,7 @@ export function SetOpsConceptScene({
     if (p === 2) sfx.ding([587, 784]);
   });
   usePhaseSfx(sceneIndex === 3, phase, sceneCycleKey, (p) => {
-    if (p === 1) sfx.boing();
+    if (p === 1) sfx.pop(620);
     if (p === 2) sfx.ding([523, 659, 784]);
   });
 
@@ -1000,31 +1123,138 @@ export function SetOpsConceptScene({
     );
   }
 
-  const mode = sceneIndex === 1 ? 'intersection' : sceneIndex === 2 ? 'union' : 'difference';
-  const expr = sceneIndex === 1 ? 'A & B' : sceneIndex === 2 ? 'A | B' : 'A - B';
-  const result = sceneIndex === 1 ? '{2, 3}' : sceneIndex === 2 ? '{1, 2, 3, 4}' : '{1}';
-  const accent = sceneIndex === 1 ? '#d97706' : sceneIndex === 2 ? '#0284c7' : '#be123c';
+  if (sceneIndex === 1 || sceneIndex === 2) {
+    const mode = sceneIndex === 1 ? 'intersection' : 'union';
+    const expr = sceneIndex === 1 ? 'A & B' : 'A | B';
+    const result = sceneIndex === 1 ? '{2, 3}' : '{1, 2, 3, 4}';
+    const accent = sceneIndex === 1 ? '#d97706' : '#0284c7';
+
+    return (
+      <SceneStage stageKey={`set-s${sceneIndex}-${sceneCycleKey}`} gap={12}>
+        <div
+          className="cm-card-rise"
+          style={{
+            borderRadius: '20px',
+            background: 'rgba(255,255,255,0.92)',
+            border: '2.5px solid rgba(15,23,42,0.14)',
+            padding: '10px 22px',
+            boxShadow: '0 10px 24px rgba(15,23,42,0.16)',
+          }}
+        >
+          <SetVennSvg mode={mode} active={phase >= 1} />
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <StatusPill text={expr} bg={accent} pulse={phase === 1} />
+          {phase >= 2 && (
+            <StatusPill text={`-> ${result}`} bg="#0f172a" color="#4ade80" pulse />
+          )}
+        </div>
+      </SceneStage>
+    );
+  }
+
+  // Scene 3: 3-column mini Venn summary cards
+  const summaryCards: Array<{
+    mode: 'intersection' | 'union' | 'difference';
+    expr: string;
+    result: string;
+    accent: string;
+    tagBg: string;
+    label: string;
+  }> = [
+    {
+      mode: 'intersection',
+      expr: 'A & B',
+      result: '{2, 3}',
+      accent: '#d97706',
+      tagBg: '#fef3c7',
+      label: isEn ? 'INTERSECT' : '교집합',
+    },
+    {
+      mode: 'union',
+      expr: 'A | B',
+      result: '{1, 2, 3, 4}',
+      accent: '#0284c7',
+      tagBg: '#e0f2fe',
+      label: isEn ? 'UNION' : '합집합',
+    },
+    {
+      mode: 'difference',
+      expr: 'A - B',
+      result: '{1}',
+      accent: '#be123c',
+      tagBg: '#ffe4e6',
+      label: isEn ? 'DIFF' : '차집합',
+    },
+  ];
 
   return (
-    <SceneStage stageKey={`set-s${sceneIndex}-${sceneCycleKey}`} gap={12}>
-      <div
-        className="cm-card-rise"
-        style={{
-          borderRadius: '20px',
-          background: 'rgba(255,255,255,0.92)',
-          border: '2.5px solid rgba(15,23,42,0.14)',
-          padding: '10px 22px',
-          boxShadow: '0 10px 24px rgba(15,23,42,0.16)',
-        }}
-      >
-        <SetVennSvg mode={mode} active={phase >= 1} />
-      </div>
+    <SceneStage stageKey={`set-s3-${sceneCycleKey}`} gap={10}>
+      <StatusPill text="A = {1, 2, 3}   |   B = {2, 3, 4}" bg="#0f172a" color="#f8fafc" />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <StatusPill text={expr} bg={accent} pulse={phase === 1} />
-        {phase >= 2 && (
-          <StatusPill text={`-> ${result}`} bg="#0f172a" color="#4ade80" pulse />
-        )}
+      <div style={{ display: 'flex', gap: '12px', width: '100%', justifyContent: 'center' }}>
+        {summaryCards.map((card, idx) => (
+          <div
+            key={card.mode}
+            className={phase >= 2 && idx === 2 ? 'cm-zoom-ring' : 'cm-card-rise'}
+            style={{
+              width: '204px',
+              borderRadius: '16px',
+              background: '#ffffff',
+              border: `3px solid ${card.accent}`,
+              padding: '10px 10px 11px',
+              boxShadow: '0 8px 20px rgba(15,23,42,0.16)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.92rem',
+                  fontWeight: 900,
+                  color: card.accent,
+                }}
+              >
+                {card.expr}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 900,
+                  background: card.tagBg,
+                  color: card.accent,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                }}
+              >
+                {card.label}
+              </span>
+            </div>
+
+            <MiniVennSvg mode={card.mode} />
+
+            <div
+              style={{
+                width: '100%',
+                textAlign: 'center',
+                padding: '5px 8px',
+                borderRadius: '9px',
+                background: '#0f172a',
+                color: '#4ade80',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.84rem',
+                fontWeight: 900,
+              }}
+            >
+              {`${card.expr} = ${card.result}`}
+            </div>
+          </div>
+        ))}
       </div>
     </SceneStage>
   );
