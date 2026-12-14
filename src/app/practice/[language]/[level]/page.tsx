@@ -8262,8 +8262,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
             filter: mode === 'typing' ? 'grayscale(0.7) opacity(0.55)' : 'none',
             transition: 'filter 0.2s ease',
           }}>
-            {/* 0. 주석 카테고리 (슬레이트 다크 그레이 계열 - Lv.9 학습 이후 최상단 기본 배치) */}
-            {hasCommentBlocks && (
+            {/* 0. 주석 카테고리 (슬레이트 다크 그레이 계열 - Python 전용 # 주석) */}
+            {!isWebPreviewTrack && !isJsBasic && !isCBasic && hasCommentBlocks && (
               <div id="cat-sec-comment" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#94a3b8', fontSize: '0.76rem', fontWeight: 800 }}>
                   <Edit3 size={14} color="#64748b" />
@@ -9492,7 +9492,17 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                       }}
                     >
                       <Code size={13} color={isSuccess ? '#10b981' : '#a855f7'} />
-                      <span>main.py</span>
+                      <span>
+                        {isHtmlMarkupTrack
+                          ? 'index.html'
+                          : isCssTrack
+                            ? 'style.css'
+                            : isJsBasic
+                              ? 'script.js'
+                              : isCBasic
+                                ? 'main.c'
+                                : 'main.py'}
+                      </span>
                     </div>
                     <span
                       style={{
