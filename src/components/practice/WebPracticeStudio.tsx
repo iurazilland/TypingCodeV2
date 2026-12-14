@@ -867,11 +867,11 @@ export default function WebPracticeStudio({
             justifyContent: 'center',
             padding: '16px',
             textAlign: 'center',
-            color: '#6e7681',
+            color: '#64748b',
             fontSize: '0.78rem',
             fontWeight: 600,
             lineHeight: 1.55,
-            background: '#141414',
+            background: '#ffffff',
           }}
         >
           {kind === 'live' && hasVisualQuiz

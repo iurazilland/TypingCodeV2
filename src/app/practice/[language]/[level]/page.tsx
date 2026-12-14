@@ -7134,7 +7134,7 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                               fontSize: '0.86rem',
                               fontWeight: 700,
                               lineHeight: 1.6,
-                              background: '#0f172a',
+                              background: '#ffffff',
                             }}
                           >
                             {hasVisualQuiz
@@ -7260,10 +7260,11 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
                         justifyContent: 'center',
                         padding: '20px',
                         textAlign: 'center',
-                        color: '#94a3b8',
+                        color: '#64748b',
                         fontSize: '0.84rem',
                         fontWeight: 600,
                         lineHeight: 1.5,
+                        background: '#ffffff',
                       }}
                     >
                       {isEn
