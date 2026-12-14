@@ -14,7 +14,82 @@ import { ForConceptScene } from './concepts/ForConceptScene';
 import { WhileConceptScene } from './concepts/WhileConceptScene';
 import { ListConceptScene } from './concepts/ListConceptScene';
 import { StringIndexConceptScene } from './concepts/StringIndexConceptScene';
-import type { ConceptConfig, ConceptSceneState, MascotMood } from './concepts/registry';
+import {
+  LogicOpsConceptScene,
+  NestedForConceptScene,
+  ListSlicingConceptScene,
+  FStringConceptScene,
+  StrSplitConceptScene,
+} from './concepts/PyBasicFlowScenes';
+import {
+  TupleUnpackConceptScene,
+  DictBasicConceptScene,
+  SetBasicConceptScene,
+  List2DConceptScene,
+  ListCopyConceptScene,
+} from './concepts/PyBasicCollectionScenes';
+import {
+  FuncDefConceptScene,
+  FuncReturnConceptScene,
+  VarScopeConceptScene,
+  SetOpsConceptScene,
+  ListCompConceptScene,
+} from './concepts/PyBasicFuncScenes';
+import {
+  ClassBasicConceptScene,
+  ClassInitConceptScene,
+  TryExceptConceptScene,
+  ClassInheritConceptScene,
+  TryElseFinallyConceptScene,
+} from './concepts/PyBasicOopErrorScenes';
+import {
+  StrJoinConceptScene,
+  FStringSpecConceptScene,
+  BuiltinMapConceptScene,
+  BuiltinZipConceptScene,
+  ArgsLambdaConceptScene,
+} from './concepts/PyBasicUtilScenes';
+import type { ConceptSceneProps } from './concepts/ConceptScenePrimitives';
+import type { ConceptConfig, ConceptId, ConceptSceneState, MascotMood } from './concepts/registry';
+
+const CONCEPT_SCENE_MAP: Record<ConceptId, React.ComponentType<ConceptSceneProps>> = {
+  print: PrintConceptScene,
+  sep_end: PrintOptionsConceptScene,
+  variable: VariableConceptScene,
+  input: InputConceptScene,
+  data_type: TypeConceptScene,
+  boolean: BooleanConceptScene,
+  if_stmt: IfConceptScene,
+  for_loop: ForConceptScene,
+  while_loop: WhileConceptScene,
+  list_basic: ListConceptScene,
+  string_index: StringIndexConceptScene,
+  logic_ops: LogicOpsConceptScene,
+  nested_for: NestedForConceptScene,
+  list_slicing: ListSlicingConceptScene,
+  f_string: FStringConceptScene,
+  str_split: StrSplitConceptScene,
+  tuple_unpack: TupleUnpackConceptScene,
+  dict_basic: DictBasicConceptScene,
+  set_basic: SetBasicConceptScene,
+  list_2d: List2DConceptScene,
+  list_copy: ListCopyConceptScene,
+  func_def: FuncDefConceptScene,
+  func_return: FuncReturnConceptScene,
+  var_scope: VarScopeConceptScene,
+  set_ops: SetOpsConceptScene,
+  list_comp: ListCompConceptScene,
+  class_basic: ClassBasicConceptScene,
+  class_init: ClassInitConceptScene,
+  try_except: TryExceptConceptScene,
+  class_inherit: ClassInheritConceptScene,
+  try_else_finally: TryElseFinallyConceptScene,
+  str_join: StrJoinConceptScene,
+  fstring_spec: FStringSpecConceptScene,
+  builtin_map: BuiltinMapConceptScene,
+  builtin_zip: BuiltinZipConceptScene,
+  args_lambda: ArgsLambdaConceptScene,
+};
 
 interface ConceptMotionModalProps {
   isOpen: boolean;
@@ -32,7 +107,7 @@ const MASCOT_SRC: Record<MascotMood, string> = {
 };
 
 const SPEECH_TOKEN_RE =
-  /(print\(\s*\)|input\(\)|len\(\)|range\(\d+\)|\[\s*\]|\b(?:True|False|while|for|if|sep|end|int|str|float|bool|type|list)\b)/g;
+  /(print\(\s*\)|input\(\)|len\(\)|range\(\d+\)|\[\s*\]|\.split\(\)|\.join\(\)|\.copy\(\)|super\(\)|__init__|map\(\)|zip\(\)|set\(\)|dict\(\)|tuple\(\)|\b(?:True|False|None|while|for|if|else|elif|def|global|self|try|except|finally|lambda|sep|end|int|str|float|bool|type|list)\b)/g;
 
 function renderSpeechText(text: string) {
   const parts = text.split(SPEECH_TOKEN_RE);
@@ -616,116 +691,20 @@ export function ConceptMotionModal({
             className={sceneIndex === 0 && sceneLocalMs >= durations[0] - 460 ? 'cm-title-out' : undefined}
             style={{ position: 'absolute', inset: 0 }}
           >
-          {concept.id === 'print' && (
-            <PrintConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'sep_end' && (
-            <PrintOptionsConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'variable' && (
-            <VariableConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'input' && (
-            <InputConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'data_type' && (
-            <TypeConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'boolean' && (
-            <BooleanConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'if_stmt' && (
-            <IfConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'for_loop' && (
-            <ForConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'while_loop' && (
-            <WhileConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'list_basic' && (
-            <ListConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
-          {concept.id === 'string_index' && (
-            <StringIndexConceptScene
-              sceneIndex={sceneIndex}
-              sceneLocalMs={sceneLocalMs}
-              sceneCycleKey={sceneCycleKey}
-              isEn={isEn}
-              sfx={sfx}
-              onSceneMetaChange={handleSceneMetaChange}
-            />
-          )}
+          {(() => {
+            const ActiveScene = CONCEPT_SCENE_MAP[concept.id];
+            if (!ActiveScene) return null;
+            return (
+              <ActiveScene
+                sceneIndex={sceneIndex}
+                sceneLocalMs={sceneLocalMs}
+                sceneCycleKey={sceneCycleKey}
+                isEn={isEn}
+                sfx={sfx}
+                onSceneMetaChange={handleSceneMetaChange}
+              />
+            );
+          })()}
           </div>
           </div>
 

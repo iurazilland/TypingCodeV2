@@ -4,13 +4,14 @@ TypingCode V2는 별도의 긴 이론 강의 페이지 없이 **개념 애니메
 
 - **소스 동기화**: `src/components/practice/concepts/registry.ts` (`PLANNED_CONCEPT_LEVELS`)
 - **UI 표시**: 레벨 선택 페이지(`QuestStagePath.tsx`) 노드 좌하단 보라색 클래퍼보드 아이콘 + 호버 시 `개념 예정` 배지 표시 (모달 미오픈)
-- **현황**: 구현 완료(라이브) **11개** (`py-basic` Lv.1, 9, 11, 15, 17, 21, 26, 31, 36, 41, 51) + 제작 예정 **106개** (전체 11개 과정) = **총 117개**
+- **현황**: 구현 완료(라이브) **36개** (`py-basic` 전체 36개 완료!) + 제작 예정 **81개** (나머지 10개 과정) = **총 117개**
 
 ---
 
-## 1. Python Basic (`py-basic`, 115Lv) — 예정 25개
+## 1. Python Basic (`py-basic`, 115Lv) — 라이브 36개 전체 완료!
 
-- **라이브 완료 (11개)**: Lv.1(`print`), Lv.9(`sep/end`), Lv.11(`variable`), Lv.15(`input`), Lv.17(`data_type`), Lv.21(`boolean`), Lv.26(`if_stmt`), Lv.31(`for_loop`), Lv.36(`while_loop`), Lv.41(`list_basic`), Lv.51(`string_index`)
+- **기존 라이브 (11개)**: Lv.1(`print`), Lv.9(`sep/end`), Lv.11(`variable`), Lv.15(`input`), Lv.17(`data_type`), Lv.21(`boolean`), Lv.26(`if_stmt`), Lv.31(`for_loop`), Lv.36(`while_loop`), Lv.41(`list_basic`), Lv.51(`string_index`)
+- **신규 라이브 완료 (25개)**: `PyBasicFlowScenes.tsx`, `PyBasicCollectionScenes.tsx`, `PyBasicFuncScenes.tsx`, `PyBasicOopErrorScenes.tsx`, `PyBasicUtilScenes.tsx`
 
 | 레벨 | 레벨 제목 | 시각화 아이디어 |
 | :--- | :--- | :--- |

@@ -13,8 +13,47 @@ export interface ConceptSceneState {
   irisColor?: string;
 }
 
+export type ConceptId =
+  | 'print'
+  | 'sep_end'
+  | 'variable'
+  | 'input'
+  | 'data_type'
+  | 'boolean'
+  | 'if_stmt'
+  | 'for_loop'
+  | 'while_loop'
+  | 'list_basic'
+  | 'string_index'
+  // Python Basic expanded 25 concepts
+  | 'logic_ops'
+  | 'nested_for'
+  | 'list_slicing'
+  | 'f_string'
+  | 'str_split'
+  | 'tuple_unpack'
+  | 'dict_basic'
+  | 'set_basic'
+  | 'list_2d'
+  | 'list_copy'
+  | 'func_def'
+  | 'func_return'
+  | 'var_scope'
+  | 'set_ops'
+  | 'list_comp'
+  | 'class_basic'
+  | 'class_init'
+  | 'try_except'
+  | 'class_inherit'
+  | 'try_else_finally'
+  | 'str_join'
+  | 'fstring_spec'
+  | 'builtin_map'
+  | 'builtin_zip'
+  | 'args_lambda';
+
 export interface ConceptConfig {
-  id: 'print' | 'sep_end' | 'variable' | 'input' | 'data_type' | 'boolean' | 'if_stmt' | 'for_loop' | 'while_loop' | 'list_basic' | 'string_index';
+  id: ConceptId;
   titleKo: string;
   titleEn: string;
   badge: string;
@@ -22,7 +61,7 @@ export interface ConceptConfig {
   sceneDurations: [number, number, number, number];
 }
 
-export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
+export const CONCEPT_REGISTRY: Record<ConceptId, ConceptConfig> = {
   print: {
     id: 'print',
     titleKo: 'print() 출력',
@@ -111,15 +150,187 @@ export const CONCEPT_REGISTRY: Record<string, ConceptConfig> = {
     // 2.0s title + 5.0s string splits into indexed character cells + 5.6s positive/negative index lookup + 5.2s immutability
     sceneDurations: [2000, 5000, 5600, 5200],
   },
+  // --- Python Basic 25 expanded live concepts ---
+  logic_ops: {
+    id: 'logic_ops',
+    titleKo: '논리 연산자 (and / or)',
+    titleEn: 'Logical Operators (and / or)',
+    badge: 'and / or',
+    sceneDurations: [2000, 5400, 5400, 5400],
+  },
+  nested_for: {
+    id: 'nested_for',
+    titleKo: '중첩 for 반복문과 2D 격자',
+    titleEn: 'Nested for Loops & 2D Grid',
+    badge: 'for × 2',
+    sceneDurations: [2000, 5800, 5400, 5200],
+  },
+  list_slicing: {
+    id: 'list_slicing',
+    titleKo: '리스트 슬라이싱 ([a:b])',
+    titleEn: 'List Slicing ([a:b])',
+    badge: 'nums[a:b]',
+    sceneDurations: [2000, 5600, 5400, 5200],
+  },
+  f_string: {
+    id: 'f_string',
+    titleKo: 'f-string 문자열 포맷팅',
+    titleEn: 'f-string Formatting',
+    badge: 'f"{x}"',
+    sceneDurations: [2000, 5600, 5200, 5200],
+  },
+  str_split: {
+    id: 'str_split',
+    titleKo: '.split() 문자열 분리',
+    titleEn: 'Splitting Strings with .split()',
+    badge: '.split()',
+    sceneDurations: [2000, 5600, 5400, 5400],
+  },
+  tuple_unpack: {
+    id: 'tuple_unpack',
+    titleKo: '튜플과 언패킹',
+    titleEn: 'Tuples & Unpacking',
+    badge: '(a, b)',
+    sceneDurations: [2000, 5200, 5200, 5000],
+  },
+  dict_basic: {
+    id: 'dict_basic',
+    titleKo: '딕셔너리 키·값 조회',
+    titleEn: 'Dictionary Key-Value Lookup',
+    badge: '{k: v}',
+    sceneDurations: [2000, 5200, 5200, 5400],
+  },
+  set_basic: {
+    id: 'set_basic',
+    titleKo: '집합(set)과 중복 제거',
+    titleEn: 'Sets & Removing Duplicates',
+    badge: 'set()',
+    sceneDurations: [2000, 5400, 5200, 5000],
+  },
+  func_def: {
+    id: 'func_def',
+    titleKo: '함수 정의(def)와 호출',
+    titleEn: 'Defining & Calling Functions',
+    badge: 'def fn():',
+    sceneDurations: [2000, 5200, 5400, 5200],
+  },
+  func_return: {
+    id: 'func_return',
+    titleKo: 'print() vs return 반환',
+    titleEn: 'print() vs return Value',
+    badge: 'return',
+    sceneDurations: [2000, 5200, 5200, 5400],
+  },
+  var_scope: {
+    id: 'var_scope',
+    titleKo: '지역변수와 global 스코프',
+    titleEn: 'Local vs Global Scope',
+    badge: 'scope',
+    sceneDurations: [2000, 5400, 5400, 5400],
+  },
+  class_basic: {
+    id: 'class_basic',
+    titleKo: '클래스 설계도와 인스턴스',
+    titleEn: 'Classes & Instances',
+    badge: 'class',
+    sceneDurations: [2000, 5400, 5400, 5200],
+  },
+  class_init: {
+    id: 'class_init',
+    titleKo: '생성자 __init__과 self',
+    titleEn: '__init__ Constructor & self',
+    badge: '__init__',
+    sceneDurations: [2000, 5600, 5600, 5400],
+  },
+  try_except: {
+    id: 'try_except',
+    titleKo: 'try - except 예외 처리',
+    titleEn: 'try - except Error Handling',
+    badge: 'try/except',
+    sceneDurations: [2000, 5400, 5800, 5200],
+  },
+  list_2d: {
+    id: 'list_2d',
+    titleKo: '2차원 리스트와 행·열 인덱싱',
+    titleEn: '2D Lists & Grid Indexing',
+    badge: 'grid[r][c]',
+    sceneDurations: [2000, 5200, 5200, 5600],
+  },
+  list_copy: {
+    id: 'list_copy',
+    titleKo: '리스트 참조 vs .copy() 복사',
+    titleEn: 'Reference vs Shallow .copy()',
+    badge: '.copy()',
+    sceneDurations: [2000, 5400, 5400, 5000],
+  },
+  set_ops: {
+    id: 'set_ops',
+    titleKo: '집합 연산 (&, |, -)',
+    titleEn: 'Set Operations (&, |, -)',
+    badge: '& | -',
+    sceneDurations: [2000, 5000, 5000, 5000],
+  },
+  list_comp: {
+    id: 'list_comp',
+    titleKo: '리스트 컴프리헨션',
+    titleEn: 'List Comprehension',
+    badge: '[x for x]',
+    sceneDurations: [2000, 5200, 5600, 5600],
+  },
+  str_join: {
+    id: 'str_join',
+    titleKo: '.join()과 .split() 왕복',
+    titleEn: '.join() & .split() Round-Trip',
+    badge: '.join()',
+    sceneDurations: [2000, 4800, 5000, 5200],
+  },
+  fstring_spec: {
+    id: 'fstring_spec',
+    titleKo: 'f-string 서식 지정자',
+    titleEn: 'f-string Format Specifiers',
+    badge: ':.2f / :,',
+    sceneDurations: [2000, 4800, 4800, 5000],
+  },
+  builtin_map: {
+    id: 'builtin_map',
+    titleKo: 'map() 일괄 변환',
+    titleEn: 'Batch Transform with map()',
+    badge: 'map()',
+    sceneDurations: [2000, 5000, 4800, 5400],
+  },
+  builtin_zip: {
+    id: 'builtin_zip',
+    titleKo: 'zip() 병렬 묶기와 dict(zip())',
+    titleEn: 'Parallel Pairing with zip()',
+    badge: 'zip()',
+    sceneDurations: [2000, 5000, 4800, 5000],
+  },
+  args_lambda: {
+    id: 'args_lambda',
+    titleKo: '*args / **kwargs와 lambda',
+    titleEn: '*args / **kwargs & lambda',
+    badge: 'lambda',
+    sceneDurations: [2000, 5000, 4800, 5200],
+  },
+  class_inherit: {
+    id: 'class_inherit',
+    titleKo: '클래스 상속과 super()',
+    titleEn: 'Inheritance & super()',
+    badge: 'super()',
+    sceneDurations: [2000, 5600, 5600, 5800],
+  },
+  try_else_finally: {
+    id: 'try_else_finally',
+    titleKo: 'try - except - else - finally',
+    titleEn: 'try - except - else - finally',
+    badge: 'finally',
+    sceneDurations: [2000, 5600, 5600, 5400],
+  },
 };
 
 export const PLANNED_CONCEPT_LEVELS: Record<string, number[]> = {
-  // Python Basic (라이브 11개 별도: Lv.1, 9, 11, 15, 17, 21, 26, 31, 36, 41, 51)
-  'py-basic': [
-    24, 39, 43,
-    54, 56, 58, 60, 63, 66, 68, 71, 73, 74, 79,
-    84, 87, 90, 92, 96, 99, 103, 105, 107, 111, 112,
-  ],
+  // Python Basic: 36개 전부 라이브 구현 완료!
+  'py-basic': [],
   // Python 전문 트랙
   'py-bigdata': [1, 6, 7, 8, 13, 15, 20, 21],
   'py-ai': [1, 2, 8, 9, 11, 15, 16],
@@ -147,23 +358,53 @@ export function hasPlannedConceptForLevel(moduleId: string, levelNum: number): b
   return Boolean(PLANNED_CONCEPT_LEVELS[key]?.includes(levelNum));
 }
 
+const PYTHON_CONCEPT_LEVEL_MAP: Record<number, ConceptId> = {
+  1: 'print',
+  9: 'sep_end',
+  11: 'variable',
+  15: 'input',
+  17: 'data_type',
+  21: 'boolean',
+  24: 'logic_ops',
+  26: 'if_stmt',
+  31: 'for_loop',
+  36: 'while_loop',
+  39: 'nested_for',
+  41: 'list_basic',
+  43: 'list_slicing',
+  51: 'string_index',
+  54: 'f_string',
+  56: 'str_split',
+  58: 'tuple_unpack',
+  60: 'dict_basic',
+  63: 'set_basic',
+  66: 'func_def',
+  68: 'func_return',
+  71: 'var_scope',
+  73: 'class_basic',
+  74: 'class_init',
+  79: 'try_except',
+  84: 'list_2d',
+  87: 'list_copy',
+  90: 'set_ops',
+  92: 'list_comp',
+  96: 'str_join',
+  99: 'fstring_spec',
+  103: 'builtin_map',
+  105: 'builtin_zip',
+  107: 'args_lambda',
+  111: 'class_inherit',
+  112: 'try_else_finally',
+};
+
 /**
  * Returns the ConceptConfig attached to a given course language & level, if any.
- * Easily extended as more grammar concept animations are authored.
  */
 export function getConceptForLevel(langKey: string, levelNum: number): ConceptConfig | null {
-  if (langKey === 'python') {
-    if (levelNum === 1) return CONCEPT_REGISTRY.print;
-    if (levelNum === 9) return CONCEPT_REGISTRY.sep_end;
-    if (levelNum === 11) return CONCEPT_REGISTRY.variable;
-    if (levelNum === 15) return CONCEPT_REGISTRY.input;
-    if (levelNum === 17) return CONCEPT_REGISTRY.data_type;
-    if (levelNum === 21) return CONCEPT_REGISTRY.boolean;
-    if (levelNum === 26) return CONCEPT_REGISTRY.if_stmt;
-    if (levelNum === 31) return CONCEPT_REGISTRY.for_loop;
-    if (levelNum === 36) return CONCEPT_REGISTRY.while_loop;
-    if (levelNum === 41) return CONCEPT_REGISTRY.list_basic;
-    if (levelNum === 51) return CONCEPT_REGISTRY.string_index;
+  const norm = (langKey || '').trim().toLowerCase();
+  if (norm === 'python' || norm === 'py-basic' || norm === 'python-basic' || norm === 'py_basic') {
+    const id = PYTHON_CONCEPT_LEVEL_MAP[levelNum];
+    return id ? CONCEPT_REGISTRY[id] : null;
   }
   return null;
 }
