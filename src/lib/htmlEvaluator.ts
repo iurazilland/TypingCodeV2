@@ -308,9 +308,9 @@ function canonicalizeAttributes(attrStr: string): string {
 }
 
 function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
-  // Tiny 0.5s silent PCM WAV (8kHz 8-bit mono) so <audio controls> shows an active playable bar
-  const SILENT_AUDIO_URI =
-    'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const mediaOrigin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
+  const SAMPLE_AUDIO_URL = `${mediaOrigin}/samples/demo.wav`;
+  const SAMPLE_VIDEO_URL = `${mediaOrigin}/samples/demo.webm`;
 
   const toDataUri = (svg: string) =>
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -489,9 +489,12 @@ function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
       ''
     );
     if (tagLower === 'audio' && rawSrc && !/^data:/i.test(rawSrc)) {
-      updatedAttrs = ` src="${SILENT_AUDIO_URI}"${updatedAttrs}`;
+      updatedAttrs = ` src="${SAMPLE_AUDIO_URL}"${updatedAttrs}`;
     }
     if (tagLower === 'video') {
+      if (rawSrc && !/^data:/i.test(rawSrc)) {
+        updatedAttrs = ` src="${SAMPLE_VIDEO_URL}"${updatedAttrs}`;
+      }
       const posterUri = makeVideoPosterUri(rawSrc || 'video.mp4');
       if (/\bposter\s*=/i.test(updatedAttrs)) {
         updatedAttrs = updatedAttrs.replace(
@@ -501,6 +504,10 @@ function sanitizePreviewMediaSrc(html: string, isDark: boolean): string {
       } else {
         updatedAttrs = ` poster="${posterUri}"${updatedAttrs}`;
       }
+    }
+    if (tagLower === 'source' && rawSrc && !/^data:/i.test(rawSrc)) {
+      const isAudioSrc = /\.mp3$|\.wav$|\.ogg$|\.m4a$/i.test(rawSrc) || /audio\//i.test(updatedAttrs);
+      updatedAttrs = ` src="${isAudioSrc ? SAMPLE_AUDIO_URL : SAMPLE_VIDEO_URL}"${updatedAttrs}`;
     }
     return `<${tag}${updatedAttrs}${closeTok || '>'}`;
   });
@@ -912,7 +919,7 @@ export function buildHtmlPreviewSrcDoc(
 
   const safeHtml = sanitizePreviewMediaSrc(cleanHtml, isDark);
   const headGuard =
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:; form-action \'none\';" /><base target="_blank" />';
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data: http: https:; form-action \'none\';" /><base target="_blank" />';
 
   if (hasFullDoc) {
     let doc = safeHtml;
@@ -1457,7 +1464,7 @@ export function buildCssPreviewSrcDoc(
     .replace(/<\/style/gi, '<\\/style');
   const safeHtml = sanitizePreviewMediaSrc(fixtureHtml || '<div class="card"><h1>Preview Box</h1><p>Sample text</p></div>', isDark);
   const headGuard =
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data:; form-action \'none\';" /><base target="_blank" />';
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; style-src \'unsafe-inline\'; img-src data:; media-src data: http: https:; form-action \'none\';" /><base target="_blank" />';
 
   const baseCss = `
     *, *::before, *::after { box-sizing: border-box; }
