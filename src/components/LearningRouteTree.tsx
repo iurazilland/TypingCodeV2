@@ -2308,11 +2308,7 @@ export default function LearningRouteTree({
         >
           {/* 1. Recommended Curriculum Popover Trigger */}
           {(() => {
-            const hoveredMatched =
-              hoverTrace.isHovering && hoverTrace.matchedLineIds.size > 0
-                ? RECOMMENDED_LINES.find((l) => hoverTrace.matchedLineIds.has(l.id)) || null
-                : null;
-            const displayLine = hoveredMatched || activeLine;
+            const displayLine = activeLine;
             const isActiveMode = Boolean(activeLine) && !selectedLang && !isDifficultyMode;
             const isOpen = openPopover === 'curriculum';
             const accent = displayLine ? displayLine.color : '#38bdf8';
@@ -2326,11 +2322,11 @@ export default function LearningRouteTree({
                   gap: '6px',
                   padding: '5px 11px',
                   borderRadius: '999px',
-                  border: `1.5px solid ${isActiveMode || hoveredMatched || isOpen ? accent : 'rgba(148, 163, 184, 0.22)'}`,
-                  background: isActiveMode || hoveredMatched ? `${accent}30` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.45)',
-                  color: isActiveMode || hoveredMatched ? '#ffffff' : '#94a3b8',
+                  border: `1.5px solid ${isActiveMode || isOpen ? accent : 'rgba(148, 163, 184, 0.22)'}`,
+                  background: isActiveMode ? `${accent}30` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.45)',
+                  color: isActiveMode ? '#ffffff' : '#94a3b8',
                   fontSize: '0.75rem',
-                  fontWeight: isActiveMode || hoveredMatched ? 800 : 700,
+                  fontWeight: isActiveMode ? 800 : 700,
                   boxShadow: isActiveMode ? `0 0 12px ${accent}44` : 'none',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -2359,9 +2355,6 @@ export default function LearningRouteTree({
                       ? 'Curriculum'
                       : '추천 커리큘럼'}
                 </span>
-                {hoveredMatched && hoverTrace.matchedLineIds.size > 1 && (
-                  <span style={{ fontSize: '0.68rem', opacity: 0.85 }}>+{hoverTrace.matchedLineIds.size - 1}</span>
-                )}
                 <ChevronDown
                   size={13}
                   style={{
