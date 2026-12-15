@@ -1225,22 +1225,45 @@ export default function LearningRouteTree({
     return Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
   };
 
-  // 3-Axis AND Filter: Curriculum ∩ Difficulty ∩ Language
+  const isDifficultyMode = selectedDiff !== 'all';
+
+  // Difficulty node counts for segment badges
+  const diffCounts = useMemo(() => {
+    const counts = { 입문: 0, 중급: 0, 심화: 0 };
+    for (const n of WORLD_NODES) {
+      const diff = findCurriculumModuleById(n.id)?.module.difficulty;
+      if (diff === '입문' || diff === '중급' || diff === '심화') counts[diff]++;
+    }
+    return counts;
+  }, []);
+
+  // Mutually exclusive 3-mode trace:
+  // 1) Curriculum mode -> curriculum nodes + connected edges
+  // 2) Language mode   -> language nodes + connected edges
+  // 3) Difficulty mode -> difficulty nodes only (edges hidden)
   const recommendedTrace = useMemo(() => {
-    const baseIds = activeLine ? activeLine.nodeIds : WORLD_NODES.map((n) => n.id);
-    const filteredIds = baseIds.filter((id) => {
-      const node = courseMap.get(id);
-      if (!node) return false;
-      if (selectedLang && node.lang !== selectedLang) return false;
-      if (selectedDiff !== 'all') {
-        const entry = findCurriculumModuleById(id);
-        if (!entry || entry.module.difficulty !== selectedDiff) return false;
+    if (selectedDiff !== 'all') {
+      const ids = WORLD_NODES.filter(
+        (n) => findCurriculumModuleById(n.id)?.module.difficulty === selectedDiff
+      ).map((n) => n.id);
+      return { nodes: new Set<string>(ids), edgeIds: new Set<string>() };
+    }
+
+    if (selectedLang) {
+      const ids = WORLD_NODES.filter((n) => n.lang === selectedLang).map((n) => n.id);
+      const nodes = new Set<string>(ids);
+      const edgeIds = new Set<string>();
+      for (const e of WORLD_EDGES) {
+        if (nodes.has(e.from) && nodes.has(e.to)) {
+          edgeIds.add(e.id);
+        }
       }
-      return true;
-    });
-    const nodes = new Set<string>(filteredIds);
-    const edgeIds = new Set<string>();
+      return { nodes, edgeIds };
+    }
+
     if (activeLine) {
+      const nodes = new Set<string>(activeLine.nodeIds);
+      const edgeIds = new Set<string>();
       const pairSet = new Set<string>();
       if (activeLine.pairs) {
         for (const [a, b] of activeLine.pairs) {
@@ -1256,19 +1279,19 @@ export default function LearningRouteTree({
         }
       }
       for (const e of WORLD_EDGES) {
-        if (pairSet.has(`${e.from}::${e.to}`) && nodes.has(e.from) && nodes.has(e.to)) {
+        if (pairSet.has(`${e.from}::${e.to}`)) {
           edgeIds.add(e.id);
         }
       }
-    } else {
-      for (const e of WORLD_EDGES) {
-        if (nodes.has(e.from) && nodes.has(e.to)) {
-          edgeIds.add(e.id);
-        }
-      }
+      return { nodes, edgeIds };
     }
-    return { nodes, edgeIds };
-  }, [activeLine, selectedDiff, selectedLang, courseMap]);
+
+    // All / default neutral mode
+    return {
+      nodes: new Set<string>(WORLD_NODES.map((n) => n.id)),
+      edgeIds: new Set<string>(),
+    };
+  }, [activeLine, selectedDiff, selectedLang]);
 
   // Option A Route-Linked Hover: highlight matched top curriculum tabs, primary ancestor->hovered->descendant chain,
   // and auxiliary sibling paths inside the same matched curricula.
@@ -1483,6 +1506,8 @@ export default function LearningRouteTree({
     playTone('tab');
     setShowOnboardingHint(false);
     setOpenPopover(null);
+    setSelectedLang(null);
+    setSelectedDiff('all');
     if (!line || activeLineId === line.id) {
       setActiveLineId(null);
       if (viewRef.current.zoom > 0.85) {
@@ -1500,12 +1525,34 @@ export default function LearningRouteTree({
     playTone('tab');
     setShowOnboardingHint(false);
     setOpenPopover(null);
+    setActiveLineId(null);
+    setSelectedDiff('all');
     const nextLang = selectedLang === langId ? null : langId;
     setSelectedLang(nextLang);
     if (nextLang) {
       const langNodes = WORLD_NODES.filter((n) => n.lang === nextLang).map((n) => n.id);
       fitToNodeIds(langNodes);
+    } else if (viewRef.current.zoom > 0.85) {
+      commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
     }
+  };
+
+  const handleSelectDiff = (diff: 'all' | '입문' | '중급' | '심화') => {
+    hasUserInteractedRef.current = true;
+    playTone('tab');
+    setShowOnboardingHint(false);
+    setOpenPopover(null);
+    if (diff === 'all') {
+      setActiveLineId(null);
+      setSelectedLang(null);
+      setSelectedDiff('all');
+      commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
+      return;
+    }
+    setActiveLineId(null);
+    setSelectedLang(null);
+    setSelectedDiff(diff);
+    commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
   };
 
   const handleResetFilters = () => {
@@ -1756,7 +1803,10 @@ export default function LearningRouteTree({
               let strokeDasharray: string | undefined = undefined;
               let isAnimatedDash = false;
 
-              if (isCompletedRoad) {
+              if (isDifficultyMode && !hoverTrace.isHovering) {
+                opacity = 0;
+                isAnimatedDash = false;
+              } else if (isCompletedRoad) {
                 stroke = '#ffffff';
                 strokeWidth = 3.6;
                 opacity = hoverTrace.isHovering && !isPrimaryHoverEdge && !isSecondaryHoverEdge ? 0.45 : 1;
@@ -1836,6 +1886,18 @@ export default function LearningRouteTree({
               nodeOpacity = 1;
               borderColor = diffColor;
               bgColor = '#ffffff';
+            } else if (isDifficultyMode && !hoverTrace.isHovering) {
+              if (isOnRecLine) {
+                filterStyle = 'none';
+                nodeOpacity = 1;
+                borderColor = diffColor;
+                bgColor = '#ffffff';
+              } else {
+                filterStyle = 'grayscale(1)';
+                nodeOpacity = 0.28;
+                borderColor = 'rgba(148, 163, 184, 0.35)';
+                bgColor = '#cbd5e1';
+              }
             } else if (hoverTrace.isHovering && isPrimaryHoverNode) {
               filterStyle = locked ? 'grayscale(0.08) saturate(1.08)' : 'none';
               nodeOpacity = 0.98;
@@ -2251,6 +2313,7 @@ export default function LearningRouteTree({
                 ? RECOMMENDED_LINES.find((l) => hoverTrace.matchedLineIds.has(l.id)) || null
                 : null;
             const displayLine = hoveredMatched || activeLine;
+            const isActiveMode = Boolean(activeLine) && !selectedLang && !isDifficultyMode;
             const isOpen = openPopover === 'curriculum';
             const accent = displayLine ? displayLine.color : '#38bdf8';
             return (
@@ -2263,25 +2326,38 @@ export default function LearningRouteTree({
                   gap: '6px',
                   padding: '5px 11px',
                   borderRadius: '999px',
-                  border: `1.5px solid ${displayLine || isOpen ? accent : 'rgba(148, 163, 184, 0.3)'}`,
-                  background: displayLine ? `${accent}26` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.7)',
-                  color: '#f8fafc',
+                  border: `1.5px solid ${isActiveMode || hoveredMatched || isOpen ? accent : 'rgba(148, 163, 184, 0.22)'}`,
+                  background: isActiveMode || hoveredMatched ? `${accent}30` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.45)',
+                  color: isActiveMode || hoveredMatched ? '#ffffff' : '#94a3b8',
                   fontSize: '0.75rem',
-                  fontWeight: 800,
+                  fontWeight: isActiveMode || hoveredMatched ? 800 : 700,
+                  boxShadow: isActiveMode ? `0 0 12px ${accent}44` : 'none',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  transition: 'all 0.15s ease',
+                  transition: 'all 0.18s ease',
                 }}
               >
-                <span style={{ fontSize: '0.86rem' }}>{displayLine ? displayLine.icon : '🧭'}</span>
+                {isActiveMode && (
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '999px',
+                      background: accent,
+                      boxShadow: `0 0 6px ${accent}`,
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
+                <span style={{ fontSize: '0.84rem' }}>{displayLine ? displayLine.icon : '🧭'}</span>
                 <span>
                   {displayLine
                     ? isEn
                       ? displayLine.label_en
                       : displayLine.label_ko
                     : isEn
-                      ? 'All Curricula'
-                      : '전체 커리큘럼'}
+                      ? 'Curriculum'
+                      : '추천 커리큘럼'}
                 </span>
                 {hoveredMatched && hoverTrace.matchedLineIds.size > 1 && (
                   <span style={{ fontSize: '0.68rem', opacity: 0.85 }}>+{hoverTrace.matchedLineIds.size - 1}</span>
@@ -2298,65 +2374,12 @@ export default function LearningRouteTree({
             );
           })()}
 
-          <div style={{ width: '1px', height: '18px', background: 'rgba(148, 163, 184, 0.24)', flexShrink: 0 }} />
-
-          {/* 2. Difficulty Segment (전체 · 입문 · 중급 · 심화) */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '2px',
-              padding: '2px',
-              borderRadius: '999px',
-              background: 'rgba(30, 41, 59, 0.8)',
-              border: '1px solid rgba(148, 163, 184, 0.16)',
-            }}
-          >
-            {(
-              [
-                { id: 'all', ko: '전체', en: 'All', color: '#e2e8f0' },
-                { id: '입문', ko: '입문', en: 'Beg', color: '#34d399' },
-                { id: '중급', ko: '중급', en: 'Int', color: '#38bdf8' },
-                { id: '심화', ko: '심화', en: 'Adv', color: '#d8b4fe' },
-              ] as const
-            ).map((d) => {
-              const isSel = selectedDiff === d.id;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    hasUserInteractedRef.current = true;
-                    playTone('tab');
-                    setShowOnboardingHint(false);
-                    setSelectedDiff(d.id);
-                  }}
-                  style={{
-                    padding: '4px 9px',
-                    borderRadius: '999px',
-                    border: 'none',
-                    background: isSel ? (d.id === 'all' ? 'rgba(248, 250, 252, 0.18)' : `${d.color}30`) : 'transparent',
-                    color: isSel ? (d.id === 'all' ? '#ffffff' : d.color) : '#94a3b8',
-                    fontSize: '0.73rem',
-                    fontWeight: isSel ? 800 : 700,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {isEn ? d.en : d.ko}
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ width: '1px', height: '18px', background: 'rgba(148, 163, 184, 0.24)', flexShrink: 0 }} />
-
-          {/* 3. Language Popover Trigger */}
+          {/* 2. Language Popover Trigger (Right next to Curriculum — mutually exclusive active indicator) */}
           {(() => {
             const activeLangObj = selectedLang
               ? LANGUAGE_FILTER_OPTIONS.find((l) => l.id === selectedLang) || null
               : null;
+            const isActiveMode = Boolean(activeLangObj) && !activeLine && !isDifficultyMode;
             const isOpen = openPopover === 'lang';
             const accent = activeLangObj ? activeLangObj.color : '#38bdf8';
             return (
@@ -2366,26 +2389,39 @@ export default function LearningRouteTree({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  padding: '5px 10px',
+                  gap: '6px',
+                  padding: '5px 11px',
                   borderRadius: '999px',
-                  border: `1.5px solid ${activeLangObj || isOpen ? accent : 'rgba(148, 163, 184, 0.25)'}`,
-                  background: activeLangObj ? `${accent}28` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'transparent',
-                  color: activeLangObj ? '#ffffff' : '#cbd5e1',
-                  fontSize: '0.74rem',
-                  fontWeight: activeLangObj ? 800 : 700,
+                  border: `1.5px solid ${isActiveMode || isOpen ? accent : 'rgba(148, 163, 184, 0.22)'}`,
+                  background: isActiveMode ? `${accent}30` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.45)',
+                  color: isActiveMode ? '#ffffff' : '#94a3b8',
+                  fontSize: '0.75rem',
+                  fontWeight: isActiveMode ? 800 : 700,
+                  boxShadow: isActiveMode ? `0 0 12px ${accent}44` : 'none',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  transition: 'all 0.15s ease',
+                  transition: 'all 0.18s ease',
                 }}
               >
+                {isActiveMode && (
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '999px',
+                      background: accent,
+                      boxShadow: `0 0 6px ${accent}`,
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
                 <span>
                   {activeLangObj
                     ? isEn
                       ? activeLangObj.label_en
                       : activeLangObj.label_ko
                     : isEn
-                      ? 'Language'
+                      ? 'By Language'
                       : '언어별'}
                 </span>
                 <ChevronDown
@@ -2399,6 +2435,62 @@ export default function LearningRouteTree({
               </button>
             );
           })()}
+
+          <div style={{ width: '1px', height: '18px', background: 'rgba(148, 163, 184, 0.24)', flexShrink: 0 }} />
+
+          {/* 3. Difficulty Segment (전체 · 입문 · 중급 · 심화 — hides edges & grayscales non-matching nodes) */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '2px',
+              padding: '2px',
+              borderRadius: '999px',
+              background: 'rgba(30, 41, 59, 0.8)',
+              border: '1px solid rgba(148, 163, 184, 0.16)',
+            }}
+          >
+            {(
+              [
+                { id: 'all', ko: '전체', en: 'All', color: '#e2e8f0', count: WORLD_NODES.length },
+                { id: '입문', ko: '입문', en: 'Beg', color: '#34d399', count: diffCounts['입문'] },
+                { id: '중급', ko: '중급', en: 'Int', color: '#38bdf8', count: diffCounts['중급'] },
+                { id: '심화', ko: '심화', en: 'Adv', color: '#d8b4fe', count: diffCounts['심화'] },
+              ] as const
+            ).map((d) => {
+              const isAllNeutral = d.id === 'all' && !activeLine && !selectedLang && selectedDiff === 'all';
+              const isSel = d.id === 'all' ? isAllNeutral : selectedDiff === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => handleSelectDiff(d.id)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '4px 9px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    background: isSel ? (d.id === 'all' ? 'rgba(248, 250, 252, 0.18)' : `${d.color}30`) : 'transparent',
+                    color: isSel ? (d.id === 'all' ? '#ffffff' : d.color) : '#94a3b8',
+                    fontSize: '0.73rem',
+                    fontWeight: isSel ? 800 : 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <span>{isEn ? d.en : d.ko}</span>
+                  {d.id !== 'all' && (
+                    <span style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', opacity: isSel ? 0.95 : 0.65 }}>
+                      {d.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Match count + Reset */}
           <span
