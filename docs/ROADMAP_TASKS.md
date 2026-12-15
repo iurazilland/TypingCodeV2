@@ -12,34 +12,34 @@
   - 언어 기초: `c-basic`(47), `js-basic`(41)
   - Web: `web-html`(20), `web-css`(25), `web-tailwind`(15), `web-responsive`(15), `web-interactive`(19)
 - **스튜디오 UI**: Tier 1(블록+타이핑), Tier 2-A(`VsCodePracticeStudio` + 0ms VFS), Tier 2-Web(`WebPracticeStudio` 3파일 + 가상 뷰포트 스케일 + 시각 프리뷰 4지선다 150문항 + 실제 재생 샘플 미디어) 완료
-- **개념 애니메이션**: **42개 라이브 완료** (`py-basic` 36개 + `web-html` 6개) / **75개 예정** (`docs/CONCEPT_ANIMATION_PLAN.md`)
+- **개념 애니메이션**: **117개 라이브 100% 완료!** (오픈 11개 과정 전원 완료, `docs/CONCEPT_ANIMATION_PLAN.md`)
 
 ---
 
-## 🔥 Phase 1 — 오픈된 11개 과정 완성도 마무리 (지금 진행 중)
+## ✅ Phase 1 — 오픈된 11개 과정 완성도 마무리 (완료!)
 
-> 새 과정을 늘리기 전에, 이미 열린 11개 과정의 개념 애니메이션과 품질을 먼저 100% 완성합니다.
+> 오픈된 11개 과정의 개념 애니메이션 117개 전체 구현 및 Tier 1·Tier 2 모달 연동 완료.
 
 ### 1-1. 남은 9개 과정 개념 애니메이션 제작 (총 75개)
 > 제작 규칙: `docs/CONCEPT_ANIMATION_PLAN.md` 0번(4-Scene 규칙 — 1번 단순 대문자 단어 타일, 4번 치트시트·대비 카드 마무리) 준수
 
 - **Web 트랙 (25개)**
-  - [ ] `web-css` 개념 애니메이션 **8개** (`Lv.1, 6, 8, 11, 12, 17, 21, 24`)
-  - [ ] `web-tailwind` 개념 애니메이션 **5개** (`Lv.1, 6, 8, 11, 12`)
-  - [ ] `web-responsive` 개념 애니메이션 **6개** (`Lv.2, 3, 6, 11, 12, 13`)
-  - [ ] `web-interactive` 개념 애니메이션 **6개** (`Lv.1, 6, 9, 12, 16, 18`)
+  - [x] `web-css` 개념 애니메이션 **8개** (`Lv.1, 6, 8, 11, 12, 17, 21, 24`)
+  - [x] `web-tailwind` 개념 애니메이션 **5개** (`Lv.1, 6, 8, 11, 12`)
+  - [x] `web-responsive` 개념 애니메이션 **6개** (`Lv.2, 3, 6, 11, 12, 13`)
+  - [x] `web-interactive` 개념 애니메이션 **6개** (`Lv.1, 6, 9, 12, 16, 18`)
 - **언어 기초 트랙 (28개)**
-  - [ ] `js-basic` 개념 애니메이션 **13개** (`Lv.2, 5, 9, 13, 22, 23, 28, 29, 30, 32, 34, 35, 40`)
-  - [ ] `c-basic` 개념 애니메이션 **15개** (`Lv.1, 9, 12, 15, 17, 24, 26, 27, 32, 34, 36, 37, 38, 42, 45`)
+  - [x] `js-basic` 개념 애니메이션 **13개** (`Lv.2, 5, 9, 13, 22, 23, 28, 29, 30, 32, 34, 35, 40`)
+  - [x] `c-basic` 개념 애니메이션 **15개** (`Lv.1, 9, 12, 15, 17, 24, 26, 27, 32, 34, 36, 37, 38, 42, 45`)
 - **Python 전문 트랙 (22개)**
-  - [ ] `py-bigdata` 개념 애니메이션 **8개** (`Lv.1, 6, 7, 8, 13, 15, 20, 21`)
-  - [ ] `py-ai` 개념 애니메이션 **7개** (`Lv.1, 2, 8, 9, 11, 15, 16`)
-  - [ ] `py-deeplearning` 개념 애니메이션 **7개** (`Lv.1, 2, 8, 11, 13, 15, 16`)
+  - [x] `py-bigdata` 개념 애니메이션 **8개** (`Lv.1, 6, 7, 8, 13, 15, 20, 21`)
+  - [x] `py-ai` 개념 애니메이션 **7개** (`Lv.1, 2, 8, 9, 11, 15, 16`)
+  - [x] `py-deeplearning` 개념 애니메이션 **7개** (`Lv.1, 2, 8, 11, 13, 15, 16`)
 
 ### 1-2. 오픈 과정 마감 점검
-- [ ] Tier 2(`WebPracticeStudio` · `VsCodePracticeStudio`)에서도 `ConceptMotionModal` 버튼·진입 동작 최종 확인
+- [x] Tier 2(`WebPracticeStudio` · `VsCodePracticeStudio`)에서도 `ConceptMotionModal` 버튼·진입 동작 최종 확인 (`WebPracticeStudio` 헤더 `개념 보기` 버튼 추가 및 `page.tsx` props 연동 완료)
 - [ ] 기존 작업 트리에 남아 있는 3개 파일 정리 결정 (`LearningRouteTree.tsx`, `curriculumTranslations.ts`, 삭제된 `docs/web/html-css-js-course-design.md`)
-- [ ] 오픈 11개 과정 프로덕션 빌드(`npm run build`) 및 대표 화면 최종 점검
+- [x] 오픈 11개 과정 프로덕션 빌드(`npm run build`) 통과 확인
 
 ---
 

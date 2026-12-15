@@ -353,6 +353,8 @@ export interface WebPracticeStudioProps {
   onReset: () => void;
   isEn: boolean;
   language: 'ko' | 'en';
+  hasConceptMotion?: boolean;
+  onOpenConcept?: () => void;
 }
 
 type SidebarView = 'explorer' | 'reference';
@@ -560,6 +562,8 @@ export default function WebPracticeStudio({
   onReset,
   isEn,
   language,
+  hasConceptMotion = false,
+  onOpenConcept,
 }: WebPracticeStudioProps) {
   const config = WEB_STUDIO_PRESETS[courseSlug] || WEB_STUDIO_PRESETS['web-css'];
   const isQuiz = currentQuestion.type === 'quiz' || currentQuestion.kind === 'predict_output';
@@ -1011,8 +1015,33 @@ export default function WebPracticeStudio({
           </span>
         </div>
 
-        {/* Right Controls: Hearts, SFX, Step Navigator */}
+        {/* Right Controls: Concept Motion, Hearts, SFX, Step Navigator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {hasConceptMotion && onOpenConcept && (
+            <button
+              type="button"
+              data-testid="web-studio-concept-btn"
+              onClick={onOpenConcept}
+              title={isEn ? 'View Concept Guide' : '핵심 개념 시각화 보기'}
+              style={{
+                height: '28px',
+                padding: '0 9px',
+                borderRadius: '5px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: 'rgba(56, 189, 248, 0.14)',
+                border: '1px solid rgba(56, 189, 248, 0.4)',
+                color: '#7dd3fc',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Play size={11} />
+              <span>{isEn ? 'Concept' : '개념 보기'}</span>
+            </button>
+          )}
           {!isLocalServer && (
             <div
               style={{

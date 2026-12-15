@@ -6457,6 +6457,8 @@ function PracticePageInner({ params, searchParams }: PracticePageProps) {
         onReset={handleResetTier2Step}
         isEn={isEn}
         language={language}
+        hasConceptMotion={Boolean(activeConcept)}
+        onOpenConcept={() => setIsConceptOpen(true)}
       />
     ) : (
     <div
