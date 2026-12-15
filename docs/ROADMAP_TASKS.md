@@ -66,14 +66,19 @@
 - [ ] `c-datastruct` — C 자료구조 (`VsCodePracticeStudio` C 프리셋 연동)
 - [ ] `c-arduino` — 아두이노 기초 *(전용 회로/핀 시뮬레이터 UI 설계 선행 필요)*
 
+### 2-D. Java · SQL 핵심 백엔드·데이터 기초 (국내 학원·취업 핵심)
+- [ ] `java-basic` — 자바 베이직 (Tier 1 블록+타이핑 또는 기초 스튜디오)
+- [ ] `java-advanced` — 자바 객체지향 심화·컬렉션·스트림 (`VsCodePracticeStudio`)
+- [ ] `java-spring` — Spring Boot 백엔드 기초
+- [ ] `sql-basic` — SQL 데이터베이스 기초 *(인브라우저 가상 테이블/SQLite 실행기 연동)*
+- [ ] `sql-advanced` — SQL 조인·집계·서브쿼리 심화
+
 ---
 
 ## 🌐 Phase 3 — 신규 언어·인프라 트랙 확장 (중장기)
 
-### 3-A. 실무 활용도 높은 트랙 우선
-- [ ] **SQL**: `sql-basic` → `sql-advanced` *(인브라우저 SQLite/가상 테이블 실행기 연동)*
+### 3-A. 인프라·협업 트랙
 - [ ] **Linux / Git**: `linux-git` → `linux-github` → `linux-basic` → `linux-shell` → `linux-admin` → `linux-docker` *(전용 가상 터미널 UI 설계)*
-- [ ] **Java**: `java-basic` → `java-advanced` → `java-spring`
 
 ### 3-B. 게임·시스템·모바일 트랙
 - [ ] **C++**: `cpp-basic` → `cpp-stl` → `cpp-modern`
@@ -92,8 +97,3 @@
 - [ ] 최종 `npm run build` 통과 및 원격 저장소 `git push` · 배포 확인
 
 ---
-
-## 💡 추천 다음 스텝 (바로 시작할 1가지)
-
-1. 지금 바로 이어가기 가장 좋은 작업: **Phase 1-1 `web-css` 개념 애니메이션 8개 제작** (방금 `web-html` 6개를 끝낸 흐름 그대로 Web 트랙 완성!)
-2. 또는 Web 애니메이션을 잠시 쉬고 새 과정부터 열고 싶다면: **Phase 2-A `py-advanced`** 또는 **Phase 2-B `js-advanced`** 착수.
