@@ -4,6 +4,7 @@ import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation';
 import {
   Box,
+  ChevronDown,
   Cpu,
   Crown,
   GitBranch,
@@ -19,6 +20,7 @@ import {
   Volume2,
   VolumeX,
   Wind,
+  X,
   Zap,
 } from 'lucide-react';
 import {
@@ -29,7 +31,7 @@ import {
 import LanguageIcon from '@/components/LanguageIcon';
 
 interface WorldNode {
-  id: string; // 1:1 with CourseModule.id (all 47 buildable modules)
+  id: string; // 1:1 with CourseModule.id (all 49 buildable modules)
   x: number;
   y: number;
   r: number;
@@ -41,8 +43,11 @@ interface WorldNode {
   short_en: string;
 }
 
+type CurriculumGroupKey = 'start' | 'web' | 'backend' | 'tech';
+
 interface RecommendedLine {
   id: string;
+  group: CurriculumGroupKey;
   roadmapId: string;
   icon: string;
   color: string;
@@ -63,52 +68,181 @@ const WORLD_H = 1760;
 const START_ZOOM = 2.0;
 const FULL_ZOOM = 0.5;
 
-// Top-bar Recommended 1-Line Curriculum Tabs (Default: 'starter' 코딩 첫걸음)
+const CURRICULUM_GROUPS: { key: CurriculumGroupKey; label_ko: string; label_en: string }[] = [
+  { key: 'start', label_ko: '입문 · AI · 데이터', label_en: 'Start & AI / Data' },
+  { key: 'web', label_ko: '웹 프론트엔드', label_en: 'Web Frontend' },
+  { key: 'backend', label_ko: '백엔드 서버 (언어별)', label_en: 'Backend Server' },
+  { key: 'tech', label_ko: '인프라 · 시스템 · 게임 · 모바일', label_en: 'Infra / Systems / Game / Mobile' },
+];
+
+const LANGUAGE_FILTER_OPTIONS: { id: string; label_ko: string; label_en: string; color: string }[] = [
+  { id: 'python', label_ko: 'Python', label_en: 'Python', color: '#3b82f6' },
+  { id: 'web', label_ko: 'HTML · CSS', label_en: 'HTML & CSS', color: '#f97316' },
+  { id: 'javascript', label_ko: 'JavaScript', label_en: 'JavaScript', color: '#eab308' },
+  { id: 'c', label_ko: 'C', label_en: 'C', color: '#818cf8' },
+  { id: 'java', label_ko: 'Java', label_en: 'Java', color: '#ef4444' },
+  { id: 'sql', label_ko: 'SQL', label_en: 'SQL', color: '#10b981' },
+  { id: 'linux', label_ko: 'Linux · Git', label_en: 'Linux & Git', color: '#0ea5e9' },
+  { id: 'cpp', label_ko: 'C++', label_en: 'C++', color: '#6366f1' },
+  { id: 'csharp', label_ko: 'C# · Unity', label_en: 'C# & Unity', color: '#a855f7' },
+  { id: 'go', label_ko: 'Go', label_en: 'Go', color: '#06b6d4' },
+  { id: 'rust', label_ko: 'Rust', label_en: 'Rust', color: '#f59e0b' },
+  { id: 'swift', label_ko: 'Swift', label_en: 'Swift', color: '#ec4899' },
+];
+
+// Detailed Recommended Curriculum Routes (14 routes grouped by domain)
 const RECOMMENDED_LINES: RecommendedLine[] = [
   {
     id: 'starter',
+    group: 'start',
     roadmapId: 'starter',
     icon: '🌱',
     color: '#10b981',
     label_ko: '코딩 첫걸음',
     label_en: 'First Steps',
-    nodeIds: ['py-basic', 'sql-basic', 'web-html', 'js-basic', 'c-basic'],
+    nodeIds: ['py-basic', 'sql-basic', 'web-html', 'js-basic', 'c-basic', 'linux-basic'],
     pairs: [
       ['py-basic', 'sql-basic'],
       ['py-basic', 'web-html'],
-      ['web-html', 'js-basic'],
+      ['py-basic', 'js-basic'],
       ['py-basic', 'c-basic'],
+      ['py-basic', 'linux-basic'],
+    ],
+  },
+  {
+    id: 'data',
+    group: 'start',
+    roadmapId: 'ai-data',
+    icon: '📊',
+    color: '#34d399',
+    label_ko: '데이터 분석',
+    label_en: 'Data Analytics',
+    nodeIds: ['py-basic', 'sql-basic', 'sql-advanced', 'py-bigdata'],
+    pairs: [
+      ['py-basic', 'sql-basic'],
+      ['sql-basic', 'sql-advanced'],
+      ['py-basic', 'py-bigdata'],
+      ['sql-basic', 'py-bigdata'],
     ],
   },
   {
     id: 'ai-data',
+    group: 'start',
     roadmapId: 'ai-data',
     icon: '🤖',
     color: '#60a5fa',
-    label_ko: 'AI · 데이터',
-    label_en: 'AI & Data',
-    nodeIds: ['py-basic', 'sql-basic', 'py-bigdata', 'py-ai'],
+    label_ko: 'AI · 딥러닝',
+    label_en: 'AI & Deep Learning',
+    nodeIds: ['py-basic', 'py-bigdata', 'py-ai', 'py-deeplearning'],
+    pairs: [
+      ['py-basic', 'py-bigdata'],
+      ['py-bigdata', 'py-ai'],
+      ['py-ai', 'py-deeplearning'],
+    ],
   },
   {
-    id: 'backend',
-    roadmapId: 'backend',
-    icon: '🖥️',
-    color: '#22d3ee',
-    label_ko: '백엔드 · 서버',
-    label_en: 'Backend Server',
-    nodeIds: ['sql-basic', 'sql-advanced', 'py-fastapi', 'web-http'],
+    id: 'web-ui',
+    group: 'web',
+    roadmapId: 'frontend',
+    icon: '🎨',
+    color: '#fb923c',
+    label_ko: '웹 퍼블리싱 · UI',
+    label_en: 'Web UI & Styling',
+    nodeIds: ['web-html', 'web-css', 'web-tailwind', 'web-responsive'],
+    pairs: [
+      ['web-html', 'web-css'],
+      ['web-css', 'web-tailwind'],
+      ['web-tailwind', 'web-responsive'],
+    ],
   },
   {
     id: 'frontend',
+    group: 'web',
     roadmapId: 'frontend',
-    icon: '🌐',
+    icon: '⚛️',
     color: '#f97316',
-    label_ko: '웹 프론트엔드',
-    label_en: 'Web Frontend',
-    nodeIds: ['web-html', 'web-css', 'js-basic', 'js-npm', 'js-advanced', 'js-ts', 'js-react', 'js-nextjs'],
+    label_ko: '프론트엔드 · 풀스택',
+    label_en: 'Frontend & Fullstack',
+    nodeIds: ['web-html', 'web-css', 'js-basic', 'web-interactive', 'js-npm', 'js-advanced', 'js-ts', 'js-react', 'js-nextjs'],
+    pairs: [
+      ['web-html', 'web-css'],
+      ['web-css', 'js-basic'],
+      ['js-basic', 'web-interactive'],
+      ['js-basic', 'js-npm'],
+      ['js-npm', 'js-advanced'],
+      ['js-advanced', 'js-ts'],
+      ['js-ts', 'js-react'],
+      ['js-react', 'js-nextjs'],
+    ],
+  },
+  {
+    id: 'be-python',
+    group: 'backend',
+    roadmapId: 'backend',
+    icon: '🐍',
+    color: '#38bdf8',
+    label_ko: 'Python 백엔드',
+    label_en: 'Python Backend',
+    nodeIds: ['py-basic', 'py-advanced', 'sql-basic', 'sql-advanced', 'web-http', 'py-fastapi'],
+    pairs: [
+      ['py-basic', 'py-advanced'],
+      ['py-advanced', 'py-fastapi'],
+      ['sql-basic', 'sql-advanced'],
+      ['sql-advanced', 'py-fastapi'],
+      ['web-http', 'py-fastapi'],
+    ],
+  },
+  {
+    id: 'be-java',
+    group: 'backend',
+    roadmapId: 'backend',
+    icon: '☕',
+    color: '#f87171',
+    label_ko: 'Java · Spring 백엔드',
+    label_en: 'Java & Spring',
+    nodeIds: ['java-basic', 'java-advanced', 'sql-basic', 'sql-advanced', 'java-spring'],
+    pairs: [
+      ['java-basic', 'java-advanced'],
+      ['java-advanced', 'java-spring'],
+      ['sql-basic', 'sql-advanced'],
+      ['sql-advanced', 'java-spring'],
+    ],
+  },
+  {
+    id: 'be-node',
+    group: 'backend',
+    roadmapId: 'backend',
+    icon: '🟢',
+    color: '#4ade80',
+    label_ko: 'Node.js 백엔드',
+    label_en: 'Node.js Backend',
+    nodeIds: ['js-basic', 'js-npm', 'js-advanced', 'web-http', 'js-node', 'js-nextjs'],
+    pairs: [
+      ['js-basic', 'js-npm'],
+      ['js-npm', 'js-advanced'],
+      ['web-http', 'js-node'],
+      ['js-node', 'js-nextjs'],
+    ],
+  },
+  {
+    id: 'be-go',
+    group: 'backend',
+    roadmapId: 'backend',
+    icon: '🐹',
+    color: '#22d3ee',
+    label_ko: 'Go 백엔드',
+    label_en: 'Go Backend',
+    nodeIds: ['go-basic', 'go-backend', 'go-concurrency', 'sql-basic', 'sql-advanced'],
+    pairs: [
+      ['go-basic', 'go-backend'],
+      ['go-backend', 'go-concurrency'],
+      ['sql-basic', 'sql-advanced'],
+      ['sql-advanced', 'go-backend'],
+    ],
   },
   {
     id: 'devops',
+    group: 'tech',
     roadmapId: 'backend',
     icon: '🐳',
     color: '#0ea5e9',
@@ -126,34 +260,73 @@ const RECOMMENDED_LINES: RecommendedLine[] = [
   },
   {
     id: 'cs-algo',
+    group: 'tech',
     roadmapId: 'cs-algo',
     icon: '🎓',
     color: '#818cf8',
     label_ko: '알고리즘 · 시스템',
     label_en: 'CS & Systems',
-    nodeIds: ['c-basic', 'c-datastruct', 'py-algo', 'cpp-basic', 'cpp-stl', 'cpp-modern'],
+    nodeIds: ['c-basic', 'c-datastruct', 'py-algo', 'cpp-basic', 'cpp-stl', 'cpp-modern', 'rust-basic', 'rust-advanced', 'rust-systems'],
+    pairs: [
+      ['c-basic', 'c-datastruct'],
+      ['c-datastruct', 'py-algo'],
+      ['c-basic', 'cpp-basic'],
+      ['cpp-basic', 'cpp-stl'],
+      ['cpp-stl', 'cpp-modern'],
+      ['c-basic', 'rust-basic'],
+      ['rust-basic', 'rust-advanced'],
+      ['rust-advanced', 'rust-systems'],
+    ],
   },
   {
     id: 'game',
+    group: 'tech',
     roadmapId: 'game-mobile',
     icon: '🎮',
     color: '#c084fc',
     label_ko: '게임 개발',
     label_en: 'Game Dev',
-    nodeIds: ['c-basic', 'c-datastruct', 'cs-basic', 'cs-unity', 'cs-dotnet'],
+    nodeIds: ['c-basic', 'cs-basic', 'cs-unity', 'cs-dotnet', 'cpp-basic', 'cpp-stl', 'cpp-modern'],
+    pairs: [
+      ['c-basic', 'cs-basic'],
+      ['cs-basic', 'cs-unity'],
+      ['cs-basic', 'cs-dotnet'],
+      ['c-basic', 'cpp-basic'],
+      ['cpp-basic', 'cpp-stl'],
+      ['cpp-stl', 'cpp-modern'],
+    ],
   },
   {
-    id: 'mobile',
+    id: 'ios',
+    group: 'tech',
     roadmapId: 'game-mobile',
     icon: '📱',
     color: '#ec4899',
-    label_ko: '모바일 · 임베디드',
-    label_en: 'Mobile & IoT',
+    label_ko: 'iOS 앱 개발',
+    label_en: 'iOS App Dev',
     nodeIds: ['c-basic', 'swift-basic', 'swift-swiftui', 'swift-ios'],
+    pairs: [
+      ['c-basic', 'swift-basic'],
+      ['swift-basic', 'swift-swiftui'],
+      ['swift-swiftui', 'swift-ios'],
+    ],
+  },
+  {
+    id: 'iot',
+    group: 'tech',
+    roadmapId: 'game-mobile',
+    icon: '🔌',
+    color: '#f59e0b',
+    label_ko: '아두이노 IoT',
+    label_en: 'Arduino IoT',
+    nodeIds: ['c-basic', 'c-arduino'],
+    pairs: [
+      ['c-basic', 'c-arduino'],
+    ],
   },
 ];
 
-// All 47 buildable curriculum courses mapped 1:1 with src/lib/curriculum.ts
+// All 49 buildable curriculum courses mapped 1:1 with src/lib/curriculum.ts
 // Mathematically verified planar constellation: 0 edge-edge crossings, 0 Bezier collisions, 130px+ min clearance
 const WORLD_NODES: WorldNode[] = [
   // Center Starter Hub
@@ -166,169 +339,181 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- 1. Top (12:00): AI & Data ---
   {
-    id: 'py-bigdata', x: 1340, y: 540, r: 21, lang: 'python',
+    id: 'py-bigdata', x: 1340, y: 625, r: 21, lang: 'python',
     label_ko: 'Python 빅데이터', label_en: 'Big Data',
     short_ko: 'NumPy 행렬 연산과 Pandas 데이터 분석·정제',
     short_en: 'NumPy arrays and Pandas DataFrame analytics',
   },
   {
-    id: 'py-ai', x: 1340, y: 290, r: 21, lang: 'python',
-    label_ko: 'Python 인공지능', label_en: 'AI & ML',
+    id: 'py-ai', x: 1340, y: 415, r: 21, lang: 'python',
+    label_ko: 'AI · 머신러닝', label_en: 'AI & ML',
     short_ko: '텐서·선형 회귀·경사하강법과 신경망 기초',
     short_en: 'Tensors, regression, gradient descent & neural nets',
+  },
+  {
+    id: 'py-deeplearning', x: 1340, y: 215, r: 21, lang: 'python',
+    label_ko: '딥러닝 심화', label_en: 'Deep Learning',
+    short_ko: '역전파·옵티마이저·CNN·Attention 심화 신경망 구현',
+    short_en: 'Backprop, optimizers, CNN & Attention deep nets',
   },
 
   // --- 2. Upper-Right (1:00–3:30): Backend & Server (SQL -> SQL Adv -> Py Adv -> HTTP -> FastAPI + Java + Go + Node) ---
   {
-    id: 'sql-basic', x: 1600, y: 610, r: 23, lang: 'sql',
+    id: 'sql-basic', x: 1585, y: 600, r: 23, lang: 'sql',
     label_ko: 'SQL 베이직', label_en: 'SQL Basics',
     short_ko: 'SELECT·WHERE·정렬로 데이터베이스 핵심 조회',
     short_en: 'Query, filter, and sort relational data',
   },
   {
-    id: 'sql-advanced', x: 1850, y: 540, r: 19, lang: 'sql',
+    id: 'sql-advanced', x: 1845, y: 520, r: 19, lang: 'sql',
     label_ko: 'SQL 심화·조인', label_en: 'SQL Joins',
     short_ko: '다중 테이블 JOIN과 서브쿼리·집계 분석',
     short_en: 'Multi-table JOINs, subqueries, and aggregations',
   },
   {
-    id: 'java-basic', x: 1790, y: 310, r: 21, lang: 'java',
+    id: 'java-basic', x: 1775, y: 295, r: 21, lang: 'java',
     label_ko: 'Java 베이직', label_en: 'Java Basics',
     short_ko: '강력한 정적 타입과 클래스 기반 객체지향 기초',
     short_en: 'Strongly typed classes and Java OOP foundations',
   },
   {
-    id: 'java-advanced', x: 2040, y: 270, r: 19, lang: 'java',
+    id: 'java-advanced', x: 2025, y: 255, r: 19, lang: 'java',
     label_ko: 'Java 심화', label_en: 'Java Adv',
     short_ko: '제네릭·컬렉션 프레임워크와 스트림 데이터 처리',
     short_en: 'Generics, Collections, and Stream processing',
   },
   {
-    id: 'java-spring', x: 2180, y: 440, r: 19, lang: 'java',
+    id: 'java-spring', x: 2185, y: 415, r: 19, lang: 'java',
     label_ko: 'Java Spring', label_en: 'Java Spring',
     short_ko: 'DI와 REST 컨트롤러 기반 실무 백엔드 서버',
     short_en: 'Enterprise REST backends with Spring Boot',
   },
   {
-    id: 'go-basic', x: 2360, y: 340, r: 19, lang: 'go',
+    id: 'go-basic', x: 2375, y: 335, r: 20, lang: 'go',
     label_ko: 'Go 베이직', label_en: 'Go Basics',
     short_ko: '간결하고 빠른 클라우드 시대 백엔드 언어 기초',
     short_en: 'Fast, clean cloud-native Go fundamentals',
   },
   {
-    id: 'go-backend', x: 2390, y: 560, r: 18, lang: 'go',
+    id: 'go-backend', x: 2395, y: 560, r: 19, lang: 'go',
     label_ko: 'Go 백엔드 API', label_en: 'Go Backend',
     short_ko: '표준 net/http로 초경량 고성능 웹 API 구현',
     short_en: 'Lightweight web APIs with standard net/http',
   },
   {
-    id: 'go-concurrency', x: 2540, y: 740, r: 18, lang: 'go',
+    id: 'go-concurrency', x: 2545, y: 740, r: 18, lang: 'go',
     label_ko: 'Go 동시성', label_en: 'Go Concurrency',
     short_ko: '고루틴과 채널로 대용량 병렬 처리 제어',
     short_en: 'Concurrent pipelines with Goroutines & Channels',
   },
   {
-    id: 'py-advanced', x: 1650, y: 745, r: 20, lang: 'python',
+    id: 'py-advanced', x: 1650, y: 755, r: 20, lang: 'python',
     label_ko: 'Python 어드밴스', label_en: 'Python Adv',
     short_ko: '데코레이터·제너레이터·심화 OOP 아키텍처',
     short_en: 'Decorators, generators, and modular OOP design',
   },
   {
-    id: 'web-http', x: 1955, y: 865, r: 21, lang: 'web', customIcon: 'http',
+    id: 'web-http', x: 1930, y: 845, r: 21, lang: 'web', customIcon: 'http',
     label_ko: 'HTTP · REST API', label_en: 'HTTP & REST',
     short_ko: 'GET/POST·상태코드·JSON 프론트-백엔드 통신 원리',
     short_en: 'HTTP methods, status codes, headers, and JSON',
   },
   {
-    id: 'py-fastapi', x: 2195, y: 655, r: 19, lang: 'python', customIcon: 'fastapi',
+    id: 'py-fastapi', x: 2135, y: 675, r: 19, lang: 'python', customIcon: 'fastapi',
     label_ko: 'FastAPI 서버', label_en: 'FastAPI',
     short_ko: '파이썬 데코레이터 기반 초고속 REST API 서버',
     short_en: 'High-speed Python REST APIs with Pydantic',
   },
   {
-    id: 'js-node', x: 2230, y: 920, r: 19, lang: 'javascript',
+    id: 'js-node', x: 2265, y: 895, r: 19, lang: 'javascript',
     label_ko: 'Node.js 서버', label_en: 'Node.js API',
     short_ko: '자바스크립트로 REST API 백엔드 서버 구축',
     short_en: 'Build REST API servers with JavaScript',
   },
 
-  // --- 3. Lower-Right (4:00–5:30): Web Frontend (HTML5 -> CSS -> JS -> NPM -> TS -> React -> Next.js) ---
+  // --- 3. Lower-Right (4:00–5:30): Web Frontend (HTML -> CSS -> JS -> [2 symmetric branches] -> React -> Next.js) ---
   {
-    id: 'web-html', x: 1620, y: 1090, r: 23, lang: 'web',
+    id: 'web-html', x: 1505, y: 1145, r: 23, lang: 'web',
     label_ko: 'HTML5 기초', label_en: 'HTML5',
     short_ko: '시맨틱 태그로 웹 페이지의 뼈대 구성',
     short_en: 'Structure web pages with semantic HTML5 tags',
   },
   {
-    id: 'web-css', x: 1750, y: 1290, r: 19, lang: 'web',
+    id: 'web-css', x: 1630, y: 1295, r: 20, lang: 'web',
     label_ko: 'CSS 레이아웃', label_en: 'CSS Layout',
     short_ko: 'Flexbox·Grid로 모던 웹 화면 배치와 스타일링',
     short_en: 'Modern layouts with Flexbox and CSS Grid',
   },
   {
-    id: 'web-responsive', x: 1760, y: 1500, r: 18, lang: 'web',
-    label_ko: '반응형 웹 UI', label_en: 'Responsive UI',
-    short_ko: '모바일·데스크톱 화면에 반응하는 유동 UI',
-    short_en: 'Fluid multi-device UI with media queries',
+    id: 'web-interactive', x: 1860, y: 1375, r: 20, lang: 'web',
+    label_ko: '웹 인터랙션', label_en: 'Web Interaction',
+    short_ko: 'HTML·CSS·JS를 결합해 클릭·입력에 반응하는 동적 UI 완성',
+    short_en: 'Combine HTML, CSS & JS into live interactive UI',
   },
   {
-    id: 'web-tailwind', x: 2030, y: 1490, r: 18, lang: 'web', customIcon: 'tailwind',
+    id: 'web-tailwind', x: 2020, y: 1525, r: 18, lang: 'web', customIcon: 'tailwind',
     label_ko: 'Tailwind CSS', label_en: 'Tailwind CSS',
     short_ko: '유틸리티 클래스로 빠르게 모던 웹 UI 조립',
     short_en: 'Rapid utility-first styling with Tailwind CSS',
   },
   {
-    id: 'js-basic', x: 1860, y: 1150, r: 23, lang: 'javascript',
+    id: 'web-responsive', x: 2235, y: 1515, r: 18, lang: 'web',
+    label_ko: '반응형 웹 UI', label_en: 'Responsive UI',
+    short_ko: '모바일·데스크톱 화면에 반응하는 유동 UI',
+    short_en: 'Fluid multi-device UI with media queries',
+  },
+  {
+    id: 'js-basic', x: 1780, y: 1155, r: 23, lang: 'javascript',
     label_ko: 'JS 베이직', label_en: 'JS Basics',
     short_ko: '웹 화면을 움직이는 자바스크립트와 DOM 이벤트',
     short_en: 'Interactive browser logic and DOM events',
   },
   {
-    id: 'js-npm', x: 2045, y: 1210, r: 19, lang: 'javascript', customIcon: 'npm',
+    id: 'js-npm', x: 1965, y: 1055, r: 19, lang: 'javascript', customIcon: 'npm',
     label_ko: 'NPM · 패키지', label_en: 'NPM & Packages',
     short_ko: 'package.json·npm install·스크립트 생태계 관리',
     short_en: 'Manage JS dependencies & scripts with NPM',
   },
   {
-    id: 'js-advanced', x: 2130, y: 1055, r: 19, lang: 'javascript',
+    id: 'js-advanced', x: 2145, y: 1040, r: 19, lang: 'javascript',
     label_ko: 'JS 비동기·심화', label_en: 'JS Async',
     short_ko: 'Promise·async/await와 Fetch 비동기 통신',
     short_en: 'Promises, async/await, and Fetch APIs',
   },
   {
-    id: 'js-ts', x: 2295, y: 1185, r: 19, lang: 'javascript',
+    id: 'js-ts', x: 2310, y: 1170, r: 19, lang: 'javascript',
     label_ko: 'TypeScript', label_en: 'TypeScript',
     short_ko: '정적 타입과 인터페이스로 견고한 JS 개발',
     short_en: 'Static types and interfaces for scalable JS',
   },
   {
-    id: 'js-react', x: 2370, y: 1365, r: 20, lang: 'javascript',
+    id: 'js-react', x: 2380, y: 1355, r: 20, lang: 'javascript',
     label_ko: 'React UI', label_en: 'React UI',
     short_ko: '컴포넌트와 Hooks 기반 모던 프론트엔드 앱',
     short_en: 'Component architecture and React state Hooks',
   },
   {
-    id: 'js-nextjs', x: 2510, y: 1150, r: 19, lang: 'javascript', customIcon: 'nextjs',
+    id: 'js-nextjs', x: 2525, y: 1145, r: 19, lang: 'javascript', customIcon: 'nextjs',
     label_ko: 'Next.js 풀스택', label_en: 'Next.js',
     short_ko: 'App Router·서버 컴포넌트·API 라우트 풀스택 웹',
     short_en: 'Full-stack React with App Router & API routes',
   },
 
-  // --- 4. Bottom (6:30): Game Dev (C -> C DS -> C# -> Unity -> ASP.NET + Modern C++ engine bridge) ---
+  // --- 4. Bottom (6:30): Game Dev (C -> C# -> Unity / ASP.NET + C++ engine bridge) ---
   {
-    id: 'cs-basic', x: 1180, y: 1340, r: 22, lang: 'csharp',
+    id: 'cs-basic', x: 1190, y: 1295, r: 22, lang: 'csharp',
     label_ko: 'C# 베이직', label_en: 'C# Basics',
     short_ko: '프로퍼티·LINQ·객체지향으로 게임과 .NET 입문',
     short_en: 'Clean OOP, properties, and LINQ foundations',
   },
   {
-    id: 'cs-unity', x: 1080, y: 1550, r: 20, lang: 'csharp',
+    id: 'cs-unity', x: 1110, y: 1535, r: 20, lang: 'csharp',
     label_ko: 'Unity 게임', label_en: 'Unity Game',
     short_ko: '게임 루프·물리 충돌·캐릭터 제어 스크립팅',
     short_en: 'Unity game loops, physics, and scripting',
   },
   {
-    id: 'cs-dotnet', x: 1410, y: 1540, r: 18, lang: 'csharp',
+    id: 'cs-dotnet', x: 1405, y: 1535, r: 18, lang: 'csharp',
     label_ko: 'ASP.NET Core', label_en: 'ASP.NET Core',
     short_ko: 'C# 기반 고성능 웹·멀티플레이어 게임 서버',
     short_en: 'High-performance C# web & multiplayer game APIs',
@@ -336,55 +521,55 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- 5. Lower-Left (7:30–9:00): CS · Algorithms · C · C++ · Rust ---
   {
-    id: 'c-basic', x: 990, y: 940, r: 24, lang: 'c',
+    id: 'c-basic', x: 1005, y: 955, r: 24, lang: 'c',
     label_ko: 'C언어 베이직', label_en: 'C Basics',
     short_ko: 'C 기초 문법부터 포인터·메모리·구조체까지 통합 정복',
     short_en: 'Complete C basics including pointers, structs & memory',
   },
   {
-    id: 'c-datastruct', x: 980, y: 1170, r: 19, lang: 'c',
+    id: 'c-datastruct', x: 965, y: 1200, r: 19, lang: 'c',
     label_ko: 'C 자료구조', label_en: 'C Data Struct',
     short_ko: '연결 리스트·스택·큐·트리를 포인터로 직접 구현',
     short_en: 'Build linked lists, stacks, queues & trees in C',
   },
   {
-    id: 'py-algo', x: 810, y: 1295, r: 22, lang: 'python', customIcon: 'algo',
+    id: 'py-algo', x: 810, y: 1345, r: 22, lang: 'python', customIcon: 'algo',
     label_ko: '알고리즘 핵심', label_en: 'Core Algorithms',
     short_ko: '정렬·이분탐색·DFS/BFS·DP 코딩테스트 핵심 전략',
     short_en: 'Sorting, binary search, DFS/BFS graphs, and DP',
   },
   {
-    id: 'cpp-basic', x: 745, y: 1095, r: 21, lang: 'cpp',
+    id: 'cpp-basic', x: 745, y: 1105, r: 21, lang: 'cpp',
     label_ko: 'C++ 베이직', label_en: 'C++ Basics',
     short_ko: 'C 문법 위에 객체지향 클래스와 참조자 확장',
     short_en: 'C++ OOP classes, references, and fast I/O',
   },
   {
-    id: 'cpp-stl', x: 470, y: 1290, r: 19, lang: 'cpp',
+    id: 'cpp-stl', x: 485, y: 1295, r: 19, lang: 'cpp',
     label_ko: 'C++ STL', label_en: 'C++ STL',
     short_ko: 'vector·map·우선순위 큐로 코딩테스트 최적화',
     short_en: 'STL containers and algorithms for coding tests',
   },
   {
-    id: 'cpp-modern', x: 690, y: 1530, r: 19, lang: 'cpp',
+    id: 'cpp-modern', x: 710, y: 1520, r: 19, lang: 'cpp',
     label_ko: 'Modern C++', label_en: 'Modern C++',
     short_ko: '스마트 포인터·람다·고성능 게임/시스템 설계',
     short_en: 'Smart pointers, lambdas, and modern engines',
   },
   {
-    id: 'rust-basic', x: 740, y: 940, r: 20, lang: 'rust',
+    id: 'rust-basic', x: 735, y: 930, r: 20, lang: 'rust',
     label_ko: 'Rust 베이직', label_en: 'Rust Basics',
     short_ko: '안전한 시스템 언어 Rust의 불변성과 패턴 매칭',
     short_en: 'Safe systems syntax, immutability & pattern match',
   },
   {
-    id: 'rust-advanced', x: 520, y: 960, r: 18, lang: 'rust',
+    id: 'rust-advanced', x: 515, y: 955, r: 18, lang: 'rust',
     label_ko: 'Rust 소유권', label_en: 'Rust Ownership',
     short_ko: '소유권·빌림·라이프타임으로 메모리 안전 보장',
     short_en: 'Compile-time memory safety via Ownership & Borrow',
   },
   {
-    id: 'rust-systems', x: 320, y: 1020, r: 18, lang: 'rust',
+    id: 'rust-systems', x: 315, y: 1020, r: 18, lang: 'rust',
     label_ko: 'Rust 시스템', label_en: 'Rust Systems',
     short_ko: '트레이트와 무결점 동시성 저수준 시스템 구현',
     short_en: 'Traits and fearless zero-cost concurrency',
@@ -392,13 +577,13 @@ const WORLD_NODES: WorldNode[] = [
 
   // --- 6. Upper-Left (9:30–10:15): Mobile & Embedded (Arduino + Swift -> SwiftUI -> iOS) ---
   {
-    id: 'c-arduino', x: 720, y: 770, r: 19, lang: 'c',
+    id: 'c-arduino', x: 725, y: 765, r: 19, lang: 'c',
     label_ko: 'C 아두이노', label_en: 'C Arduino',
     short_ko: '센서 입력·핀 입출력·PWM 모터 하드웨어 제어',
     short_en: 'Control sensors, pins, and motors with C',
   },
   {
-    id: 'swift-basic', x: 840, y: 630, r: 21, lang: 'swift',
+    id: 'swift-basic', x: 845, y: 630, r: 21, lang: 'swift',
     label_ko: 'Swift 베이직', label_en: 'Swift Basics',
     short_ko: '옵셔널 안전성과 모던 프로토콜 기반 애플 언어',
     short_en: 'Safe optionals and modern Swift foundations',
@@ -455,20 +640,23 @@ const WORLD_NODES: WorldNode[] = [
   },
 ];
 
-// Rich, realistic associative course graph (61 edges, 0 edge-edge crossings, 0 Bezier collisions!)
+// Clean, zero-crossing directed career paths across all 49 nodes (55 edges)
 const WORLD_EDGES: WorldEdge[] = [
-  // Center hub (core Python & gateway courses)
+  // Center hub (Python core -> gateway tracks)
   { id: 'py->bigdata', from: 'py-basic', to: 'py-bigdata' },
   { id: 'py->sql', from: 'py-basic', to: 'sql-basic' },
   { id: 'py->py-adv', from: 'py-basic', to: 'py-advanced' },
   { id: 'py->html', from: 'py-basic', to: 'web-html' },
+  { id: 'py->js', from: 'py-basic', to: 'js-basic' },
   { id: 'py->c', from: 'py-basic', to: 'c-basic' },
+  { id: 'py->linux', from: 'py-basic', to: 'linux-basic' },
 
   // 1. Top — AI & Data
   { id: 'sql->bigdata', from: 'sql-basic', to: 'py-bigdata' },
   { id: 'bigdata->ai', from: 'py-bigdata', to: 'py-ai' },
+  { id: 'ai->dl', from: 'py-ai', to: 'py-deeplearning' },
 
-  // 2. Upper-Right — Backend & Server
+  // 2. Upper-Right — Backend & Server (SQL + HTTP + FastAPI / Java Spring / Go / Node -> Next.js)
   { id: 'sql->sql-adv', from: 'sql-basic', to: 'sql-advanced' },
   { id: 'sql-adv->fastapi', from: 'sql-advanced', to: 'py-fastapi' },
   { id: 'sql-adv->spring', from: 'sql-advanced', to: 'java-spring' },
@@ -476,41 +664,39 @@ const WORLD_EDGES: WorldEdge[] = [
   { id: 'py-adv->fastapi', from: 'py-advanced', to: 'py-fastapi' },
   { id: 'http->fastapi', from: 'web-http', to: 'py-fastapi' },
   { id: 'http->node', from: 'web-http', to: 'js-node' },
-  { id: 'http->js-adv', from: 'web-http', to: 'js-advanced' },
   { id: 'java->java-adv', from: 'java-basic', to: 'java-advanced' },
   { id: 'java-adv->spring', from: 'java-advanced', to: 'java-spring' },
   { id: 'go->go-be', from: 'go-basic', to: 'go-backend' },
   { id: 'go-be->go-conc', from: 'go-backend', to: 'go-concurrency' },
 
-  // 3. Lower-Right — Web Frontend
+  // 3. Lower-Right — Web Frontend (HTML -> CSS -> JS -> [2 symmetric branches] -> React -> Next.js)
   { id: 'html->css', from: 'web-html', to: 'web-css' },
-  { id: 'html->js', from: 'web-html', to: 'js-basic' },
   { id: 'css->js', from: 'web-css', to: 'js-basic' },
-  { id: 'css->resp', from: 'web-css', to: 'web-responsive' },
-  { id: 'css->tailwind', from: 'web-css', to: 'web-tailwind' },
-  { id: 'tailwind->react', from: 'web-tailwind', to: 'js-react' },
-  { id: 'js->js-adv', from: 'js-basic', to: 'js-advanced' },
+  // Branch 1 (Lower — Web Interaction, Tailwind & Responsive UI)
+  { id: 'js->web-inter', from: 'js-basic', to: 'web-interactive' },
+  { id: 'web-inter->tailwind', from: 'web-interactive', to: 'web-tailwind' },
+  { id: 'tailwind->resp', from: 'web-tailwind', to: 'web-responsive' },
+  { id: 'resp->react', from: 'web-responsive', to: 'js-react' },
+  // Branch 2 (Upper — NPM, Async JS, TypeScript & Node)
   { id: 'js->npm', from: 'js-basic', to: 'js-npm' },
   { id: 'npm->js-adv', from: 'js-npm', to: 'js-advanced' },
   { id: 'js-adv->ts', from: 'js-advanced', to: 'js-ts' },
   { id: 'js-adv->node', from: 'js-advanced', to: 'js-node' },
   { id: 'ts->react', from: 'js-ts', to: 'js-react' },
+  // Convergence into Next.js Full-Stack (Frontend + Backend)
   { id: 'react->nextjs', from: 'js-react', to: 'js-nextjs' },
   { id: 'node->nextjs', from: 'js-node', to: 'js-nextjs' },
 
-  // 4. Bottom — Game Dev
-  { id: 'ds->cs', from: 'c-datastruct', to: 'cs-basic' },
+  // 4. Bottom — Game Dev (C -> C# -> Unity / ASP.NET)
+  { id: 'c->cs', from: 'c-basic', to: 'cs-basic' },
   { id: 'cs->unity', from: 'cs-basic', to: 'cs-unity' },
-  { id: 'unity->dotnet', from: 'cs-unity', to: 'cs-dotnet' },
-  { id: 'cpp-mod->unity', from: 'cpp-modern', to: 'cs-unity' },
+  { id: 'cs->dotnet', from: 'cs-basic', to: 'cs-dotnet' },
 
   // 5. Lower-Left — CS · Algorithms · C · C++ · Rust
   { id: 'c->ds', from: 'c-basic', to: 'c-datastruct' },
-  { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
   { id: 'ds->algo', from: 'c-datastruct', to: 'py-algo' },
-  { id: 'algo->cpp', from: 'py-algo', to: 'cpp-basic' },
+  { id: 'c->cpp', from: 'c-basic', to: 'cpp-basic' },
   { id: 'cpp->stl', from: 'cpp-basic', to: 'cpp-stl' },
-  { id: 'algo->stl', from: 'py-algo', to: 'cpp-stl' },
   { id: 'stl->cpp-mod', from: 'cpp-stl', to: 'cpp-modern' },
   { id: 'c->rust', from: 'c-basic', to: 'rust-basic' },
   { id: 'rust->rust-adv', from: 'rust-basic', to: 'rust-advanced' },
@@ -717,12 +903,12 @@ function paintTerritoryField(canvas: HTMLCanvasElement): void {
 }
 
 const TERRITORY_LABELS: { x: number; y: number; ko: string; en: string; color: string }[] = [
-  { x: 1340, y: 185, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#93c5fd' },
+  { x: 1340, y: 115, ko: 'PYTHON · AI', en: 'PYTHON · AI', color: '#93c5fd' },
   { x: 1730, y: 455, ko: 'SQL', en: 'SQL', color: '#5eead4' },
   { x: 1995, y: 180, ko: 'JAVA', en: 'JAVA', color: '#fcd34d' },
   { x: 2445, y: 290, ko: 'GO', en: 'GO', color: '#67e8f9' },
-  { x: 2345, y: 1005, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#fde047' },
-  { x: 1745, y: 1615, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#fda4af' },
+  { x: 2375, y: 985, ko: 'JAVASCRIPT', en: 'JAVASCRIPT', color: '#fde047' },
+  { x: 1715, y: 1620, ko: 'HTML · CSS', en: 'HTML · CSS', color: '#fda4af' },
   { x: 1245, y: 1620, ko: 'C# · UNITY', en: 'C# · UNITY', color: '#f0abfc' },
   { x: 560, y: 1455, ko: 'C · C++', en: 'C · C++', color: '#a5b4fc' },
   { x: 355, y: 895, ko: 'RUST', en: 'RUST', color: '#fca5a5' },
@@ -767,7 +953,11 @@ export default function LearningRouteTree({
   const hoveredIdRef = useRef<string | null>(hoveredId);
   hoveredIdRef.current = hoveredId;
   const [hoverAnchor, setHoverAnchor] = useState<{ cx: number; top: number; bottom: number } | null>(null);
-  const [activeLineId, setActiveLineId] = useState<string>('starter');
+  const [activeLineId, setActiveLineId] = useState<string | null>('starter');
+  const [selectedDiff, setSelectedDiff] = useState<'all' | '입문' | '중급' | '심화'>('all');
+  const [selectedLang, setSelectedLang] = useState<string | null>(null);
+  const [openPopover, setOpenPopover] = useState<'curriculum' | 'lang' | null>(null);
+  const topBarRef = useRef<HTMLDivElement>(null);
   const [showOnboardingHint, setShowOnboardingHint] = useState<boolean>(true);
   const showOnboardingHintRef = useRef<boolean>(showOnboardingHint);
   showOnboardingHintRef.current = showOnboardingHint;
@@ -1005,9 +1195,28 @@ export default function LearningRouteTree({
   }, [focusStudyNodeId, commitView]);
 
   const activeLine = useMemo(
-    () => RECOMMENDED_LINES.find((l) => l.id === activeLineId) || RECOMMENDED_LINES[0],
+    () => (activeLineId ? RECOMMENDED_LINES.find((l) => l.id === activeLineId) || null : null),
     [activeLineId]
   );
+
+  // Close top filter popover on Escape or outside click
+  useEffect(() => {
+    if (!openPopover) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenPopover(null);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (topBarRef.current && !topBarRef.current.contains(e.target as Node)) {
+        setOpenPopover(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [openPopover]);
 
   const getModuleCompletionPct = (nodeId: string): number => {
     const entry = findCurriculumModuleById(nodeId);
@@ -1016,64 +1225,144 @@ export default function LearningRouteTree({
     return Math.min(100, Math.round((done / Math.max(1, entry.module.totalLevels)) * 100));
   };
 
-  // Recommended path nodes & edges for the selected top tab
+  // 3-Axis AND Filter: Curriculum ∩ Difficulty ∩ Language
   const recommendedTrace = useMemo(() => {
-    const nodes = new Set<string>(activeLine.nodeIds);
+    const baseIds = activeLine ? activeLine.nodeIds : WORLD_NODES.map((n) => n.id);
+    const filteredIds = baseIds.filter((id) => {
+      const node = courseMap.get(id);
+      if (!node) return false;
+      if (selectedLang && node.lang !== selectedLang) return false;
+      if (selectedDiff !== 'all') {
+        const entry = findCurriculumModuleById(id);
+        if (!entry || entry.module.difficulty !== selectedDiff) return false;
+      }
+      return true;
+    });
+    const nodes = new Set<string>(filteredIds);
     const edgeIds = new Set<string>();
-    const pairSet = new Set<string>();
-    if (activeLine.pairs) {
-      for (const [a, b] of activeLine.pairs) {
-        pairSet.add(`${a}::${b}`);
-        pairSet.add(`${b}::${a}`);
+    if (activeLine) {
+      const pairSet = new Set<string>();
+      if (activeLine.pairs) {
+        for (const [a, b] of activeLine.pairs) {
+          pairSet.add(`${a}::${b}`);
+          pairSet.add(`${b}::${a}`);
+        }
+      } else {
+        for (let i = 0; i < activeLine.nodeIds.length - 1; i++) {
+          const a = activeLine.nodeIds[i];
+          const b = activeLine.nodeIds[i + 1];
+          pairSet.add(`${a}::${b}`);
+          pairSet.add(`${b}::${a}`);
+        }
+      }
+      for (const e of WORLD_EDGES) {
+        if (pairSet.has(`${e.from}::${e.to}`) && nodes.has(e.from) && nodes.has(e.to)) {
+          edgeIds.add(e.id);
+        }
       }
     } else {
-      for (let i = 0; i < activeLine.nodeIds.length - 1; i++) {
-        const a = activeLine.nodeIds[i];
-        const b = activeLine.nodeIds[i + 1];
-        pairSet.add(`${a}::${b}`);
-        pairSet.add(`${b}::${a}`);
-      }
-    }
-    for (const e of WORLD_EDGES) {
-      if (pairSet.has(`${e.from}::${e.to}`)) {
-        edgeIds.add(e.id);
+      for (const e of WORLD_EDGES) {
+        if (nodes.has(e.from) && nodes.has(e.to)) {
+          edgeIds.add(e.id);
+        }
       }
     }
     return { nodes, edgeIds };
-  }, [activeLine]);
+  }, [activeLine, selectedDiff, selectedLang, courseMap]);
 
-  // Hovering ANY course node highlights its same-language family & internal lines;
-  // cross-language concept/bridge nodes (HTTP·REST API, 알고리즘 핵심) highlight their direct connected courses.
+  // Option A Route-Linked Hover: highlight matched top curriculum tabs, primary ancestor->hovered->descendant chain,
+  // and auxiliary sibling paths inside the same matched curricula.
   const hoverTrace = useMemo(() => {
-    const nodes = new Set<string>();
-    const edgeIds = new Set<string>();
-    if (!hoveredId) return { nodes, edgeIds, isHovering: false };
+    const empty = {
+      primaryNodes: new Set<string>(),
+      secondaryNodes: new Set<string>(),
+      primaryEdgeIds: new Set<string>(),
+      secondaryEdgeIds: new Set<string>(),
+      matchedLineIds: new Set<string>(),
+      isHovering: false,
+    };
+    if (!hoveredId || !courseMap.has(hoveredId)) return empty;
 
-    const hoveredNode = courseMap.get(hoveredId);
-    if (!hoveredNode) return { nodes, edgeIds, isHovering: false };
+    const careerLines = RECOMMENDED_LINES.filter((l) => l.id !== 'starter');
+    const matchedLines =
+      hoveredId === 'py-basic'
+        ? RECOMMENDED_LINES.filter((l) => l.id === 'starter')
+        : careerLines.filter((l) => l.nodeIds.includes(hoveredId));
+    const matchedLineIds = new Set(matchedLines.map((l) => l.id));
 
-    const bridgeNodes = new Set(['web-http', 'py-algo']);
-    if (bridgeNodes.has(hoveredId)) {
-      nodes.add(hoveredId);
-      for (const e of WORLD_EDGES) {
-        if (e.from === hoveredId || e.to === hoveredId) {
-          edgeIds.add(e.id);
-          nodes.add(e.from);
-          nodes.add(e.to);
+    const edgeLookup = new Map<string, string>();
+    for (const e of WORLD_EDGES) {
+      edgeLookup.set(`${e.from}::${e.to}`, e.id);
+      edgeLookup.set(`${e.to}::${e.from}`, e.id);
+    }
+
+    const outMap = new Map<string, string[]>();
+    const inMap = new Map<string, string[]>();
+    const allMatchedNodes = new Set<string>([hoveredId]);
+    const allMatchedEdges = new Set<string>();
+
+    for (const line of matchedLines) {
+      for (const nid of line.nodeIds) allMatchedNodes.add(nid);
+      for (const [u, v] of line.pairs || []) {
+        if (!outMap.has(u)) outMap.set(u, []);
+        if (!inMap.has(v)) inMap.set(v, []);
+        outMap.get(u)!.push(v);
+        inMap.get(v)!.push(u);
+        const eid = edgeLookup.get(`${u}::${v}`);
+        if (eid) allMatchedEdges.add(eid);
+      }
+    }
+
+    const primaryNodes = new Set<string>([hoveredId]);
+    const primaryEdgeIds = new Set<string>();
+
+    const backQ = [hoveredId];
+    const backVisited = new Set<string>([hoveredId]);
+    while (backQ.length > 0) {
+      const cur = backQ.shift()!;
+      for (const prev of inMap.get(cur) || []) {
+        const eid = edgeLookup.get(`${prev}::${cur}`);
+        if (eid) primaryEdgeIds.add(eid);
+        primaryNodes.add(prev);
+        if (!backVisited.has(prev)) {
+          backVisited.add(prev);
+          backQ.push(prev);
         }
       }
-      return { nodes, edgeIds, isHovering: true };
     }
 
-    for (const n of WORLD_NODES) {
-      if (n.lang === hoveredNode.lang && !bridgeNodes.has(n.id)) nodes.add(n.id);
-    }
-    for (const e of WORLD_EDGES) {
-      if (nodes.has(e.from) && nodes.has(e.to)) {
-        edgeIds.add(e.id);
+    const fwdQ = [hoveredId];
+    const fwdVisited = new Set<string>([hoveredId]);
+    while (fwdQ.length > 0) {
+      const cur = fwdQ.shift()!;
+      for (const nxt of outMap.get(cur) || []) {
+        const eid = edgeLookup.get(`${cur}::${nxt}`);
+        if (eid) primaryEdgeIds.add(eid);
+        primaryNodes.add(nxt);
+        if (!fwdVisited.has(nxt)) {
+          fwdVisited.add(nxt);
+          fwdQ.push(nxt);
+        }
       }
     }
-    return { nodes, edgeIds, isHovering: true };
+
+    const secondaryNodes = new Set<string>();
+    allMatchedNodes.forEach((nid) => {
+      if (!primaryNodes.has(nid)) secondaryNodes.add(nid);
+    });
+    const secondaryEdgeIds = new Set<string>();
+    allMatchedEdges.forEach((eid) => {
+      if (!primaryEdgeIds.has(eid)) secondaryEdgeIds.add(eid);
+    });
+
+    return {
+      primaryNodes,
+      secondaryNodes,
+      primaryEdgeIds,
+      secondaryEdgeIds,
+      matchedLineIds,
+      isHovering: true,
+    };
   }, [hoveredId, courseMap]);
 
   const getEdgePath = (edge: WorldEdge): string => {
@@ -1157,15 +1446,76 @@ export default function LearningRouteTree({
     noticeTimerRef.current = setTimeout(() => setLockedNotice(null), 2600);
   };
 
-  const handleSelectLine = (line: RecommendedLine) => {
+  const fitToNodeIds = useCallback(
+    (ids: string[]) => {
+      const vp = viewportRef.current;
+      if (!vp || ids.length === 0) {
+        if (viewRef.current.zoom > 0.85) {
+          commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
+        }
+        return;
+      }
+      const pts = ids.map((id) => courseMap.get(id)).filter((n): n is WorldNode => Boolean(n));
+      if (pts.length === 0) return;
+      const vw = vp.clientWidth || 1280;
+      const vh = vp.clientHeight || 720;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of pts) {
+        minX = Math.min(minX, p.x - 90);
+        maxX = Math.max(maxX, p.x + 90);
+        minY = Math.min(minY, p.y - 90);
+        maxY = Math.max(maxY, p.y + 90);
+      }
+      const spanW = Math.max(360, maxX - minX);
+      const spanH = Math.max(260, maxY - minY);
+      const fitZoom = Math.max(FULL_ZOOM, Math.min(1.18, Math.min((vw - 140) / spanW, (vh - 170) / spanH)));
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const panX = (WORLD_W / 2 - cx) * fitZoom;
+      const panY = (WORLD_H / 2 - cy) * fitZoom;
+      commitView({ zoom: fitZoom, pan: { x: panX, y: panY } }, false);
+    },
+    [commitView, courseMap]
+  );
+
+  const handleSelectLine = (line: RecommendedLine | null) => {
     hasUserInteractedRef.current = true;
     playTone('tab');
     setShowOnboardingHint(false);
+    setOpenPopover(null);
+    if (!line || activeLineId === line.id) {
+      setActiveLineId(null);
+      if (viewRef.current.zoom > 0.85) {
+        commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
+      }
+      return;
+    }
     setActiveLineId(line.id);
     onSelectRoadmap(line.roadmapId);
-    if (viewRef.current.zoom > 0.85) {
-      commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
+    fitToNodeIds(line.nodeIds);
+  };
+
+  const handleSelectLang = (langId: string | null) => {
+    hasUserInteractedRef.current = true;
+    playTone('tab');
+    setShowOnboardingHint(false);
+    setOpenPopover(null);
+    const nextLang = selectedLang === langId ? null : langId;
+    setSelectedLang(nextLang);
+    if (nextLang) {
+      const langNodes = WORLD_NODES.filter((n) => n.lang === nextLang).map((n) => n.id);
+      fitToNodeIds(langNodes);
     }
+  };
+
+  const handleResetFilters = () => {
+    hasUserInteractedRef.current = true;
+    playTone('tab');
+    setActiveLineId(null);
+    setSelectedDiff('all');
+    setSelectedLang(null);
+    setOpenPopover(null);
+    commitView({ zoom: FULL_ZOOM, pan: { x: 0, y: 0 } }, false);
   };
 
   const getDifficultyLabel = (diff: CourseModule['difficulty']) => {
@@ -1394,35 +1744,42 @@ export default function LearningRouteTree({
               const pb = courseMap.has(edge.to) ? getModuleCompletionPct(edge.to) : 0;
               const isCompletedRoad = pa === 100 && pb === 100;
               const isProgressTrail = (pa === 100 && pb > 0) || (pb === 100 && pa > 0);
-              const isHoverEdge = hoverTrace.isHovering && hoverTrace.edgeIds.has(edge.id);
+              const isPrimaryHoverEdge = hoverTrace.isHovering && hoverTrace.primaryEdgeIds.has(edge.id);
+              const isSecondaryHoverEdge = hoverTrace.isHovering && hoverTrace.secondaryEdgeIds.has(edge.id);
               const isRecEdge = recommendedTrace.edgeIds.has(edge.id);
               const d = getEdgePath(edge);
 
               // Pure starlight-white constellation lines so difficulty colors live cleanly on nodes with zero color clash
               let stroke = 'rgba(248, 250, 252, 0.28)';
               let strokeWidth = 1.15;
-              let opacity = hoverTrace.isHovering ? 0.08 : 0.36;
+              let opacity = hoverTrace.isHovering ? 0.07 : 0.36;
               let strokeDasharray: string | undefined = undefined;
               let isAnimatedDash = false;
 
               if (isCompletedRoad) {
                 stroke = '#ffffff';
                 strokeWidth = 3.6;
-                opacity = 1;
+                opacity = hoverTrace.isHovering && !isPrimaryHoverEdge && !isSecondaryHoverEdge ? 0.45 : 1;
               } else if (isProgressTrail) {
                 stroke = '#f8fafc';
                 strokeWidth = 2.9;
-                opacity = 0.94;
-              } else if (isHoverEdge) {
+                opacity = hoverTrace.isHovering && !isPrimaryHoverEdge && !isSecondaryHoverEdge ? 0.45 : 0.94;
+              } else if (isPrimaryHoverEdge) {
                 stroke = '#ffffff';
-                strokeWidth = 2.6;
-                opacity = 0.94;
+                strokeWidth = 2.8;
+                opacity = 0.96;
                 strokeDasharray = '6 7';
                 isAnimatedDash = true;
+              } else if (isSecondaryHoverEdge) {
+                stroke = '#cbd5e1';
+                strokeWidth = 1.8;
+                opacity = 0.44;
+                strokeDasharray = '4 6';
+                isAnimatedDash = false;
               } else if (isRecEdge) {
                 stroke = '#f8fafc';
-                strokeWidth = hoverTrace.isHovering ? 1.8 : 2.6;
-                opacity = hoverTrace.isHovering ? 0.22 : 0.86;
+                strokeWidth = hoverTrace.isHovering ? 1.5 : 2.6;
+                opacity = hoverTrace.isHovering ? 0.14 : 0.86;
                 strokeDasharray = '6 7';
                 isAnimatedDash = !hoverTrace.isHovering;
               }
@@ -1446,7 +1803,7 @@ export default function LearningRouteTree({
             })}
           </svg>
 
-          {/* All 47 Course Nodes */}
+          {/* All 49 Course Nodes */}
           {WORLD_NODES.map((node) => {
             const entry = findCurriculumModuleById(node.id);
             const mod = entry?.module;
@@ -1456,9 +1813,10 @@ export default function LearningRouteTree({
             const isDone = pct === 100;
             const isActive = pct > 0 || !locked;
             const isHov = hoveredId === node.id;
-            const isHoverNeighbor = hoverTrace.isHovering && hoverTrace.nodes.has(node.id);
+            const isPrimaryHoverNode = hoverTrace.isHovering && hoverTrace.primaryNodes.has(node.id);
+            const isSecondaryHoverNode = hoverTrace.isHovering && hoverTrace.secondaryNodes.has(node.id);
             const isOnRecLine = recommendedTrace.nodes.has(node.id);
-            const isLit = hoverTrace.isHovering ? isHoverNeighbor : isOnRecLine;
+            const isLit = hoverTrace.isHovering ? isPrimaryHoverNode : isOnRecLine;
 
             const diameter = node.r * 2;
             const orbitSize = diameter + 20;
@@ -1468,32 +1826,42 @@ export default function LearningRouteTree({
             const dashOffset = innerCirc * (1 - pct / 100);
             const iconSize = node.r >= 30 ? 28 : node.r >= 22 ? 20 : 16;
 
-            let filterStyle = 'grayscale(0.85) contrast(1.04)';
-            let nodeOpacity = 0.78;
+            let filterStyle = hoverTrace.isHovering ? 'grayscale(0.92)' : 'grayscale(0.85) contrast(1.04)';
+            let nodeOpacity = hoverTrace.isHovering ? 0.34 : 0.78;
             let borderColor = 'rgba(226, 232, 240, 0.72)';
             let bgColor = '#e2e8f0';
 
-            if (isDone) {
-              filterStyle = 'none';
-              nodeOpacity = 1;
-              borderColor = '#34d399';
-              bgColor = '#ecfdf5';
-            } else if (isActive) {
+            if (isHov) {
               filterStyle = 'none';
               nodeOpacity = 1;
               borderColor = diffColor;
               bgColor = '#ffffff';
-            } else if (isHov) {
+            } else if (hoverTrace.isHovering && isPrimaryHoverNode) {
+              filterStyle = locked ? 'grayscale(0.08) saturate(1.08)' : 'none';
+              nodeOpacity = 0.98;
+              borderColor = isDone ? '#34d399' : diffColor;
+              bgColor = isDone ? '#ecfdf5' : '#ffffff';
+            } else if (hoverTrace.isHovering && isSecondaryHoverNode) {
+              filterStyle = locked ? 'grayscale(0.45) saturate(0.75)' : 'grayscale(0.25) saturate(0.85)';
+              nodeOpacity = 0.72;
+              borderColor = `${diffColor}bb`;
+              bgColor = '#f8fafc';
+            } else if (!hoverTrace.isHovering && isDone) {
+              filterStyle = 'none';
+              nodeOpacity = 1;
+              borderColor = '#34d399';
+              bgColor = '#ecfdf5';
+            } else if (!hoverTrace.isHovering && isActive) {
               filterStyle = 'none';
               nodeOpacity = 1;
               borderColor = diffColor;
               bgColor = '#ffffff';
             } else if (isLit) {
-              filterStyle = hoverTrace.isHovering ? 'grayscale(0.08) saturate(1.05)' : 'grayscale(0.18) saturate(0.95)';
-              nodeOpacity = hoverTrace.isHovering ? 0.98 : 0.94;
+              filterStyle = 'grayscale(0.18) saturate(0.95)';
+              nodeOpacity = 0.94;
               borderColor = diffColor;
               bgColor = '#ffffff';
-            } else if (isOnRecLine) {
+            } else if (!hoverTrace.isHovering && isOnRecLine) {
               filterStyle = 'grayscale(0.55) saturate(0.65)';
               nodeOpacity = 0.82;
               borderColor = `${diffColor}99`;
@@ -1845,56 +2213,476 @@ export default function LearningRouteTree({
         </div>
       )}
 
-      {/* Top-Center Ultra-Slim Recommended 1-Line Curriculum Bar (Default: 코딩 첫걸음) */}
+      {/* Top-Center 1-Row Floating Filter Bar (Curriculum Popover | Difficulty Segment | Language Popover) */}
       <div
+        ref={topBarRef}
         style={{
           position: 'absolute',
           top: '14px',
           left: '50%',
           transform: 'translateX(-50%)',
-          zIndex: 25,
-          display: 'inline-flex',
+          zIndex: 30,
+          display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
-          gap: '4px',
-          padding: '5px 7px',
-          borderRadius: '999px',
-          background: 'rgba(15, 23, 42, 0.94)',
-          border: '1px solid rgba(148, 163, 184, 0.24)',
-          boxShadow: '0 8px 24px -6px rgba(2, 6, 23, 0.55)',
-          maxWidth: 'calc(100vw - 28px)',
-          overflowX: 'auto',
-          scrollbarWidth: 'none',
+          gap: '8px',
+          maxWidth: 'calc(100vw - 24px)',
         }}
       >
-        {RECOMMENDED_LINES.map((line) => {
-          const isSel = activeLine.id === line.id;
-          return (
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '5px 8px',
+            borderRadius: '999px',
+            background: 'rgba(15, 23, 42, 0.94)',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid rgba(148, 163, 184, 0.28)',
+            boxShadow: '0 10px 28px -6px rgba(2, 6, 23, 0.6)',
+            flexWrap: 'nowrap',
+            maxWidth: '100%',
+          }}
+        >
+          {/* 1. Recommended Curriculum Popover Trigger */}
+          {(() => {
+            const hoveredMatched =
+              hoverTrace.isHovering && hoverTrace.matchedLineIds.size > 0
+                ? RECOMMENDED_LINES.find((l) => hoverTrace.matchedLineIds.has(l.id)) || null
+                : null;
+            const displayLine = hoveredMatched || activeLine;
+            const isOpen = openPopover === 'curriculum';
+            const accent = displayLine ? displayLine.color : '#38bdf8';
+            return (
+              <button
+                type="button"
+                onClick={() => setOpenPopover((prev) => (prev === 'curriculum' ? null : 'curriculum'))}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '5px 11px',
+                  borderRadius: '999px',
+                  border: `1.5px solid ${displayLine || isOpen ? accent : 'rgba(148, 163, 184, 0.3)'}`,
+                  background: displayLine ? `${accent}26` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.7)',
+                  color: '#f8fafc',
+                  fontSize: '0.75rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <span style={{ fontSize: '0.86rem' }}>{displayLine ? displayLine.icon : '🧭'}</span>
+                <span>
+                  {displayLine
+                    ? isEn
+                      ? displayLine.label_en
+                      : displayLine.label_ko
+                    : isEn
+                      ? 'All Curricula'
+                      : '전체 커리큘럼'}
+                </span>
+                {hoveredMatched && hoverTrace.matchedLineIds.size > 1 && (
+                  <span style={{ fontSize: '0.68rem', opacity: 0.85 }}>+{hoverTrace.matchedLineIds.size - 1}</span>
+                )}
+                <ChevronDown
+                  size={13}
+                  style={{
+                    opacity: 0.85,
+                    transform: isOpen ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 0.15s ease',
+                  }}
+                />
+              </button>
+            );
+          })()}
+
+          <div style={{ width: '1px', height: '18px', background: 'rgba(148, 163, 184, 0.24)', flexShrink: 0 }} />
+
+          {/* 2. Difficulty Segment (전체 · 입문 · 중급 · 심화) */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '2px',
+              padding: '2px',
+              borderRadius: '999px',
+              background: 'rgba(30, 41, 59, 0.8)',
+              border: '1px solid rgba(148, 163, 184, 0.16)',
+            }}
+          >
+            {(
+              [
+                { id: 'all', ko: '전체', en: 'All', color: '#e2e8f0' },
+                { id: '입문', ko: '입문', en: 'Beg', color: '#34d399' },
+                { id: '중급', ko: '중급', en: 'Int', color: '#38bdf8' },
+                { id: '심화', ko: '심화', en: 'Adv', color: '#d8b4fe' },
+              ] as const
+            ).map((d) => {
+              const isSel = selectedDiff === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    hasUserInteractedRef.current = true;
+                    playTone('tab');
+                    setShowOnboardingHint(false);
+                    setSelectedDiff(d.id);
+                  }}
+                  style={{
+                    padding: '4px 9px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    background: isSel ? (d.id === 'all' ? 'rgba(248, 250, 252, 0.18)' : `${d.color}30`) : 'transparent',
+                    color: isSel ? (d.id === 'all' ? '#ffffff' : d.color) : '#94a3b8',
+                    fontSize: '0.73rem',
+                    fontWeight: isSel ? 800 : 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {isEn ? d.en : d.ko}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ width: '1px', height: '18px', background: 'rgba(148, 163, 184, 0.24)', flexShrink: 0 }} />
+
+          {/* 3. Language Popover Trigger */}
+          {(() => {
+            const activeLangObj = selectedLang
+              ? LANGUAGE_FILTER_OPTIONS.find((l) => l.id === selectedLang) || null
+              : null;
+            const isOpen = openPopover === 'lang';
+            const accent = activeLangObj ? activeLangObj.color : '#38bdf8';
+            return (
+              <button
+                type="button"
+                onClick={() => setOpenPopover((prev) => (prev === 'lang' ? null : 'lang'))}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '5px 10px',
+                  borderRadius: '999px',
+                  border: `1.5px solid ${activeLangObj || isOpen ? accent : 'rgba(148, 163, 184, 0.25)'}`,
+                  background: activeLangObj ? `${accent}28` : isOpen ? 'rgba(56, 189, 248, 0.16)' : 'transparent',
+                  color: activeLangObj ? '#ffffff' : '#cbd5e1',
+                  fontSize: '0.74rem',
+                  fontWeight: activeLangObj ? 800 : 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <span>
+                  {activeLangObj
+                    ? isEn
+                      ? activeLangObj.label_en
+                      : activeLangObj.label_ko
+                    : isEn
+                      ? 'Language'
+                      : '언어별'}
+                </span>
+                <ChevronDown
+                  size={13}
+                  style={{
+                    opacity: 0.85,
+                    transform: isOpen ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 0.15s ease',
+                  }}
+                />
+              </button>
+            );
+          })()}
+
+          {/* Match count + Reset */}
+          <span
+            style={{
+              padding: '3px 8px',
+              borderRadius: '999px',
+              background: recommendedTrace.nodes.size === 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(148, 163, 184, 0.14)',
+              color: recommendedTrace.nodes.size === 0 ? '#fca5a5' : '#cbd5e1',
+              fontSize: '0.7rem',
+              fontWeight: 800,
+              fontFamily: 'var(--font-mono)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {recommendedTrace.nodes.size}
+            {isEn ? '' : '개'}
+          </span>
+
+          {(activeLineId !== null || selectedDiff !== 'all' || selectedLang !== null) && (
             <button
-              key={line.id}
               type="button"
-              onClick={() => handleSelectLine(line)}
+              onClick={handleResetFilters}
+              title={isEn ? 'Reset all filters' : '필터 초기화'}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
-                padding: '5px 10px',
+                gap: '3px',
+                padding: '4px 8px',
                 borderRadius: '999px',
-                border: isSel ? `1.5px solid ${line.color}` : '1.5px solid transparent',
-                background: isSel ? `${line.color}2e` : 'transparent',
-                color: isSel ? '#ffffff' : '#cbd5e1',
-                fontSize: '0.73rem',
-                fontWeight: isSel ? 800 : 700,
+                border: '1px solid rgba(148, 163, 184, 0.25)',
+                background: 'rgba(30, 41, 59, 0.85)',
+                color: '#cbd5e1',
+                fontSize: '0.7rem',
+                fontWeight: 700,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
-                flexShrink: 0,
-                transition: 'all 0.15s ease',
               }}
             >
-              <span style={{ fontSize: '0.85rem' }}>{line.icon}</span>
-              <span>{isEn ? line.label_en : line.label_ko}</span>
+              <X size={11} />
+              <span>{isEn ? 'Reset' : '초기화'}</span>
             </button>
-          );
-        })}
+          )}
+        </div>
+
+        {/* Empty intersection notice */}
+        {recommendedTrace.nodes.size === 0 && !openPopover && (
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '5px 12px',
+              borderRadius: '999px',
+              background: 'rgba(15, 23, 42, 0.94)',
+              border: '1px solid rgba(248, 113, 113, 0.45)',
+              color: '#fecaca',
+              fontSize: '0.73rem',
+              fontWeight: 700,
+              boxShadow: '0 8px 20px rgba(2, 6, 23, 0.5)',
+            }}
+          >
+            <span>{isEn ? 'No courses match this filter combination.' : '선택한 조합에 해당하는 과정이 없습니다.'}</span>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              style={{
+                border: 'none',
+                borderRadius: '999px',
+                padding: '2px 8px',
+                background: 'rgba(248, 113, 113, 0.25)',
+                color: '#ffffff',
+                fontSize: '0.7rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              {isEn ? 'Reset' : '초기화'}
+            </button>
+          </div>
+        )}
+
+        {/* Popover A: Detailed 14 Recommended Curricula grouped by domain */}
+        {openPopover === 'curriculum' && (
+          <div
+            style={{
+              width: 'min(640px, calc(100vw - 28px))',
+              maxHeight: 'min(430px, calc(100vh - 110px))',
+              overflowY: 'auto',
+              padding: '14px 16px',
+              borderRadius: '16px',
+              background: 'rgba(15, 23, 42, 0.96)',
+              backdropFilter: 'blur(16px)',
+              border: '1px solid rgba(148, 163, 184, 0.28)',
+              boxShadow: '0 20px 44px -10px rgba(2, 6, 23, 0.8)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#e2e8f0' }}>
+                {isEn ? 'Select a Recommended Curriculum Route' : '추천 커리큘럼 선택 (분야별 14종)'}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSelectLine(null)}
+                style={{
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  border: activeLineId === null ? '1.5px solid #38bdf8' : '1px solid rgba(148, 163, 184, 0.25)',
+                  background: activeLineId === null ? 'rgba(56, 189, 248, 0.22)' : 'rgba(30, 41, 59, 0.7)',
+                  color: activeLineId === null ? '#ffffff' : '#cbd5e1',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                {isEn ? '✨ Show All' : '✨ 전체 보기'}
+              </button>
+            </div>
+
+            {CURRICULUM_GROUPS.map((grp) => {
+              const items = RECOMMENDED_LINES.filter((l) => l.group === grp.key);
+              return (
+                <div key={grp.key} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 800,
+                      color: '#94a3b8',
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {isEn ? grp.label_en : grp.label_ko}
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
+                      gap: '6px',
+                    }}
+                  >
+                    {items.map((line) => {
+                      const isSel = activeLineId === line.id;
+                      return (
+                        <button
+                          key={line.id}
+                          type="button"
+                          onClick={() => handleSelectLine(line)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '6px',
+                            padding: '7px 10px',
+                            borderRadius: '10px',
+                            border: isSel ? `1.5px solid ${line.color}` : '1px solid rgba(148, 163, 184, 0.18)',
+                            background: isSel ? `${line.color}28` : 'rgba(30, 41, 59, 0.65)',
+                            color: isSel ? '#ffffff' : '#e2e8f0',
+                            fontSize: '0.75rem',
+                            fontWeight: isSel ? 800 : 700,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            transition: 'all 0.12s ease',
+                          }}
+                        >
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                            <span style={{ fontSize: '0.9rem' }}>{line.icon}</span>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {isEn ? line.label_en : line.label_ko}
+                            </span>
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '0.66rem',
+                              fontFamily: 'var(--font-mono)',
+                              color: isSel ? '#ffffff' : '#94a3b8',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {line.nodeIds.length}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Popover B: 12 Language Filter Chips */}
+        {openPopover === 'lang' && (
+          <div
+            style={{
+              width: 'min(440px, calc(100vw - 28px))',
+              padding: '12px 14px',
+              borderRadius: '16px',
+              background: 'rgba(15, 23, 42, 0.96)',
+              backdropFilter: 'blur(16px)',
+              border: '1px solid rgba(148, 163, 184, 0.28)',
+              boxShadow: '0 20px 44px -10px rgba(2, 6, 23, 0.8)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#e2e8f0' }}>
+                {isEn ? 'Filter by Language' : '언어별 과정 선택 (12개)'}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSelectLang(null)}
+                style={{
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  border: selectedLang === null ? '1.5px solid #38bdf8' : '1px solid rgba(148, 163, 184, 0.25)',
+                  background: selectedLang === null ? 'rgba(56, 189, 248, 0.22)' : 'rgba(30, 41, 59, 0.7)',
+                  color: selectedLang === null ? '#ffffff' : '#cbd5e1',
+                  fontSize: '0.71rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                {isEn ? 'All' : '전체'}
+              </button>
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: '6px',
+              }}
+            >
+              {LANGUAGE_FILTER_OPTIONS.map((lang) => {
+                const isSel = selectedLang === lang.id;
+                const count = WORLD_NODES.filter((n) => n.lang === lang.id).length;
+                return (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    onClick={() => handleSelectLang(lang.id)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '5px',
+                      padding: '7px 9px',
+                      borderRadius: '10px',
+                      border: isSel ? `1.5px solid ${lang.color}` : '1px solid rgba(148, 163, 184, 0.18)',
+                      background: isSel ? `${lang.color}2e` : 'rgba(30, 41, 59, 0.65)',
+                      color: isSel ? '#ffffff' : '#e2e8f0',
+                      fontSize: '0.74rem',
+                      fontWeight: isSel ? 800 : 700,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
+                      <span
+                        style={{
+                          width: '7px',
+                          height: '7px',
+                          borderRadius: '999px',
+                          background: lang.color,
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {isEn ? lang.label_en : lang.label_ko}
+                      </span>
+                    </span>
+                    <span style={{ fontSize: '0.66rem', fontFamily: 'var(--font-mono)', color: isSel ? '#ffffff' : '#94a3b8' }}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* First-Visit Auto-Dismiss 1-Line Hint */}
@@ -1924,8 +2712,8 @@ export default function LearningRouteTree({
         >
           <span>
             {isEn
-              ? 'Hover any course to highlight the same language · Pick a recommended track above'
-              : '노드에 마우스를 올리면 같은 언어 과정들이 돋보입니다 · 상단 탭에서 추천 커리큘럼을 선택해 보세요'}
+              ? 'Hover any node to highlight its matching career curricula & learning route'
+              : '노드에 마우스를 올리면 연결된 추천 커리큘럼 탭과 학습 루트가 함께 강조됩니다'}
           </span>
           <button
             type="button"
